@@ -5,10 +5,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "c18a4dbb-14a5-4000-8411-ca486ab96b88",
       "cardPath": "design/feature_descriptions/F_478_complete_release_dialog_feedback.md",
-      "completedAt": "2026-11-23T16:13:43.315Z",
+      "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 83796
+        "usedTokens": 85505
       },
       "entries": [
         {
@@ -861,6 +861,73 @@
           "role": "assistant",
           "sequence": 62,
           "timestamp": "2026-11-23T16:13:43.315Z"
+        },
+        {
+          "content": "[J_74_uncommitted_project_changes_dialog_improvements.md](design/releases/0.12.0/J_74_uncommitted_project_changes_dialog_improvements.md)\n\n\"C:\\Users\\janbo\\Documents\\dev\\md2\\design\\releases\\0.12.0\\J_74_uncommitted_project_changes_dialog_improvements.md\"\n\nfile should exist",
+          "id": "submission-e344f044-02bc-4a5c-9639-712488ebaed3",
+          "kind": "message",
+          "role": "user",
+          "sequence": 63,
+          "timestamp": "2026-11-23T16:17:19.268Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-event-64",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b19892ca5d4d0f5016b04671695ac87d280f450161c5e8c08",
+          "sequence": 64,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:17:24.940Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Correct path uses `design/releases/0.12.0`, not `design/feature_descriptions`. Reading file now, then checking whether F_478 needs correction.\n\n",
+          "id": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 65,
+          "timestamp": "2026-11-23T16:17:25.858Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -NoProfile -Command \"Get-Content -Raw 'design\\\\releases\\\\0.12.0\\\\J_74_uncommitted_project_changes_dialog_improvements.md'\"",
+          "content": "---\nauthor: \nid: J_74\ninternalId: 62551bdc-c0ce-4290-93cc-257fa4d5edc1\ntitle: uncommitted project changes dialog improvements\nstatus: ready\nowner: \naffects:\nagents:\n  - design/releases/0.12.0/card__62551bdc-c0ce-4290-93cc-257fa4d5edc1.json\npolicy:\nchangedFiles:\n  - app/src/components/primary_changes_cancel_button.tsx\n  - app/src/components/primary_changes_commit_progress.tsx\n  - app/src/components/primary_changes_confirm_button.tsx\n  - app/src/components/primary_changes_dialog.test.tsx\n---\n\nWhile the commit operation is running, the dialog is simply disabled. we should add some animation to show a process is running and include a little text to show what is occuring.\n\nwe just recently did something similar for merge I think, perhaps use similar style\n\n## Current state\n\n`PrimaryChangesDialog` opens when worktree integration finds changes in the primary project branch. `PrimaryChangesService.confirm` marks the service busy, calls `StorageService.commitPrimaryChanges`, and closes the dialog after success. `WorktreeService` then retries integration. A failed commit is reported through `dialogService`; the dialog remains open with the entered message so the user can retry.\n\nThe shared busy state covers both committing and moving a file to trash. It disables the OK and trash controls and makes Cancel a no-op, but it does not identify which operation is running. During a commit, the dialog shows no progress animation or status text, and the commit-message field remains editable. The merge-conflict dialog already uses the intended pattern: an informational alert with `CircularProgress`, explanatory text, and a progress state on the primary action.\n\n## implementation details\n\n* Add commit-specific state to `PrimaryChangesService`, separate from its generic busy state. Expose that state through a granular `EventTarget` event and a `useSyncExternalStore` hook. File-trash operations must remain busy without being presented as commits.\n* Set commit-specific state immediately before `commitPrimaryChanges` starts. Clear it after failure, and reset it when the review finishes after success, cancellation, service reinitialization, or cleanup.\n* While commit-specific state is active, show an informational alert in `PrimaryChangesDialog` with an accessible `CircularProgress` and text stating that project changes are being committed. Change the OK button label to `Committing...` and include a small spinner, matching the merge-conflict completion feedback.\n* Disable the commit-message field, OK, Cancel, file-trash actions, backdrop close, and Escape close until the commit finishes. The commit is non-cancellable: after the storage call starts, dialog controls cannot stop it safely.\n* Keep the dialog open while the commit promise is pending. On success, preserve current behavior: close the review, resolve it as confirmed, then let `WorktreeService` retry integration. On failure, remove progress feedback, keep the message and file list, report the existing error, and restore controls for retry.\n* Add focused component tests with a deferred commit promise to verify immediate feedback, accessible progress, disabled controls, pending-dialog visibility, success closure, and failure recovery. Add service tests for commit-specific state and events. Keep storage and worktree integration contracts unchanged.\n\n## acceptance criteria\n\n* Starting a commit immediately shows a progress animation and text that identifies project changes as the operation in progress.\n* While the commit is pending, the dialog stays open and no field, file action, button, backdrop click, or Escape key can start another action or close the review.\n* Moving a file to trash does not show commit progress or the `Committing...` label.\n* Successful commit closes the dialog, resolves the review as confirmed, and allows the existing integration retry to continue.\n* Failed commit removes progress feedback, preserves the commit message and file list, reports the existing error, and permits retry or cancellation.\n* Progress feedback is accessible and uses theme-backed MUI styling consistent with merge-conflict completion feedback.\n* Focused `PrimaryChangesService` and `PrimaryChangesDialog` tests pass, and `npm run lint` passes.\n\r\n",
+          "durationMs": 71,
+          "exitCode": 0,
+          "id": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-event-66",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -NoProfile -Command \"Get-Content -Raw 'design\\\\releases\\\\0.12.0\\\\J_74_uncommitted_project_changes_dialog_improvements.md'\"",
+          "providerItemId": "exec-fea0ca6a-c288-48a0-bbcd-985029300def",
+          "sequence": 66,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:17:30.112Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-event-67",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b19892ca5d4d0f5016b04671f6a0087d28c7b2f24ccf8dc27",
+          "sequence": 67,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:17:33.781Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Correct. `F_476` contains stale path pointing to `design/feature_descriptions`; actual file lives under `design/releases/0.12.0`.\n\nRead full J_74 file. F_478 already follows same pattern, so no further edit needed. Previous claim that file did not exist was wrong.\n\n",
+          "id": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-turn-1-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 68,
+          "timestamp": "2026-11-23T16:17:38.477Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -871,55 +938,50 @@
           "agent": "codex",
           "conversationId": "01a2092c-0059-7d31-93a6-5bb3ddb60042",
           "createdAt": "2026-11-23T16:10:10.963Z",
-          "lastUsedAt": "2026-11-23T16:13:43.315Z",
-          "synchronizedThroughMessageId": "agent-turn-9aa4c69f-6d19-4fb8-b62d-645246f6ffe6-turn-1-assistant-6"
+          "lastUsedAt": "2026-11-23T16:17:38.477Z",
+          "synchronizedThroughMessageId": "agent-turn-7caf6e35-fda2-4b0f-8cd3-888c0bff7524-turn-1-assistant-2"
         }
       ],
       "startedAt": "2026-11-23T16:10:07.959Z",
-      "status": "completed",
+      "status": "waitingForInput",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read skill, feature file, and all non-agent references",
+            "subject": "Read corrected J_74 reference",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace current implementation, affected components, edge cases, and tests",
+            "subject": "Compare its established feedback pattern with F_478",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Update requested sections and status only",
-            "status": "completed"
-          },
-          {
-            "id": "3",
-            "subject": "Review diff without staging or committing",
+            "subject": "Correct F_478 only if evidence requires it",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-23T16:13:39.049Z"
+        "updatedAt": "2026-11-23T16:17:35.884Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 98,
-          "toolMs": 6478
+          "reasoningMs": 99,
+          "toolMs": 6526
         },
-        "elapsedMs": 215356,
+        "elapsedMs": 234565,
         "runningStartedAt": null
       },
       "title": "complete",
       "usage": {
-        "cachedInputTokens": 687104,
-        "inputTokens": 77863,
-        "outputTokens": 3922,
-        "reasoningTokens": 4305,
-        "totalTokens": 773194
+        "cachedInputTokens": 940032,
+        "inputTokens": 79398,
+        "outputTokens": 4337,
+        "reasoningTokens": 4562,
+        "totalTokens": 1028329
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
