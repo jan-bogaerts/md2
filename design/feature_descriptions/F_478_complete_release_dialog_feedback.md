@@ -3,7 +3,7 @@ author:
 id: F_478
 internalId: c18a4dbb-14a5-4000-8411-ca486ab96b88
 title: complete release dialog feedback
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,15 @@ agents:
 policy:
 branch: f_478_complete_release_dialog_feedback
 worktree: 1
+changedFiles:
+  - app/src/components/hooks/use_release_completion_phase.ts
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
+  - app/src/components/shell/project/complete_release_dialog.tsx
+  - app/src/components/shell/project/project_dialogs.test.tsx
+  - app/src/components/shell/project/use_project_toolbar_menu_actions.ts
+  - app/src/services/release_operations.service.test.ts
+  - app/src/services/release_operations.ts
 ---
 we recently did some updates to some of the dialogs so they provide a better feedback then just a disabled dialog. see [F_476_integrate_into_project_dialog_feedback.md](design/releases/0.12.0/F_476_integrate_into_project_dialog_feedback.md).
 
