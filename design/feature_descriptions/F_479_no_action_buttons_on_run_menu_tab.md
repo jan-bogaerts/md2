@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__f6820653-0398-4b52-a2ca-be1509597cda.json
 policy:
-branch: f_479_no_action_buttons_on_run_menu_tab
-worktree: 1
 changedFiles:
   - app/src/components/shell/menu/app_menu.test.tsx
   - app/src/components/shell/menu/app_menu.tsx

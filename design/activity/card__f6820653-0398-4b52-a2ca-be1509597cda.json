@@ -1406,6 +1406,29 @@
       "startedAt": "2026-11-23T16:04:06.111Z",
       "status": "completed",
       "rootConversationId": "agent-46137472-1f18-467b-9c68-112df0f63242"
+    },
+    {
+      "commits": [
+        {
+          "commit": "ee78f171d5a7cd713ec04d6e861bc887966d3e75",
+          "committedAt": "2026-11-23T17:10:20+01:00",
+          "deletions": 17,
+          "filePaths": [
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx"
+          ],
+          "filesChanged": 2,
+          "insertions": 12,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-23T17:10:20+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "f6820653-0398-4b52-a2ca-be1509597cda",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
