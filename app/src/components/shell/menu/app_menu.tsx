@@ -30,7 +30,6 @@ import type { EmptyDiagramChoice } from '../../../services/diagrams/empty_diagra
 import { diagramViewService } from '../../../services/diagrams/diagram_view_service'
 import { sentryImportService } from '../../../services/sentry/sentry_import_service'
 import { isSentryConfigurationComplete } from '../../../services/sentry/sentry_types'
-import { projectContext } from '../../../data/action_context'
 import type { UseGithubAuthResult } from '../../../auth/use_github_auth'
 import { useProjectReference } from '../../hooks/use_project_reference'
 import { useProjectOpenPhase } from '../../hooks/use_project_open_phase'
@@ -41,7 +40,6 @@ import { useSentryConnection } from '../../hooks/use_sentry_connection'
 import { useSentryImport } from '../../hooks/use_sentry_import'
 import { usePrimaryWorktreeStatus } from '../../hooks/use_worktrees'
 import { useWorkspaceView } from '../../hooks/use_workspace_view'
-import { ActionEntryPoints } from '../../actions/run/trigger/action_entry_points'
 import { MainToolbar } from './main_toolbar'
 import { GithubAuthToolbarButton } from '../github_auth_toolbar_button'
 import { NO_DRAG_REGION } from '../drag_region'
@@ -95,7 +93,6 @@ const VIEW_SCOPED_TABS: { tab: { label: string; value: AppMenuTab }; viewMode: W
 function scopedTabViewMode(tab: AppMenuTab) {
     return VIEW_SCOPED_TABS.find((entry) => entry.tab.value === tab)?.viewMode ?? null
 }
-const PROJECT_CONTEXT = projectContext()
 const COMPACT_HEADER_MAX_WIDTH = 479;
 
 /** Tabbed app menu hosting project, account and agent actions. */
@@ -411,8 +408,6 @@ export function AppMenu(props: AppMenuProps) {
                     <AgentMenuControls />
                     <Divider flexItem orientation="vertical" sx={{ my: 1.5 }} />
                     <Section label="Actions">
-                        <ActionEntryPoints context={PROJECT_CONTEXT} variant="icons" visibility="explicit-context" />
-
                         <MenuIconButton
                             disabled={!actions.isProjectOpen || !hasActiveScheduleBackend()}
                             label="View active schedules"

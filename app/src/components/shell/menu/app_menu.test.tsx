@@ -713,7 +713,10 @@ describe('AppMenu', () => {
         await waitFor(() => expect(newDiagramButton).toBeEnabled())
     })
 
-    it('shows a Run button for every explicitly project-scoped action', async () => {
+    it.each([
+        ['desktop', false],
+        ['mobile', true],
+    ])('hides explicitly project-scoped actions from the %s Run menu', async (_layout, isMobile) => {
         const bridge = createBridge()
         bridge.loadActionFiles = vi.fn(async () => [
             {
@@ -725,24 +728,21 @@ describe('AppMenu', () => {
             },
             {
                 content: JSON.stringify({
-                    appliesTo: { kind: 'card' }, command: 'review', description: 'Review card',
-                    id: 'card-review', label: 'Review card', type: 'command',
+                    appliesTo: { kind: 'project' }, description: 'Implement project',
+                    id: 'project-implement', label: 'Implement project', prompt: 'Implement', type: 'agent',
                 }),
-                path: 'design/actions/card-review.json',
+                path: 'design/actions/project-implement.json',
             },
         ])
         await activateLocalProject(bridge)
 
-        renderMenu()
+        renderMenu(isMobile)
         fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
 
-        expect(screen.getByRole('button', { name: 'Review project' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Review card' })).not.toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Custom prompt' })).not.toBeInTheDocument()
-
-        fireEvent.click(screen.getByRole('button', { name: 'Review project' }))
-        const dialog = within(screen.getByRole('dialog', { name: 'Run actions for Project' }))
-        expect(dialog.getByRole('button', { name: 'Review project' })).toHaveAttribute('aria-pressed', 'true')
+        const actions = within(screen.getByRole('group', { name: 'Actions' }))
+        expect(actions.queryByRole('button', { name: 'Review project' })).not.toBeInTheDocument()
+        expect(actions.queryByRole('button', { name: 'Implement project' })).not.toBeInTheDocument()
+        expect(actions.getAllByRole('button')[0]).toHaveAccessibleName('View active schedules')
     })
 
     it('shows and refreshes the default agent settings', async () => {
