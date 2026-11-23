@@ -471,8 +471,8 @@ export function AppMenu(props: AppMenuProps) {
                 <CompleteReleaseDialog
                     branchCandidates={actions.releaseBranchCandidates}
                     defaultSelectAll={actions.releaseSelectAllDefault}
-                    isLoading={actions.isLoading}
                     key={dialogMode === 'release' ? 'release-open' : 'release-closed'}
+                    phase={actions.releaseCompletionPhase}
                     suggestedReleaseName={projectConfig?.lastVersion ?? ''}
                     onClose={actions.closeDialog}
                     onCompleteRelease={actions.completeRelease}

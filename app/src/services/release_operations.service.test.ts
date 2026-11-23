@@ -8,6 +8,7 @@ import { projectAgentTokenUsageService } from './agents/project_agent_token_usag
 import { createAgentTokenUsageSummary, legacySummaryUsage, serializeAgentTokenUsageSummary } from '../../../shared/agent_token_usage_summary.mjs'
 import { createActivityFile } from '../../../shared/card_activity.mjs'
 import { parseProjectStatsFile } from '../../../shared/project_stats.mjs'
+import { RELEASE_COMPLETION_PHASE_CHANGED_EVENT, type ReleaseCompletionPhase } from './release_operations'
 
 const RELEASE_STATES = [
     { alwaysVisible: true, state: 'active' },
@@ -398,6 +399,71 @@ describe('ReleaseOperations', () => {
         vi.useRealTimers()
         delete window.md2Actions
         configService.clear()
+    })
+
+    it.each([
+        {
+            expected: ['preparing', 'collectingReleaseData', 'committingRelease', 'pushingRelease', null],
+            pushMode: 'auto',
+            selectedBranchNames: [],
+        },
+        {
+            expected: ['preparing', 'collectingReleaseData', 'committingRelease', 'pushingRelease', 'cleaningSelectedBranches', null],
+            pushMode: 'auto',
+            selectedBranchNames: ['feature-0'],
+        },
+        {
+            expected: ['preparing', 'collectingReleaseData', 'committingRelease', 'cleaningSelectedBranches', null],
+            pushMode: 'manual',
+            selectedBranchNames: ['feature-0'],
+        },
+    ] as const)(
+        'publishes ordered scoped phases for pushMode=$pushMode and branches=$selectedBranchNames',
+        async ({ expected, pushMode, selectedBranchNames }) => {
+            configService.init()
+            const { storage } = createReleaseActivityStorage(true)
+            vi.mocked(storage.loadProjectConfig).mockResolvedValue({
+                pinnedConversations: [],
+                projectFolder: '',
+                pushMode,
+                releasesFolder: 'history',
+                states: RELEASE_STATES,
+                workingFolder: 'design',
+            })
+            const service = createDataService()
+            service.init({ storage })
+            await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+            const phases: (ReleaseCompletionPhase | null)[] = []
+            const changed = vi.fn()
+            service.releases.addEventListener(RELEASE_COMPLETION_PHASE_CHANGED_EVENT, () => {
+                phases.push(service.releases.getReleaseCompletionPhase())
+            })
+            service.releases.addEventListener('changed', changed)
+
+            await service.releases.completeRelease('v1', [...selectedBranchNames])
+
+            expect(phases).toEqual(expected)
+            expect(changed).not.toHaveBeenCalled()
+            expect(service.releases.getReleaseCompletionPhase()).toBeNull()
+        },
+    )
+
+    it('clears release progress after failure', async () => {
+        configService.init()
+        const { storage } = createReleaseActivityStorage(true)
+        vi.mocked(storage.commit).mockRejectedValueOnce(new Error('commit failed'))
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const phases: (ReleaseCompletionPhase | null)[] = []
+        service.releases.addEventListener(RELEASE_COMPLETION_PHASE_CHANGED_EVENT, () => {
+            phases.push(service.releases.getReleaseCompletionPhase())
+        })
+
+        await expect(service.releases.completeRelease('v1', [])).rejects.toThrow('commit failed')
+
+        expect(phases).toEqual(['preparing', 'collectingReleaseData', 'committingRelease', null])
+        expect(service.releases.getReleaseCompletionPhase()).toBeNull()
     })
 
     it('completes a release with no assigned worktrees under the configured releases folder', async () => {

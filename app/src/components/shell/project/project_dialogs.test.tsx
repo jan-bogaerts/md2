@@ -540,11 +540,11 @@ describe('project dialog components', () => {
             <CompleteReleaseDialog
                 branchCandidates={[]}
                 defaultSelectAll={false}
-                isLoading={false}
                 onClose={vi.fn()}
                 onCompleteRelease={completeRelease}
                 onSelectAllDefaultChange={vi.fn()}
                 open
+                phase={null}
             />,
         )
 
@@ -560,11 +560,11 @@ describe('project dialog components', () => {
             <CompleteReleaseDialog
                 branchCandidates={[]}
                 defaultSelectAll={false}
-                isLoading={false}
                 onClose={vi.fn()}
                 onCompleteRelease={completeRelease}
                 onSelectAllDefaultChange={vi.fn()}
                 open
+                phase={null}
                 suggestedReleaseName="candidate 2"
             />,
         )
@@ -581,11 +581,11 @@ describe('project dialog components', () => {
             <CompleteReleaseDialog
                 branchCandidates={[]}
                 defaultSelectAll={false}
-                isLoading={false}
                 onClose={vi.fn()}
                 onCompleteRelease={completeRelease}
                 onSelectAllDefaultChange={vi.fn()}
                 open
+                phase={null}
             />,
         )
 
@@ -607,11 +607,11 @@ describe('project dialog components', () => {
                     { branchName: 'f-2-card', cardId: 'F-2', cardPath: 'design/F-2.md' },
                 ]}
                 defaultSelectAll
-                isLoading={false}
                 onClose={vi.fn()}
                 onCompleteRelease={completeRelease}
                 onSelectAllDefaultChange={setDefault}
                 open
+                phase={null}
             />,
         )
 
@@ -627,6 +627,69 @@ describe('project dialog components', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Complete release' }))
 
         await waitFor(() => expect(completeRelease).toHaveBeenCalledWith('v1', ['f-1-card', 'f-2-card']))
+    })
+
+    it.each([
+        ['preparing', 'Preparing release', 'Preparing release...', 'Preparing...'],
+        ['collectingReleaseData', 'Collecting release data', 'Collecting release data...', 'Collecting...'],
+        ['committingRelease', 'Committing release', 'Committing release...', 'Committing...'],
+        ['pushingRelease', 'Pushing release', 'Pushing release...', 'Pushing...'],
+        ['cleaningSelectedBranches', 'Cleaning selected branches', 'Cleaning selected branches...', 'Cleaning up...'],
+    ] as const)('shows accessible %s feedback and locks every control and dismissal', (phase, progressLabel, text, actionLabel) => {
+        const onClose = vi.fn()
+        render(
+            <AppThemeProvider>
+                <CompleteReleaseDialog
+                    branchCandidates={[{ branchName: 'f-1', cardId: 'F-1', cardPath: 'design/F-1.md' }]}
+                    defaultSelectAll
+                    onClose={onClose}
+                    onCompleteRelease={vi.fn().mockResolvedValue(undefined)}
+                    onSelectAllDefaultChange={vi.fn()}
+                    open
+                    phase={phase}
+                    suggestedReleaseName="v1"
+                />
+            </AppThemeProvider>,
+        )
+
+        expect(screen.getByLabelText(progressLabel)).toBeInTheDocument()
+        expect(screen.getByText(text)).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Release name' })).toBeDisabled()
+        expect(screen.getByRole('checkbox', { name: /F-1/u })).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Select all' })).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+        expect(screen.getByRole('button', { name: actionLabel })).toBeDisabled()
+
+        const dialog = screen.getByRole('dialog', { name: 'Complete release' })
+        const backdrop = dialog.closest('.MuiDialog-root')?.querySelector('.MuiBackdrop-root')
+        if (!backdrop) throw new Error('Missing complete-release dialog backdrop')
+        fireEvent.keyDown(dialog, { key: 'Escape' })
+        fireEvent.mouseDown(backdrop)
+        fireEvent.click(backdrop)
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('restores release controls and keeps input after progress clears', () => {
+        const props = {
+            branchCandidates: [{ branchName: 'f-1', cardId: 'F-1', cardPath: 'design/F-1.md' }],
+            defaultSelectAll: true,
+            onClose: vi.fn(),
+            onCompleteRelease: vi.fn().mockResolvedValue(undefined),
+            onSelectAllDefaultChange: vi.fn(),
+            open: true,
+            suggestedReleaseName: 'v1',
+        }
+        const { rerender } = render(<CompleteReleaseDialog {...props} phase="committingRelease" />)
+
+        rerender(<CompleteReleaseDialog {...props} phase={null} />)
+
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Release name' })).toBeEnabled()
+        expect(screen.getByRole('textbox', { name: 'Release name' })).toHaveValue('v1')
+        expect(screen.getByRole('checkbox', { name: /F-1/u })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Complete release' })).toBeEnabled()
     })
 
     it('renders the branch switch dialog without mounting the menu', () => {

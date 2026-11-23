@@ -14,6 +14,7 @@ import { useConfigValueOrFallback } from '../../hooks/use_config_value'
 import { useProjectConfig } from '../../hooks/use_project_config'
 import { useProjectReference } from '../../hooks/use_project_reference'
 import { useProjectSession } from '../../hooks/use_project_session'
+import { useReleaseCompletionPhase } from '../../hooks/use_release_completion_phase'
 import {
     OPEN_NEW_CARD_DIALOG_EVENT,
     OPEN_PROJECT_DIALOG_EVENT,
@@ -45,7 +46,7 @@ export function useProjectToolbarMenuActions(args: UseProjectToolbarMenuActionsA
     const projectSession = useProjectSession()
     const projectConfig = useProjectConfig()
     const [branches, setBranches] = useState<BranchReference[]>([])
-    const [isReleaseCompleting, setIsReleaseCompleting] = useState(false)
+    const releaseCompletionPhase = useReleaseCompletionPhase()
     const [newCardInitialStatus, setNewCardInitialStatus] = useState('')
     const [releaseBranchCandidates, setReleaseBranchCandidates] = useState<ReleaseBranchCandidate[]>([])
     const [switchBranch, setSwitchBranch] = useState(project?.branch ?? '')
@@ -133,14 +134,11 @@ export function useProjectToolbarMenuActions(args: UseProjectToolbarMenuActionsA
     }
 
     const completeRelease = async (releaseName: string, selectedBranchNames: string[]) => {
-        setIsReleaseCompleting(true)
         try {
             await projectSessionService.completeRelease(releaseName, selectedBranchNames)
             closeDialog()
         } catch {
             // ProjectSessionService emits the user-visible error.
-        } finally {
-            setIsReleaseCompleting(false)
         }
     }
 
@@ -161,7 +159,7 @@ export function useProjectToolbarMenuActions(args: UseProjectToolbarMenuActionsA
         createCard,
         isLoading: projectSession.isLoading,
         isProjectOpen: !!project,
-        isReleaseCompleting,
+        isReleaseCompleting: releaseCompletionPhase !== null,
         loadSwitchBranches,
         newCardInitialStatus,
         openNewCardDialog,
@@ -170,6 +168,7 @@ export function useProjectToolbarMenuActions(args: UseProjectToolbarMenuActionsA
         pull: () => projectSessionService.pull(),
         push: () => projectSessionService.push(),
         releaseBranchCandidates,
+        releaseCompletionPhase,
         releaseSelectAllDefault,
         setReleaseSelectAllDefault,
         setSwitchBranch,

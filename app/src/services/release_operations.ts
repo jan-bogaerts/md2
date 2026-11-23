@@ -127,16 +127,31 @@ function releaseUsage(activityFiles: MarkdownFile[]) {
     )))
 }
 
-export class ReleaseOperations {
+export type ReleaseCompletionPhase =
+    | 'preparing'
+    | 'collectingReleaseData'
+    | 'committingRelease'
+    | 'pushingRelease'
+    | 'cleaningSelectedBranches'
+
+export const RELEASE_COMPLETION_PHASE_CHANGED_EVENT = 'releaseCompletionPhaseChanged'
+
+export class ReleaseOperations extends EventTarget {
     private readonly dependencies: ReleaseOperationsDeps
     private readonly flushPendingCommitBatch: () => Promise<void>
+    private releaseCompletionPhase: ReleaseCompletionPhase | null = null
 
     constructor(
         dependencies: ReleaseOperationsDeps,
         flushPendingCommitBatch: () => Promise<void>,
     ) {
+        super()
         this.dependencies = dependencies
         this.flushPendingCommitBatch = flushPendingCommitBatch
+    }
+
+    getReleaseCompletionPhase() {
+        return this.releaseCompletionPhase
     }
 
     async getReleaseBranchCandidates(): Promise<ReleaseBranchCandidate[]> {
@@ -164,6 +179,15 @@ export class ReleaseOperations {
     }
 
     async completeRelease(releaseName: string, selectedBranchNames: string[]) {
+        this.setReleaseCompletionPhase('preparing')
+        try {
+            return await this.runReleaseCompletion(releaseName, selectedBranchNames)
+        } finally {
+            this.setReleaseCompletionPhase(null)
+        }
+    }
+
+    private async runReleaseCompletion(releaseName: string, selectedBranchNames: string[]) {
         projectAccessService.requireWritable()
         const { config, storage } = this.dependencies.requireDependencies()
         const currentProject = this.dependencies.project()
@@ -183,6 +207,7 @@ export class ReleaseOperations {
         const releaseLock = await acquireReleaseCardLock(releaseCards, currentProject)
 
         try {
+            this.setReleaseCompletionPhase('collectingReleaseData')
             const candidates = await this.getReleaseBranchCandidates()
             const candidateByBranch = new Map(candidates.map((candidate) => [candidate.branchName, candidate]))
             const uniqueSelectedBranchNames = [...new Set(selectedBranchNames)]
@@ -279,6 +304,7 @@ export class ReleaseOperations {
             const configFile = nextConfig
                 ? await storage.loadTextFile(currentProject, 'md2.config.json')
                 : null
+            this.setReleaseCompletionPhase('committingRelease')
             await storage.commit({
                 branch: currentProject.branch,
                 files: [
@@ -296,10 +322,14 @@ export class ReleaseOperations {
             this.dependencies.dispatchChanged();
             await projectAgentTokenUsageService.refresh();
 
-            if (config.pushMode === 'auto') await storage.push(currentProject)
+            if (config.pushMode === 'auto') {
+                this.setReleaseCompletionPhase('pushingRelease')
+                await storage.push(currentProject)
+            }
 
             const deletedCandidates: ReleaseBranchCandidate[] = []
             const cleanupFailures: string[] = []
+            if (uniqueSelectedBranchNames.length > 0) this.setReleaseCompletionPhase('cleaningSelectedBranches')
             for (const branchName of uniqueSelectedBranchNames) {
                 try {
                     if (!storage.deleteLocalBranch) throw new Error('Local branch deletion is not available')
@@ -376,6 +406,13 @@ export class ReleaseOperations {
             path: asset.path,
         }));
         return { assetFiles, missingImagePaths };
+    }
+
+    private setReleaseCompletionPhase(phase: ReleaseCompletionPhase | null) {
+        if (this.releaseCompletionPhase === phase) return
+
+        this.releaseCompletionPhase = phase
+        this.dispatchEvent(new Event(RELEASE_COMPLETION_PHASE_CHANGED_EVENT))
     }
 
     /**

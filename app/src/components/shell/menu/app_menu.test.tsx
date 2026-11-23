@@ -43,17 +43,20 @@ const LOCAL_PROJECT = { branch: 'main', id: 'local', rootPath: 'C:/repo' }
 
 interface Deferred<T> {
     promise: Promise<T>
+    reject: (reason?: unknown) => void
     resolve: (value: T) => void
 }
 
 function createDeferred<T>(): Deferred<T> {
+    let rejectPromise: ((reason?: unknown) => void) | null = null
     let resolvePromise: ((value: T) => void) | null = null
-    const promise = new Promise<T>((resolve) => {
+    const promise = new Promise<T>((resolve, reject) => {
+        rejectPromise = reject
         resolvePromise = resolve
     })
-    if (!resolvePromise) throw new Error('Deferred promise resolver was not created')
+    if (!rejectPromise || !resolvePromise) throw new Error('Deferred promise controls were not created')
 
-    return { promise, resolve: resolvePromise }
+    return { promise, reject: rejectPromise, resolve: resolvePromise }
 }
 
 function createBridge(): ElectronDataBridge {
@@ -95,6 +98,30 @@ function createBridge(): ElectronDataBridge {
         watchProject: vi.fn(() => vi.fn()),
         writeFiles: vi.fn(async () => undefined),
     }
+}
+
+function createReleaseBridge(releaseCommit: Deferred<never[]>) {
+    const bridge = createBridge()
+    const releaseFile = {
+        content: '---\nid: F-1\ninternalId: release-card\ntitle: Release card\nstatus: done\n---\n# Release card',
+        path: 'design/F-1-release-card.md',
+    }
+    bridge.commit = vi.fn(async () => await releaseCommit.promise)
+    bridge.listRepositoryFiles = vi.fn(async () => ['agent_token_usage.json', releaseFile.path])
+    bridge.loadProject = vi.fn(async () => ({ files: [releaseFile], workingFolder: 'design' }))
+    bridge.loadProjectConfig = vi.fn(async () => ({
+        projectFolder: '',
+        pushMode: 'manual' as const,
+        releasesFolder: 'history',
+        states: [
+            { alwaysVisible: true, state: 'active' },
+            { alwaysVisible: true, state: 'done' },
+        ],
+        workingFolder: 'design',
+    }))
+    bridge.loadProjectRoot = vi.fn(async () => ({ files: [releaseFile], workingFolder: 'design' }))
+
+    return bridge
 }
 
 function createResetStorage(): StorageService {
@@ -283,6 +310,52 @@ describe('AppMenu', () => {
         fireEvent.click(screen.getByRole('button', { name: 'View active schedules' }))
 
         expect(screen.getByRole('dialog', { name: 'Active schedules' })).toBeInTheDocument()
+    })
+
+    it('keeps release dialog visible with immediate progress until completion succeeds', async () => {
+        const releaseCommit = createDeferred<never[]>()
+        await activateLocalProject(createReleaseBridge(releaseCommit))
+        await vi.waitFor(() => expect(dataService.isFullProjectLoaded()).toBe(true))
+        renderMenu()
+        fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Complete release' }))
+        const releaseName = await screen.findByRole('textbox', { name: 'Release name' })
+        fireEvent.change(releaseName, { target: { value: 'v1' } })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Complete release' }))
+
+        expect(await screen.findByText('Committing release...')).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Complete release' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Committing...' })).toBeDisabled()
+
+        releaseCommit.resolve([])
+
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Complete release' })).toBeNull())
+    })
+
+    it('keeps release dialog input and restores controls after completion fails', async () => {
+        const failure = new Error('release commit failed')
+        const releaseCommit = createDeferred<never[]>()
+        const reportError = vi.spyOn(dialogService, 'error')
+        await activateLocalProject(createReleaseBridge(releaseCommit))
+        await vi.waitFor(() => expect(dataService.isFullProjectLoaded()).toBe(true))
+        renderMenu()
+        fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Complete release' }))
+        const releaseName = await screen.findByRole('textbox', { name: 'Release name' })
+        fireEvent.change(releaseName, { target: { value: 'v1' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Complete release' }))
+        expect(await screen.findByText('Committing release...')).toBeInTheDocument()
+
+        releaseCommit.reject(failure)
+
+        await waitFor(() => expect(screen.queryByText('Committing release...')).toBeNull())
+        expect(screen.getByRole('dialog', { name: 'Complete release' })).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Release name' })).toHaveValue('v1')
+        expect(screen.getByRole('textbox', { name: 'Release name' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Complete release' })).toBeEnabled()
+        expect(reportError).toHaveBeenCalledWith(failure, { fallbackMessage: 'Release completion failed' })
     })
 
     it('opens a sequence beside creation controls and keeps it absent from Run', async () => {
