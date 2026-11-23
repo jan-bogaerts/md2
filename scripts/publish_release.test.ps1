@@ -30,8 +30,11 @@ function New-Fixture($Directory, $ScriptPath) {
 function Reset-Stubs {
     $global:ReleaseCalls = @()
     $global:MissingGh = $false
-    $global:LocalTagExists = $false
-    $global:RemoteTagExists = $false
+    $global:AuthFails = $false
+    $global:LookupFails = $false
+    $global:LocalTagObject = $null
+    $global:RemoteTagObject = $null
+    $global:ExistingRelease = $null
     $global:CreateFails = $false
     $global:PushFails = $false
     $global:CapturedNotes = $null
@@ -41,20 +44,25 @@ function Reset-Stubs {
 
 function Get-Command {
     if ($global:MissingGh) { return $null }
-    return Microsoft.PowerShell.Core\Get-Command gh -ErrorAction SilentlyContinue
+    return Microsoft.PowerShell.Core\Get-Command -Name gh -CommandType Function
 }
 
 function git {
     $global:ReleaseCalls += @{ Command = 'git'; Arguments = @($args) }
     $global:LASTEXITCODE = 0
-    if ($args[0] -eq 'tag' -and $args[1] -eq '--list' -and $global:LocalTagExists) { return 'v0.8.3' }
-    if ($args[0] -eq 'ls-remote' -and $global:RemoteTagExists) { return 'remote refs/tags/v0.8.3' }
+    if ($args[0] -eq 'tag' -and $args[1] -eq '--list') { return $global:LocalTagObject }
+    if ($args[0] -eq 'ls-remote' -and $global:RemoteTagObject) { return "$global:RemoteTagObject`trefs/tags/v0.8.3" }
     if ($args[0] -eq 'push' -and $global:PushFails) { $global:LASTEXITCODE = 1 }
 }
 
 function gh {
     $global:ReleaseCalls += @{ Command = 'gh'; Arguments = @($args) }
     $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'auth' -and $global:AuthFails) { $global:LASTEXITCODE = 1 }
+    if ($args[0] -eq 'api') {
+        if ($global:LookupFails) { $global:LASTEXITCODE = 1 }
+        if ($global:ExistingRelease) { return ConvertTo-Json -InputObject $global:ExistingRelease -Compress -Depth 4 }
+    }
     if ($args[0] -eq 'release' -and $args[1] -eq 'create') {
         $notesIndex = [array]::IndexOf($args, '--notes-file')
         $global:TemporaryNotesPath = $args[$notesIndex + 1]
@@ -70,13 +78,17 @@ function Assert-Call($Index, $Command, $Arguments) {
     Assert-Equal ($call.Arguments -join '|') ($Arguments -join '|') "Call $Index arguments"
 }
 
-function Assert-NoChanges {
+function Get-MutationCalls {
     foreach ($call in $global:ReleaseCalls) {
         $arguments = $call.Arguments -join ' '
-        if ($call.Command -eq 'gh' -or $arguments.StartsWith('tag -a ') -or $arguments.StartsWith('push ')) {
-            throw "Validation changed release state: $($call.Command) $arguments"
+        if ($arguments -match '^(tag -a |push |release (create|upload|edit) )') {
+            Write-Output "$($call.Command) $arguments"
         }
     }
+}
+
+function Assert-NoChanges {
+    Assert-Equal @(Get-MutationCalls).Count 0 'Commands that change release state'
 }
 
 function Assert-Failure($Fixture, $ExpectedMessage) {
@@ -96,14 +108,15 @@ try {
     Push-Location $tempDirectory
     try { $releaseUrl = & $fixture.Script } finally { Pop-Location }
     Assert-Equal $releaseUrl 'https://github.com/example/md2/releases/tag/v0.8.3' 'Release URL'
-    Assert-Equal $global:ReleaseCalls.Count 7 'Release command count'
-    Assert-Call 0 'git' @('tag', '--list', 'v0.8.3')
-    Assert-Call 1 'git' @('ls-remote', '--tags', 'origin', 'refs/tags/v0.8.3')
-    Assert-Call 2 'git' @('tag', '-a', 'v0.8.3', '-m', 'MD² 0.8.3')
-    Assert-Call 3 'git' @('push', 'origin', 'v0.8.3')
-    Assert-Call 4 'gh' @('release', 'create', 'v0.8.3', $fixture.Installer, '--title', '0.8.3', '--notes-file', $global:TemporaryNotesPath, '--verify-tag', '--draft')
-    Assert-Call 5 'gh' @('release', 'edit', 'v0.8.3', '--draft=false')
-    Assert-Call 6 'gh' @('release', 'view', 'v0.8.3', '--json', 'url', '--jq', '.url')
+    Assert-Equal $global:ReleaseCalls.Count 9 'Release command count'
+    Assert-Call 0 'gh' @('auth', 'status', '--active')
+    Assert-Call 1 'git' @('tag', '--list', '--format=%(objectname)', 'v0.8.3')
+    Assert-Call 2 'git' @('ls-remote', '--refs', '--tags', 'origin', 'refs/tags/v0.8.3')
+    Assert-Call 4 'git' @('tag', '-a', 'v0.8.3', '-m', 'MD² 0.8.3')
+    Assert-Call 5 'git' @('push', 'origin', 'refs/tags/v0.8.3')
+    Assert-Call 6 'gh' @('release', 'create', 'v0.8.3', $fixture.Installer, '--title', '0.8.3', '--notes-file', $global:TemporaryNotesPath, '--verify-tag', '--draft')
+    Assert-Call 7 'gh' @('release', 'edit', 'v0.8.3', '--draft=false')
+    Assert-Call 8 'gh' @('release', 'view', 'v0.8.3', '--json', 'url', '--jq', '.url')
     Assert-Equal $global:CapturedNotes "# MD² 0.8.3`n`n* Change" 'Release notes without frontmatter'
     if (Test-Path -LiteralPath $global:TemporaryNotesPath) { throw 'Temporary notes file remains after success' }
 
@@ -125,32 +138,80 @@ try {
     $null = Assert-Failure $fixture 'GitHub CLI (gh) is missing'
     Assert-NoChanges
 
-    $fixture = New-Fixture (Join-Path $tempDirectory 'local_tag') $scriptPath
+    $fixture = New-Fixture (Join-Path $tempDirectory 'retry') $scriptPath
     Reset-Stubs
-    $global:LocalTagExists = $true
-    $null = Assert-Failure $fixture 'Tag already exists locally: v0.8.3'
+    $global:AuthFails = $true
+    $null = Assert-Failure $fixture 'GitHub CLI authentication failed'
     Assert-NoChanges
 
-    $fixture = New-Fixture (Join-Path $tempDirectory 'remote_tag') $scriptPath
     Reset-Stubs
-    $global:RemoteTagExists = $true
-    $null = Assert-Failure $fixture 'Tag already exists on origin: v0.8.3'
+    $global:LookupFails = $true
+    $null = Assert-Failure $fixture 'Checking GitHub release failed'
     Assert-NoChanges
 
-    $fixture = New-Fixture (Join-Path $tempDirectory 'create_failure') $scriptPath
+    Reset-Stubs
+    $global:LocalTagObject = 'local-object'
+    $global:RemoteTagObject = 'remote-object'
+    $null = Assert-Failure $fixture 'differs between local (local-object) and origin (remote-object)'
+    Assert-NoChanges
+
+    Reset-Stubs
+    $global:RemoteTagObject = 'remote-object'
+    $null = Assert-Failure $fixture 'exists only on origin'
+    Assert-NoChanges
+
+    Reset-Stubs
+    $global:LocalTagObject = 'tag-object'
+    $null = & $fixture.Script
+    Assert-Equal @(Get-MutationCalls).Count 3 'Retry with an unpushed tag'
+    Assert-Call 4 'git' @('push', 'origin', 'refs/tags/v0.8.3')
+
+    Reset-Stubs
+    $global:LocalTagObject = 'tag-object'
+    $global:RemoteTagObject = 'tag-object'
+    $null = & $fixture.Script
+    Assert-Equal @(Get-MutationCalls).Count 2 'Retry with matching local and remote tags'
+    Assert-Call 4 'gh' @('release', 'create', 'v0.8.3', $fixture.Installer, '--title', '0.8.3', '--notes-file', $global:TemporaryNotesPath, '--verify-tag', '--draft')
+
+    Reset-Stubs
+    $global:LocalTagObject = 'tag-object'
+    $global:RemoteTagObject = 'tag-object'
+    $global:ExistingRelease = @{ tag_name = 'v0.8.3'; draft = $true; assets = @() }
+    $null = & $fixture.Script
+    Assert-Equal @(Get-MutationCalls).Count 2 'Retry with a draft missing its installer'
+    Assert-Call 4 'gh' @('release', 'upload', 'v0.8.3', $fixture.Installer)
+    Assert-Call 5 'gh' @('release', 'edit', 'v0.8.3', '--draft=false')
+
+    $installer = Get-Item -LiteralPath $fixture.Installer
+    $global:ExistingRelease.assets = @(@{ name = $installer.Name; state = 'uploaded'; size = $installer.Length })
+    $global:ReleaseCalls = @()
+    $null = & $fixture.Script
+    Assert-Equal @(Get-MutationCalls).Count 1 'Retry with a complete draft'
+    Assert-Call 4 'gh' @('release', 'edit', 'v0.8.3', '--draft=false')
+
+    $global:ExistingRelease.assets[0].state = 'starter'
+    $global:ReleaseCalls = @()
+    $null = Assert-Failure $fixture 'contains an incomplete or mismatched installer'
+    Assert-NoChanges
+
+    $global:ExistingRelease.draft = $false
+    $global:ExistingRelease.html_url = 'https://github.com/example/md2/releases/tag/v0.8.3'
+    $global:ReleaseCalls = @()
+    $releaseUrl = & $fixture.Script
+    Assert-Equal $releaseUrl $global:ExistingRelease.html_url 'Already published release URL'
+    Assert-NoChanges
+
     Reset-Stubs
     $global:CreateFails = $true
-    $message = Assert-Failure $fixture 'Creating draft release failed'
-    Assert-Contains $message 'gh release delete v0.8.3 --cleanup-tag' 'Remote cleanup command'
-    Assert-Contains $message 'git tag -d v0.8.3' 'Local cleanup command'
-    Assert-Equal $global:ReleaseCalls.Count 5 'Commands stopped after release creation failure'
+    $null = Assert-Failure $fixture 'Creating draft release failed'
+    Assert-Equal $global:ReleaseCalls.Count 7 'Commands stopped after release creation failure'
     if (Test-Path -LiteralPath $global:TemporaryNotesPath) { throw 'Temporary notes file remains after failure' }
 
     $fixture = New-Fixture (Join-Path $tempDirectory 'push_failure') $scriptPath
     Reset-Stubs
     $global:PushFails = $true
     $null = Assert-Failure $fixture 'Pushing tag failed'
-    Assert-Equal $global:ReleaseCalls.Count 4 'Commands stopped after tag push failure'
+    Assert-Equal $global:ReleaseCalls.Count 6 'Commands stopped after tag push failure'
 } finally {
     Remove-Item -LiteralPath $tempDirectory -Recurse -Force
 }

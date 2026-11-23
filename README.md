@@ -84,7 +84,7 @@ Agents can read and update them directly without requiring access to an external
 
 Create architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams to see how parts of a project connect. Start with an empty diagram or generate one with a diagram action. Use an item's menu to open a more detailed child diagram, then follow the breadcrumbs back through the project.
 
-Diagrams are saved as JSON in the repository. Edit them visually, compare changes with the original, and review the changes before saving a copy or sending them to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).
+Diagrams are saved as JSON in the repository. Edit them visually, compare changes with the original, and review the changes before saving a copy or sending them to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams.html).
 
 ### Reusable, controlled actions
 
@@ -102,7 +102,7 @@ Attach a JSON dataset to an agent action and md² can run the same focused promp
 
 Progress stays visible while the records run. If you stop, md² retains the completed position so you can restart from the first unfinished record. Step-by-step mode lets you inspect or continue each result before moving on.
 
-This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each/).
+This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each.html).
 
 ### Automation without unnecessary agent calls
 
@@ -124,7 +124,7 @@ md² connects agent activity to the work that produced it. Compare Claude and Co
 
 This makes it easier to find expensive workflows, compare agent configurations, and understand what AI-assisted delivery costs. Cost figures are subscription-based estimates; account usage can also include other projects and direct CLI sessions.
 
-[Learn how project Stats works](https://jan-bogaerts.github.io/md2/guide/stats/).
+[Learn how project Stats works](https://jan-bogaerts.github.io/md2/guide/stats.html).
 
 md² is still an evolving concept — see [design/architecture/initial description](design/architecture/initial%20description) for the original design notes this project is built from.
 
@@ -160,7 +160,7 @@ md² is still an evolving concept — see [design/architecture/initial descripti
 
 *Create or generate diagrams, explore saved child diagrams, and edit them with a visual toolbox.*
 
-The Diagrams view supports architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams. Start from an empty diagram or run a diagram action, then select **Edit diagram** to change nodes, connections, groups, and other diagram details. Review changes before saving an edited copy or sending the changes to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).
+The Diagrams view supports architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams. Start from an empty diagram or run a diagram action, then select **Edit diagram** to change nodes, connections, groups, and other diagram details. Review changes before saving an edited copy or sending the changes to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams.html).
 
 ## Mobile use
 
@@ -181,7 +181,7 @@ Open the temporary `https://*.trycloudflare.com` URL printed by the command on y
 
 ## Getting started
 
-1. [Download and install the latest Windows release](https://github.com/jan-bogaerts/md2/releases/latest), or follow the [source setup](https://jan-bogaerts.github.io/md2/contributing/development-setup/) on macOS or Linux.
+1. [Download and install the latest Windows release](https://github.com/jan-bogaerts/md2/releases/latest), or follow the [source setup](https://jan-bogaerts.github.io/md2/contributing/development-setup.html) on macOS or Linux.
 2. Click the GitHub icon, upper right corner, follow link to get a GitHub access token, copy-paste token in.
 3. Open project, select a folder that contains a git repository.
 
