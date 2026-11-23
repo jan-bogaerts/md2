@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__c18a4dbb-14a5-4000-8411-ca486ab96b88.json
 policy:
+branch: f_478_complete_release_dialog_feedback
+worktree: 1
 ---
 we recently did some updates to some of the dialogs so they provide a better feedback then just a disabled dialog. see [F_476_integrate_into_project_dialog_feedback.md](design/releases/0.12.0/F_476_integrate_into_project_dialog_feedback.md).
 
