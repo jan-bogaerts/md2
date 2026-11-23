@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__c18a4dbb-14a5-4000-8411-ca486ab96b88.json
 policy:
-branch: f_478_complete_release_dialog_feedback
-worktree: 1
 changedFiles:
   - app/src/components/hooks/use_release_completion_phase.ts
   - app/src/components/shell/menu/app_menu.test.tsx

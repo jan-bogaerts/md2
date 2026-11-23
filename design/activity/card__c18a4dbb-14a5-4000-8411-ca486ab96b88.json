@@ -2779,6 +2779,35 @@
       "startedAt": "2026-11-23T16:20:37.272Z",
       "status": "completed",
       "rootConversationId": "agent-caabfbab-1a2a-4dc5-8a93-5950a0d61f73"
+    },
+    {
+      "commits": [
+        {
+          "commit": "c1a75d1349230dce4672e709c2bfc73a38c5f4a2",
+          "committedAt": "2026-11-23T19:01:14+01:00",
+          "deletions": 26,
+          "filePaths": [
+            "app/src/components/hooks/use_release_completion_phase.ts",
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx",
+            "app/src/components/shell/project/complete_release_dialog.tsx",
+            "app/src/components/shell/project/project_dialogs.test.tsx",
+            "app/src/components/shell/project/use_project_toolbar_menu_actions.ts",
+            "app/src/services/release_operations.service.test.ts",
+            "app/src/services/release_operations.ts"
+          ],
+          "filesChanged": 8,
+          "insertions": 334,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-23T19:01:14+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "c18a4dbb-14a5-4000-8411-ca486ab96b88",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
