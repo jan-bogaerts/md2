@@ -9,4 +9,6 @@ affects:
 agents:
 policy:
 ---
+we recently did some updates to some of the dialogs so they provide a better feedback then just a disabled dialog. see [F_476_integrate_into_project_dialog_feedback.md](design/releases/0.12.0/F_476_integrate_into_project_dialog_feedback.md).
 
+We need to do a similar improvement to the 'complete release' dialog: show a spinner so the user knows a task is running and show what it is doing.
