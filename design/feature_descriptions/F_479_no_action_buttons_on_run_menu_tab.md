@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__f6820653-0398-4b52-a2ca-be1509597cda.json
 policy:
+branch: f_479_no_action_buttons_on_run_menu_tab
+worktree: 1
 ---
 we currently show all the 'global' actions on the 'run' menu-bar tab, in the list section, just before 'view active schedules'. these need to be removed.
 

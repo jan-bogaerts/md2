@@ -3116,6 +3116,354 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": "2026-11-23T16:03:14.290Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 40661
+      },
+      "entries": [
+        {
+          "content": "[README.md](.agents/skills/caveman/README.md) contains these links: [https://jan-bogaerts.github.io/md2/guide/diagrams/](https://jan-bogaerts.github.io/md2/guide/diagrams/) [https://jan-bogaerts.github.io/md2/actions/for-each/](https://jan-bogaerts.github.io/md2/actions/for-each/) [https://jan-bogaerts.github.io/md2/guide/stats/](https://jan-bogaerts.github.io/md2/guide/stats/) \t[https://jan-bogaerts.github.io/md2/contributing/development-setup/](https://jan-bogaerts.github.io/md2/contributing/development-setup/)\n\nthese links are broken. I think they are supposed to point to the docs, but that is at: [https://jan-bogaerts.github.io/md2/](https://jan-bogaerts.github.io/md2/)\n\ncan you fix it",
+          "id": "submission-76375d07-ddd0-4ba8-8c6e-854ffa04e22a",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-23T15:45:03.139Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-2",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045f85c4f487d2873a088f0bac8c73",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:08.319Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll inspect the linked sections and the documentation structure, then update only those broken URLs in the README.\n\n",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 3,
+          "timestamp": "2026-11-23T15:45:08.878Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -C 2 \\\"jan-bogaerts\\\\.github\\\\.io/md2/(guide/diagrams|actions/for-each|guide/stats|contributing/development-setup)\\\" .agents/skills/caveman/README.md; rg --files | rg \\\"(\"'^|/)(docs?|guide|actions|contributing)(/|$)|mkdocs|docusaurus|vitepress\"'",
+          "content": "",
+          "durationMs": 211,
+          "exitCode": 1,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -C 2 \\\"jan-bogaerts\\\\.github\\\\.io/md2/(guide/diagrams|actions/for-each|guide/stats|contributing/development-setup)\\\" .agents/skills/caveman/README.md; rg --files | rg \\\"(\"'^|/)(docs?|guide|actions|contributing)(/|$)|mkdocs|docusaurus|vitepress\"'",
+          "providerItemId": "exec-9b9a10c0-eed0-47cc-8644-67c585a8756f",
+          "sequence": 4,
+          "status": "failed",
+          "timestamp": "2026-11-23T15:45:13.521Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-5",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045f8ce36487d2828bdef2108dadaa",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:15.342Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\caveman\\\\README.md'\"",
+          "content": "# caveman\n\nTalk like smart caveman. Same brain, fewer tokens.\n\n## What it does\n\nCompress every model response to caveman-style prose. Drops articles, filler, pleasantries, and hedging. Keeps every technical detail, code block, error string, and symbol exact. Cuts 65% of output tokens (measured) with full accuracy preserved. Mode persists for the whole session until changed or stopped.\n\nSix intensity levels:\n\n| Level | What change |\n|-------|-------------|\n| `lite` | Drop filler/hedging. Sentences stay full. Professional but tight. |\n| `full` | Default. Drop articles, fragments OK, short synonyms. |\n| `ultra` | Bare fragments. Abbreviations (DB, auth, fn). Arrows for causality. |\n| `wenyan-lite` | Classical Chinese register, light compression. |\n| `wenyan-full` | Maximum æ–‡è¨€æ–‡. 80-90% character reduction. |\n| `wenyan-ultra` | Extreme classical compression. |\n\nAuto-clarity rule: caveman drops to normal prose for security warnings, irreversible-action confirmations, multi-step sequences where fragment ambiguity risks misread, and when user repeats a question. Resumes after the clear part.\n\n## How to invoke\n\n```\n/caveman              # full mode (default)\n/caveman lite         # lighter compression\n/caveman ultra        # extreme compression\n/caveman wenyan       # classical Chinese\nstop caveman          # back to normal prose\n```\n\n## Example output\n\nQuestion: \"Why does my React component re-render?\"\n\nNormal prose:\n> Your component re-renders because you create a new object reference each render. Wrapping it in `useMemo` will fix the issue.\n\nCaveman (full):\n> New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.\n\nCaveman (ultra):\n> Inline obj prop â†’ new ref â†’ re-render. `useMemo`.\n\n## See also\n\n- [`SKILL.md`](./SKILL.md) â€” full LLM-facing instructions\n- [Caveman README](../../README.md) â€” repo overview, install, benchmarks\n\r\n",
+          "durationMs": 69,
+          "exitCode": 0,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\caveman\\\\README.md'\"",
+          "providerItemId": "exec-8e9a120b-1ba7-405a-9d9d-374b553599aa",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:45:17.534Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-7",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045f90731087d29a261a7301e6a0c0",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:18.903Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"guide/diagrams|actions/for-each|guide/stats|contributing/development-setup|jan-bogaerts.github.io/md2\" -S .'",
+          "content": ".\\README.md:5:> **Download:** [Get the latest Windows x64 installer](https://github.com/jan-bogaerts/md2/releases/latest) · [Installation guide](https://jan-bogaerts.github.io/md2/getting-started/install/)\n.\\README.md:53:Full docs: [https://jan-bogaerts.github.io/md2/](https://jan-bogaerts.github.io/md2/)\n.\\README.md:57:* [Getting started](https://jan-bogaerts.github.io/md2/tutorials/getting-started/) — install, first run, open a project, special folders.\n.\\README.md:58:* [Working with cards](https://jan-bogaerts.github.io/md2/tutorials/working-with-cards/) — take a feature from idea to release with agents.\n.\\README.md:59:* [Git worktrees](https://jan-bogaerts.github.io/md2/tutorials/git-worktrees/) — run agents in parallel, merge back, resolve conflicts.\n.\\README.md:60:* [Sequencing and scheduling cards](https://jan-bogaerts.github.io/md2/tutorials/sequencing-and-scheduling/) — order cards and let md² start the work.\n.\\README.md:61:* [Working with diagrams](https://jan-bogaerts.github.io/md2/tutorials/working-with-diagrams/) — render diagrams from code, edit them, implement the changes.\n.\\README.md:87:Diagrams are saved as JSON in the repository. Edit them visually, compare changes with the original, and review the changes before saving a copy or sending them to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).\n.\\README.md:105:This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each/).\n.\\README.md:127:[Learn how project Stats works](https://jan-bogaerts.github.io/md2/guide/stats/).\n.\\README.md:163:The Diagrams view supports architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams. Start from an empty diagram or run a diagram action, then select **Edit diagram** to change nodes, connections, groups, and other diagram details. Review changes before saving an edited copy or sending the changes to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).\n.\\README.md:184:1. [Download and install the latest Windows release](https://github.com/jan-bogaerts/md2/releases/latest), or follow the [source setup](https://jan-bogaerts.github.io/md2/contributing/development-setup/) on macOS or Linux.\n.\\docs\\concepts\\usage-and-cost.md:87:See also: [Use Stats](../guide/stats.md), [Agent setup](../actions/agent-setup.md).\n.\\docs\\actions\\action-definition.md:91:See [Diagrams](../guide/diagrams.md) for the editing workflow and [Placeholders](placeholders.md) for diagram-specific placeholders.\n.\\docs\\actions\\running-actions.md:111:See also: [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Agent setup](agent-setup.md), [Worktrees](../guide/worktrees.md).\n.\\docs\\actions\\placeholders.md:68:See also: [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Cookbook](cookbook.md).\n.\\docs\\concepts\\project-layout.md:52:See also: [Configuration](../guide/configuration.md), [Diagrams](../guide/diagrams.md), [Cards and files](cards-and-files.md).\n.\\docs\\concepts\\actions-and-agents.md:46:See also: [For-each actions](../actions/for-each.md), [Action definition](../actions/action-definition.md), [Running actions](../actions/running-actions.md), [Agent setup](../actions/agent-setup.md).\n.\\docs\\tutorials\\working-with-diagrams.md:80:Reference: [Diagrams](../guide/diagrams.md).\n.\\docs\\tutorials\\working-with-cards.md:82:Reference: [Git and commits](../guide/git-and-commits.md), [Stats](../guide/stats.md).\n.\\docs\\troubleshooting.md:72:See [Stats](guide/stats.md) and [How usage and cost are calculated](concepts/usage-and-cost.md) for the complete definitions.\n.\\docs\\README.md:49:| [Diagrams](guide/diagrams.md) | Create, explore, edit, review, and save diagrams |\n.\\docs\\README.md:50:| [Stats](guide/stats.md) | Compare activity, agents, mo\n[492300 characters omitted]\nam_view\\\\editing\\\\diagram_resize_handles.tsx:27:    { cursor: 'ew-resize', direction: 'east' },\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:28:    { cursor: 'nwse-resize', direction: 'south-east' },\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:29:    { cursor: 'ns-resize', direction: 'south' },\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:30:    { cursor: 'nesw-resize', direction: 'south-west' },\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:31:    { cursor: 'ew-resize', direction: 'west' },\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:82:/** Accessible resize controls for one selected node or independent group. */\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:109:                data-diagram-resize-direction={direction}\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:110:                data-diagram-resize-handle=\\\"true\\\"\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:111:                data-diagram-resize-object-id={identity.objectId}\\napp\\\\src\\\\components\\\\diagram_view\\\\editing\\\\diagram_resize_handles.tsx:112:                data-diagram-resize-object-kind={identity.objectKind}\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:45:let resizeObserverCallback: ResizeObserverCallback | null = null\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:68:        resizeObserverCallback = this.callback\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:322:    if (!resizeObserverCallback) throw new Error('ResizeObserver callback was not registered')\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:324:    resizeObserverCallback([], {} as ResizeObserver)\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:332:        resizeObserverCallback = null\\napp\\\\src\\\\components\\\\actions\\\\conversation\\\\action_conversation_chat.grouped.test.tsx:419:    it('restores resize stickiness after the user returns within the end tolerance', () => {\\napp\\\\src\\\\components\\\\diagram_view\\\\diagram_view.test.tsx:841:            act(() => window.dispatchEvent(new Event('resize')))\\napp\\\\src\\\\components\\\\diagram_view\\\\comparison\\\\diagram_comparison.test.tsx:218:    it('resizes by pointer while preserving minimum pane heights and diagram state', () => {\\napp\\\\src\\\\components\\\\diagram_view\\\\comparison\\\\diagram_comparison.test.tsx:258:    it('resizes with keyboard controls and clamps Home and End', () => {\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:487:    it('disables pointer and keyboard resize while the prompt is empty', () => {\\r\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:518:    ])('drag-resizes a height-driven prompt-only $label layout', (testCase) => {\\r\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:565:    it('persists non-empty pointer and keyboard resize without overwriting it after clearing', () => {\\r\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:720:    it('preserves prompt primary while drag and keyboard resize change the block total', () => {\\r\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:745:    it('preserves question primary while keyboard resize changes the block total', () => {\\r\\napp\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.test.tsx:783:    it('keeps the resize bar active while the prompt is empty', () => {\\r\\napp\\\\src\\\\components\\\\diagram_view\\\\details\\\\diagram_group_membership_editor.test.tsx:100:    it('records a membership change that is distinct from the group move and resize changes', async () => {\\napp\\\\src\\\\components\\\\diagram_view\\\\details\\\\diagram_object_details_dialog.test.tsx:492:    it('records a group membership change distinct from the group move and resize changes', async () => {\\n\",\n",
+          "durationMs": 909,
+          "exitCode": 0,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"guide/diagrams|actions/for-each|guide/stats|contributing/development-setup|jan-bogaerts.github.io/md2\" -S .'",
+          "providerItemId": "exec-9271d8ca-2367-434c-9593-2a48cebcc772",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:45:22.121Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-9",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045f963c3887d2b0330806e1e9d6f3",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:24.687Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Force | Select-Object Name; Get-ChildItem -Recurse -File -Include mkdocs.yml,mkdocs.yaml,docusaurus.config.*,vite.config.*,package.json | Select-Object FullName'",
+          "content": "\r\nName                \r\n----                \r\n.agents             \r\n.claude             \r\n.codex-schema-temp  \r\n.git                \r\n.playwright-cli     \r\n.vscode             \r\napp                 \r\ndesign              \r\ndesktop             \r\ndocs                \r\nnode_modules        \r\nrelease             \r\nscreenshots         \r\nscripts             \r\nshared              \r\n.gitignore          \r\nagents.md           \r\nLICENSE             \r\nmd2.config.json     \r\npackage-lock.json   \r\npackage.json        \r\nREADME.md           \r\nreadonlymarkdown.jpg\r\ntemp.jpg            \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n          \n[31310 characters omitted]\n      \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n                    \r\n\r\n\r\n",
+          "durationMs": 32148,
+          "exitCode": 0,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Force | Select-Object Name; Get-ChildItem -Recurse -File -Include mkdocs.yml,mkdocs.yaml,docusaurus.config.*,vite.config.*,package.json | Select-Object FullName'",
+          "providerItemId": "exec-0692219c-bec6-4c33-af77-07e761f5060a",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:46:00.082Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-11",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045fa5b7ec87d295fbf93efaa8d560",
+          "sequence": 11,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:40.259Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"mkdocs|docs/|github-pages|pages\" package.json .github README.md docs -g \"*.yml\" -g \"*.yaml\" -g \"*.json\" -g \"*.md\"'",
+          "content": "rg: .github: The system cannot find the file specified. (os error 2)\nREADME.md:38:* [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code)\ndocs\\README.md:22:Step-by-step walkthroughs of one workflow each. They link to the reference pages for details.\ndocs\\contributing\\development-setup.md:11:| [`docs/`](../) | This documentation. |\n",
+          "durationMs": 109,
+          "exitCode": 1,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"mkdocs|docs/|github-pages|pages\" package.json .github README.md docs -g \"*.yml\" -g \"*.yaml\" -g \"*.json\" -g \"*.md\"'",
+          "providerItemId": "exec-003122b3-439a-4543-b008-5fd8d8a05ac1",
+          "sequence": 12,
+          "status": "failed",
+          "timestamp": "2026-11-23T15:45:43.153Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-13",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045faa5bfc87d2ab41dad52a698b79",
+          "sequence": 13,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:44.809Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The broken URLs are in the repository’s root [README.md](README.md), not the caveman skill README. I found matching source pages under `docs/`; I’m checking how GitHub Pages exposes them before changing the links.\n\n",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-turn-1-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 14,
+          "timestamp": "2026-11-23T15:45:46.269Z"
+        },
+        {
+          "content": "https://jan-bogaerts.github.io/md2/",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-15",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"openPage\",\"url\":\"https://jan-bogaerts.github.io/md2/\"}",
+          "providerItemId": "exec-93501a1a-32c4-46d5-822e-d50c8c923c63",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:45:49.410Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-16",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045fb05c5c87d2875cd916ef6c565c",
+          "sequence": 16,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:50.823Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-17",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"other\"}",
+          "providerItemId": "exec-c6c4f732-2b25-4f89-ae8e-1eccc3112de5",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:45:53.721Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-18",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045fb5ec6887d2a957b03f059ab2f7",
+          "sequence": 18,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:45:56.558Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "https://jan-bogaerts.github.io/md2/guide/diagrams.html",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-19",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"openPage\",\"url\":\"https://jan-bogaerts.github.io/md2/guide/diagrams.html\"}",
+          "providerItemId": "exec-6f0b1b2c-05da-4682-8f93-6173f5ddf37d",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:45:59.611Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-20",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045fbace8c87d2b3e72d219710beb1",
+          "sequence": 20,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:46:01.253Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\README.md",
+          "deletions": 5,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-21",
+          "insertions": 5,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-953b61d6-2579-4483-9b61-5a187d7e4eeb",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-11-23T15:46:13.851Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-22",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0693e492946c8b59016b045fc860e487d2908f8c5d1cbcf506",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T15:46:14.827Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- README.md; rg -n \\\"jan-bogaerts\\\\.github\\\\.io/md2/(guide/diagrams|actions/for-each|guide/stats|contributing/development-setup)/\\\" README.md\"",
+          "content": "diff --git a/README.md b/README.md\nindex 344ef7a61..2e1ef36f9 100644\n--- a/README.md\n+++ b/README.md\n@@ -84,7 +84,7 @@ Agents can read and update them directly without requiring access to an external\n \n Create architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams to see how parts of a project connect. Start with an empty diagram or generate one with a diagram action. Use an item's menu to open a more detailed child diagram, then follow the breadcrumbs back through the project.\n \n-Diagrams are saved as JSON in the repository. Edit them visually, compare changes with the original, and review the changes before saving a copy or sending them to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).\n+Diagrams are saved as JSON in the repository. Edit them visually, compare changes with the original, and review the changes before saving a copy or sending them to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams.html).\n \n ### Reusable, controlled actions\n \n@@ -102,7 +102,7 @@ Attach a JSON dataset to an agent action and md² can run the same focused promp\n \n Progress stays visible while the records run. If you stop, md² retains the completed position so you can restart from the first unfinished record. Step-by-step mode lets you inspect or continue each result before moving on.\n \n-This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each/).\n+This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each.html).\n \n ### Automation without unnecessary agent calls\n \n@@ -124,7 +124,7 @@ md² connects agent activity to the work that produced it. Compare Claude and Co\n \n This makes it easier to find expensive workflows, compare agent configurations, and understand what AI-assisted delivery costs. Cost figures are subscription-based estimates; account usage can also include other projects and direct CLI sessions.\n \n-[Learn how project Stats works](https://jan-bogaerts.github.io/md2/guide/stats/).\n+[Learn how project Stats works](https://jan-bogaerts.github.io/md2/guide/stats.html).\n \n md² is still an evolving concept — see [design/architecture/initial description](design/architecture/initial%20description) for the original design notes this project is built from.\n \n@@ -160,7 +160,7 @@ md² is still an evolving concept — see [design/architecture/initial descripti\n \n *Create or generate diagrams, explore saved child diagrams, and edit them with a visual toolbox.*\n \n-The Diagrams view supports architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams. Start from an empty diagram or run a diagram action, then select **Edit diagram** to change nodes, connections, groups, and other diagram details. Review changes before saving an edited copy or sending the changes to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams/).\n+The Diagrams view supports architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams. Start from an empty diagram or run a diagram action, then select **Edit diagram** to change nodes, connections, groups, and other diagram details. Review changes before saving an edited copy or sending the changes to an agent. [Learn how diagrams work](https://jan-bogaerts.github.io/md2/guide/diagrams.html).\n \n ## Mobile use\n \n@@ -181,7 +181,7 @@ Open the temporary `https://*.trycloudflare.com` URL printed by the command on y\n \n ## Getting started\n \n-1. [Download and install the latest Windows release](https://github.com/jan-bogaerts/md2/releases/latest), or follow the [source setup](https://jan-bogaerts.github.io/md2/contributing/development-setup/) on macOS or Linux.\n+1. [Download and install the latest Windows release](https://github.com/jan-bogaerts/md2/releases/latest), or follow the [source setup](https://jan-bogaerts.github.io/md2/contributing/development-setup.html) on macOS or Linux.\n 2. Click the GitHub icon, upper right corner, follow link to get a GitHub access token, copy-paste token in.\n 3. Open project, select a folder that contains a git repository.\n \n",
+          "durationMs": 137,
+          "exitCode": 1,
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- README.md; rg -n \\\"jan-bogaerts\\\\.github\\\\.io/md2/(guide/diagrams|actions/for-each|guide/stats|contributing/development-setup)/\\\" README.md\"",
+          "providerItemId": "exec-c5c01197-456e-4e05-ad09-76edab88aee1",
+          "sequence": 23,
+          "status": "failed",
+          "timestamp": "2026-11-23T15:46:17.934Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Fixed the broken documentation links in the root [README.md](C:\\Users\\janbo\\Documents\\dev\\md2\\README.md) by changing the trailing `/` URLs to their published `.html` paths. This includes both diagram-link occurrences.\n\n",
+          "id": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-turn-1-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 24,
+          "timestamp": "2026-11-23T16:03:14.290Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-300e2810-e9dd-4484-a67c-de6dbb149b18",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a20915-0984-71a0-94fb-2e4c02a4fc63",
+          "createdAt": "2026-11-23T15:45:05.547Z",
+          "lastUsedAt": "2026-11-23T16:03:14.290Z",
+          "synchronizedThroughMessageId": "agent-turn-51e3d3a4-4afb-4160-b8c3-1470eaf391bc-turn-1-assistant-3"
+        }
+      ],
+      "startedAt": "2026-11-23T15:45:03.139Z",
+      "status": "completed",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 1,
+          "toolMs": 33971
+        },
+        "elapsedMs": 77331,
+        "runningStartedAt": null
+      },
+      "title": "+",
+      "usage": {
+        "cachedInputTokens": 326144,
+        "inputTokens": 40208,
+        "outputTokens": 1693,
+        "reasoningTokens": 387,
+        "totalTokens": 368432
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -3235,6 +3583,32 @@
       "rootActionLabel": "publish",
       "startedAt": "2026-11-23T15:01:25.019Z",
       "status": "failed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-23T16:03:14.304Z",
+      "conversationIds": [
+        "agent-300e2810-e9dd-4484-a67c-de6dbb149b18"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-1c66ee23-c4a0-4cc2-9ec8-f3b91f38194e",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-300e2810-e9dd-4484-a67c-de6dbb149b18",
+      "startedAt": "2026-11-23T15:45:03.137Z",
+      "status": "completed"
     }
   ],
   "version": 5
