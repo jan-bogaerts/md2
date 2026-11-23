@@ -598,10 +598,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "f6820653-0398-4b52-a2ca-be1509597cda",
       "cardPath": "design/feature_descriptions/F_479_no_action_buttons_on_run_menu_tab.md",
-      "completedAt": null,
+      "completedAt": "2026-11-23T16:09:04.714Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 55994
+        "usedTokens": 61996
       },
       "entries": [
         {
@@ -1039,6 +1039,247 @@
           "role": "user",
           "sequence": 32,
           "timestamp": "2026-11-23T16:07:25.458Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-33",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b0464c1419087d2bd669e6e0d46b4e4",
+          "sequence": 33,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:07:27.656Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Starting Block 1: remove only Run-tab project action entry points and now-unused symbols.\n\n",
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 34,
+          "timestamp": "2026-11-23T16:07:28.290Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\shell\\menu\\app_menu.tsx",
+          "deletions": 5,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-35",
+          "insertions": 0,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a3d0493e-a140-442c-a456-a22d00f88f43",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:07:38.047Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-36",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b0464d1fa0c87d29f5dfcbeaf546188",
+          "sequence": 36,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:07:44.372Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\shell\\menu\\app_menu.test.tsx",
+          "deletions": 12,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-37",
+          "insertions": 12,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-04a54c31-3c3f-41bf-a9bb-10f8f05bc9f5",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:07:57.222Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b0464e1689487d2bd10d0bb8bb22737",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:07:59.804Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Blocks 1–2 complete. Shared `ActionEntryPoints` component and outside call sites unchanged. Starting Block 3: targeted test, targeted lint, then feature status.\n\n",
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 39,
+          "timestamp": "2026-11-23T16:08:00.771Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-40",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b0464e71c9087d2b063880a54e78977",
+          "sequence": 40,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:08:05.503Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/shell/menu/app_menu.test.tsx'",
+          "content": "\n> app@0.12.0 test\n> vitest run src/components/shell/menu/app_menu.test.tsx\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  36 passed (36)\n   Start at  17:08:08\n   Duration  21.39s (transform 2.33s, setup 120ms, import 9.94s, tests 10.17s, environment 1.03s)\n\n",
+          "durationMs": 22617,
+          "exitCode": 0,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/shell/menu/app_menu.test.tsx'",
+          "providerItemId": "exec-93920632-d6c5-4472-9fd8-33cf29ded526",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:08:30.429Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/components/shell/menu/app_menu.tsx src/components/shell/menu/app_menu.test.tsx'",
+          "content": "",
+          "durationMs": 2934,
+          "exitCode": 0,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-42",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/components/shell/menu/app_menu.tsx src/components/shell/menu/app_menu.test.tsx'",
+          "providerItemId": "exec-71e3795e-0c75-4260-aad2-39f5aab8b9a2",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:08:36.554Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b046507e4d887d2a18c7b969892fbe4",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:08:38.634Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Targeted checks pass: 36 tests, zero lint findings. Updating requested external feature file now; only `status` changes to `ready`.\n\n",
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-11-23T16:08:39.186Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_479_no_action_buttons_on_run_menu_tab.md",
+          "deletions": 1,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-45",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-22ebde68-378a-4eed-a09d-9026e57534f5",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:08:46.745Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b04651225e887d2a1119ffbf15dbc4a",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:08:48.536Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"ActionEntryPoints|projectContext|PROJECT_CONTEXT\" app/src/components/shell/menu/app_menu.tsx'",
+          "content": "",
+          "durationMs": 80,
+          "exitCode": 1,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-47",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"ActionEntryPoints|projectContext|PROJECT_CONTEXT\" app/src/components/shell/menu/app_menu.tsx'",
+          "providerItemId": "exec-f3ccbe52-17ea-40e0-b8be-7938683623a2",
+          "sequence": 47,
+          "status": "failed",
+          "timestamp": "2026-11-23T16:08:54.792Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_479_no_action_buttons_on_run_menu_tab.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_479_no_action_buttons_on_run_menu_tab.md:6:status: ready\r\n\r\n\r\n",
+          "durationMs": 228,
+          "exitCode": 0,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_479_no_action_buttons_on_run_menu_tab.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-2a80b6e0-c55a-4146-ad52-d70ad8838f37",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:08:54.954Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"hides explicitly project-scoped|Review project|Implement project|View active schedules\" app/src/components/shell/menu/app_menu.test.tsx'",
+          "content": "283:        fireEvent.click(screen.getByRole('button', { name: 'View active schedules' }))\n719:    ])('hides explicitly project-scoped actions from the %s Run menu', async (_layout, isMobile) => {\n724:                    appliesTo: { kind: 'project' }, command: 'review', description: 'Review project',\n725:                    id: 'project-review', label: 'Review project', type: 'command',\n731:                    appliesTo: { kind: 'project' }, description: 'Implement project',\n732:                    id: 'project-implement', label: 'Implement project', prompt: 'Implement', type: 'agent',\n743:        expect(actions.queryByRole('button', { name: 'Review project' })).not.toBeInTheDocument()\n744:        expect(actions.queryByRole('button', { name: 'Implement project' })).not.toBeInTheDocument()\n745:        expect(actions.getAllByRole('button')[0]).toHaveAccessibleName('View active schedules')\n",
+          "durationMs": 184,
+          "exitCode": 0,
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"hides explicitly project-scoped|Review project|Implement project|View active schedules\" app/src/components/shell/menu/app_menu.test.tsx'",
+          "providerItemId": "exec-65e8d622-1f84-4c03-8233-292c323f8613",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-11-23T16:08:54.793Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-event-50",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d0f152818617cd2016b04651a611487d2b80417a811079db1",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-23T16:08:56.885Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented F_479.\n\n- Removed project action buttons from desktop/mobile Run tab: [app_menu.tsx](C:/Users/janbo/Documents/dev/md2_workers/dev1/app/src/components/shell/menu/app_menu.tsx:410)\n- Added desktop/mobile regression coverage for command and agent actions: [app_menu.test.tsx](C:/Users/janbo/Documents/dev/md2_workers/dev1/app/src/components/shell/menu/app_menu.test.tsx:716)\n- Verified `View active schedules` remains first Actions control.\n- Related tests: 36 passed.\n- Targeted ESLint: passed.\n- Feature status set to `ready`: [F_479_no_action_buttons_on_run_menu_tab.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_479_no_action_buttons_on_run_menu_tab.md:6)\n\n",
+          "id": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 51,
+          "timestamp": "2026-11-23T16:09:04.714Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1049,50 +1290,50 @@
           "agent": "codex",
           "conversationId": "01a20926-8356-74f1-9280-4c81386dc833",
           "createdAt": "2026-11-23T16:04:10.266Z",
-          "lastUsedAt": "2026-11-23T16:07:25.517Z",
-          "synchronizedThroughMessageId": "submission-099e57e6-e45a-4f83-ad2d-80a75239335c"
+          "lastUsedAt": "2026-11-23T16:09:04.714Z",
+          "synchronizedThroughMessageId": "agent-turn-9bf6fb4b-47a8-4220-b090-b19678758e2f-turn-2-assistant-4"
         }
       ],
       "startedAt": "2026-11-23T16:04:08.422Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Run-tab UI: remove AppMenu ActionEntryPoints render, projectContext/ActionEntryPoints imports, and PROJECT_CONTEXT constant; leave AgentMenuControls and three existing action controls unchanged.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Regression coverage: replace project-action popup test with desktop/mobile cases loading project-scoped command and agent actions; assert both absent and View active schedules first in Actions group. Keep existing schedules, release, Sentry, and ActionEntryPoints tests unchanged.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Verification and handoff: run only app_menu.test.tsx plus ESLint on two touched source files; fix related failures; after pass, set external feature description status to ready.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-23T16:05:29.968Z"
+        "updatedAt": "2026-11-23T16:09:00.272Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 98,
-          "toolMs": 2304
+          "reasoningMs": 215,
+          "toolMs": 35728
         },
-        "elapsedMs": 85816,
-        "runningStartedAt": "2026-11-23T16:07:25.458Z"
+        "elapsedMs": 185072,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 308480,
-        "inputTokens": 54374,
-        "outputTokens": 2007,
-        "reasoningTokens": 952,
-        "totalTokens": 365813
+        "cachedInputTokens": 905984,
+        "inputTokens": 59306,
+        "outputTokens": 4278,
+        "reasoningTokens": 1563,
+        "totalTokens": 971131
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1138,6 +1379,33 @@
       "startedAt": "2026-11-23T14:00:54.475Z",
       "status": "completed",
       "rootConversationId": "agent-090f0f9b-bf3b-44a4-834a-2bcce4144790"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-23T16:09:04.723Z",
+      "conversationIds": [
+        "agent-46137472-1f18-467b-9c68-112df0f63242"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-94f9b0d1-abfb-4bab-86b0-44c0db058e49",
+      "origin": {
+        "cardInternalId": "f6820653-0398-4b52-a2ca-be1509597cda",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-23T16:04:06.111Z",
+      "status": "completed",
+      "rootConversationId": "agent-46137472-1f18-467b-9c68-112df0f63242"
     }
   ],
   "version": 5

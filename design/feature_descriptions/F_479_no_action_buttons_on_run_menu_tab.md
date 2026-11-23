@@ -3,7 +3,7 @@ author:
 id: F_479
 internalId: f6820653-0398-4b52-a2ca-be1509597cda
 title: no action buttons on run menu tab
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: f_479_no_action_buttons_on_run_menu_tab
 worktree: 1
+changedFiles:
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
 ---
 we currently show all the 'global' actions on the 'run' menu-bar tab, in the list section, just before 'view active schedules'. these need to be removed.
 
