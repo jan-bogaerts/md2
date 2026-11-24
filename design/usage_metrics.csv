@@ -13359,3 +13359,7 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-11-23T17:54:48.083Z,account_usage,claude,default,weekly,10080,2026-11-29T16:59:00.000Z,,,,,,5,0,claude-initial
 2026-11-23T17:56:48.098Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,5,0,claude-initial
 2026-11-23T17:58:48.113Z,account_usage,claude,default,weekly,10080,2026-11-29T16:59:00.000Z,,,,,,5,0,claude-initial
+2026-11-23T18:02:48.348Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,5,0,claude-initial
+2026-11-23T18:06:48.372Z,account_usage,claude,default,weekly,10080,2026-11-29T16:59:00.000Z,,,,,,5,0,claude-initial
+2026-11-23T18:08:48.392Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,5,0,claude-initial
+2026-11-23T18:12:48.414Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,6,1,claude-initial
