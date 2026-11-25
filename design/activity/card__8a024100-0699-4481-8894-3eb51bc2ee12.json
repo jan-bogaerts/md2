@@ -756,10 +756,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "8a024100-0699-4481-8894-3eb51bc2ee12",
       "cardPath": "design/feature_descriptions/F_483_always_open_json_inline.md",
-      "completedAt": null,
+      "completedAt": "2026-11-25T15:28:05.292Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 66623
+        "usedTokens": 100994
       },
       "entries": [
         {
@@ -1108,6 +1108,637 @@
           "role": "user",
           "sequence": 27,
           "timestamp": "2026-11-25T15:22:20.864Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-28",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd38621c87d294e6612f36b17ad4",
+          "sequence": 28,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:22:30.933Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-29",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd41b51887d29f513706f5f43fef",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:22:40.249Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-30",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd4b07d887d2ad50b5d5ca241237",
+          "sequence": 30,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:22:49.580Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-31",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd545afc87d284fc7497b7116383",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:22:58.916Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-32",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd59d86087d2a1e531fd915d607b",
+          "sequence": 32,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:23:04.397Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Block 1 starting: shared resolver and opener. Existing Markdown caller stays unchanged; conversation becomes second caller.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 33,
+          "timestamp": "2026-11-25T15:23:05.147Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd60c9b487d2aeeb991507aed099",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:23:11.331Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\json\\json_link_navigation.ts\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\json\\json_link_path.node.test.ts\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\json\\json_link_path.ts",
+          "deletions": 9,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-35",
+          "insertions": 80,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-88f712ce-2712-4843-99e7-011519eb2d4a",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:23:39.214Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-36",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd7db89087d28aa69f168edea64d",
+          "sequence": 36,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:23:40.264Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"absoluteTarget|resolveJsonLinkFromRepositoryRoot|routeResolvedJsonLink\\\" app\\\\src\\\\services\\\\json; Get-Content 'app\\\\src\\\\services\\\\json\\\\json_link_path.node.test.ts' | Select-Object -Last 65\"",
+          "content": "app\\src\\services\\json\\json_link_path.ts:78:function absoluteTarget(path: string, projectRootPath: string | null, repositoryPaths: readonly string[]) {\napp\\src\\services\\json\\json_link_path.ts:99:        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);\napp\\src\\services\\json\\json_link_path.ts:118:export function resolveJsonLinkFromRepositoryRoot(\napp\\src\\services\\json\\json_link_path.ts:132:        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);\napp\\src\\services\\json\\json_link_path.ts:148:    return absoluteTarget(resolvedPath, projectRootPath, repositoryPaths);\napp\\src\\services\\json\\json_link_path.node.test.ts:2:import { resolveJsonLink, resolveJsonLinkFromRepositoryRoot } from './json_link_path';\napp\\src\\services\\json\\json_link_path.node.test.ts:49:describe('resolveJsonLinkFromRepositoryRoot', () => {\napp\\src\\services\\json\\json_link_path.node.test.ts:51:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'design/data/config.json', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:56:        expect(resolveJsonLinkFromRepositoryRoot('C:/worktrees/card-1', 'design/data/config.json', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:61:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'C:/shared/data.JSON', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:72:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', href, 'C:/repo', repositoryPaths)).toBeNull();\napp\\src\\services\\json\\json_link_navigation.ts:26:export function routeResolvedJsonLink(target: JsonLinkTarget, anchorElement: HTMLElement) {\napp\\src\\services\\json\\json_link_navigation.ts:41:    return routeResolvedJsonLink(target, anchorElement);\n        expect(resolveJsonLink('design/cards/card.md', '/root.json', 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'project', path: 'root.json' });\r\n    });\r\n\r\n    it('resolves absolute links inside the repository back to project paths', () => {\r\n        expect(resolveJsonLink(\r\n            'design/cards/card.md',\r\n            'file:///C:/repo/design/data/config.json',\r\n            'C:\\\\repo',\r\n            repositoryPaths,\r\n        )).toEqual({ kind: 'project', path: 'design/data/config.json' });\r\n    });\r\n\r\n    it.each([\r\n        ['file:///C:/shared/data.json', 'C:/shared/data.json'],\r\n        ['C:\\\\shared\\\\data.json', 'C:/shared/data.json'],\r\n        ['file://server/share/data.json', '//server/share/data.json'],\r\n    ])('resolves an absolute local JSON link: %s', (href, path) => {\r\n        expect(resolveJsonLink('design/cards/card.md', href, 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'local', path });\r\n    });\r\n\r\n    it.each([\r\n        'https://example.com/data.json',\r\n        'http://example.com/data.json',\r\n        '#section',\r\n        'note.md',\r\n        '../../../outside.json',\r\n        '../data/config.json#section',\r\n    ])('leaves unsupported link unchanged: %s', (href) => {\r\n        expect(resolveJsonLink('design/cards/card.md', href, 'C:/repo', repositoryPaths)).toBeNull();\r\n    });\r\n\r\n    it('resolves a missing project-local JSON path so loading can report the error', () => {\r\n        expect(resolveJsonLink('design/cards/card.md', '../data/missing.json', 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'project', path: 'design/data/missing.json' });\r\n    });\r\n});\r\n\r\ndescribe('resolveJsonLinkFromRepositoryRoot', () => {\r\n    it('resolves primary repository links as project JSON', () => {\r\n        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'design/data/config.json', 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'project', path: 'design/data/config.json' });\r\n    });\r\n\r\n    it('resolves worktree links as local JSON', () => {\r\n        expect(resolveJsonLinkFromRepositoryRoot('C:/worktrees/card-1', 'design/data/config.json', 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'local', path: 'C:/worktrees/card-1/design/data/config.json' });\r\n    });\r\n\r\n    it('keeps absolute outside-repository JSON local', () => {\r\n        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'C:/shared/data.JSON', 'C:/repo', repositoryPaths))\r\n            .toEqual({ kind: 'local', path: 'C:/shared/data.JSON' });\r\n    });\r\n\r\n    it.each([\r\n        'https://example.com/data.json',\r\n        '#section',\r\n        'design/data/config.json?raw=true',\r\n        'design/data/config.json#section',\r\n        'design/note.md',\r\n    ])('leaves unsupported conversation link unchanged: %s', (href) => {\r\n        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', href, 'C:/repo', repositoryPaths)).toBeNull();\r\n    });\r\n});\r\n",
+          "durationMs": 148,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-37",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"absoluteTarget|resolveJsonLinkFromRepositoryRoot|routeResolvedJsonLink\\\" app\\\\src\\\\services\\\\json; Get-Content 'app\\\\src\\\\services\\\\json\\\\json_link_path.node.test.ts' | Select-Object -Last 65\"",
+          "providerItemId": "exec-e70bdd69-b5b4-4892-a976-ad75e2ea9334",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:23:45.396Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd8d2a4887d2936b5866bd76c409",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:23:55.707Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-39",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd967d2487d2a4ab565da240e718",
+          "sequence": 39,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:24:05.029Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-40",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fd9b9ea087d2a5cd8711c8ca4db0",
+          "sequence": 40,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:24:10.196Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\json\\json_link_path.ts",
+          "deletions": 15,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-41",
+          "insertions": 47,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-16d56ebc-2b0d-4b1b-a30c-9205723057f4",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:24:37.796Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fdbe910887d2aa8d2d52fe281c80",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:24:45.677Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app\\\\src\\\\services\\\\project\\\\workspace_view_service.ts'; Get-Content 'app\\\\src\\\\services\\\\open_files_service.ts' | Select-Object -First 85; Get-Content 'app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link_navigation.node.test.ts' | Select-Object -First 155\"",
+          "content": "import { CARD_PATH_CHANGED_EVENT, dataService, type CardPathChangedEventDetail, type DataService } from '../data/data_service'\nimport { register } from '../service_injector'\n\nexport type WorkspaceViewMode = 'cards' | 'diagrams' | 'stats' | 'text'\n\nexport interface WorkspaceViewSnapshot {\n    selectedPath: string | null\n    viewMode: WorkspaceViewMode\n}\n\nconst INITIAL_SNAPSHOT: WorkspaceViewSnapshot = { selectedPath: null, viewMode: 'cards' }\n\n/** Shared UI state for the project workspace view mode and selected card/file path. */\nexport class WorkspaceViewService extends EventTarget {\n    private projectKey: string | null = null\n    private snapshot = INITIAL_SNAPSHOT\n    private readonly dataService: DataService\n\n    constructor(dataServiceInstance: DataService) {\n        super()\n        this.dataService = dataServiceInstance\n        this.projectKey = this.currentProjectKey()\n        this.dataService.addEventListener('changed', this.handleDataServiceChanged)\n        this.dataService.addEventListener(CARD_PATH_CHANGED_EVENT, this.handleCardPathChanged)\n    }\n\n    getSnapshot(): WorkspaceViewSnapshot {\n        return this.snapshot\n    }\n\n    selectPath(path: string) {\n        if (!path) throw new Error('Cannot select a workspace path without a path')\n\n        this.update({ ...this.snapshot, selectedPath: path })\n    }\n\n    clearSelectedPath(path: string) {\n        if (this.snapshot.selectedPath !== path) return\n\n        this.update({ ...this.snapshot, selectedPath: null })\n    }\n\n    private readonly handleCardPathChanged = (event: Event) => {\n        const { fromPath, toPath } = (event as CustomEvent<CardPathChangedEventDetail>).detail\n        if (this.snapshot.selectedPath !== fromPath) return\n\n        this.update({ ...this.snapshot, selectedPath: toPath })\n    }\n\n    private readonly handleDataServiceChanged = () => {\n        this.syncProject(this.currentProjectKey())\n    }\n\n    private syncProject(projectKey: string | null) {\n        if (this.projectKey === projectKey) return\n\n        this.projectKey = projectKey\n        this.update(INITIAL_SNAPSHOT)\n    }\n\n    private currentProjectKey(): string | null {\n        const { project } = this.dataService.getState()\n        if (!project) return null\n\n        return `${project.id}:${project.branch}`\n    }\n\n    setViewMode(viewMode: WorkspaceViewMode) {\n        this.update({ ...this.snapshot, viewMode })\n    }\n\n    private update(snapshot: WorkspaceViewSnapshot) {\n        if (snapshot.selectedPath === this.snapshot.selectedPath && snapshot.viewMode === this.snapshot.viewMode) return\n\n        this.snapshot = snapshot\n        this.dispatchEvent(new CustomEvent<WorkspaceViewSnapshot>('changed', { detail: snapshot }))\n    }\n}\n\nexport const workspaceViewService = register('workspaceViewService', new WorkspaceViewService(dataService))\n\r\nimport type { ActionDefinition } from '../data/action_types'\r\nimport type { Card, ProjectReference, ProjectSnapshot } from '../data/data_types'\r\nimport { ACTIONS_CHANGED_EVENT, ACTION_DRAFT_CHANGED_EVENT } from './actions/action_service_events'\r\nimport { CARD_CHANGED_EVENT } from './data/card_events'\r\nimport type { CardChangedEventDetail } from './data/data_service'\r\nimport { register } from './service_injector'\r\nimport { ManagedOpenDocument } from './managed_open_document'\r\nimport {\r\n    AGENT_INSTRUCTION_FILES_CHANGED_EVENT,\r\n    agentInstructionFileEvent,\r\n} from './agent_instructions/agent_instructions_service'\r\nimport type { AgentInstructionFile } from './agent_instructions/agent_instruction_file'\r\nimport type {\r\n    CardOpenDocument,\r\n    OpenDocument,\r\n    CardBodyDraft,\r\n    OpenDocumentChangedDetail,\r\n    OpenDocumentDraft,\r\n    OpenDocumentObject,\r\n} from './open_document'\r\nimport type { JsonDataDocument } from './json/json_data_document'\r\n\r\nexport type {\r\n    ActionOpenDocument,\r\n    CardOpenDocument,\r\n    InstructionOpenDocument,\r\n    JsonOpenDocument,\r\n    OpenDocument,\r\n    OpenDocumentChangedDetail,\r\n    OpenDocumentDraft,\r\n    OpenDocumentObject,\r\n    OpenDocumentOrigin,\r\n    OpenDocumentSaveReference,\r\n} from './open_doc\n[4321 characters omitted]\nrride(null)\r\n        vi.restoreAllMocks()\r\n    })\r\n\r\n    it('classifies repository paths and Windows paths as local while preserving web links', () => {\r\n        expect(isLocalFileLink('design/F_89_links.md')).toBe(true)\r\n        expect(isLocalFileLink('C:\\\\repo\\\\design\\\\F_89_links.md')).toBe(true)\r\n        expect(isLocalFileLink('C:%5Crepo%5Cdesign%5CF_89_links.md')).toBe(true)\r\n        expect(isLocalFileLink('/C:/repo/design/F_89_links.md')).toBe(true)\r\n        expect(isLocalFileLink('file:///C:/repo/design/F_89_links.md')).toBe(true)\r\n        expect(isLocalFileLink('https://example.com/file.md')).toBe(false)\r\n        expect(isLocalFileLink('mailto:test@example.com')).toBe(false)\r\n        expect(isLocalFileLink('#details')).toBe(false)\r\n    })\r\n\r\n    it('normalizes relative and absolute Windows paths to canonical repository paths', () => {\r\n        expect(resolveActionConversationLinkPath(\r\n            '.\\\\design\\\\F_89_links.md',\r\n            'C:\\\\repo',\r\n            REPOSITORY_FILES,\r\n        )).toBe('design/F_89_links.md')\r\n        expect(resolveActionConversationLinkPath(\r\n            'c:%5Crepo%5Cdesign%5CF_89_links.md',\r\n            'C:\\\\repo',\r\n            REPOSITORY_FILES,\r\n        )).toBe('design/F_89_links.md')\r\n        expect(resolveActionConversationLinkPath(\r\n            '/C:/repo/design/F_89_links.md:12',\r\n            'C:/repo',\r\n            REPOSITORY_FILES,\r\n        )).toBe('design/F_89_links.md')\r\n    })\r\n\r\n    it('leaves missing and out-of-repository targets for desktop validation', () => {\r\n        expect(resolveActionConversationLinkPath(\r\n            '../outside.md',\r\n            'C:/repo',\r\n            REPOSITORY_FILES,\r\n        )).toBeNull()\r\n        expect(resolveActionConversationLinkPath(\r\n            'D:/other/file.md',\r\n            'C:/repo',\r\n            REPOSITORY_FILES,\r\n        )).toBeNull()\r\n        expect(resolveActionConversationLinkPath(\r\n            'design/missing.md',\r\n            'C:/repo',\r\n            REPOSITORY_FILES,\r\n        )).toBeNull()\r\n    })\r\n\r\n    it('opens project Markdown in text view', async () => {\r\n        mockLoadedProject()\r\n        const setViewMode = vi.spyOn(workspaceViewService, 'setViewMode')\r\n        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)\r\n\r\n        await openActionConversationLink('C:\\\\repo\\\\design\\\\F_89_links.md:12', null)\r\n\r\n        expect(setViewMode).toHaveBeenCalledWith('text')\r\n        expect(open).toHaveBeenCalledWith('design/F_89_links.md')\r\n    })\r\n\r\n    it('opens loaded project action JSON in text view', async () => {\r\n        mockLoadedProject()\r\n        vi.spyOn(actionService, 'getActionByPath').mockReturnValue({ sourcePath: 'design/actions/review.json' } as never)\r\n        const setViewMode = vi.spyOn(workspaceViewService, 'setViewMode')\r\n        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)\r\n\r\n        await openActionConversationLink('design/actions/review.json', null)\r\n\r\n        expect(setViewMode).toHaveBeenCalledWith('text')\r\n        expect(open).toHaveBeenCalledWith('design/actions/review.json')\r\n    })\r\n\r\n    it('opens another repository file in configured external editor', async () => {\r\n        mockLoadedProject()\r\n        const openInEditor = vi.fn(async () => undefined)\r\n        setActionBridgeOverride({ openInEditor } as unknown as ElectronActionBridge)\r\n\r\n        await openActionConversationLink('app/src/app.tsx', null)\r\n\r\n        expect(openInEditor).toHaveBeenCalledWith({ path: 'app/src/app.tsx', repositoryRoot: 'C:/repo' })\r\n    })\r\n\r\n    it('removes a browser-style leading slash before opening an absolute Windows path', async () => {\r\n        mockLoadedProject()\r\n        const openInEditor = vi.fn(async () => undefined)\r\n        setActionBridgeOverride({ openInEditor } as unknown as ElectronActionBridge)\r\n\r\n        await openActionConversationLink('/C:/repo/app/src/app.tsx:33', null)\r\n\r\n        expect(openInEditor).toHaveBeenCalledWith({ path: 'C:/repo/app/src/app.tsx:33', repositoryRoot: 'C:/repo' })\r\n    })\r\n\r\n",
+          "durationMs": 125,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app\\\\src\\\\services\\\\project\\\\workspace_view_service.ts'; Get-Content 'app\\\\src\\\\services\\\\open_files_service.ts' | Select-Object -First 85; Get-Content 'app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link_navigation.node.test.ts' | Select-Object -First 155\"",
+          "providerItemId": "exec-27a7b7ca-df36-47aa-a9cf-2585db5e7876",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:24:48.554Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fdc5e84c87d2860fb968ea8c30bf",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:24:52.443Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 1 shared path complete. Block 2 wiring now: JSON route runs before generic action/file navigation; clicked anchor passed into managed popup path.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 45,
+          "timestamp": "2026-11-25T15:24:53.410Z"
+        },
+        {
+          "content": "add: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts",
+          "deletions": 7,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-46",
+          "insertions": 101,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-22878e10-f5ac-45fc-a8c3-58fad819f3b2",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:25:30.309Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-47",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fdeda22c87d2a358e7ebda5cea7a",
+          "sequence": 47,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:25:32.208Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"Json|json\\\" app\\\\src\\\\services\\\\card_popup_service*.test.ts app\\\\src\\\\services\\\\open_files_service*.test.ts app\\\\src\\\\services\\\\json\\\\*.test.ts app\\\\src\\\\services\\\\json\\\\*.node.test.ts\"",
+          "content": "rg: app\\src\\services\\card_popup_service*.test.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\nrg: app\\src\\services\\open_files_service*.test.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\nrg: app\\src\\services\\json\\*.test.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\nrg: app\\src\\services\\json\\*.node.test.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\n",
+          "durationMs": 28,
+          "exitCode": 1,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"Json|json\\\" app\\\\src\\\\services\\\\card_popup_service*.test.ts app\\\\src\\\\services\\\\open_files_service*.test.ts app\\\\src\\\\services\\\\json\\\\*.test.ts app\\\\src\\\\services\\\\json\\\\*.node.test.ts\"",
+          "providerItemId": "exec-dfae2a83-6781-4521-97be-473213c9a461",
+          "sequence": 48,
+          "status": "failed",
+          "timestamp": "2026-11-25T15:25:34.783Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-49",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fdf177c887d2b6ca3cbdc2e486da",
+          "sequence": 49,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:25:36.125Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"openJsonData|openJsonDocument|openJsonPopupDocument|json-data\\\" app\\\\src\\\\services -g \\\"*.test.ts\\\" -g \\\"*.node.test.ts\\\"\"",
+          "content": "app\\src\\services\\json\\json_link_navigation.test.ts:7:    openJsonData: vi.fn(),\napp\\src\\services\\json\\json_link_navigation.test.ts:8:    openJsonDocument: vi.fn(),\napp\\src\\services\\json\\json_link_navigation.test.ts:9:    openJsonPopupDocument: vi.fn((document) => document),\napp\\src\\services\\json\\json_link_navigation.test.ts:25:        openJsonDocument: mocks.openJsonDocument,\napp\\src\\services\\json\\json_link_navigation.test.ts:26:        openJsonPopupDocument: mocks.openJsonPopupDocument,\napp\\src\\services\\json\\json_link_navigation.test.ts:30:vi.mock('../card_popup_service', () => ({ cardPopupService: { openJsonData: mocks.openJsonData } }));\napp\\src\\services\\json\\json_link_navigation.test.ts:40:        mocks.openJsonData.mockReset();\napp\\src\\services\\json\\json_link_navigation.test.ts:41:        mocks.openJsonDocument.mockReset();\napp\\src\\services\\json\\json_link_navigation.test.ts:42:        mocks.openJsonPopupDocument.mockClear();\napp\\src\\services\\json\\json_link_navigation.test.ts:53:        expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor);\napp\\src\\services\\json\\json_link_navigation.test.ts:63:        await vi.waitFor(() => expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor));\napp\\src\\services\\json\\json_link_navigation.test.ts:64:        expect(mocks.openJsonDocument).not.toHaveBeenCalled();\napp\\src\\services\\json\\json_link_navigation.test.ts:74:        await vi.waitFor(() => expect(mocks.openJsonDocument).toHaveBeenCalledWith(document));\napp\\src\\services\\json\\json_link_navigation.test.ts:75:        expect(mocks.openJsonData).not.toHaveBeenCalled();\napp\\src\\services\\json\\json_link_navigation.test.ts:84:        expect(mocks.openJsonData).not.toHaveBeenCalled();\napp\\src\\services\\json\\json_link_navigation.test.ts:85:        expect(mocks.openJsonDocument).not.toHaveBeenCalled();\napp\\src\\services\\card_popup_service.test.ts:121:        service.openJsonData(document, anchor())\napp\\src\\services\\card_popup_service.test.ts:125:        const reopened = service.openJsonData(document, anchor())\napp\\src\\services\\card_popup_service.test.ts:135:        service.openJsonData(document, anchor())\napp\\src\\services\\open_files_service.node.test.ts:101:        expect(service.openJsonDocument(document)).toBe(document)\napp\\src\\services\\open_files_service.node.test.ts:102:        expect(service.openJsonDocument(document)).toBe(document)\napp\\src\\services\\open_files_service.node.test.ts:120:        service.openJsonPopupDocument(document)\n",
+          "durationMs": 29,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-50",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"openJsonData|openJsonDocument|openJsonPopupDocument|json-data\\\" app\\\\src\\\\services -g \\\"*.test.ts\\\" -g \\\"*.node.test.ts\\\"\"",
+          "providerItemId": "exec-9bac8fb2-4767-4434-99db-e98549b2e92c",
+          "sequence": 50,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:25:38.391Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fdf7221487d2a9f70d44885b02f2",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:25:41.701Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Blocks 1–2 implemented with focused tests. Running only JSON resolver/navigation, conversation routing/component, and existing popup/tab reuse tests.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 52,
+          "timestamp": "2026-11-25T15:25:42.375Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts'",
+          "content": "\n> app@0.12.0 test\n> vitest run src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\n\n ❯ |ui| src/components/actions/conversation/messages/action_conversation_link.test.tsx (6 tests | 4 failed) 127ms\n     × keeps generic local navigation when JSON routing declines design/data.json#section 10ms\n     × keeps generic local navigation when JSON routing declines design/note.md 8ms\n     × keeps browser navigation for https://example.com/data.json 9ms\n     × keeps browser navigation for #section 9ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |ui| src/components/actions/conversation/messages/action_conversation_link.test.tsx > ActionConversationLink > keeps generic local navigation when JSON routing declines design/data.json#section\nTestingLibraryElementError: Found multiple elements with the role \"link\" and name \"Open\"\n\nHere are the matching elements:\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json?raw=true\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json#section\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\n\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/actions/review.JSON\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mReview\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json?raw=true\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json#section\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19\n ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35\n ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10\n ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13\n ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19\n ❯ src/components/actions/conversation/messages/action_conversation_link.test.tsx:46:39\n     44|         render(<ActionConversationLink href={href}>Open</ActionConvers…\n     45|\n     46|         expect(fireEvent.click(screen.getByRole('link', { name: 'Open'…\n       |                                       ^\n     47|         expect(mocks.openActionConversationLink).toHaveBeenCalledWith(…\n     48|     })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯\n\n FAIL  |ui| src/components/actions/conversation/messages/action_conversation_link.test.tsx > ActionConversationLink > keeps generic local navigation when JSON routing declines design/note.md\nTestingLibraryElementError: Found multiple elements with the role \"link\" and name \"Open\"\n\nHere are the matching elements:\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json?raw=true\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json#section\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/note.md\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\n\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/actions/review.JSON\"\u001b[3\n[3791 characters omitted]\n@testing-library/dom/dist/query-helpers.js:55:13\n ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19\n ❯ src/components/actions/conversation/messages/action_conversation_link.test.tsx:55:43\n     53|             render(<ActionConversationLink href={href}>Open</ActionCon…\n     54|\n     55|             expect(fireEvent.click(screen.getByRole('link', { name: 'O…\n       |                                           ^\n     56|             expect(mocks.routeActionConversationJsonLink).not.toHaveBe…\n     57|             expect(mocks.openActionConversationLink).not.toHaveBeenCal…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯\n\n FAIL  |ui| src/components/actions/conversation/messages/action_conversation_link.test.tsx > ActionConversationLink > keeps browser navigation for #section\nTestingLibraryElementError: Found multiple elements with the role \"link\" and name \"Open\"\n\nHere are the matching elements:\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json?raw=true\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json#section\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"design/note.md\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"https://example.com/data.json\"\u001b[39m\n  \u001b[33mrel\u001b[39m=\u001b[32m\"noopener noreferrer\"\u001b[39m\n  \u001b[33mtarget\u001b[39m=\u001b[32m\"_blank\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\nIgnored nodes: comments, script, style\n\u001b[36m<a\u001b[39m\n  \u001b[33mhref\u001b[39m=\u001b[32m\"#section\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0mOpen\u001b[0m\n\u001b[36m</a>\u001b[39m\n\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\n\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/actions/review.JSON\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mReview\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json?raw=true\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/data.json#section\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"design/note.md\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"https://example.com/data.json\"\u001b[39m\n      \u001b[33mrel\u001b[39m=\u001b[32m\"noopener noreferrer\"\u001b[39m\n      \u001b[33mtarget\u001b[39m=\u001b[32m\"_blank\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<a\u001b[39m\n      \u001b[33mhref\u001b[39m=\u001b[32m\"#section\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0mOpen\u001b[0m\n    \u001b[36m</a>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19\n ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35\n ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10\n ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13\n ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19\n ❯ src/components/actions/conversation/messages/action_conversation_link.test.tsx:55:43\n     53|             render(<ActionConversationLink href={href}>Open</ActionCon…\n     54|\n     55|             expect(fireEvent.click(screen.getByRole('link', { name: 'O…\n       |                                           ^\n     56|             expect(mocks.routeActionConversationJsonLink).not.toHaveBe…\n     57|             expect(mocks.openActionConversationLink).not.toHaveBeenCal…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯\n\n\n Test Files  1 failed | 5 passed (6)\n      Tests  4 failed | 97 passed (101)\n   Start at  16:25:51\n   Duration  5.40s (transform 1.55s, setup 498ms, import 2.73s, tests 436ms, environment 4.23s)\n\n",
+          "durationMs": 6836,
+          "exitCode": 1,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts'",
+          "providerItemId": "exec-873ce9e2-2a68-407e-a4cb-d5afca645595",
+          "sequence": 53,
+          "status": "failed",
+          "timestamp": "2026-11-25T15:25:56.785Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe077fb087d2acdab69c3f0bd900",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:25:58.024Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Related run: 97 passed, 4 test-isolation failures. Cause new component test omitted DOM cleanup between parameterized cases. Fixing test teardown; production behavior unaffected.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 55,
+          "timestamp": "2026-11-25T15:25:59.008Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx",
+          "deletions": 2,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-56",
+          "insertions": 4,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-ec52286e-5599-4c0a-bc43-ce97f7bd89b5",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:26:03.198Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-57",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe0d637887d2b0f9c0ee7dbd4414",
+          "sequence": 57,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:26:03.925Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts'",
+          "content": "\n> app@0.12.0 test\n> vitest run src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\n\n\n Test Files  6 passed (6)\n      Tests  101 passed (101)\n   Start at  16:26:08\n   Duration  4.97s (transform 1.43s, setup 326ms, import 2.44s, tests 423ms, environment 2.93s)\n\n",
+          "durationMs": 6676,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-58",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts src/components/actions/conversation/messages/action_conversation_link.test.tsx src/services/card_popup_service.test.ts src/services/open_files_service.node.test.ts'",
+          "providerItemId": "exec-b8a1b731-c434-43f9-92e9-8b7b305469e6",
+          "sequence": 58,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:26:13.501Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-59",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe1851a087d2a2c085747f43a4fb",
+          "sequence": 59,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:26:14.850Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Focused tests pass: 6 files, 101 tests. Running required app linter now.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 60,
+          "timestamp": "2026-11-25T15:26:15.591Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@0.12.0 lint\n> eslint .\n\n",
+          "durationMs": 38448,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-61",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-09a4d952-e689-43c1-a3d1-3e8c00082786",
+          "sequence": 61,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:26:55.432Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-62",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe396c6087d2a437ef15bfff094b",
+          "sequence": 62,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:26:47.957Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-63",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe4b12dc87d285499b49f796a49d",
+          "sequence": 63,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:05.603Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-64",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe4ef37c87d2ac509ee15f797e6a",
+          "sequence": 64,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:09.572Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/services/json/json_link_path.ts app/src/services/json/json_link_path.node.test.ts app/src/services/json/json_link_navigation.ts app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts app/src/components/actions/conversation/messages/action_conversation_link.tsx app/src/components/actions/conversation/messages/action_conversation_link.test.tsx'",
+          "content": "diff --git a/app/src/components/actions/conversation/messages/action_conversation_link.tsx b/app/src/components/actions/conversation/messages/action_conversation_link.tsx\nindex 5c16f8a48..185ff6fd2 100644\n--- a/app/src/components/actions/conversation/messages/action_conversation_link.tsx\n+++ b/app/src/components/actions/conversation/messages/action_conversation_link.tsx\n@@ -1,6 +1,10 @@\n import { useContext, type ComponentProps, type MouseEvent } from 'react'\n import { dialogService } from '../../../../services/dialog_service'\n-import { isLocalFileLink, openActionConversationLink } from './action_conversation_link_navigation'\n+import {\n+    isLocalFileLink,\n+    openActionConversationLink,\n+    routeActionConversationJsonLink,\n+} from './action_conversation_link_navigation'\n import { ActionConversationLinkContext } from './action_conversation_link_context'\n import { INVALID_LOCAL_FILE_LINK_ERROR, isLocalFileLinkError } from '../../../../../../shared/local_file_link_errors.mjs'\n \n@@ -32,6 +36,13 @@ export function ActionConversationLink(props: ActionConversationLinkProps) {\n \n         event.preventDefault()\n         event.stopPropagation()\n+        try {\n+            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return\n+        } catch (error) {\n+            reportLinkOpenFailure(error, href)\n+            return\n+        }\n+\n         void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))\n     }\n \ndiff --git a/app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts b/app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts\nindex 9ed549b1b..6f3a09ef8 100644\n--- a/app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts\n+++ b/app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts\n@@ -3,6 +3,8 @@ import type { Card } from '../../../../data/data_types'\n import { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge'\n import { actionService } from '../../../../services/actions/action_service'\n import { dataService } from '../../../../services/data/data_service'\n+import { jsonDataService } from '../../../../services/json/json_data_service'\n+import { openFilesService } from '../../../../services/open_files_service'\n import { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\n import { workspaceViewService } from '../../../../services/project/workspace_view_service'\n import { worktreeService } from '../../../../services/project/worktree_service'\n@@ -11,6 +13,7 @@ import {\n     openActionConversationLink,\n     resolveActionConversationLinkPath,\n     resolveConversationRepositoryRoot,\n+    routeActionConversationJsonLink,\n } from './action_conversation_link_navigation'\n import {\n     INVALID_LOCAL_FILE_LINK_ERROR,\n@@ -121,16 +124,42 @@ describe('action conversation link navigation', () => {\n         expect(open).toHaveBeenCalledWith('design/F_89_links.md')\n     })\n \n-    it('opens loaded project action JSON in text view', async () => {\n+    it('routes loaded project action JSON through JSON data navigation', async () => {\n         mockLoadedProject()\n         vi.spyOn(actionService, 'getActionByPath').mockReturnValue({ sourcePath: 'design/actions/review.json' } as never)\n-        const setViewMode = vi.spyOn(workspaceViewService, 'setViewMode')\n-        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)\n+        vi.spyOn(workspaceViewService, 'getSnapshot').mockReturnValue({ selectedPath: null, viewMode: 'text' })\n+        const document = { kind: 'json', path: 'design/actions/review.json' }\n+        vi.spyOn(jsonDataService, 'open').mockResolvedValue(document as never)\n+        const openJsonDocument = vi.spyOn(openFilesService, 'openJsonDocument').mockImplementation(() => document as never)\n+        const open = vi.spyOn(workspaceNa\n[8088 characters omitted]\nction',\n+        'design/note.md',\n+    ])('leaves unsupported conversation link unchanged: %s', (href) => {\n+        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', href, 'C:/repo', repositoryPaths)).toBeNull();\n+    });\n+});\ndiff --git a/app/src/services/json/json_link_path.ts b/app/src/services/json/json_link_path.ts\nindex fe2d3c79d..6dd47cb8e 100644\n--- a/app/src/services/json/json_link_path.ts\n+++ b/app/src/services/json/json_link_path.ts\n@@ -75,6 +75,29 @@ function projectTarget(path: string, repositoryPaths: readonly string[]): JsonLi\n     return { kind: 'project', path: repositoryPath ?? normalizedPath };\n }\n \n+function absoluteTarget(path: string, projectRootPath: string | null, repositoryPaths: readonly string[]) {\n+    const projectPath = projectPathFromAbsolutePath(path, projectRootPath);\n+\n+    return projectPath ? projectTarget(projectPath, repositoryPaths) : { kind: 'local' as const, path };\n+}\n+\n+/** True when an href is an eligible local JSON path without query or fragment navigation. */\n+export function isJsonLink(href: string) {\n+    const trimmedHref = href.trim();\n+    if (!trimmedHref || trimmedHref.startsWith('#')) return false;\n+    if (trimmedHref.includes('?') || trimmedHref.includes('#')) return false;\n+\n+    const absolutePath = decodeAbsolutePath(trimmedHref);\n+    if (absolutePath) return absolutePath.toLowerCase().endsWith('.json');\n+    if (/^[a-z][a-z\\d+.-]*:/iu.test(trimmedHref) || trimmedHref.startsWith('//')) return false;\n+\n+    try {\n+        return decodeURIComponent(trimmedHref).toLowerCase().endsWith('.json');\n+    } catch {\n+        return false;\n+    }\n+}\n+\n /** Resolves a Markdown JSON link to either an active-project path or an absolute local path. */\n export function resolveJsonLink(\n     sourcePath: string,\n@@ -83,17 +106,12 @@ export function resolveJsonLink(\n     repositoryPaths: readonly string[],\n ): JsonLinkTarget | null {\n     const trimmedHref = href.trim();\n-    if (!trimmedHref || trimmedHref.startsWith('#')) return null;\n-    if (trimmedHref.includes('?') || trimmedHref.includes('#')) return null;\n+    if (!isJsonLink(trimmedHref)) return null;\n \n     const absolutePath = decodeAbsolutePath(trimmedHref);\n     if (absolutePath) {\n-        if (!absolutePath.toLowerCase().endsWith('.json')) return null;\n-\n-        const projectPath = projectPathFromAbsolutePath(absolutePath, projectRootPath);\n-        return projectPath ? projectTarget(projectPath, repositoryPaths) : { kind: 'local', path: absolutePath };\n+        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);\n     }\n-    if (/^[a-z][a-z\\d+.-]*:/iu.test(trimmedHref) || trimmedHref.startsWith('//')) return null;\n \n     let decodedPath: string;\n     try {\n@@ -101,10 +119,36 @@ export function resolveJsonLink(\n     } catch {\n         return null;\n     }\n-    if (!decodedPath.toLowerCase().endsWith('.json')) return null;\n-\n     const resolvedPath = resolveSegments(sourcePath, decodedPath);\n     if (!resolvedPath) return null;\n \n     return projectTarget(resolvedPath, repositoryPaths);\n }\n+\n+/** Resolves a conversation JSON link relative to its current repository or worktree root. */\n+export function resolveJsonLinkFromRepositoryRoot(\n+    repositoryRootPath: string,\n+    href: string,\n+    projectRootPath: string | null,\n+    repositoryPaths: readonly string[],\n+): JsonLinkTarget | null {\n+    const trimmedHref = href.trim();\n+    if (!isJsonLink(trimmedHref)) return null;\n+\n+    const absolutePath = decodeAbsolutePath(trimmedHref);\n+    if (absolutePath) {\n+        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);\n+    }\n+\n+    let decodedPath: string;\n+    try {\n+        decodedPath = decodeURIComponent(trimmedHref);\n+    } catch {\n+        return null;\n+    }\n+    const normalizedRootPath = normalizePath(repositoryRootPath).replace(/\\/+$/u, '');\n+    const resolvedPath = resolveSegments(`${normalizedRootPath}/conversation.md`, decodedPath);\n+    if (!resolvedPath) return null;\n+\n+    return absoluteTarget(resolvedPath, projectRootPath, repositoryPaths);\n+}\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-65",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/services/json/json_link_path.ts app/src/services/json/json_link_path.node.test.ts app/src/services/json/json_link_navigation.ts app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts app/src/components/actions/conversation/messages/action_conversation_link.tsx app/src/components/actions/conversation/messages/action_conversation_link.test.tsx'",
+          "providerItemId": "exec-2efd0e62-d22f-414d-be8c-b5ac8c394563",
+          "sequence": 65,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:27:13.371Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-66",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe5b425087d2872677051f495d2f",
+          "sequence": 66,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:21.805Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/actions/conversation/action_conversation_chat.grouped.test.tsx'",
+          "content": "\n> app@0.12.0 test\n> vitest run src/components/actions/conversation/action_conversation_chat.grouped.test.tsx\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\n\nNo test files found, exiting with code 1\n\nfilter: src/components/actions/conversation/action_conversation_chat.grouped.test.tsx\n\n|unit| \n\ninclude: vite.config.test.ts, src/**/*.node.test.ts\nexclude:  **/node_modules/**, **/.git/**\n\n|service| \n\ninclude: src/**/*.service.test.ts\nexclude:  **/node_modules/**, **/.git/**\n\n|ui| \n\ninclude: src/**/*.test.ts, src/**/*.test.tsx\nexclude:  src/**/*.grouped.test.tsx, src/**/*.node.test.ts, src/**/*.real.test.tsx, src/**/*.service.test.ts\n\n|real-editor| \n\ninclude: src/**/*.real.test.tsx\nexclude:  **/node_modules/**, **/.git/**\n\n",
+          "durationMs": 883,
+          "exitCode": 1,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-67",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/actions/conversation/action_conversation_chat.grouped.test.tsx'",
+          "providerItemId": "exec-aaa131e1-9d73-4f72-9fc6-24032c9a61f7",
+          "sequence": 67,
+          "status": "failed",
+          "timestamp": "2026-11-25T15:27:25.279Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-68",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe5fecf887d2a3d4472eaab947b4",
+          "sequence": 68,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:26.455Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'vite.config.ts'; Get-Content -Raw 'vite.config.test.ts'\"",
+          "content": "import { sentryVitePlugin } from '@sentry/vite-plugin'\nimport react from '@vitejs/plugin-react'\nimport { existsSync } from 'node:fs'\nimport { readFile } from 'node:fs/promises'\nimport type { IncomingMessage, ServerResponse } from 'node:http'\nimport { resolve, sep } from 'node:path'\nimport type { Plugin, PluginOption, ViteDevServer } from 'vite'\nimport { defineConfig } from 'vitest/config'\n\nconst OPTIMIZED_DEPENDENCY_MAP_PATH_PREFIX = '/node_modules/.vite/deps/'\nconst JAVASCRIPT_MAP_EXTENSION = '.js.map'\nconst LINE_SOURCE_MAP_DIRECTIVE_PATTERN = /^\\s*\\/\\/[#@]\\s*sourceMappingURL=.*$/gmu\nconst BLOCK_SOURCE_MAP_DIRECTIVE_PATTERN = /\\/\\*[#@]\\s*sourceMappingURL=.*?\\*\\//gsu\nconst JSON_CONTENT_TYPE = 'application/json'\nconst LOCAL_URL_BASE = 'http://localhost'\nconst NODE_TEST_GROUP_ORDER = 0\nconst SERVICE_TEST_GROUP_ORDER = 1\nconst UI_TEST_GROUP_ORDER = 2\nconst REAL_EDITOR_TEST_GROUP_ORDER = 3\nconst TEST_WORKERS = 2\n// Read by the Sentry plugin itself from the build working directory (app/ for `npm run build --prefix app`).\nconst SENTRY_BUILD_CONFIGURATION_PATH = resolve(process.cwd(), '.env.sentry-build-plugin')\n\ntype NextFunction = (error?: Error) => void\n\ntype SourceMapWithSourcesContent = {\n    sourcesContent?: unknown\n    [key: string]: unknown\n}\n\nfunction requestPathFromUrl(url: string | undefined) {\n    if (!url) return null\n\n    return new URL(url, LOCAL_URL_BASE).pathname\n}\n\nfunction isOptimizedDependencyMapRequest(requestPath: string) {\n    return requestPath.startsWith(OPTIMIZED_DEPENDENCY_MAP_PATH_PREFIX) && requestPath.endsWith(JAVASCRIPT_MAP_EXTENSION)\n}\n\nfunction isInsideDirectory(filePath: string, directoryPath: string) {\n    return filePath.toLowerCase().startsWith(`${directoryPath.toLowerCase()}${sep}`)\n}\n\nfunction resolveOptimizedDependencyMapPath(server: ViteDevServer, requestPath: string) {\n    const relativePath = decodeURIComponent(requestPath.slice(1))\n    const mapPath = resolve(server.config.root, relativePath)\n    const optimizedDependencyDirectory = resolve(server.config.root, 'node_modules', '.vite', 'deps')\n\n    if (!isInsideDirectory(mapPath, optimizedDependencyDirectory)) throw new Error(`Invalid optimized dependency map path: ${requestPath}`)\n\n    return mapPath\n}\n\nfunction stripNestedSourceMapDirectives(source: string) {\n    return source\n        .replace(LINE_SOURCE_MAP_DIRECTIVE_PATTERN, '')\n        .replace(BLOCK_SOURCE_MAP_DIRECTIVE_PATTERN, '')\n}\n\nexport function sanitizeOptimizedDependencySourceMap(payload: string) {\n    const sourceMap = JSON.parse(payload) as SourceMapWithSourcesContent\n    if (!Array.isArray(sourceMap.sourcesContent)) return payload\n\n    const sourcesContent = sourceMap.sourcesContent.map((source) => (typeof source === 'string' ? stripNestedSourceMapDirectives(source) : source))\n\n    return JSON.stringify({ ...sourceMap, sourcesContent })\n}\n\nasync function respondWithSanitizedDependencyMap(\n    server: ViteDevServer,\n    requestPath: string,\n    response: ServerResponse,\n    next: NextFunction,\n) {\n    try {\n        const mapPath = resolveOptimizedDependencyMapPath(server, requestPath)\n        const payload = await readFile(mapPath, 'utf8')\n        response.setHeader('content-type', JSON_CONTENT_TYPE)\n        response.end(sanitizeOptimizedDependencySourceMap(payload))\n    } catch (error) {\n        next(error instanceof Error ? error : new Error('Failed to sanitize optimized dependency source map'))\n    }\n}\n\nfunction handleDependencySourceMapRequest(\n    server: ViteDevServer,\n    request: IncomingMessage,\n    response: ServerResponse,\n    next: NextFunction,\n) {\n    const requestPath = requestPathFromUrl(request.url)\n    if (!requestPath || !isOptimizedDependencyMapRequest(requestPath)) {\n        next()\n        return\n    }\n\n    void respondWithSanitizedDependencyMap(server, requestPath, response, next)\n}\n\nfunction dependencySourceMapNoiseFilter(): Plugin {\n    return {\n        name: 'md2-dependency-source-map-noise-filter',\n        apply: 'serve',\n        configureServer(server) {\n            server.middlewares.use((request, response, next) => handleDepend\n[4089 characters omitted]\nironment: 'jsdom',\n                    fileParallelism: false,\n                    include: ['src/**/*.real.test.tsx'],\n                    isolate: true,\n                    maxWorkers: TEST_WORKERS,\n                    name: 'real-editor',\n                    sequence: { groupOrder: REAL_EDITOR_TEST_GROUP_ORDER },\n                    setupFiles: './src/test/real_editor_setup.ts',\n                },\n            },\n        ],\n    },\n})\n\r\nimport { mkdtemp, rm, writeFile } from 'node:fs/promises'\nimport { tmpdir } from 'node:os'\nimport { join } from 'node:path'\nimport { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'\nimport viteConfig, { createSentryPlugins, sanitizeOptimizedDependencySourceMap } from './vite.config'\n\nconst sentryPluginMocks = vi.hoisted(() => ({\n    plugin: { name: 'sentry-vite-plugin-stub' },\n    sentryVitePlugin: vi.fn(),\n}))\n\nvi.mock('@sentry/vite-plugin', () => ({ sentryVitePlugin: sentryPluginMocks.sentryVitePlugin }))\n\nconst SENTRY_BUILD_CONFIGURATION = 'SENTRY_AUTH_TOKEN=build-secret\\nSENTRY_ORG=md2-org\\nSENTRY_PROJECT=md2-project\\n'\n\ndescribe('production build configuration', () => {\n    it('uses relative asset paths with hidden source maps and only exposes MD2_ client variables', () => {\n        expect(viteConfig).toMatchObject({\n            base: './',\n            build: { sourcemap: 'hidden' },\n            envDir: '../desktop',\n            envPrefix: 'MD2_',\n        })\n    })\n})\n\ndescribe('createSentryPlugins', () => {\n    let configurationDirectory: string\n    let configurationPath: string\n\n    beforeEach(async () => {\n        sentryPluginMocks.sentryVitePlugin.mockReset()\n        configurationDirectory = await mkdtemp(join(tmpdir(), 'md2-sentry-build-'))\n        configurationPath = join(configurationDirectory, '.env.sentry-build-plugin')\n    })\n\n    afterEach(async () => {\n        await rm(configurationDirectory, { force: true, recursive: true })\n    })\n\n    it('adds no upload plugin when the Sentry build configuration file is absent', () => {\n        expect(createSentryPlugins(configurationPath)).toEqual([])\n        expect(sentryPluginMocks.sentryVitePlugin).not.toHaveBeenCalled()\n    })\n\n    it('creates the upload plugin without release injection when the configuration file exists', async () => {\n        await writeFile(configurationPath, SENTRY_BUILD_CONFIGURATION, 'utf8')\n        sentryPluginMocks.sentryVitePlugin.mockReturnValueOnce(sentryPluginMocks.plugin)\n\n        const plugins = createSentryPlugins(configurationPath)\n\n        expect(plugins).toEqual([sentryPluginMocks.plugin])\n        expect(sentryPluginMocks.sentryVitePlugin).toHaveBeenCalledWith({\n            errorHandler: expect.any(Function),\n            release: { create: false, finalize: false, inject: false, setCommits: false },\n        })\n    })\n\n    it('turns a configured source-map upload error into a build failure', async () => {\n        await writeFile(configurationPath, SENTRY_BUILD_CONFIGURATION, 'utf8')\n\n        createSentryPlugins(configurationPath)\n        const [{ errorHandler }] = sentryPluginMocks.sentryVitePlugin.mock.calls[0]\n\n        expect(() => errorHandler(new Error('Network error'))).toThrow('Sentry source-map upload failed: Network error')\n    })\n})\n\ndescribe('sanitizeOptimizedDependencySourceMap', () => {\n    it('removes nested source map directives from optimized dependency sources', () => {\n        const payload = JSON.stringify({\n            file: 'dependency.js',\n            mappings: '',\n            sources: ['dependency.js'],\n            sourcesContent: [\n                \"export const value = 1;\\n//# sourceMappingURL=dependency.js.map\\n\",\n                'export const next = 2;\\n/*# sourceMappingURL=next.js.map */',\n                null,\n            ],\n            version: 3,\n        })\n\n        const result = JSON.parse(sanitizeOptimizedDependencySourceMap(payload)) as { sourcesContent: unknown[] }\n\n        expect(result.sourcesContent).toEqual([\n            'export const value = 1;\\n\\n',\n            'export const next = 2;\\n',\n            null,\n        ])\n    })\n})\n\r\n",
+          "durationMs": 92,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-69",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'vite.config.ts'; Get-Content -Raw 'vite.config.test.ts'\"",
+          "providerItemId": "exec-fdefa460-b31c-4c06-a331-57130f713e52",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:27:28.797Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-70",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe6945b487d2ae9554efbc533030",
+          "sequence": 70,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:35.803Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Required checks pass: 101 focused tests and `npm run lint`. Grouped chat file is intentionally excluded by project config, so direct command found no runnable test; focused component/navigation coverage already passed. Updating source feature status now.\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 71,
+          "timestamp": "2026-11-25T15:27:36.888Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_483_always_open_json_inline.md",
+          "deletions": 1,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-72",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-d7d615f5-0d21-4040-89fc-145000295e41",
+          "sequence": 72,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:27:47.157Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-73",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe77609887d2a1966e38335f3e94",
+          "sequence": 73,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:49.905Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_483_always_open_json_inline.md' | Select-Object -First 10; rg -n \\\"routeActionConversationJsonLink|resolveJsonLinkFromRepositoryRoot|status: ready\"'$\" app'\"\\\\src 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_483_always_open_json_inline.md'\"",
+          "content": "---\r\nauthor: \r\nid: F_483\r\ninternalId: 8a024100-0699-4481-8894-3eb51bc2ee12\r\ntitle: always open json inline\r\nstatus: ready\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__8a024100-0699-4481-8894-3eb51bc2ee12.json\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_483_always_open_json_inline.md:6:status: ready\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:8:import { isJsonLink, resolveJsonLinkFromRepositoryRoot } from '../../../../services/json/json_link_path'\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:143:export function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:155:    const target = resolveJsonLinkFromRepositoryRoot(repositoryRoot, href, project.rootPath ?? null, snapshot.repositoryFiles)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:16:    routeActionConversationJsonLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:137:        expect(routeActionConversationJsonLink('design/actions/review.JSON', null, anchorElement)).toBe(true)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:160:        expect(routeActionConversationJsonLink('design/actions/review.json', 'card-1', {} as HTMLElement)).toBe(true)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:6:    routeActionConversationJsonLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:40:            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:7:    routeActionConversationJsonLink: vi.fn(),\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:13:    routeActionConversationJsonLink: mocks.routeActionConversationJsonLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:23:        mocks.routeActionConversationJsonLink.mockReset()\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:27:        mocks.routeActionConversationJsonLink.mockReturnValue(true)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:36:        expect(mocks.routeActionConversationJsonLink).toHaveBeenCalledWith('design/actions/review.JSON', 'card-1', link)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:45:        mocks.routeActionConversationJsonLink.mockReturnValue(false)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:58:            expect(mocks.routeActionConversationJsonLink).not.toHaveBeenCalled()\napp\\src\\services\\json\\json_link_path.ts:129:export function resolveJsonLinkFromRepositoryRoot(\napp\\src\\services\\json\\json_link_path.node.test.ts:2:import { resolveJsonLink, resolveJsonLinkFromRepositoryRoot } from './json_link_path';\napp\\src\\services\\json\\json_link_path.node.test.ts:49:describe('resolveJsonLinkFromRepositoryRoot', () => {\napp\\src\\services\\json\\json_link_path.node.test.ts:51:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'design/data/config.json', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:56:        expect(resolveJsonLinkFromRepositoryRoot('C:/worktrees/card-1', 'design/data/config.json', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:61:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'C:/shared/data.JSON', 'C:/repo', repositoryPaths))\napp\\src\\services\\json\\json_link_path.node.test.ts:72:        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', href, 'C:/repo', repositoryPaths)).toBeNull();\n",
+          "durationMs": 147,
+          "exitCode": 0,
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-74",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_483_always_open_json_inline.md' | Select-Object -First 10; rg -n \\\"routeActionConversationJsonLink|resolveJsonLinkFromRepositoryRoot|status: ready\"'$\" app'\"\\\\src 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_483_always_open_json_inline.md'\"",
+          "providerItemId": "exec-d200b081-32cd-42a1-a3b5-2e607b83fac2",
+          "sequence": 74,
+          "status": "completed",
+          "timestamp": "2026-11-25T15:27:53.787Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-event-75",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0507ed4e56ccdf7d016b06fe7eb84087d29ff9861f92ec1ec1",
+          "sequence": 75,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-25T15:27:57.304Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented F_483.\n\n- Conversation `.json` links now use managed JSON editor.\n- Supports project, action, absolute, and assigned-worktree paths.\n- Preserves popup/tab reuse, anchor, error handling, read-only local files, and non-JSON behavior.\n- Added focused routing and component tests.\n- Related tests: 101 passed.\n- `npm run lint`: passed.\n- Feature [status set to `ready`](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_483_always_open_json_inline.md:6).\n\n",
+          "id": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-7",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 76,
+          "timestamp": "2026-11-25T15:28:05.292Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1118,55 +1749,55 @@
           "agent": "codex",
           "conversationId": "01a21346-6de8-7da1-9e09-145d26f2672e",
           "createdAt": "2026-11-25T15:15:13.816Z",
-          "lastUsedAt": "2026-11-25T15:22:20.913Z",
-          "synchronizedThroughMessageId": "submission-2c80c5c4-771c-4bbd-882b-4172af276bb2"
+          "lastUsedAt": "2026-11-25T15:28:05.292Z",
+          "synchronizedThroughMessageId": "agent-turn-f68bb452-499a-4b27-ae52-9042faca537b-turn-2-assistant-7"
         }
       ],
       "startedAt": "2026-11-25T15:15:12.025Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Shared JSON navigation: add repository-root conversation JSON resolution and expose one resolved-target opener; keep existing Markdown `routeJsonLink` behavior unchanged. Add focused resolver/navigation tests for project, absolute local, worktree-local, cards popup, text tab, reuse delegation, and load failure.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Conversation routing: try case-insensitive local `.json` routing before generic conversation navigation, pass current card worktree and clicked anchor, and prevent browser/generic navigation only when accepted. Keep web, anchor, query/fragment, and non-JSON paths unchanged. Add conversation routing/component regression tests, including action JSON.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Verification: run only changed/related Vitest files, then `npm run lint`; fix failures within feature scope.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 4 — Completion metadata: after implementation and checks pass, update source spec `C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_483_always_open_json_inline.md` status to `ready`.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-25T15:16:45.183Z"
+        "updatedAt": "2026-11-25T15:28:02.236Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 61,
-          "toolMs": 1940
+          "reasoningMs": 98,
+          "toolMs": 67992
         },
-        "elapsedMs": 98011,
-        "runningStartedAt": "2026-11-25T15:22:20.864Z"
+        "elapsedMs": 442439,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 462976,
-        "inputTokens": 53147,
-        "outputTokens": 2108,
-        "reasoningTokens": 1653,
-        "totalTokens": 519884
+        "cachedInputTokens": 2175872,
+        "inputTokens": 77112,
+        "outputTokens": 9861,
+        "reasoningTokens": 7658,
+        "totalTokens": 2270503
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1212,6 +1843,33 @@
       "startedAt": "2026-11-25T12:53:27.874Z",
       "status": "completed",
       "rootConversationId": "agent-a680ede1-7cff-4e06-9384-da23a75b0247"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-25T15:28:05.302Z",
+      "conversationIds": [
+        "agent-71d41fe8-59ff-4504-a46c-341816adc7f9"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-35af8432-613a-44a9-93d3-a89e4a689ea3",
+      "origin": {
+        "cardInternalId": "8a024100-0699-4481-8894-3eb51bc2ee12",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-25T15:15:09.748Z",
+      "status": "completed",
+      "rootConversationId": "agent-71d41fe8-59ff-4504-a46c-341816adc7f9"
     }
   ],
   "version": 5

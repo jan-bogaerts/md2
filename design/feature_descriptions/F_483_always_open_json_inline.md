@@ -3,7 +3,7 @@ author:
 id: F_483
 internalId: 8a024100-0699-4481-8894-3eb51bc2ee12
 title: always open json inline
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,14 @@ agents:
 policy:
 branch: f_483_always_open_json_inline
 worktree: 2
+changedFiles:
+  - app/src/components/actions/conversation/messages/action_conversation_link.test.tsx
+  - app/src/components/actions/conversation/messages/action_conversation_link.tsx
+  - app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts
+  - app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts
+  - app/src/services/json/json_link_navigation.ts
+  - app/src/services/json/json_link_path.node.test.ts
+  - app/src/services/json/json_link_path.ts
 ---
 
 we recently introduced a json editor popup in the app which works ok. this opens when you click on a json link, when in a card, but apparantly not when the link is in a conversation log.
