@@ -3,7 +3,7 @@ author:
 id: F_482
 internalId: 76b09967-dbc4-4659-80fe-776b01d6a527
 title: analyze trace
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,24 @@ agents:
 policy:
 branch: f_482_analyze_trace
 worktree: 1
+changedFiles:
+  - app/src/components/actions/editor/action_definition_fields.grouped.test.tsx
+  - app/src/components/actions/editor/action_definition_fields.tsx
+  - app/src/components/card_view/affects_editor_dialog.grouped.test.tsx
+  - app/src/components/card_view/affects_editor_dialog.tsx
+  - app/src/components/editor/file_search/markdown_file_search_config_cell.ts
+  - app/src/components/editor/file_search/markdown_file_search_realm_plugin.ts
+  - app/src/components/editor/file_search/markdown_file_search_typeahead_plugin.tsx
+  - app/src/components/editor/markdown_editor.tsx
+  - app/src/components/editor/markdown_editor_file_search.test.tsx
+  - app/src/components/editor/markdown_editor_reliability.real.test.tsx
+  - app/src/components/hooks/use_repository_files.test.ts
+  - app/src/components/hooks/use_repository_files.ts
+  - app/src/components/text_view/file_tree_view.grouped.test.tsx
+  - app/src/components/text_view/file_tree_view.tsx
+  - app/src/services/data/data_service.ts
+  - app/src/services/project/project_loading.test.ts
+  - app/src/services/project/project_loading.ts
 ---
 
 check this trace: [Trace-20261125T134807.json](file:///C:/Users/janbo/Documents/dev/Trace-20261125T134807.json)
