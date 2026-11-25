@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__8a024100-0699-4481-8894-3eb51bc2ee12.json
 policy:
+branch: f_483_always_open_json_inline
+worktree: 2
 ---
 
 we recently introduced a json editor popup in the app which works ok. this opens when you click on a json link, when in a card, but apparantly not when the link is in a conversation log.
