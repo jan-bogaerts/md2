@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__9cf5692d-8b72-48a8-ae86-2c26fa04cfd1.json
 policy:
+branch: b_387_for_each_does_not_remember_position
+worktree: 3
 ---
 When a for-each is stopped, we still want to keep it's position within the list. The progress bar should continue to show the position even after it has been stopped. This is ok after reloading the conversation, but not after just stopping it. so it is stored, but the UI is not updated correctly?
 
