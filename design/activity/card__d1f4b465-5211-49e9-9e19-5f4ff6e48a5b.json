@@ -1,5 +1,20 @@
 {
-  "actionSettings": {},
+  "actionSettings": {
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
   "conversations": [
     {
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
@@ -866,14 +881,14 @@
         "agent-d128fc0e-05ce-4d0f-aa60-0da6c883e35e"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-f67123a0-bba9-4c3b-8025-cf6a2278ff17",
       "origin": {
@@ -882,9 +897,9 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-d128fc0e-05ce-4d0f-aa60-0da6c883e35e",
       "startedAt": "2026-11-26T14:24:05.004Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-d128fc0e-05ce-4d0f-aa60-0da6c883e35e"
     }
   ],
   "version": 5
