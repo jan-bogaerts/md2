@@ -1870,6 +1870,34 @@
       "startedAt": "2026-11-25T15:15:09.748Z",
       "status": "completed",
       "rootConversationId": "agent-71d41fe8-59ff-4504-a46c-341816adc7f9"
+    },
+    {
+      "commits": [
+        {
+          "commit": "0bae083b970c86a4e4d91d285d092fdf75d4f50a",
+          "committedAt": "2026-11-26T10:44:08+01:00",
+          "deletions": 23,
+          "filePaths": [
+            "app/src/components/actions/conversation/messages/action_conversation_link.test.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_link.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts",
+            "app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts",
+            "app/src/services/json/json_link_navigation.ts",
+            "app/src/services/json/json_link_path.node.test.ts",
+            "app/src/services/json/json_link_path.ts"
+          ],
+          "filesChanged": 7,
+          "insertions": 222,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T10:44:08+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "8a024100-0699-4481-8894-3eb51bc2ee12",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__8a024100-0699-4481-8894-3eb51bc2ee12.json
 policy:
-branch: f_483_always_open_json_inline
-worktree: 2
 changedFiles:
   - app/src/components/actions/conversation/messages/action_conversation_link.test.tsx
   - app/src/components/actions/conversation/messages/action_conversation_link.tsx
