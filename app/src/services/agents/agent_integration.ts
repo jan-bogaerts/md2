@@ -617,7 +617,8 @@ export class AgentIntegration {
 
     /**
      * Writes the backend status onto the stored conversation and announces it through the scoped acknowledgement
-     * events. Only that one field changes; no card or conversation object is republished for it.
+     * events. Only the status, and for a cancelled run its persisted for-each position, change; no card or
+     * conversation object is republished for them.
      */
     private applyConversationStatus(event: ActionRunEvent, status: AgentConversationStatus) {
         const liveConversation = actionRunRegistry.getRunStore(event.runId)?.getSnapshot().conversation
@@ -627,9 +628,13 @@ export class AgentIntegration {
         const stored = cardInternalId
             ? (this.conversationsByCardInternalId.get(cardInternalId) ?? []).find(({ id }) => id === liveConversation.id)
             : this.projectConversations.find(({ id }) => id === liveConversation.id)
-        if (!stored || stored.status === status) return
+        if (!stored) return
+        const forEachProgress = status === 'cancelled' ? liveConversation.forEachProgress : undefined
+        const progressChanged = !!forEachProgress && stored.forEachProgress !== forEachProgress
+        if (stored.status === status && !progressChanged) return
 
         stored.status = status
+        if (forEachProgress) stored.forEachProgress = forEachProgress
         this.markConversationWritten(stored.id)
         agentAcknowledgementService.announceConversationsChanged(cardInternalId, stored.actionId ? [stored.actionId] : [])
     }

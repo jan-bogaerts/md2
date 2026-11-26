@@ -343,6 +343,13 @@ function conversationStatus(status: ActionRunStatus): AgentConversation['status'
     return status
 }
 
+/** Copies the persisted for-each position of a cancelled run onto its own conversation. */
+function withCancelledForEachProgress(conversation: AgentConversation | null, forEachProgress: ActionForEachProgress | null) {
+    if (!conversation || !forEachProgress) return conversation
+
+    return { ...conversation, forEachProgress }
+}
+
 function contextKey(context: ActionContext) {
     return actionContextIdentity(context)
 }
@@ -982,9 +989,13 @@ export class ActionRunRegistry extends EventTarget {
                     stdout: '',
                 }]
             } else logs = current.logs
-            const conversation = current.conversation
+            const cancelled = result.status === 'cancelled'
+            const terminalConversation = current.conversation
                 ? { ...current.conversation, status: conversationStatus(result.status) }
                 : null
+            const conversation = cancelled
+                ? withCancelledForEachProgress(terminalConversation, current.forEachProgress)
+                : terminalConversation
             const next = {
                 ...current,
                 activeActionAutoFinish: null,
@@ -994,7 +1005,7 @@ export class ActionRunRegistry extends EventTarget {
                 approvals: [],
                 changedPaths: result.changedPaths,
                 diagramPath: result.diagramPath ?? null,
-                forEachProgress: result.status === 'cancelled' ? current.forEachProgress : null,
+                forEachProgress: cancelled ? current.forEachProgress : null,
                 conversation,
                 interactionReady: false,
                 logs,
@@ -1094,10 +1105,14 @@ export class ActionRunRegistry extends EventTarget {
         }
         if (event.type === 'run' && TERMINAL_STATUSES.has(event.status as ActionRunTerminalStatus)) {
             queueTerminalActivity(event.activityPath)
+            const cancelled = event.status === 'cancelled'
             next = {
                 ...next,
                 approvals: [],
-                forEachProgress: event.status === 'cancelled' ? next.forEachProgress : null,
+                conversation: cancelled
+                    ? withCancelledForEachProgress(next.conversation, next.forEachProgress)
+                    : next.conversation,
+                forEachProgress: cancelled ? next.forEachProgress : null,
                 question: null,
                 queuedPrompts: [],
             }
