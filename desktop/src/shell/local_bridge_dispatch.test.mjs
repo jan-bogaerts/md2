@@ -187,6 +187,7 @@ function createDispatch(options = {}) {
     const diffService = {
         generateDiff: vi.fn(),
         generateWorktreeFileDiff: vi.fn(),
+        listCommitChanges: vi.fn(),
         listWorktreeChanges: vi.fn(),
         openInEditor: vi.fn(),
         openWithSystemApplication: vi.fn(),
@@ -453,6 +454,19 @@ describe('createLocalBridgeDispatch', () => {
 
         expect(diffService.listWorktreeChanges).toHaveBeenCalledWith(project, { worktree: 1, worktreeBranch: 'feature' }, worktreeService);
         expect(localGitService.appendSystemActivityNow).not.toHaveBeenCalled();
+    });
+
+    it('lists commit changes only through current project metadata', async () => {
+        const { diffService, dispatch } = createDispatch();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        const request = { commit: 'abc1234' };
+        const result = [{ changeType: 'modified', path: 'app/a.ts' }];
+        diffService.listCommitChanges.mockResolvedValue(result);
+        await dispatch.dataBridge.loadProject(project, 'design');
+
+        await expect(dispatch.actionBridge.listCommitChanges(request)).resolves.toBe(result);
+
+        expect(diffService.listCommitChanges).toHaveBeenCalledWith(project, request);
     });
 
     it('generates one worktree file diff only through current project and WorktreeService', async () => {

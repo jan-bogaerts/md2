@@ -685,6 +685,11 @@ function createLocalBridgeDispatch(dependencies) {
 
             return diffService.generateWorktreeFileDiff(currentLocalProject, request, worktreeService);
         },
+        listCommitChanges: async (request) => {
+            if (!request || typeof request !== 'object') throw new Error('Missing commit changes request');
+
+            return diffService.listCommitChanges(currentLocalProject, request);
+        },
         loadActionRunHistory: async (request) => {
             if (!actionRunnerService) throw new Error('Action runner is not available');
 

@@ -24,6 +24,8 @@ import type {
     ActiveActionRun,
     CardActionSettingsRequest,
     CardActivityRequest,
+    CommitChangedFile,
+    CommitChangesRequest,
     DiffRequest,
     DiffResult,
     ElectronActionBridge,
@@ -240,6 +242,10 @@ export class RemoteControlActionBridge implements ElectronActionBridge {
 
     async generateDiff(request: DiffRequest): Promise<DiffResult> {
         return this.client.request<DiffResult>('generateDiff', [request]);
+    }
+
+    async listCommitChanges(request: CommitChangesRequest): Promise<CommitChangedFile[]> {
+        return this.client.request<CommitChangedFile[]>('listCommitChanges', [request]);
     }
 
     async listWorktreeChanges(request: WorktreeDiffRequest): Promise<WorktreeChangesResult> {

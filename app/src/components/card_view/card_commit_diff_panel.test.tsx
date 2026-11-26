@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CardActivityFile } from '../../../../shared/card_activity.mjs'
 import { setActionBridgeOverride, type DiffRequest, type ElectronActionBridge } from '../../data/electron_action_bridge'
 import type { CardCommit } from '../../services/actions/card_commit_history'
+import { createAppTheme } from '../../theme/app_theme'
 import { AppThemeProvider } from '../../theme/theme_provider'
 import { dialogService } from '../../services/dialog_service'
 import { configService } from '../../services/config/config_service'
@@ -71,9 +72,13 @@ function patchFor(request: DiffRequest) {
 function installBridge(overrides: Partial<ElectronActionBridge> = {}) {
     const readFileAtCommit = vi.fn(async () => ({ content: 'Same body', exists: true }))
     const generateDiff = vi.fn(async (request: DiffRequest) => patchFor(request))
-    setActionBridgeOverride({ generateDiff, readFileAtCommit, ...overrides } as unknown as ElectronActionBridge)
+    const listCommitChanges = vi.fn(async () => [
+        { changeType: 'modified' as const, path: cardPath },
+        { changeType: 'added' as const, path: 'app/other.ts' },
+    ])
+    setActionBridgeOverride({ generateDiff, listCommitChanges, readFileAtCommit, ...overrides } as unknown as ElectronActionBridge)
 
-    return { generateDiff, readFileAtCommit }
+    return { generateDiff, listCommitChanges, readFileAtCommit }
 }
 
 function renderPanel(selection: CardDiffSelection = { commit: cardCommit(), kind: 'commit' }) {
@@ -85,7 +90,14 @@ function renderPanel(selection: CardDiffSelection = { commit: cardCommit(), kind
 }
 
 function fileLink(path: string) {
-    return within(screen.getByRole('navigation', { name: 'Changed files' })).getByRole('button', { name: path })
+    return within(screen.getByRole('navigation', { name: 'Changed files' }))
+        .getByRole('button', { name: (accessibleName) => accessibleName.endsWith(path) })
+}
+
+async function findFileLink(path: string) {
+    await screen.findByRole('navigation', { name: 'Changed files' })
+
+    return fileLink(path)
 }
 
 beforeEach(() => {
@@ -113,7 +125,7 @@ describe('CardCommitDiffPanel', () => {
     })
 
     it('starts on the Files tab with full paths and loads no file content', async () => {
-        const { generateDiff, readFileAtCommit } = installBridge()
+        const { generateDiff, listCommitChanges, readFileAtCommit } = installBridge()
 
         renderPanel()
 
@@ -121,8 +133,9 @@ describe('CardCommitDiffPanel', () => {
         expect(tabs).toHaveLength(1)
         expect(tabs[0]).toHaveTextContent('Files')
         expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-        expect(await screen.findByRole('button', { name: cardPath })).toBeInTheDocument()
+        expect(await findFileLink(cardPath)).toBeInTheDocument()
         expect(fileLink('app/other.ts')).toBeInTheDocument()
+        expect(listCommitChanges).toHaveBeenCalledWith({ commit: 'a'.repeat(40) })
         expect(generateDiff).not.toHaveBeenCalled()
         expect(readFileAtCommit).not.toHaveBeenCalled()
         expect(screen.queryByLabelText('Historical Markdown diff')).not.toBeInTheDocument()
@@ -136,7 +149,7 @@ describe('CardCommitDiffPanel', () => {
         } as Partial<ElectronActionBridge>)
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: cardPath }))
+        fireEvent.click(await findFileLink(cardPath))
 
         const tab = screen.getByRole('tab', { name: cardPath })
         expect(tab).toHaveTextContent('F-060.md')
@@ -158,7 +171,7 @@ describe('CardCommitDiffPanel', () => {
         } as Partial<ElectronActionBridge>)
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: cardPath }))
+        fireEvent.click(await findFileLink(cardPath))
 
         expect(await screen.findByText('No body changes in this commit')).toBeInTheDocument()
         expect(screen.queryByLabelText('Historical Markdown diff')).not.toBeInTheDocument()
@@ -178,7 +191,7 @@ describe('CardCommitDiffPanel', () => {
         const { generateDiff } = installBridge()
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/other.ts' }))
+        fireEvent.click(await findFileLink('app/other.ts'))
         expect(await screen.findByRole('region', { name: 'Diff app/other.ts' })).toHaveTextContent('patch of app/other.ts')
         fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
         fireEvent.click(fileLink('app/other.ts'))
@@ -192,10 +205,15 @@ describe('CardCommitDiffPanel', () => {
     })
 
     it('keeps duplicate filenames distinguishable by full-path tab names', async () => {
-        installBridge()
+        installBridge({
+            listCommitChanges: vi.fn(async () => [
+                { changeType: 'modified' as const, path: 'app/a/index.ts' },
+                { changeType: 'modified' as const, path: 'app/b/index.ts' },
+            ]),
+        })
         renderPanel({ commit: cardCommit({ filePaths: ['app/a/index.ts', 'app/b/index.ts'] }), kind: 'commit' })
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/a/index.ts' }))
+        fireEvent.click(await findFileLink('app/a/index.ts'))
         fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
         fireEvent.click(fileLink('app/b/index.ts'))
 
@@ -210,7 +228,7 @@ describe('CardCommitDiffPanel', () => {
         installBridge({ generateDiff: vi.fn(async () => { throw failure }) })
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/other.ts' }))
+        fireEvent.click(await findFileLink('app/other.ts'))
 
         expect(await screen.findByRole('alert')).toHaveTextContent('fatal: path not in commit')
         expect(reportError).toHaveBeenCalledWith(failure, { fallbackMessage: 'Could not load diff for app/other.ts' })
@@ -222,7 +240,7 @@ describe('CardCommitDiffPanel', () => {
         installBridge({ generateDiff: vi.fn(() => new Promise(() => undefined)) } as Partial<ElectronActionBridge>)
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/other.ts' }))
+        fireEvent.click(await findFileLink('app/other.ts'))
 
         expect(screen.getByText('Loading diff…')).toBeInTheDocument()
         fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
@@ -233,18 +251,51 @@ describe('CardCommitDiffPanel', () => {
         installBridge({ generateDiff: vi.fn(async (request: DiffRequest) => ({ commit: request.commit, files: [], patch: '' })) })
         renderPanel()
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/other.ts' }))
+        fireEvent.click(await findFileLink('app/other.ts'))
 
         expect(await screen.findByText('No changes in this file')).toBeInTheDocument()
     })
 
     it('shows No changed files for an empty manifest', async () => {
-        installBridge()
+        installBridge({ listCommitChanges: vi.fn(async () => []) })
 
         renderPanel({ commit: cardCommit({ filePaths: [] }), kind: 'commit' })
 
         expect(await screen.findByText('No changed files')).toBeInTheDocument()
         expect(screen.getAllByRole('tab')).toHaveLength(1)
+    })
+
+    it('shows every operation label with its theme color while paths keep link color', async () => {
+        installBridge({
+            listCommitChanges: vi.fn(async () => [
+                { changeType: 'added' as const, path: 'added.ts' },
+                { changeType: 'deleted' as const, path: 'deleted.ts' },
+                { changeType: 'modified' as const, path: 'modified.ts' },
+                { changeType: 'renamed' as const, oldPath: 'old.ts', path: 'new.ts' },
+            ]),
+        })
+        renderPanel()
+        await findFileLink('added.ts')
+        const palette = createAppTheme('light').palette
+
+        expect(screen.getByText('Added')).toHaveStyle({ color: palette.success.main })
+        expect(screen.getByText('Deleted')).toHaveStyle({ color: palette.error.main })
+        expect(screen.getByText('Modified')).toHaveStyle({ color: palette.text.secondary })
+        expect(screen.getByText('Renamed')).toHaveStyle({ color: palette.text.secondary })
+        expect(screen.getByText('old.ts -> new.ts')).toHaveStyle({ color: palette.primary.main })
+    })
+
+    it('reports commit manifest failure without loading a full patch', async () => {
+        const failure = new Error('fatal: bad commit')
+        const listCommitChanges = vi.fn(async () => { throw failure })
+        const { generateDiff } = installBridge({ listCommitChanges })
+        const reportError = vi.spyOn(dialogService, 'error')
+
+        renderPanel()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('fatal: bad commit')
+        expect(reportError).toHaveBeenCalledWith(failure, { fallbackMessage: 'Could not load changed files' })
+        expect(generateDiff).not.toHaveBeenCalled()
     })
 
     it('lists worktree renames and loads only the selected worktree file', async () => {
@@ -271,7 +322,7 @@ describe('CardCommitDiffPanel', () => {
         ))
         renderPanel({ kind: 'worktree' })
 
-        fireEvent.click(await screen.findByRole('button', { name: 'app/old.ts -> app/new.ts' }))
+        fireEvent.click(await findFileLink('app/old.ts -> app/new.ts'))
         expect(await screen.findByRole('region', { name: 'Diff app/new.ts' })).toBeInTheDocument()
         expect(loadFile).toHaveBeenCalledTimes(1)
         expect(loadFile).toHaveBeenCalledWith(cardPath, 'app/new.ts')
@@ -313,7 +364,7 @@ describe('CardCommitDiffPanel search', () => {
     it('opens and focuses with Ctrl+F and closes with Escape', async () => {
         installBridge()
         renderPanel()
-        await screen.findByRole('button', { name: cardPath })
+        await findFileLink(cardPath)
 
         const input = openSearch()
 
@@ -323,9 +374,15 @@ describe('CardCommitDiffPanel search', () => {
     })
 
     it('matches Files paths, focuses links with F3 and wrapping navigation, and never loads files', async () => {
-        const { generateDiff, readFileAtCommit } = installBridge()
+        const { generateDiff, readFileAtCommit } = installBridge({
+            listCommitChanges: vi.fn(async () => [
+                { changeType: 'modified' as const, path: cardPath },
+                { changeType: 'modified' as const, path: 'app/other.ts' },
+                { changeType: 'modified' as const, path: 'app/Other.md' },
+            ]),
+        })
         renderPanel({ commit: cardCommit({ filePaths: [cardPath, 'app/other.ts', 'app/Other.md'] }), kind: 'commit' })
-        await screen.findByRole('button', { name: cardPath })
+        await findFileLink(cardPath)
         vi.useFakeTimers()
         openSearch()
 
@@ -347,7 +404,7 @@ describe('CardCommitDiffPanel search', () => {
     it('keeps the term while switching tabs and recalculates results for the active tab only', async () => {
         installBridge()
         renderPanel()
-        fireEvent.click(await screen.findByRole('button', { name: 'app/other.ts' }))
+        fireEvent.click(await findFileLink('app/other.ts'))
         await screen.findByRole('region', { name: 'Diff app/other.ts' })
         vi.useFakeTimers()
         openSearch()

@@ -109,6 +109,7 @@ const ACTION_METHODS = [
     'generateWorktreeFileDiff',
     'listActiveActionRuns',
     'listActiveSchedules',
+    'listCommitChanges',
     'listWorktreeChanges',
     'loadActionRunHistory',
     'loadActionRunRecoverySnapshot',

@@ -112,6 +112,11 @@ const forwardingCases: ForwardingCase[] = [
         params: [{ commit: 'abc1234', filePath: 'design/F-1.md' }],
     },
     {
+        call: (bridge) => bridge.listCommitChanges({ commit: 'abc1234' }),
+        method: 'listCommitChanges',
+        params: [{ commit: 'abc1234' }],
+    },
+    {
         call: (bridge) => bridge.listWorktreeChanges({ worktree: 2, worktreeBranch: 'feature' }),
         method: 'listWorktreeChanges',
         params: [{ worktree: 2, worktreeBranch: 'feature' }],
