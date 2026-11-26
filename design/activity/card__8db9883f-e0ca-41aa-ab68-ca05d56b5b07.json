@@ -13,6 +13,20 @@
           "thinkingLevel": "medium"
         }
       }
+    },
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
     }
   },
   "conversations": [
@@ -564,6 +578,25 @@
       "startedAt": "2026-11-26T15:21:56.812Z",
       "status": "completed",
       "rootConversationId": "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T15:58:44.145Z",
+      "conversationIds": [],
+      "details": {
+        "command": "",
+        "output": "Missing agent prompt",
+        "type": "command"
+      },
+      "runId": "action-67a3e70b-1a77-42ca-9a2b-7cf069c9b553",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "startedAt": "2026-11-26T15:58:42.787Z",
+      "status": "failed"
     }
   ],
   "version": 5
