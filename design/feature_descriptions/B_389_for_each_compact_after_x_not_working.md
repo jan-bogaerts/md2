@@ -3,7 +3,7 @@ author:
 id: B_389
 internalId: dcf998eb-fc8f-468b-b928-0e63cb8b0fd4
 title: for-each compact after x not working
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: b_389_for_each_compact_after_x_not_working
 worktree: 2
+changedFiles:
+  - desktop/src/actions/action/action_run.js
+  - desktop/src/actions/action/action_run.test.mjs
 ---
 
 I have a for-each loop running. it was supposed to compact the conversation after 5 items, but it just seems stuck. no visual feedback that a compact is running and the app also no longer advances to the next items, so the loop seems broken.
