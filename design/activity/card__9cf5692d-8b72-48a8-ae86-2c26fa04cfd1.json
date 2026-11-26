@@ -2412,6 +2412,32 @@
       "startedAt": "2026-11-26T15:21:39.846Z",
       "status": "completed",
       "rootConversationId": "agent-4ba69593-ae1b-4002-a13a-6945bb895824"
+    },
+    {
+      "commits": [
+        {
+          "commit": "9ade31087c8038069fe88a3611849bfeea8b198f",
+          "committedAt": "2026-11-26T18:34:24+01:00",
+          "deletions": 14,
+          "filePaths": [
+            "app/src/components/actions/conversation/tasks/for_each_progress_stop_flow.test.tsx",
+            "app/src/services/actions/action_run_registry.node.test.ts",
+            "app/src/services/actions/action_run_registry.ts",
+            "app/src/services/agents/agent_integration.test.ts",
+            "app/src/services/agents/agent_integration.ts"
+          ],
+          "filesChanged": 5,
+          "insertions": 204,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T18:34:24+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "9cf5692d-8b72-48a8-ae86-2c26fa04cfd1",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

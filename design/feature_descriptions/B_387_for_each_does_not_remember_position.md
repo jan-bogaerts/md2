@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__9cf5692d-8b72-48a8-ae86-2c26fa04cfd1.json
 policy:
-branch: b_387_for_each_does_not_remember_position
-worktree: 3
 changedFiles:
   - app/src/components/actions/conversation/tasks/for_each_progress_stop_flow.test.tsx
   - app/src/services/actions/action_run_registry.ts
