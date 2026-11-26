@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "8d4835a4-6318-4414-a347-ec88f87534aa",
       "cardPath": "design/feature_descriptions/B_385_split_conversation_failed.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T14:02:43.594Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 151537
+        "usedTokens": 163406
       },
       "entries": [
         {
@@ -1315,6 +1315,300 @@
           "role": "user",
           "sequence": 98,
           "timestamp": "2026-11-26T14:01:25.888Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-99",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bb93f1887d2a0c6a2a69617d96b",
+          "sequence": 99,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:01:27.999Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll update only the requested feature document. I’m using the technical-writer skill because this is a structured design-document update; the implementation analysis is already complete from the investigation.\n\n",
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-turn-5-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 100,
+          "timestamp": "2026-11-26T14:01:28.903Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 43,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-101",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-667b7b53-becf-4e71-9af4-cfcc34162cd8",
+          "sequence": 101,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:33.803Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-102",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bc0fb4c87d2ab0f27e5fcc0ce13",
+          "sequence": 102,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:01:35.953Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The technical-writer guidance reinforces a concise, implementation-oriented structure. I’m checking the project’s architecture rules now, then I’ll write the verified provider-fork behavior and the identity invariant into the feature document.\n\n",
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-turn-5-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 103,
+          "timestamp": "2026-11-26T14:01:36.853Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n",
+          "durationMs": 61,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-104",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "providerItemId": "exec-34ea8137-46d3-4c18-87ed-af0185072605",
+          "sequence": 104,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:42.303Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "content": "---\nauthor: \nid: B_385\ninternalId: 8d4835a4-6318-4414-a347-ec88f87534aa\ntitle: split conversation failed\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__8d4835a4-6318-4414-a347-ec88f87534aa.json\npolicy:\n---\n\nWe had a conversation, then did a split. we switched back and forth between the old and the newly split conversation. Stopped the old conversation then continued with the newly split one. Note: when we did the split, the conversation was waiting for input, so the newly split conversation also received that state which was good.&#x20;\n\nBut then, when trying to continue the conversation, we got:\n\n> Failed to send\r\n> Continuation conversation ID does not match the loaded conversation\r\n",
+          "durationMs": 39,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-105",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "providerItemId": "exec-1f4e0942-dcde-41a9-be6a-8d7e0f74889b",
+          "sequence": 105,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:42.454Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"''^## (Current state|Implementation details|Acceptance criteria)|status: ready for implementation\" design/feature_descriptions -g '\"'*.md' | Select-Object -First 80\"",
+          "content": "design/feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md:38:## Current state\r\ndesign/feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md:46:## Implementation details\r\ndesign/feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md:57:## Acceptance criteria\r\ndesign/feature_descriptions\\B_384_for_each_start_index_disgarded.md:25:## Current state\r\ndesign/feature_descriptions\\B_384_for_each_start_index_disgarded.md:33:## Implementation details\r\ndesign/feature_descriptions\\B_384_for_each_start_index_disgarded.md:41:## Acceptance criteria\r\ndesign/feature_descriptions\\B_383_file_diff_tab_bar_not_working_properly.md:22:## Current state\r\ndesign/feature_descriptions\\B_383_file_diff_tab_bar_not_working_properly.md:28:## Implementation details\r\ndesign/feature_descriptions\\B_383_file_diff_tab_bar_not_working_properly.md:37:## Acceptance criteria\r\ndesign/feature_descriptions\\F_180_add_extra_event_logging.md:21:## Current state\r\ndesign/feature_descriptions\\F_180_add_extra_event_logging.md:35:## Implementation details\r\ndesign/feature_descriptions\\F_180_add_extra_event_logging.md:46:## Acceptance criteria\r\ndesign/feature_descriptions\\diagram_edit_refactor\\field_editors.md:3:## Current state\r\ndesign/feature_descriptions\\diagram_edit_refactor\\read_api.md:3:## Current state\r\ndesign/feature_descriptions\\diagram_edit_refactor\\transaction_context.md:3:## Current state\r\ndesign/feature_descriptions\\diagram_edit_refactor\\structure_editor.md:3:## Current state\r\ndesign/feature_descriptions\\diagram_edit_refactor\\structure_editor.md:14:## Acceptance criteria\r\ndesign/feature_descriptions\\F_381_check_for_codex_cli_updates_at_startup.md:11:## Current state\r\ndesign/feature_descriptions\\F_478_complete_release_dialog_feedback.md:26:## Current state\r\ndesign/feature_descriptions\\F_479_no_action_buttons_on_run_menu_tab.md:18:## Current state\r\ndesign/feature_descriptions\\F_481_allow_resize_borders_of_json_editor.md:19:## Current state\r\ndesign/feature_descriptions\\F_482_analyze_trace.md:38:## Current state\r\ndesign/feature_descriptions\\F_483_always_open_json_inline.md:26:## Current state\r\ndesign/feature_descriptions\\F_484_file_diff_files_list_show_operation_with_color.md:39:## Current state\r\ndesign/feature_descriptions\\F_484_file_diff_files_list_show_operation_with_color.md:43:## Implementation details\r\ndesign/feature_descriptions\\F_484_file_diff_files_list_show_operation_with_color.md:54:## Acceptance criteria\r\ndesign/feature_descriptions\\F_486_file_diff_allow_closing_tabs.md:6:status: ready for implementation\r\ndesign/feature_descriptions\\F_486_file_diff_allow_closing_tabs.md:17:## Current state\r\ndesign/feature_descriptions\\F_486_file_diff_allow_closing_tabs.md:27:## Implementation details\r\ndesign/feature_descriptions\\F_486_file_diff_allow_closing_tabs.md:44:## Acceptance criteria\r\n",
+          "durationMs": 112,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-106",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"''^## (Current state|Implementation details|Acceptance criteria)|status: ready for implementation\" design/feature_descriptions -g '\"'*.md' | Select-Object -First 80\"",
+          "providerItemId": "exec-7439a58d-3066-4acd-a651-a349410453ba",
+          "sequence": 106,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:42.604Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-107",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bc8e52087d2accbbf6170ad7793",
+          "sequence": 107,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:01:43.664Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md'\"",
+          "content": "---\nauthor: \nid: B_383\ninternalId: aae9f896-aee7-48df-86f2-f6e3bb55e28a\ntitle: file diff tab bar not working properly\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__aae9f896-aee7-48df-86f2-f6e3bb55e28a.json\npolicy:\nchangedFiles:\n  - app/package-lock.json\n  - app/src/components/card_view/diff_workspace/diff_workspace_tabs.test.tsx\n  - app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx\n---\n\nwe can show a list of file - diffs for a card. this works ok. When we click on a file in the list, we open a tab for that file. when there are too many tabs, we get a button to scroll to the right. however, there is something wrong with the button to scroll to the right: this is not visible.\n\nalso, the mouse wheel does not scroll the tabs either, so something is not working ok.\n\n## Current state\n\n`DiffWorkspaceTabs` renders the `Files` tab and open file tabs with MUI `Tabs` using `variant=\"scrollable\"` and `scrollButtons=\"auto\"`. MUI hides its scroll buttons below the `sm` viewport breakpoint unless `allowScrollButtonsMobile` is enabled. It also makes the button for an unavailable direction transparent, so activating the newest tab at the right edge intentionally leaves only the left direction available.\n\nThe MUI scroller accepts horizontal input but does not convert a normal mouse wheel's vertical movement into horizontal movement. Its native scrollbar is hidden, which leaves mouse users without a reliable way to move through overflowing tabs. The existing `HorizontalScrollArea` implements the required vertical-wheel conversion, but `DiffWorkspaceTabs` does not use that behavior.\n\n## Implementation details\n\n* Keep the existing MUI `Tabs`, tab semantics, active-tab behavior, and `DiffWorkspaceService` state unchanged.\n* Enable `allowScrollButtonsMobile` so an available scroll direction remains visible at narrow viewport widths.\n* Attach a ref to the MUI scroller slot and register a native `wheel` listener with `{ passive: false }`.\n* When the tab strip overflows and vertical wheel movement is dominant, prevent the default vertical scroll and add `event.deltaY` to the scroller's `scrollLeft`. Leave horizontal wheel movement and wheel events on a non-overflowing strip unchanged.\n* Keep `scrollButtons=\"auto\"`. The right button is visible only while tabs remain beyond the right edge, and the left button is visible only while tabs remain beyond the left edge.\n* Add focused component tests for overflowing and non-overflowing strips, both directional button states, vertical-wheel scrolling, and preservation of horizontal wheel input. Keep the existing tab opening, reuse, selection, and file loading tests unchanged.\n\n## Acceptance criteria\n\n* When tabs overflow, the button for every available scroll direction is visible and usable, including below the MUI `sm` viewport breakpoint.\n* The right button is visible while tabs remain beyond the right edge and disappears at the right edge. The left button follows the equivalent behavior at the left edge.\n* A vertical mouse-wheel gesture over an overflowing tab strip scrolls the tabs horizontally and prevents the surrounding page from scrolling for that gesture.\n* Horizontal wheel or touchpad input continues to use the browser's native horizontal scrolling.\n* Wheel input is not captured when all tabs fit in the available width.\n* Opening or selecting a tab still brings the active tab into view and does not load a file more than once.\n* Existing file-tab identity, selection, lazy loading, search, error handling, and keyboard behavior remain unchanged.\n* Focused diff-tab tests, app lint, and typecheck pass.\n\r\n",
+          "durationMs": 62,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-108",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md'\"",
+          "providerItemId": "exec-210a0839-3076-4758-a421-ae300a8fe0fd",
+          "sequence": 108,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:49.053Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_384_for_each_start_index_disgarded.md'\"",
+          "content": "---\nauthor: \nid: B_384\ninternalId: 9d2ad4d1-b2fd-4210-b305-b8934d38261a\ntitle: for-each start index disgarded\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__9d2ad4d1-b2fd-4210-b305-b8934d38261a.json\npolicy:\nchangedFiles:\n  - app/src/components/actions/run/popup/action_prompt_menu.test.tsx\n  - app/src/components/actions/run/popup/action_prompt_menu.tsx\n  - desktop/src/actions/action/action_run.js\n  - desktop/src/actions/action/action_run.test.mjs\n---\n\nWhen a for-each loop is configured as 'at end' to start a new conversation, several things appear to go wrong: a new conversation seems to always be started and the start index is ignored and reset to 0.\n\nBoth are wrong. when a prompt is sent and it is to start a loop, don't drop the start index and don't start a new conversation.\n\n'at end' is for that: what happens at the end of the prompt, not at the start.\n\n## Current state\n\nThe action-start IPC request contains the complete for-each configuration. The desktop reads `runInput.forEach` from that request and applies `records.slice(startIndex)`, so it honors the start index when the request contains the current value.\n\nFor an existing conversation, saving the setup first persists the configuration through `updateActionConversationForEach`. The conversation store is updated only after that asynchronous call returns, while the setup dialog closes immediately. Sending during that interval builds the action-start request from the stale conversation store and can therefore send the previous start index.\n\nIn `newConversation` mode, `ActionRun.executeAgentForEach` explicitly removes the supplied `continueFrom` value for the first processed record and assigns a new conversation ID. Later batch boundaries already start new conversations correctly. The first-record special case incorrectly applies the \"At end\" behavior before any record has run.\n\n## Implementation details\n\n* In `action_prompt_menu.tsx`, update the displayed conversation in `ActionConversationStore` with the submitted for-each configuration before awaiting desktop persistence. The action-start request must continue to read conversation-owned configuration from this store.\n* Persist the same submitted configuration through `updateActionConversationForEach`. On persistence failure, report the existing error and restore or reload the persisted configuration without overwriting a newer edit.\n* In `ActionRun.executeAgentForEach`, remove the first-record branch that deletes `continueFrom` and creates a new conversation ID. Preserve a supplied continuation for the first processed record. Keep the existing later-batch behavior: `newConversation` starts a new conversation only when a completed batch is followed by another record.\n* Add renderer coverage proving that an existing conversation exposes the submitted configuration to Send before persistence resolves and that a failed save restores persisted state.\n* Add desktop coverage combining `continueFrom`, a non-zero `startIndex`, and `newConversation`. Verify that the selected records start in the supplied conversation and that only later batch boundaries create new conversations.\n\n## Acceptance criteria\n\n* Saving a non-zero start index for an existing conversation updates the conversation store immediately.\n* Sending while for-each persistence is still pending includes the submitted start index in the action-start IPC request.\n* A persistence failure reports an error and leaves the conversation store consistent with persisted state.\n* The desktop processes only records at and after the supplied start index.\n* When `continueFrom` is supplied, the first processed record continues that conversation in every for-each mode, including `newConversation`.\n* In `newConversation` mode, a new conversation starts only after a completed batch when another record remains.\n* Existing for-each modes, progress indexes, failure handling, and step-by-step behavior remain unchanged.\n\r\n",
+          "durationMs": 57,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-109",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_384_for_each_start_index_disgarded.md'\"",
+          "providerItemId": "exec-5515cb89-0cf3-4847-b627-7ef9b7681a5a",
+          "sequence": 109,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:49.053Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_382_scheduled_actions_incorrectly_implemented.md'\"",
+          "content": "---\nauthor: \nid: B_382\ninternalId: 1c955d60-3655-4ed7-8495-b3cfc8a79704\ntitle: scheduled actions incorrectly implemented\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__1c955d60-3655-4ed7-8495-b3cfc8a79704.json\npolicy:\nchangedFiles:\n  - desktop/src/actions/action/action_runner_prompt_continuation.test.mjs\n  - desktop/src/actions/action/action_runner_service.js\n  - desktop/src/actions/action/action_scheduler_service.js\n  - desktop/src/actions/action/action_scheduler_service.test.mjs\n---\na scheduled action that was scheduled to continue a conversation when the account-limits were reset, failed with the message:\n\n> Kind: action\n>\n> Action: implement (47dafdc7-0be7-4d56-bb5a-07c813906416)\n>\n> Status: failed\n>\n> Trigger: Claude / Default / default / five_hour at 25 Nov 2026, 17:30\n>\n> Created: 25 Nov 2026, 14:59\n>\n> Current target: F_375 â€” shape and material fill in meta data (design/feature descriptions/F_375_shape_and_material_fill_in_meta_data.md)\n>\n> Failure: Agent conversation already has a running turn: agent-4b63cc23-2f28-491b-81c9-5d5bdc9a1d15\n\nThis is a clear indicator that the algorithm is still incorrectly implemented. I tried to correct this previously, but clearly this has been don either too specific for the case at the time or just incorrectly.\n\nThe entire point of the schedule was to send the scheduled prompt to that running agent so that it could be continued! The algorithm still seems to try and create new conversations. In the previous fix, I also got the impression that only the conversation id that is sent to the claude-agent, was used for a new conversation. This is not correct. A scheduled prompt can be for a new conversation, but it can also just continue the conversation at which the schedule was set.\n\n## Current state\n\nThe schedule UI sends the edited prompt and the displayed `AgentConversation.id`. The scheduler persists both values and validates that the stored conversation belongs to the scheduled action and card.\n\nWhen the trigger fires, the scheduler always calls `ActionRunnerService.start`. For a continuation, it supplies the stored conversation ID and a `continueFrom` reference. This works only when the conversation has no active turn. If the original action run is still active, `AgentRunnerService` rejects the second turn with `Agent conversation already has a running turn`.\n\n`ActionRunnerService.enqueueAgentPrompt` already supports prompts submitted to an active run and defers a prompt to a successor run when the current run is finalizing. Scheduled prompts do not use this path.\n\n## Implementation details\n\n* Keep `AgentConversation.id` as the scheduled continuation identity. Do not allocate a replacement conversation ID for a schedule that contains one.\n* Add an `ActionRunnerService` operation that submits a prompt to the active run for a conversation. It must use the existing prompt queue and deferred-continuation behavior, and it must identify the run or successor that processes the prompt.\n* When a continuation schedule fires, first submit its prompt through that operation. Use the schedule ID as the submission ID so repeated trigger handling cannot add the prompt twice.\n* If the conversation has no active run, retain the existing persisted-conversation validation and start a continuation with `continueFrom` and the same conversation ID.\n* If the schedule has no conversation ID, retain the existing behavior that allocates a new conversation and starts a new action run.\n* Keep the schedule in `running` state until the run or deferred successor that processes the prompt finishes. Apply its completed, cancelled, or failed result to the schedule.\n* Preserve the current action, card, and conversation ownership checks before starting a persisted continuation. Do not add legacy-shape fallbacks or a second prompt-queue implementation in the scheduler.\n* Add focused tests to `action_scheduler_service.test.mjs` and the action-runner prompt-continuation tests. Cover an active run, a run finalizing while the trigger fires, an inactive resumable conversation, a new-conversation schedule, duplicate trigger handling, and propagated terminal results.\n\n## Acceptance criteria\n\n* A schedule created from an active conversation sends its stored prompt to that conversation without starting a competing agent turn.\n* A prompt triggered while the active run is finalizing is processed by the deferred successor run and is submitted exactly once.\n* A schedule for an inactive resumable conversation starts a continuation with the original conversation ID and persisted reference.\n* A schedule without a conversation ID starts a new conversation.\n* The schedule remains running until the run that processes the prompt reaches a terminal result, and the schedule receives the same completed, cancelled, or failed outcome.\n* Invalid, missing, terminal, wrong-action, or wrong-card conversations fail with a clear message and do not start or enqueue a prompt.\n* Existing immediate prompts, manually queued prompts, new-conversation schedules, sequence schedules, cancellation, and restart recovery remain unchanged.\n* Focused scheduler and action-runner prompt-continuation tests pass.\n\r\n",
+          "durationMs": 62,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-110",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_382_scheduled_actions_incorrectly_implemented.md'\"",
+          "providerItemId": "exec-839ea505-9294-4ad6-b2a0-0b378381ed02",
+          "sequence": 110,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:01:49.087Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-111",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bd8544087d2973fa526a8fd2bbc",
+          "sequence": 111,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:01:59.078Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-112",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083be1a72087d2a3ff219481b00320",
+          "sequence": 112,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:02:08.416Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-113",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083be50e2887d2816abef4b269d2e9",
+          "sequence": 113,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:02:11.805Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_385_split_conversation_failed.md",
+          "deletions": 3,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-114",
+          "insertions": 36,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-06230bfa-09d6-488e-80dc-22c5fac01ad0",
+          "sequence": 114,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:02:28.631Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-115",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bf70fa887d2b01ea30140775ce6",
+          "sequence": 115,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:02:29.817Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "content": "",
+          "durationMs": 82,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-116",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "providerItemId": "exec-6e74c01a-2c7a-437e-b0c6-d3edadfb31b6",
+          "sequence": 116,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:02:35.132Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_385_split_conversation_failed.md b/design/feature_descriptions/B_385_split_conversation_failed.md\nindex f7b127694..94c746b34 100644\n--- a/design/feature_descriptions/B_385_split_conversation_failed.md\n+++ b/design/feature_descriptions/B_385_split_conversation_failed.md\n@@ -3,7 +3,7 @@ author:\n id: B_385\n internalId: 8d4835a4-6318-4414-a347-ec88f87534aa\n title: split conversation failed\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -15,5 +15,38 @@ We had a conversation, then did a split. we switched back and forth between the\n \n But then, when trying to continue the conversation, we got:\n \n-> Failed to send\r\n-> Continuation conversation ID does not match the loaded conversation\n\\ No newline at end of file\n+> Failed to send\n+> Continuation conversation ID does not match the loaded conversation\n+\n+## Current state\n+\n+`splitActivityConversation` creates a new `AgentConversation.id`, builds a matching conversation reference, copies the transcript through the selected message, and stores the split as `waitingForInput`. It clears `providerSessions`, so the split has no provider conversation of its own. Codex and Claude are not asked to fork their sessions.\n+\n+Both built-in providers support native forks. Codex app-server exposes `thread/fork` and can fork through a specified turn. Claude Code supports `--fork-session` when resuming a session, but that command forks the provider session at its current endpoint rather than at an arbitrary md2 message.\n+\n+After a split, `ActionConversationStore` selects the new conversation and clears its run binding. During later switching and stopping, however, a terminal run for the source conversation can remain bound while the split conversation is selected. Sending then derives `conversationId` from the selected split but lets `continuationPath` prefer the bound source conversation. The desktop loads the source conversation from that path and correctly rejects the mismatched ID.\n+\n+## Implementation details\n+\n+* Keep `AgentConversation.id` as the canonical md2 identity. A split must retain its newly generated internal ID and matching persistence reference.\n+* Add a provider-fork operation for built-in providers. At split time, fork every provider session whose synchronized transcript includes the selected split boundary and store the returned provider session ID on the split conversation.\n+* For Codex, call app-server `thread/fork` with the source thread ID and the provider turn that corresponds to the selected md2 message. Persist the provider turn identity needed for this mapping when transcript events are recorded.\n+* For Claude, use `--resume <session-id> --fork-session` when the selected message is the synchronized endpoint of that provider session. For an earlier split point, start a new Claude session with the truncated md2 transcript because the CLI does not expose a non-interactive arbitrary-checkpoint fork.\n+* Keep provider forking outside `activity_files.js`. The provider layer returns the forked `providerSessions`; activity persistence owns creation and storage of the new `AgentConversation`.\n+* Do not persist a partially created split when provider forking fails. Report the provider error and leave the source conversation unchanged.\n+* Restore the renderer invariant that a selected conversation and a bound run cannot identify different conversations. Clear a terminal source run binding when selecting or continuing the split.\n+* Build `continueFrom` and `conversationId` from the same resolved `AgentConversation`. Keep the desktop mismatch validation unchanged.\n+* Add focused tests for provider-session forking, provider failure, conversation selection and binding, and the reported split-switch-stop-continue sequence.\n+\n+## Acceptance criteria\n+\n+* Splitting creates a new `AgentConversation.id` and a persistence reference containing that ID.\n+* A Codex split creates a distinct provider thread at the selected turn and stores its returned ID on the split conversation.\n+* A Claude split at the synchronized session endpoint creates a distinct provider session and stores its returned ID on the split conversation.\n+* A Claude split before the synchronized endpoint starts a distinct provider session from the transcript truncated at the selected message.\n+* Continuing either split resumes its own provider session and never resumes the source provider session.\n+* Provider-fork failure is reported and does not persist a partial split conversation.\n+* Switching between the source and split conversations, stopping the source, and continuing the split sends a matching `conversationId` and `continueFrom` reference.\n+* The desktop continues to reject mismatched conversation identity and persistence references.\n+* Existing conversation switching, waiting state, provider/account switching, and non-split continuation behavior remain unchanged.\n+* Focused app and desktop tests and their respective linters pass.\n",
+          "durationMs": 216,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-117",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "providerItemId": "exec-febb1063-f927-40fa-923d-6741a6d34f8d",
+          "sequence": 117,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:02:35.132Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "content": "---\nauthor: \nid: B_385\ninternalId: 8d4835a4-6318-4414-a347-ec88f87534aa\ntitle: split conversation failed\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__8d4835a4-6318-4414-a347-ec88f87534aa.json\npolicy:\n---\n\nWe had a conversation, then did a split. we switched back and forth between the old and the newly split conversation. Stopped the old conversation then continued with the newly split one. Note: when we did the split, the conversation was waiting for input, so the newly split conversation also received that state which was good.&#x20;\n\nBut then, when trying to continue the conversation, we got:\n\n> Failed to send\n> Continuation conversation ID does not match the loaded conversation\n\n## Current state\n\n`splitActivityConversation` creates a new `AgentConversation.id`, builds a matching conversation reference, copies the transcript through the selected message, and stores the split as `waitingForInput`. It clears `providerSessions`, so the split has no provider conversation of its own. Codex and Claude are not asked to fork their sessions.\n\nBoth built-in providers support native forks. Codex app-server exposes `thread/fork` and can fork through a specified turn. Claude Code supports `--fork-session` when resuming a session, but that command forks the provider session at its current endpoint rather than at an arbitrary md2 message.\n\nAfter a split, `ActionConversationStore` selects the new conversation and clears its run binding. During later switching and stopping, however, a terminal run for the source conversation can remain bound while the split conversation is selected. Sending then derives `conversationId` from the selected split but lets `continuationPath` prefer the bound source conversation. The desktop loads the source conversation from that path and correctly rejects the mismatched ID.\n\n## Implementation details\n\n* Keep `AgentConversation.id` as the canonical md2 identity. A split must retain its newly generated internal ID and matching persistence reference.\n* Add a provider-fork operation for built-in providers. At split time, fork every provider session whose synchronized transcript includes the selected split boundary and store the returned provider session ID on the split conversation.\n* For Codex, call app-server `thread/fork` with the source thread ID and the provider turn that corresponds to the selected md2 message. Persist the provider turn identity needed for this mapping when transcript events are recorded.\n* For Claude, use `--resume <session-id> --fork-session` when the selected message is the synchronized endpoint of that provider session. For an earlier split point, start a new Claude session with the truncated md2 transcript because the CLI does not expose a non-interactive arbitrary-checkpoint fork.\n* Keep provider forking outside `activity_files.js`. The provider layer returns the forked `providerSessions`; activity persistence owns creation and storage of the new `AgentConversation`.\n* Do not persist a partially created split when provider forking fails. Report the provider error and leave the source conversation unchanged.\n* Restore the renderer invariant that a selected conversation and a bound run cannot identify different conversations. Clear a terminal source run binding when selecting or continuing the split.\n* Build `continueFrom` and `conversationId` from the same resolved `AgentConversation`. Keep the desktop mismatch validation unchanged.\n* Add focused tests for provider-session forking, provider failure, conversation selection and binding, and the reported split-switch-stop-continue sequence.\n\n## Acceptance criteria\n\n* Splitting creates a new `AgentConversation.id` and a persistence reference containing that ID.\n* A Codex split creates a distinct provider thread at the selected turn and stores its returned ID on the split conversation.\n* A Claude split at the synchronized session endpoint creates a distinct provider session and stores its returned ID on the split conversation.\n* A Claude split before the synchronized endpoint starts a distinct provider session from the transcript truncated at the selected message.\n* Continuing either split resumes its own provider session and never resumes the source provider session.\n* Provider-fork failure is reported and does not persist a partial split conversation.\n* Switching between the source and split conversations, stopping the source, and continuing the split sends a matching `conversationId` and `continueFrom` reference.\n* The desktop continues to reject mismatched conversation identity and persistence references.\n* Existing conversation switching, waiting state, provider/account switching, and non-split continuation behavior remain unchanged.\n* Focused app and desktop tests and their respective linters pass.\n\r\n",
+          "durationMs": 36,
+          "exitCode": 0,
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-118",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_385_split_conversation_failed.md'\"",
+          "providerItemId": "exec-4cf49f71-3981-4c10-999e-94859a20d87c",
+          "sequence": 118,
+          "status": "completed",
+          "timestamp": "2026-11-26T14:02:35.225Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-event-119",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b5743e8442eb5c016b083bffb69c87d28c45e32d512b8694",
+          "sequence": 119,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T14:02:38.518Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_385_split_conversation_failed.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_385_split_conversation_failed.md) with:\n\n- Status: `ready for implementation`\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n\nThe document covers provider-native Codex and Claude forks, internal identity consistency, failure handling, and regression tests. `git diff --check` passes.\n\n",
+          "id": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-turn-5-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 120,
+          "timestamp": "2026-11-26T14:02:43.594Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1325,56 +1619,84 @@
           "agent": "codex",
           "conversationId": "01a21820-3aa1-7593-aa3c-09453c373551",
           "createdAt": "2026-11-26T13:51:36.193Z",
-          "lastUsedAt": "2026-11-26T14:01:25.929Z",
-          "synchronizedThroughMessageId": "submission-b8a9c1ff-c454-4ca2-9147-f91055311fec"
+          "lastUsedAt": "2026-11-26T14:02:43.594Z",
+          "synchronizedThroughMessageId": "agent-turn-c4005386-df76-4d94-9ebb-3180cebdc4e8-turn-5-assistant-3"
         }
       ],
       "startedAt": "2026-11-26T13:51:34.609Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the reported failure path",
+            "subject": "Read the technical-writer instructions and relevant architecture documentation rules",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace relevant implementation, call sites, and tests",
+            "subject": "Draft the three requested sections from the verified implementation and provider capabilities",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Summarize findings and propose a focused solution",
+            "subject": "Update the feature status and verify the document diff",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T13:53:41.941Z"
+        "updatedAt": "2026-11-26T14:02:40.616Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 310,
-          "toolMs": 17060
+          "reasoningMs": 311,
+          "toolMs": 18299
         },
-        "elapsedMs": 231539,
-        "runningStartedAt": "2026-11-26T14:01:25.888Z"
+        "elapsedMs": 309245,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 2605056,
-        "inputTokens": 152985,
-        "outputTokens": 5602,
-        "reasoningTokens": 3048,
-        "totalTokens": 2766691
+        "cachedInputTokens": 3853312,
+        "inputTokens": 162894,
+        "outputTokens": 7674,
+        "reasoningTokens": 4521,
+        "totalTokens": 4028401
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "8d4835a4-6318-4414-a347-ec88f87534aa",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T14:02:43.603Z",
+      "conversationIds": [
+        "agent-92415132-752f-4c9f-8dff-416a90db7a8e"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-7af8de1a-0ffb-4824-b3d0-634a6bcab9b6",
+      "origin": {
+        "cardInternalId": "8d4835a4-6318-4414-a347-ec88f87534aa",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-11-26T13:51:34.609Z",
+      "status": "completed",
+      "rootConversationId": "agent-92415132-752f-4c9f-8dff-416a90db7a8e"
+    }
+  ],
   "version": 5
 }
