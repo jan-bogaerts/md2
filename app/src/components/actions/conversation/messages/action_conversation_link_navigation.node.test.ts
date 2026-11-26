@@ -12,6 +12,7 @@ import {
     isLocalFileLink,
     openActionConversationLink,
     resolveActionConversationLinkPath,
+    resolveActionConversationLinkTooltip,
     resolveConversationRepositoryRoot,
     routeActionConversationJsonLink,
 } from './action_conversation_link_navigation'
@@ -259,4 +260,69 @@ describe('action conversation link navigation', () => {
         expect(resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [selected] as never)).toBe(selected.path);
         expect(() => resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [{ ...selected, branch: 'other' }] as never)).toThrow(/unavailable/u);
     });
+})
+
+describe('resolveActionConversationLinkTooltip', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    function assignCardWorktree() {
+        const state = dataService.getState()
+        const card: Card = {
+            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',
+            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },
+        }
+        if (!state.snapshot) throw new Error('Missing test snapshot')
+        state.snapshot.activeCards.push(card)
+        vi.mocked(worktreeService.getRecords).mockReturnValue([
+            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },
+        ])
+    }
+
+    it('resolves a relative link against the project root', () => {
+        mockLoadedProject()
+
+        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')
+    })
+
+    it('resolves a relative link against the assigned card worktree', () => {
+        mockLoadedProject()
+        assignCardWorktree()
+
+        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', 'card-1')).toBe('C:/worktrees/1/app/src/app.tsx')
+    })
+
+    it('normalizes an absolute Windows path without joining the root', () => {
+        mockLoadedProject()
+
+        expect(resolveActionConversationLinkTooltip('D:\\other\\.\\notes.md', null)).toBe('D:/other/notes.md')
+    })
+
+    it('strips the file URL prefix', () => {
+        expect(resolveActionConversationLinkTooltip('file:///C:/repo/design/F_89_links.md', null)).toBe('C:/repo/design/F_89_links.md')
+    })
+
+    it('resolves parent segments', () => {
+        mockLoadedProject()
+
+        expect(resolveActionConversationLinkTooltip('design/../app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')
+    })
+
+    it('keeps a numeric line suffix', () => {
+        mockLoadedProject()
+
+        expect(resolveActionConversationLinkTooltip('app/src/app.tsx:12', null)).toBe('C:/repo/app/src/app.tsx:12')
+    })
+
+    it.each(['https://example.com/file.md', '#details'])('returns %s unchanged', (href) => {
+        expect(resolveActionConversationLinkTooltip(href, null)).toBe(href)
+    })
+
+    it('returns the raw href when the path cannot be resolved', () => {
+        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('app/src/app.tsx')
+        expect(resolveActionConversationLinkTooltip('design/%E0%A4%A.md', null)).toBe('design/%E0%A4%A.md')
+        expect(warn).toHaveBeenCalledTimes(2)
+    })
 })

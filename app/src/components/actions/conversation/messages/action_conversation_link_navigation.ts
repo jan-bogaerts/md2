@@ -139,6 +139,39 @@ export function resolveActionConversationLinkPath(href: string, repositoryRoot: 
     return canonicalPath.replace(/\\/gu, '/')
 }
 
+/** Resolve a local link to the absolute path a click would open; throws when the path cannot be resolved. */
+function resolveLocalLinkAbsolutePath(href: string, cardInternalId: string | null) {
+    const decodedPath = fileUrlPath(decodeLinkPath(href.trim())).replace(/\\/gu, '/')
+    const pathWithoutLine = stripNumericLineSuffix(decodedPath)
+    const lineSuffix = decodedPath.slice(pathWithoutLine.length)
+    if (ABSOLUTE_WINDOWS_PATH_PATTERN.test(pathWithoutLine)) return `${normalizePathSegments(pathWithoutLine, true)}${lineSuffix}`
+
+    const { project, snapshot } = dataService.getState()
+    if (!project || !snapshot) throw new Error('Cannot resolve a local file link before a project is loaded')
+
+    const repositoryRoot = resolveConversationRepositoryRoot(
+        cardInternalId,
+        project.rootPath ?? '',
+        snapshot,
+        worktreeService.getRecords(),
+    )
+    const absolutePath = normalizePathSegments(`${repositoryRoot}/${pathWithoutLine}`, true)
+
+    return `${absolutePath}${lineSuffix}`
+}
+
+/** Tooltip text for a conversation link: absolute local path, or the raw href when not local or not resolvable. */
+export function resolveActionConversationLinkTooltip(href: string, cardInternalId: string | null) {
+    if (!isLocalFileLink(href)) return href
+
+    try {
+        return resolveLocalLinkAbsolutePath(href, cardInternalId)
+    } catch (error) {
+        console.warn(`Link tooltip could not resolve ${href}`, error)
+        return href
+    }
+}
+
 /** Route eligible conversation JSON through the managed JSON editor. */
 export function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {
     if (!isJsonLink(href)) return false

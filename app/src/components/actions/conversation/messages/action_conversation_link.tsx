@@ -1,8 +1,10 @@
-import { useContext, type ComponentProps, type MouseEvent } from 'react'
+import { useContext, useState, type ComponentProps, type MouseEvent } from 'react'
+import { Tooltip } from '@mui/material'
 import { dialogService } from '../../../../services/dialog_service'
 import {
     isLocalFileLink,
     openActionConversationLink,
+    resolveActionConversationLinkTooltip,
     routeActionConversationJsonLink,
 } from './action_conversation_link_navigation'
 import { ActionConversationLinkContext } from './action_conversation_link_context'
@@ -29,6 +31,11 @@ export function ActionConversationLink(props: ActionConversationLinkProps) {
     const { href, onClick, rel, target, ...anchorProps } = props
     const opensOutsideRenderer = !!href && isExternalWebLink(href)
     const cardInternalId = useContext(ActionConversationLinkContext)
+    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')
+
+    const handleTooltipOpen = () => {
+        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))
+    }
 
     const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(event)
@@ -46,7 +53,7 @@ export function ActionConversationLink(props: ActionConversationLinkProps) {
         void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))
     }
 
-    return (
+    const anchor = (
         <a
             {...anchorProps}
             href={href}
@@ -54,5 +61,12 @@ export function ActionConversationLink(props: ActionConversationLinkProps) {
             rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}
             target={opensOutsideRenderer ? '_blank' : target}
         />
+    )
+    if (!href) return anchor
+
+    return (
+        <Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>
+            {anchor}
+        </Tooltip>
     )
 }

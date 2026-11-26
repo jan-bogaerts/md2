@@ -1,15 +1,18 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionConversationLinkContext } from './action_conversation_link_context'
 
 const mocks = vi.hoisted(() => ({
     openActionConversationLink: vi.fn(async () => undefined),
+    resolveActionConversationLinkTooltip: vi.fn((href: string) => href),
     routeActionConversationJsonLink: vi.fn(),
 }))
 
 vi.mock('./action_conversation_link_navigation', () => ({
     isLocalFileLink: (href: string) => !href.startsWith('http') && !href.startsWith('#'),
     openActionConversationLink: mocks.openActionConversationLink,
+    resolveActionConversationLinkTooltip: mocks.resolveActionConversationLinkTooltip,
     routeActionConversationJsonLink: mocks.routeActionConversationJsonLink,
 }))
 
@@ -21,6 +24,21 @@ describe('ActionConversationLink', () => {
     beforeEach(() => {
         mocks.openActionConversationLink.mockClear()
         mocks.routeActionConversationJsonLink.mockReset()
+        mocks.resolveActionConversationLinkTooltip.mockClear()
+    })
+
+    it('shows the resolved link target in a tooltip on hover', async () => {
+        mocks.resolveActionConversationLinkTooltip.mockReturnValue('C:/worktrees/1/app/src/app.tsx:12')
+        render(
+            <ActionConversationLinkContext value="card-1">
+                <ActionConversationLink href="app/src/app.tsx:12">App</ActionConversationLink>
+            </ActionConversationLinkContext>,
+        )
+
+        await userEvent.hover(screen.getByRole('link', { name: 'App' }))
+
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('C:/worktrees/1/app/src/app.tsx:12')
+        expect(mocks.resolveActionConversationLinkTooltip).toHaveBeenCalledWith('app/src/app.tsx:12', 'card-1')
     })
 
     it('routes accepted JSON with card identity and clicked anchor', () => {
