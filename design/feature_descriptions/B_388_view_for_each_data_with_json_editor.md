@@ -3,7 +3,7 @@ author:
 id: B_388
 internalId: 05742478-deae-4616-af34-52d507cc8b8c
 title: view for-each data with json editor
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,11 @@ agents:
 policy:
 branch: b_388_view_for_each_data_with_json_editor
 worktree: 1
+changedFiles:
+  - app/src/components/actions/run/popup/action_prompt_menu.tsx
+  - app/src/components/json_data_editor/json_data_popup.test.tsx
+  - app/src/services/card_popup_service.test.ts
+  - app/src/services/card_popup_service.ts
 ---
 
 We have a context menu item to 'view' the data in a for-each loop. This still opens the file in an external editor, we should open it with our own json editor popup
