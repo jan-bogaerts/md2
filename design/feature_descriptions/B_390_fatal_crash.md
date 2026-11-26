@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__65d25a3c-4bd9-4a08-b32c-74cd480ea019.json
 policy:
-branch: b_390_fatal_crash
-worktree: 1
 changedFiles:
   - desktop/src/actions/action/action_run.js
   - desktop/src/actions/action/action_run.test.mjs

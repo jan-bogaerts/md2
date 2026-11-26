@@ -1581,6 +1581,34 @@
       "startedAt": "2026-11-26T17:36:37.742Z",
       "status": "completed",
       "rootConversationId": "agent-82da84c5-9062-4dfb-aa8e-46e27dcdff63"
+    },
+    {
+      "commits": [
+        {
+          "commit": "88a7f10108ab831c7558d78d62c94b3d39f1a9d8",
+          "committedAt": "2026-11-26T18:49:15+01:00",
+          "deletions": 24,
+          "filePaths": [
+            "desktop/main.js",
+            "desktop/src/actions/action/action_run.js",
+            "desktop/src/actions/action/action_run.test.mjs",
+            "desktop/src/shell/local_bridge_subscriptions.js",
+            "desktop/src/shell/local_bridge_subscriptions.test.mjs",
+            "desktop/src/shell/renderer_exit_diagnostics.js",
+            "desktop/src/shell/renderer_exit_diagnostics.test.mjs"
+          ],
+          "filesChanged": 7,
+          "insertions": 305,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T18:49:15+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
