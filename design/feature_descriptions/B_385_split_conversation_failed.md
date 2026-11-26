@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__8d4835a4-6318-4414-a347-ec88f87534aa.json
 policy:
-branch: b_385_split_conversation_failed
-worktree: 2
 changedFiles:
   - app/src/components/actions/conversation/state/action_conversation_store.node.test.ts
   - app/src/components/actions/conversation/state/action_conversation_store.ts

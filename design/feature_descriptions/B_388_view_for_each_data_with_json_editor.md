@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__05742478-deae-4616-af34-52d507cc8b8c.json
 policy:
+branch: b_388_view_for_each_data_with_json_editor
+worktree: 1
 ---
 
 We have a context menu item to 'view' the data in a for-each loop. This still opens the file in an external editor, we should open it with our own json editor popup
