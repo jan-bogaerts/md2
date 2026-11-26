@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__d1f4b465-5211-49e9-9e19-5f4ff6e48a5b.json
 policy:
+branch: b_386_refresh_models_no_longer_working
+worktree: 3
 ---
 
 We have the 'refresh models' function that checks the codex and claude agents to see if there are new models and updates our internal list.
