@@ -483,7 +483,7 @@
         "totalTokens": 807278
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -510,14 +510,14 @@
         "agent-4007f698-228f-410b-81b7-604cd41317d5"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-5c1ff557-7cd6-455d-a0f6-62716e15a159",
       "origin": {
@@ -526,9 +526,9 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-4007f698-228f-410b-81b7-604cd41317d5",
       "startedAt": "2026-11-25T15:15:55.959Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-4007f698-228f-410b-81b7-604cd41317d5"
     }
   ],
   "version": 5

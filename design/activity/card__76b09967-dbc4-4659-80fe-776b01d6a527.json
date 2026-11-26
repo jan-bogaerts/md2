@@ -4453,6 +4453,44 @@
       "startedAt": "2026-11-25T15:14:22.183Z",
       "status": "completed",
       "rootConversationId": "agent-199c0555-4429-487b-b24f-a32d2dcf921a"
+    },
+    {
+      "commits": [
+        {
+          "commit": "67079b4e0480f9594167bdae6afb4b7084cfb32c",
+          "committedAt": "2026-11-26T10:45:49+01:00",
+          "deletions": 201,
+          "filePaths": [
+            "app/src/components/actions/editor/action_definition_fields.grouped.test.tsx",
+            "app/src/components/actions/editor/action_definition_fields.tsx",
+            "app/src/components/card_view/affects_editor_dialog.grouped.test.tsx",
+            "app/src/components/card_view/affects_editor_dialog.tsx",
+            "app/src/components/editor/file_search/markdown_file_search_config_cell.ts",
+            "app/src/components/editor/file_search/markdown_file_search_realm_plugin.ts",
+            "app/src/components/editor/file_search/markdown_file_search_typeahead_plugin.tsx",
+            "app/src/components/editor/markdown_editor.tsx",
+            "app/src/components/editor/markdown_editor_file_search.test.tsx",
+            "app/src/components/editor/markdown_editor_reliability.real.test.tsx",
+            "app/src/components/hooks/use_repository_files.test.ts",
+            "app/src/components/hooks/use_repository_files.ts",
+            "app/src/components/text_view/file_tree_view.grouped.test.tsx",
+            "app/src/components/text_view/file_tree_view.tsx",
+            "app/src/services/data/data_service.ts",
+            "app/src/services/project/project_loading.test.ts",
+            "app/src/services/project/project_loading.ts"
+          ],
+          "filesChanged": 17,
+          "insertions": 348,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T10:45:49+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "76b09967-dbc4-4659-80fe-776b01d6a527",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

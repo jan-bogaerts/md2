@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__76b09967-dbc4-4659-80fe-776b01d6a527.json
 policy:
-branch: f_482_analyze_trace
-worktree: 1
 changedFiles:
   - app/src/components/actions/editor/action_definition_fields.grouped.test.tsx
   - app/src/components/actions/editor/action_definition_fields.tsx
