@@ -197,6 +197,69 @@ describe('ActionRun', () => {
         }
     });
 
+    it.each([
+        ['addPrompt', 1],
+        ['compact', 1],
+        ['newConversation', 1],
+        ['newConversation', 2],
+    ])('passes the submission ID only to the first record in %s mode with batches of %i', async (mode, recordsPerBatch) => {
+        let turn = 0;
+        const activeTurns = new Map();
+        const messageIds = [];
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                turn += 1;
+                const runId = `agent-run-${turn}`;
+                const completion = deferred();
+                activeTurns.set(runId, completion);
+                input.onActiveRunChange(runId);
+                if (input.compactOnly) {
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalled());
+                    const compactRequest = agentRunnerService.compact.mock.calls.at(-1)[1];
+                    input.onEvent({ requestId: compactRequest.requestId, type: 'compactSettled' });
+                } else {
+                    messageIds.push(input.runInput.submissionId ?? `${runId}-user`);
+                    input.onEvent({ error: null, status: 'running', type: 'turnCompleted' });
+                }
+                await completion.promise;
+                input.onActiveRunChange(null);
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1',
+                    exitCode: 0, model: 'gpt', prompt: 'run', reference: `run-${turn}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: '{{data name}}', streaming: true, type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode, recordsPerBatch,
+                    value: [{ name: 'first' }, { name: 'second' }, { name: 'third' }, { name: 'fourth' }],
+                },
+                prompt: '{{data name}}',
+                submissionId: 'submission-1',
+            },
+        });
+
+        await run.completion;
+
+        const recordCalls = agentExecutor.execute.mock.calls.filter(([input]) => !input.compactOnly);
+        expect(recordCalls.map(([input]) => input.runInput.submissionId))
+            .toEqual(['submission-1', undefined, undefined, undefined]);
+        expect(messageIds).toHaveLength(4);
+        expect(new Set(messageIds).size).toBe(messageIds.length);
+    });
+
     it('pauses a step-by-step record, keeps Send on that record, and advances only through Next', async () => {
         let activeCompletion;
         let waitingForInput = false;

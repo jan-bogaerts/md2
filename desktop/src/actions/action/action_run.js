@@ -833,6 +833,8 @@ class ActionRun {
                 ...(!continueConversation && recordOffset > 0 ? { conversationId: `agent-${crypto.randomUUID()}` } : {}),
             };
             if (startsLaterBatch) delete runInput.continueFrom;
+            // Only the first record owns the submitted message ID; later turns need generated IDs.
+            if (recordOffset > 0) delete runInput.submissionId;
             try {
                 const result = await this.executeAgentActionOnce(
                     action,
