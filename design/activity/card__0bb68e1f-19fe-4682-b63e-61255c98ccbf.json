@@ -20,10 +20,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
       "cardPath": "design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T15:23:26.003Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 79214
+        "usedTokens": 84393
       },
       "entries": [
         {
@@ -359,6 +359,75 @@
           "sequence": 24,
           "timestamp": "2026-11-26T13:04:13.649Z",
           "type": "agentQuestion"
+        },
+        {
+          "content": "F_400 already shows a 12px orange timer icon at the top-right of a card's Run button when a pending single-action schedule targets that card. Which gaps should F_485 fix? (Current gaps: icon hidden when card also has unseen result / running / waiting; Run tooltip & accessible name don't say 'scheduled'; cards in a pending sequence schedule show nothing; icon small and easy to miss.): Show alongside states\n'Small timer' — static timer icon, or countdown showing time until run (e.g. '12m') for time-based triggers ('at', account reset)? Card-state triggers have no time.: Static icon",
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-user",
+          "kind": "message",
+          "role": "user",
+          "sequence": 25,
+          "timestamp": "2026-11-26T15:22:55.962Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-event-26",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmZiCfT31D8xyvFNuu6:thinking:0",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:23:08.660Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Scope set: Run button timer shows alongside running/waiting/unseen; static icon. Writing doc.",
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-11-26T15:23:08.975Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_485_indicate_on_action_button_of_card_when_scheduled.md",
+          "deletions": 1,
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-event-28",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_485_indicate_on_action_button_of_card_when_scheduled.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_0132JHxvbna4fq4kYSYsrjJg",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:23:18.381Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_485_indicate_on_action_button_of_card_when_scheduled.md",
+          "deletions": 1,
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-event-29",
+          "insertions": 23,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_485_indicate_on_action_button_of_card_when_scheduled.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_017QT1J9RUnSsPpRxV2J5JqF",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:23:18.397Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nI added `Current state`, `implementation details` and `acceptance criteria` to `F_485_indicate_on_action_button_of_card_when_scheduled.md` and set `status` to `ready for implementation`. Nothing staged or committed.\n\n**Starting point:** F_400 (release 0.8.0) already puts a timer icon on a card's Run button when an action is scheduled for that card. The icon is hidden whenever the card is queued, running, waiting for input, or has an unseen result. Unseen results are common after any agent run finishes, so the timer is often missing.\n\n**What the doc specifies:**\n- **Always show it:** in `CardRunButton`, the timer shows whenever an action is scheduled for the card, whatever its other state.\n- **New position:** the timer moves to the bottom-right corner. The waiting and unseen markers stay top-right, so the markers don't overlap.\n- **Unchanged:** the icon stays absolutely positioned, so button width and board layout don't change. Icon size, orange (warning) color and accessible label stay the same.\n- **Tests:** in `card_run_button.test.tsx`, check the timer shows together with the waiting, running and unseen states, and is absent when nothing is scheduled.\n\n**Left out, per your answers:**\n- The Run button's tooltip and accessible name still don't say \"scheduled\".\n- Cards in a pending sequence schedule still show no timer.\n- No countdown text; it stays a static icon.\n- The action buttons inside the popup keep their current behavior.",
+          "id": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-turn-1-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 30,
+          "timestamp": "2026-11-26T15:23:26.003Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -369,33 +438,42 @@
           "agent": "claude",
           "conversationId": "5a3476d5-627d-4d52-83d7-fa7bcad23f2e",
           "createdAt": "2026-11-26T13:03:19.137Z",
-          "lastUsedAt": "2026-11-26T13:03:19.137Z",
-          "synchronizedThroughMessageId": "submission-a6d8e544-f0c7-4004-b634-6ee5e7350eee",
+          "lastUsedAt": "2026-11-26T15:23:26.003Z",
+          "synchronizedThroughMessageId": "agent-turn-108cd07c-3725-438d-93f4-01bc0b3339f0-turn-1-assistant-2",
           "usageBaseline": {
-            "costUsd": 0,
+            "costUsd": 0.5999331999999999,
+            "resultId": "4afaa735-0a66-4d58-8444-f2132476ff78",
             "tokens": {
-              "cachedInputTokens": 0,
-              "inputTokens": 0,
-              "outputTokens": 0,
+              "cachedInputTokens": 164994,
+              "inputTokens": 4,
+              "outputTokens": 2361,
               "reasoningTokens": 0,
-              "totalTokens": 0
+              "totalTokens": 167359
             }
           }
         }
       ],
       "startedAt": "2026-11-26T13:03:11.217Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "timer": {
         "breakdown": {
-          "reasoningMs": 12422,
-          "toolMs": 15090
+          "reasoningMs": 19100,
+          "toolMs": 24394
         },
-        "elapsedMs": 62432,
+        "elapsedMs": 92473,
         "runningStartedAt": null
       },
       "title": "complete",
+      "usage": {
+        "cachedInputTokens": 164994,
+        "inputTokens": 4,
+        "outputTokens": 2361,
+        "reasoningTokens": 0,
+        "totalTokens": 167359,
+        "costUsd": 0.5999331999999999
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -427,6 +505,43 @@
       "startedAt": "2026-11-26T13:03:11.213Z",
       "status": "cancelled",
       "rootConversationId": "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0"
+    },
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "36f59c595f8a432ec81268dd4a93db7effa5e59b",
+          "committedAt": "2026-11-26T16:23:26+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 24
+        }
+      ],
+      "completedAt": "2026-11-26T15:23:27.975Z",
+      "conversationIds": [
+        "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-043dcec0-eba0-42d0-8ae5-0b550848d940",
+      "origin": {
+        "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0",
+      "startedAt": "2026-11-26T15:22:55.959Z",
+      "status": "completed"
     }
   ],
   "version": 5
