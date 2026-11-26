@@ -1847,6 +1847,33 @@
       "startedAt": "2026-11-26T14:59:28.543Z",
       "status": "completed",
       "rootConversationId": "agent-9d914a50-b0fe-432e-9d9a-05edc21b0b56"
+    },
+    {
+      "commits": [
+        {
+          "commit": "3fdf132d95f74153f25b0c99ed9423bf3dc933e8",
+          "committedAt": "2026-11-26T16:21:00+01:00",
+          "deletions": 5,
+          "filePaths": [
+            "app/src/components/hooks/use_agent_model_catalog.test.tsx",
+            "app/src/components/hooks/use_agent_model_catalog.ts",
+            "app/src/services/agents/agent_capabilities_service.service.test.ts",
+            "app/src/services/agents/agent_capabilities_service.ts",
+            "app/src/services/agents/codex_cli_update_service.service.test.ts",
+            "app/src/services/agents/codex_cli_update_service.ts"
+          ],
+          "filesChanged": 6,
+          "insertions": 162,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T16:21:00+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "d1f4b465-5211-49e9-9e19-5f4ff6e48a5b",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
