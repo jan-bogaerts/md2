@@ -1,0 +1,21 @@
+{
+  "actionSettings": {
+    "a82ceffa-4aa0-4d06-b6db-ac3edb008575": {
+      "activeAgent": "codex",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-6.1-sol",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
+  "conversations": [],
+  "origin": {
+    "cardInternalId": "df6e9d21-c355-4a49-a74b-b906a50c014d",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
