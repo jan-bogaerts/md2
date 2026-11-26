@@ -23,7 +23,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 79516
+        "usedTokens": 80247
       },
       "entries": [
         {
@@ -414,6 +414,14 @@
           "sequence": 27,
           "timestamp": "2026-11-26T16:11:20.333Z",
           "type": "agentQuestion"
+        },
+        {
+          "content": "claude-question-0: Start only\nclaude-question-1: Stacked, divider inside box\nclaude-question-2: Start section\nclaude-question-3: Send-only (as today)",
+          "id": "agent-turn-e5ae2f0a-62fe-411d-8abe-ed4692fc9d98-answer-27",
+          "kind": "message",
+          "role": "user",
+          "sequence": 28,
+          "timestamp": "2026-11-26T17:54:58.395Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -439,14 +447,14 @@
         }
       ],
       "startedAt": "2026-11-26T16:09:22.459Z",
-      "status": "waitingForInput",
+      "status": "running",
       "timer": {
         "breakdown": {
           "reasoningMs": 20684,
           "toolMs": 42760
         },
         "elapsedMs": 117874,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-11-26T17:54:58.395Z"
       },
       "title": "complete",
       "usageSchemaVersion": 1,
