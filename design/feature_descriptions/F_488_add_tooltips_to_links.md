@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__8db9883f-e0ca-41aa-ab68-ca05d56b5b07.json
 policy:
-branch: f_488_add_tooltips_to_links
-worktree: 2
 changedFiles:
   - app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts
   - app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts

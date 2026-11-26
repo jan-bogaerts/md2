@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__65d25a3c-4bd9-4a08-b32c-74cd480ea019.json
 policy:
+branch: b_390_fatal_crash
+worktree: 1
 ---
 
 while running a for-each loop, we got a fatal crash: the renderer was blank.

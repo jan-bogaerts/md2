@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__09061db2-cfdc-4ba7-811d-65db1e3dca7c.json
 policy:
+branch: f_489_for_each_continue_from_last_index
+worktree: 2
 ---
 
 When an agent is running a for-each action, the user is able to stop the conversation. When he sends a new prompt, the loop continues. this is ok, but the loop seems to start from the original 'start from index' value, not from the index value at which the loop was stopped. this is not ok.
