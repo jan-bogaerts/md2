@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__dcf998eb-fc8f-468b-b928-0e63cb8b0fd4.json
 policy:
-branch: b_389_for_each_compact_after_x_not_working
-worktree: 2
 changedFiles:
   - desktop/src/actions/action/action_run.js
   - desktop/src/actions/action/action_run.test.mjs
