@@ -125,7 +125,9 @@ async function runWithPrompt(
         if (validationMessage) throw new Error(validationMessage)
 
         const liveConversation = currentActionRun(bindingStore)?.conversation ?? null
-        const continuationPath = conversationStore.continuationPath(liveConversation)
+        const continuationConversation = conversationStore.continuationConversation(liveConversation)
+        const continuationPath = continuationConversation?.path ?? null
+        const conversationId = continuationConversation?.id ?? submittedConversationId
         const diagramPath = submittedDiagramPath ?? currentActionPromptDraft(
             action, context, bindingStore, conversationStore, false,
         ).getDiagramPath()
@@ -136,7 +138,7 @@ async function runWithPrompt(
                 ...(settings.accountId ? { accountId: settings.accountId } : {}),
                 ...(settings.agent ? { agent: settings.agent } : {}),
                 ...(continuationPath ? { continueFrom: continuationPath } : {}),
-                ...(submittedConversationId ? { conversationId: submittedConversationId } : {}),
+                ...(conversationId ? { conversationId } : {}),
                 ...(diagramPath ? { diagramPath } : {}),
                 ...(forEach ? { forEach } : {}),
                 prompt,

@@ -56,7 +56,8 @@ const defaultSelection: AgentSelectionState = {activeAgent: 'codex', permissionM
 function operationInput(
     inputStore: ActionRunInputStore,
     settingsStore = new ActionRunSettingsStore(action.id, null, 'project'),
-    conversationStore: Pick<ActionPopupOperationInput['conversationStore'], 'continuationPath' | 'getSnapshot' | 'load'> = {
+    conversationStore: Pick<ActionPopupOperationInput['conversationStore'], 'continuationConversation' | 'continuationPath' | 'getSnapshot' | 'load'> = {
+        continuationConversation: (liveConversation) => liveConversation,
         continuationPath: () => 'conversation.json',
         getSnapshot: () => ({ conversations: [], loading: false, pinningConversationId: null, selectedConversation: null }),
         load: vi.fn(async () => undefined),
@@ -275,6 +276,7 @@ describe('runPopupAction waiting follow-up', () => {
             return completion.promise
         })
         const operation = operationInput(new ActionRunInputStore(), undefined, {
+            continuationConversation: () => null,
             continuationPath: () => null,
             getSnapshot: () => ({ conversations: [], loading: false, pinningConversationId: null, selectedConversation: null }),
             load: vi.fn(async () => undefined),
@@ -313,6 +315,7 @@ describe('runPopupAction waiting follow-up', () => {
         }
         inputStore.setForEach(action.id, forEach)
         const operation = operationInput(inputStore, undefined, {
+            continuationConversation: () => null,
             continuationPath: () => null,
             getSnapshot: () => ({ conversations: [], loading: false, pinningConversationId: null, selectedConversation: null }),
             load: vi.fn(async () => undefined),
@@ -335,6 +338,7 @@ describe('runPopupAction waiting follow-up', () => {
         })
         let selectedConversation: AgentConversation | null = null
         const conversationStore = {
+            continuationConversation: () => null,
             continuationPath: () => null,
             getSnapshot: () => ({ conversations: [], loading: false, pinningConversationId: null, selectedConversation }),
             load: vi.fn(async () => undefined),
@@ -382,6 +386,7 @@ describe('runPopupAction waiting follow-up', () => {
     it('guards Send, Stop, Finish, and Next while active run has historical display', async () => {
         const historicalConversation = { ...storedConversation([]), id: 'historical-conversation', path: 'history.json' }
         const conversationStore = {
+            continuationConversation: () => historicalConversation,
             continuationPath: () => historicalConversation.path,
             getSnapshot: () => ({ conversations: [historicalConversation], loading: false, selectedConversation: historicalConversation }),
             load: vi.fn(async () => undefined),
@@ -444,6 +449,7 @@ describe('runPopupAction waiting follow-up', () => {
         settingsStore.setSettings(defaultSelection, true)
         const previousConversation = storedConversation([{content: 'Earlier answer', id: 'assistant-1', kind: 'message', role: 'assistant', timestamp: '2026-01-01T00:01:00.000Z'}])
         const conversationStore = {
+            continuationConversation: () => previousConversation,
             continuationPath: () => previousConversation.path,
             getSnapshot: () => ({
                 conversations: [previousConversation], loading: false,
@@ -493,6 +499,7 @@ describe('runPopupAction waiting follow-up', () => {
         }
         let selectedConversation = previousConversation
         const conversationStore = {
+            continuationConversation: () => previousConversation,
             continuationPath: () => previousConversation.path,
             getSnapshot: () => ({
                 conversations: [selectedConversation], loading: false,
@@ -540,6 +547,7 @@ describe('restored conversation questions', () => {
     it('resumes stored conversation with restored answers and clears prompt draft', async () => {
         const conversation = storedConversation([])
         const conversationStore = {
+            continuationConversation: () => conversation,
             continuationPath: () => conversation.path,
             getSnapshot: () => ({ conversations: [conversation], loading: false, selectedConversation: conversation }),
             load: vi.fn(async () => undefined),
@@ -563,7 +571,11 @@ describe('restored conversation questions', () => {
         expect(runAction).toHaveBeenCalledWith(
             action,
             context,
-            expect.objectContaining({ continueFrom: conversation.path, prompt: 'How wide?: Narrow' }),
+            expect.objectContaining({
+                continueFrom: conversation.path,
+                conversationId: conversation.id,
+                prompt: 'How wide?: Narrow',
+            }),
             expect.any(Function),
         )
         expect(draft.getSnapshot()).toBe('Unused draft')
@@ -577,6 +589,7 @@ describe('restored conversation questions', () => {
         }
         const updateConversation = vi.fn()
         const conversationStore = {
+            continuationConversation: () => conversation,
             continuationPath: () => conversation.path,
             getSnapshot: () => ({ conversations: [conversation], loading: false, selectedConversation: conversation }),
             load: vi.fn(async () => undefined),

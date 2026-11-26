@@ -32,6 +32,8 @@ describe('agent conversation', () => {
 
     it('creates messages and events in persisted shapes', () => {
         expect(createMessageEntry('message-1', 'assistant', 'done', 'now', 'codex')).toEqual({agent: 'codex', content: 'done', id: 'message-1', kind: 'message', role: 'assistant', timestamp: 'now'});
+        expect(createMessageEntry('message-2', 'assistant', 'done', 'now', 'codex', 2, 'turn-1'))
+            .toEqual({agent: 'codex', content: 'done', id: 'message-2', kind: 'message', providerTurnId: 'turn-1', role: 'assistant', sequence: 2, timestamp: 'now'});
         expect(createEventEntry('event-1', 'output', 'done', 'now')).toEqual({content: 'done', id: 'event-1', kind: 'event', timestamp: 'now', type: 'output'});
     });
 

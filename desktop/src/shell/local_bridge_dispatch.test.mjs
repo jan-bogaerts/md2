@@ -35,6 +35,7 @@ function createDispatch(options = {}) {
         requireActionsFolder: vi.fn(() => 'actions'),
         requireProjectFolder: vi.fn(() => 'design'),
         restart: vi.fn(async () => 'action-2'),
+        splitConversation: vi.fn(async (reference, messageId) => ({ id: 'split-1', messageId, path: `${reference}-split` })),
         start: vi.fn(async () => 'action-1'),
         subscribe: vi.fn(() => vi.fn()),
         sendAgentMessage: vi.fn(),
@@ -1296,14 +1297,14 @@ describe('createLocalBridgeDispatch', () => {
     });
 
     it('delegates conversation splits through current project', async () => {
-        const { dispatch, localGitService } = createDispatch();
+        const { actionRunnerService, dispatch } = createDispatch();
         const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
         const reference = 'design/activity/card__card-1.json#conversation=conversation-1';
         await dispatch.dataBridge.loadProject(project, 'design');
 
         await expect(dispatch.actionBridge.splitActionConversation(reference, 'message-2'))
             .resolves.toEqual({ id: 'split-1', messageId: 'message-2', path: `${reference}-split` });
-        expect(localGitService.splitActivityConversation).toHaveBeenCalledWith(project, reference, 'message-2');
+        expect(actionRunnerService.splitConversation).toHaveBeenCalledWith(reference, 'message-2');
     });
 
     it('delegates atomic action restart with old run and new request', async () => {

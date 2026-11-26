@@ -99,6 +99,24 @@ describe('ActionConversationStore', () => {
         expect(store.getSnapshot().selectedConversation).toBeNull()
     })
 
+    it('continues split after switching to source, stopping source, and switching back', () => {
+        const source = { ...conversation('source.json'), id: 'source-conversation' }
+        const split = { ...conversation('split.json'), id: 'split-conversation', status: 'waitingForInput' as const }
+        const bindingStore = new ActionRunBindingStore(null)
+        const store = new ActionConversationStore('implement', context, bindingStore)
+        store.updateConversation(source)
+        store.addAndSelectConversation(split)
+        bindingStore.setRunId('source-run')
+        store.addAndSelectConversation(split)
+        // Source terminal event can arrive after split selection and restore stale run binding.
+        bindingStore.setRunId('source-run')
+        vi.spyOn(actionRunRegistry, 'getRunStore').mockReturnValue({getSnapshot: () => ({ conversation: source, status: 'completed' })} as unknown as ReturnType<typeof actionRunRegistry.getRunStore>)
+
+        expect(store.continuationConversation(source)).toBe(split)
+        expect(store.continuationPath(source)).toBe(split.path)
+        expect(bindingStore.getSnapshot()).toBeNull()
+    })
+
     it('resolves explicit history while retaining matching live snapshots', () => {
         const liveConversation = conversation('conversation-live.json')
         const persistedLiveConversation = { ...liveConversation, path: 'moved-conversation-live.json', title: 'Persisted live' }

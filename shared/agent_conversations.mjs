@@ -149,6 +149,7 @@ function normalizeMessage(value) {
     const timestamp = optionalString(value.timestamp);
     if (!id || !timestamp) return null;
     const agent = optionalString(value.agent);
+    const providerTurnId = optionalString(value.providerTurnId);
     const sequence = optionalInteger(value.sequence);
 
     return {
@@ -156,6 +157,7 @@ function normalizeMessage(value) {
         content: value.content,
         id,
         kind: 'message',
+        ...(providerTurnId ? { providerTurnId } : {}),
         role: value.role,
         ...(sequence !== null ? { sequence } : {}),
         timestamp,

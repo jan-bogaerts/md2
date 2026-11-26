@@ -869,9 +869,11 @@ function createLocalBridgeDispatch(dependencies) {
             if (!actionRunnerService) throw new Error('Action runner is not available');
             return actionRunnerService.compactConversation(request);
         },
-        splitActionConversation: (reference, messageId) => (
-            localGitService.splitActivityConversation(currentLocalProject, reference, messageId)
-        ),
+        splitActionConversation: (reference, messageId) => {
+            if (!actionRunnerService) throw new Error('Action runner is not available');
+
+            return actionRunnerService.splitConversation(reference, messageId);
+        },
         startAction: (request) => {
             if (!actionRunnerService) throw new Error('Action runner is not available');
 

@@ -62,9 +62,10 @@ function createRunner(actionFiles = [actionFile('main')], overrides = {}) {
         loadAgentConversation: vi.fn(),
         loadFile: vi.fn(async () => ({ content: '---\ntitle: Card\n---\n# Card', path: context.file })),
         loadProjectConfig: vi.fn(async () => ({ states: [{ state: 'design' }, { state: 'ready' }] })),
+        splitActivityConversation: vi.fn(async (_project, reference, messageId, providerSessions) => ({id: 'split-conversation', messageId, path: `${reference}-split`, providerSessions})),
     };
     const commandRunner = vi.fn(async (_project, command) => ({ command, exitCode: 0, stderr: '', stdout: command }));
-    const agentRunnerService = { start: vi.fn(), stop: vi.fn() };
+    const agentRunnerService = { forkProviderSession: vi.fn(), start: vi.fn(), stop: vi.fn() };
     const usageMetricsService = overrides.usageMetricsService ?? { startProject: vi.fn() };
     const actionWorktreeRunService = {
         execute: vi.fn(async (primaryProject, _action, _context, execute) => ({
@@ -97,6 +98,77 @@ async function runToCompletion(runner, request = { actionId: 'main', context, ru
 }
 
 describe('ActionRunnerService', () => {
+    it('forks Codex at selected turn and starts Claude from truncated context before persisting split', async () => {
+        const { agentRunnerService, localGitService, runner } = createRunner();
+        const reference = 'design/activity/card__card-010.json#conversation=source';
+        const entries = [
+            { content: 'First', id: 'message-1', kind: 'message', providerTurnId: 'turn-1', role: 'user', timestamp: 'now' },
+            { agent: 'codex', content: 'Answer', id: 'message-2', kind: 'message', providerTurnId: 'turn-1', role: 'assistant', timestamp: 'now' },
+            { content: 'Second', id: 'message-3', kind: 'message', providerTurnId: 'turn-2', role: 'user', timestamp: 'now' },
+            { agent: 'codex', content: 'Later', id: 'message-4', kind: 'message', providerTurnId: 'turn-2', role: 'assistant', timestamp: 'now' },
+        ];
+        localGitService.loadAgentConversation.mockResolvedValue({
+            actionId: 'main', cardInternalId: 'card-010', entries, id: 'source', path: reference,
+            providerSessions: [
+                { agent: 'codex', conversationId: 'codex-source', synchronizedThroughMessageId: 'message-4' },
+                { agent: 'claude', conversationId: 'claude-source', synchronizedThroughMessageId: 'message-4' },
+            ],
+            status: 'waitingForInput',
+        });
+        agentRunnerService.forkProviderSession
+            .mockResolvedValueOnce('codex-split')
+            .mockResolvedValueOnce('claude-split');
+
+        const split = await runner.splitConversation(reference, 'message-2');
+
+        expect(agentRunnerService.forkProviderSession).toHaveBeenNthCalledWith(1, project, expect.objectContaining({agent: 'codex', nativeFork: false, providerTurnId: 'turn-1', sourceConversationId: 'codex-source'}));
+        expect(agentRunnerService.forkProviderSession).toHaveBeenNthCalledWith(2, project, expect.objectContaining({
+            agent: 'claude', contextInput: expect.stringContaining('Answer'), nativeFork: false,
+            sourceConversationId: 'claude-source',
+        }));
+        expect(localGitService.splitActivityConversation).toHaveBeenCalledWith(
+            project,
+            reference,
+            'message-2',
+            [
+                expect.objectContaining({ agent: 'codex', conversationId: 'codex-split', synchronizedThroughMessageId: 'message-2' }),
+                expect.objectContaining({ agent: 'claude', conversationId: 'claude-split', synchronizedThroughMessageId: 'message-2' }),
+            ],
+        );
+        expect(split.id).toBe('split-conversation');
+    });
+
+    it('uses native Claude fork at synchronized endpoint', async () => {
+        const { agentRunnerService, localGitService, runner } = createRunner();
+        const reference = 'design/activity/card__card-010.json#conversation=source';
+        localGitService.loadAgentConversation.mockResolvedValue({
+            entries: [{ agent: 'claude', content: 'Done', id: 'message-1', kind: 'message', role: 'assistant', timestamp: 'now' }],
+            id: 'source', path: reference,
+            providerSessions: [{ agent: 'claude', conversationId: 'claude-source', synchronizedThroughMessageId: 'message-1' }],
+            status: 'waitingForInput',
+        });
+        agentRunnerService.forkProviderSession.mockResolvedValue('claude-split');
+
+        await runner.splitConversation(reference, 'message-1');
+
+        expect(agentRunnerService.forkProviderSession).toHaveBeenCalledWith(project, expect.objectContaining({agent: 'claude', nativeFork: true, sourceConversationId: 'claude-source'}));
+    });
+
+    it('does not persist split when provider fork fails', async () => {
+        const { agentRunnerService, localGitService, runner } = createRunner();
+        const reference = 'design/activity/card__card-010.json#conversation=source';
+        localGitService.loadAgentConversation.mockResolvedValue({
+            entries: [{ content: 'First', id: 'message-1', kind: 'message', providerTurnId: 'turn-1', role: 'user', timestamp: 'now' }],
+            id: 'source', path: reference,
+            providerSessions: [{ agent: 'codex', conversationId: 'codex-source', synchronizedThroughMessageId: 'message-1' }],
+            status: 'waitingForInput',
+        });
+        agentRunnerService.forkProviderSession.mockRejectedValue(new Error('fork failed'));
+
+        await expect(runner.splitConversation(reference, 'message-1')).rejects.toThrow('fork failed');
+        expect(localGitService.splitActivityConversation).not.toHaveBeenCalled();
+    });
+
     it('rejects sequence checkout ownership supplied by an ordinary action request', async () => {
         const { runner } = createRunner();
         const request = { actionId: 'main', context: { ...context, sequenceId: 'sequence', sequenceCheckoutPath: 'C:/checkout' } };

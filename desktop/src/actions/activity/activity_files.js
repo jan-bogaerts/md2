@@ -395,9 +395,10 @@ function createSplitConversationId(activity) {
     return id;
 }
 
-async function splitActivityConversation(project, reference, messageId) {
+async function splitActivityConversation(project, reference, messageId, providerSessions) {
     if (typeof reference !== 'string' || reference.length === 0) throw new Error('Missing agent conversation reference');
     if (typeof messageId !== 'string' || messageId.length === 0) throw new Error('Missing split message ID');
+    if (!Array.isArray(providerSessions)) throw new Error('Missing split provider sessions');
 
     const rootPath = requireRootPath(project);
     await assertGitRoot(rootPath);
@@ -427,7 +428,7 @@ async function splitActivityConversation(project, reference, messageId) {
             entries: sourceConversation.entries.slice(0, messageIndex + 1),
             hasExplicitTitle: true,
             id,
-            providerSessions: [],
+            providerSessions,
             startedAt,
             status: 'waitingForInput',
             timer: { elapsedMs: 0, runningStartedAt: null },

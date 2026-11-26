@@ -1,5 +1,8 @@
 const crypto = require('node:crypto');
 const { ActionAgentExecutor } = require('./action_agent_executor');
+const { providerSessionAccountId } = require('../agent/agent_conversation');
+const { resolveAgentExecution } = require('../agent/agent_execution');
+const { normalizeConversationContext } = require('../agent/agent_transcript');
 const { runCommand, runCommandInWindow } = require('./action_command_executor');
 const { ActionDefinitionCache } = require('./action_definition_cache');
 const { resolveActionDefinition } = require('./action_definition_resolver');
@@ -23,6 +26,14 @@ function allocateActionRunId() {
 /** Allocates an agent conversation ID up front, so a scheduler can persist it before the run starts. */
 function allocateConversationId() {
     return `agent-${crypto.randomUUID()}`;
+}
+
+function conversationMessageIndex(conversation, messageId) {
+    return conversation.entries.findIndex((entry) => entry.kind === 'message' && entry.id === messageId);
+}
+
+function synchronizedMessageIndex(conversation, providerSession) {
+    return conversationMessageIndex(conversation, providerSession.synchronizedThroughMessageId);
 }
 
 const TERMINAL_RECOVERY_RETENTION_MS = 5 * 60 * 1000;
@@ -124,6 +135,65 @@ class ActionRunnerService {
         this.promptContinuations = new Map();
         // Submission ID -> one conversation-targeted prompt operation. Scheduled trigger retries reuse its result.
         this.conversationPromptSubmissions = new Map();
+    }
+
+    /** Forks provider sessions before activity persistence creates the split md2 conversation. */
+    async splitConversation(reference, messageId) {
+        if (!this.project) throw new Error('Action runner is not configured');
+        const sourceConversation = await this.localGitService.loadAgentConversation(this.project, reference);
+        if (sourceConversation.status === 'running') throw new Error(`Cannot split a running agent conversation: ${reference}`);
+        const messageIndex = conversationMessageIndex(sourceConversation, messageId);
+        if (messageIndex < 0) throw new Error(`Agent conversation message not found: ${messageId}`);
+        const truncatedConversation = {
+            ...sourceConversation,
+            entries: sourceConversation.entries.slice(0, messageIndex + 1),
+        };
+        const config = this.agentConfigProvider();
+        const eligibleSessions = sourceConversation.providerSessions.filter((providerSession) => (
+            (providerSession.agent === 'codex' || providerSession.agent === 'claude')
+            && synchronizedMessageIndex(sourceConversation, providerSession) >= messageIndex
+        ));
+        const providerSessions = [];
+        for (const providerSession of eligibleSessions) {
+            const accountId = providerSessionAccountId(providerSession);
+            const resolvedAgent = resolveAgentExecution(config, {
+                ...(accountId ? { accountId } : {}),
+                agent: providerSession.agent,
+            }, true);
+            const nativeFork = providerSession.agent === 'claude'
+                && providerSession.synchronizedThroughMessageId === messageId;
+            const selectedMessage = sourceConversation.entries[messageIndex];
+            const providerTurnId = providerSession.agent === 'codex' ? selectedMessage.providerTurnId : null;
+            if (providerSession.agent === 'codex' && !providerTurnId) {
+                throw new Error(`Missing Codex provider turn for split message: ${messageId}`);
+            }
+            const forkRequest = {
+                ...(resolvedAgent.account ? { account: resolvedAgent.account } : {}),
+                agent: providerSession.agent,
+                command: resolvedAgent.command,
+                ...(nativeFork ? {} : { contextInput: normalizeConversationContext(truncatedConversation) }),
+                nativeFork,
+                ...(providerTurnId ? { providerTurnId } : {}),
+                sourceConversationId: providerSession.conversationId,
+            };
+            const conversationId = await this.agentRunnerService.forkProviderSession(this.project, forkRequest);
+            const timestamp = new Date().toISOString();
+            providerSessions.push({
+                ...(providerSession.accountId ? { accountId: providerSession.accountId } : {}),
+                agent: providerSession.agent,
+                conversationId,
+                createdAt: timestamp,
+                lastUsedAt: timestamp,
+                synchronizedThroughMessageId: messageId,
+            });
+        }
+
+        return this.localGitService.splitActivityConversation(
+            this.project,
+            reference,
+            messageId,
+            providerSessions,
+        );
     }
 
     // Paths arrive already resolved and validated from resolveProjectPaths, and states from the same

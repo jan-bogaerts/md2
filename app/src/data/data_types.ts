@@ -339,6 +339,8 @@ export interface AgentConversationMessage {
     agent?: string
     content: string
     id: string
+    /** Codex turn containing this synchronized md2 message. */
+    providerTurnId?: string
     role: AgentMessageRole
     sequence?: number
     timestamp: string

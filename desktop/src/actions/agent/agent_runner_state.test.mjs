@@ -643,7 +643,10 @@ describe('AgentRunnerService state handling', () => {
         const run = acknowledgedTurnRun(service, agent);
 
         await service.handleStreamingEvent(run.id, { conversationId: `${agent}-session`, type: 'sessionStarted' });
-        const turnStarting = service.handleStreamingEvent(run.id, { type: 'turnStarted' });
+        const turnStarting = service.handleStreamingEvent(run.id, {
+            ...(agent === 'codex' ? { turnId: 'turn-1' } : {}),
+            type: 'turnStarted',
+        });
         run.protocolHandling = turnStarting;
         run.cancelled = true;
         const closing = service.handleClose(run.id, 1);
@@ -661,6 +664,12 @@ describe('AgentRunnerService state handling', () => {
                     conversationId: `${agent}-session`,
                     synchronizedThroughMessageId: 'user-1',
                 })],
+                entries: expect.arrayContaining([
+                    expect.objectContaining({
+                        id: 'user-1',
+                        ...(agent === 'codex' ? { providerTurnId: 'turn-1' } : {}),
+                    }),
+                ]),
             }),
         }));
         expect(persistConversation).toHaveBeenCalledWith(expect.objectContaining({

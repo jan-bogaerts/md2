@@ -167,9 +167,9 @@ describe('project activity conversations', () => {
         const origin = { kind: 'project' };
         const reference = 'design/activity/project.json#conversation=conversation-1';
         const entries = [
-            { content: 'Prompt', id: 'message-1', kind: 'message', role: 'user', timestamp: '2026-08-04T10:01:00.000Z' },
+            { content: 'Prompt', id: 'message-1', kind: 'message', providerTurnId: 'turn-1', role: 'user', timestamp: '2026-08-04T10:01:00.000Z' },
             { content: 'tool output', id: 'event-1', kind: 'event', timestamp: '2026-08-04T10:02:00.000Z', type: 'commandExecution' },
-            { content: 'Answer', id: 'message-2', kind: 'message', role: 'assistant', timestamp: '2026-08-04T10:03:00.000Z' },
+            { content: 'Answer', id: 'message-2', kind: 'message', providerTurnId: 'turn-1', role: 'assistant', timestamp: '2026-08-04T10:03:00.000Z' },
             { content: 'Later', id: 'message-3', kind: 'message', role: 'user', timestamp: '2026-08-04T10:04:00.000Z' },
         ];
         const source = {
@@ -185,7 +185,11 @@ describe('project activity conversations', () => {
             await mkdir(join(rootPath, '.git'));
             await upsertActivityConversation(project, 'design', origin, source);
 
-            const split = await splitActivityConversation(project, reference, 'message-2');
+            const forkedProviderSessions = [{
+                agent: 'codex', conversationId: 'provider-split', createdAt: terminalTime,
+                lastUsedAt: terminalTime, synchronizedThroughMessageId: 'message-2',
+            }];
+            const split = await splitActivityConversation(project, reference, 'message-2', forkedProviderSessions);
             const storedSource = await loadActivityConversation(project, reference);
 
             expect(split).toMatchObject({
@@ -195,7 +199,7 @@ describe('project activity conversations', () => {
                 completedAt: null,
                 entries: entries.slice(0, 3),
                 hasExplicitTitle: true,
-                providerSessions: [],
+                providerSessions: forkedProviderSessions,
                 startedAt: '2026-08-04T11:00:00.000Z',
                 status: 'waitingForInput',
                 timer: { elapsedMs: 0, runningStartedAt: null },
@@ -221,17 +225,18 @@ describe('project activity conversations', () => {
             await mkdir(join(rootPath, '.git'));
             await upsertActivityConversation(project, 'design', origin, waitingConversation());
 
-            await expect(splitActivityConversation(project, reference, 'missing'))
+            await expect(splitActivityConversation(project, reference, 'missing', []))
                 .rejects.toThrow('Agent conversation message not found: missing');
-            await expect(splitActivityConversation(project, 'invalid-reference', 'message-1'))
+            await expect(splitActivityConversation(project, 'invalid-reference', 'message-1', []))
                 .rejects.toThrow('Invalid conversation activity reference: invalid-reference');
             await expect(splitActivityConversation(
                 project,
                 'design/activity/project.json#conversation=missing-conversation',
                 'message-1',
+                [],
             )).rejects.toThrow('Activity conversation not found: missing-conversation');
             await upsertActivityConversation(project, 'design', origin, { ...waitingConversation(), status: 'running', timer: { elapsedMs: 0, runningStartedAt: terminalTime } });
-            await expect(splitActivityConversation(project, reference, 'message-1'))
+            await expect(splitActivityConversation(project, reference, 'message-1', []))
                 .rejects.toThrow(`Cannot split a running agent conversation: ${reference}`);
         } finally {
             await rm(rootPath, { force: true, recursive: true });
@@ -248,7 +253,7 @@ describe('project activity conversations', () => {
             await upsertActivityConversation(project, 'design', origin, { ...waitingConversation(), cardInternalId: 'card-1' });
 
             const [split] = await Promise.all([
-                splitActivityConversation(project, reference, 'message-1'),
+                splitActivityConversation(project, reference, 'message-1', []),
                 updateCardActionSettings(project, 'design', 'card-1', 'review', selection('codex', 'gpt-5.5', 'high')),
             ]);
             const activity = await readActivityFile(join(rootPath, 'design', 'activity', 'card__card-1.json'), origin);
