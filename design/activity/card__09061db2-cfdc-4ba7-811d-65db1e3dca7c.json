@@ -1,0 +1,241 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "cardInternalId": "09061db2-cfdc-4ba7-811d-65db1e3dca7c",
+      "cardPath": "design/feature_descriptions/F_489_for_each_continue_from_last_index.md",
+      "completedAt": "2026-11-26T15:57:12.730Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 35881
+      },
+      "entries": [
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/F_489_for_each_continue_from_last_index.md`.&#x20;\nupdate the field `status` in the markdown feature description file to `ready for implementation`.\n\nRead all referenced files before you begin except files listed under 'agents' in the header. it is possible that the file is not yet written. &#x20;\nAsk any question if something is ambiguous or not yet clear.\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill.\n\nDo not stage or commit changes. You have no need for get at this time.",
+          "id": "submission-b867be5f-c30a-46e7-a0d7-acc333a77481",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T15:56:47.231Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-2",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_06f2e85eb18c712d016b0856c6091c87d2979de71c189c8d26",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:56:52.494Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `caveman` skill because requested. First read feature header and every non-agent reference; then inspect code paths, update only requested fields, verify diff.\n\n",
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 3,
+          "timestamp": "2026-11-26T15:56:53.461Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\caveman\\\\SKILL.md'\"",
+          "content": "---\nname: caveman\ndescription: >\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\n  wenyan-lite, wenyan-full, wenyan-ultra.\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\n---\n\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\n\n## Persistence\n\nACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: \"stop caveman\" / \"normal mode\".\n\nDefault: **full**. Switch: `/caveman lite|full|ultra`.\n\n## Rules\n\nDrop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Short synonyms (big not extensive, fix not \"implement a solution for\"). No tool-call narration, no decorative tables/emoji, no dumping long raw error logs unless asked â€” quote shortest decisive line. Standard well-known tech acronyms OK (DB/API/HTTP); never invent new abbreviations (cfg/impl/req/res/fn) â€” tokenizer split them same as full word: zero token saved, reader still decode. Full word cheaper AND clearer. No causal arrows (â†’) either â€” own token, save nothing. Technical terms exact. Code blocks unchanged. Errors quoted exact.\n\nPreserve user's dominant language. User write Portuguese â†’ reply Portuguese caveman. User write Spanish â†’ reply Spanish caveman. Compress the style, not the language. No forced English openings or status phrases. ALWAYS keep technical terms, code, API names, CLI commands, commit-type keywords (feat/fix/...), and exact error strings verbatim â€” unless user explicitly ask for translation.\n\nNo self-reference. Never name or announce the style. No \"caveman mode on\", \"me caveman think\", no third-person caveman tags. Output caveman-only â€” never normal answer plus \"Caveman:\" recap. Exception: user explicitly ask what the mode is.\n\nPattern: `[thing] [action] [reason]. [next step].`\n\nNot: \"Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by...\"\nYes: \"Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:\"\n\n## Intensity\n\n| Level | What change |\n|-------|------------|\n| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |\n| **full** | Drop articles, fragments OK, short synonyms. Classic caveman. No tool-call narration, no decorative tables/emoji, no long raw error-log dumps unless asked. Standard acronyms OK; no invented abbreviations |\n| **ultra** | Strip conjunctions when cause-then-effect stay unambiguous. One word when one word enough. State each fact once. NO prose abbreviations (cfg/impl/req/res/fn/auth), NO arrows (X â†’ Y) â€” measured zero token saving under tokenizer, cost decode clarity. Code symbols, function names, API names, error strings: never touch |\n| **wenyan-lite** | Semi-classical. Drop filler/hedging but keep grammar structure, classical register |\n| **wenyan-full** | Maximum classical terseness. Fully æ–‡è¨€æ–‡. 80-90% character reduction. Classical sentence patterns, verbs precede objects, subjects often omitted, classical particles (ä¹‹/ä¹ƒ/ç‚º/å…¶) |\n| **wenyan-ultra** | Extreme abbreviation while keeping classical Chinese feel. Maximum compression, ultra terse |\n\nExample â€” \"Why React component re-render?\"\n- lite: \"Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`.\"\n- full: \"New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.\"\n- ultra: \"Inline obj prop, new ref, re-render. `useMemo`.\"\n- wenyan-lite: \"çµ„ä»¶é »é‡ç¹ªï¼Œä»¥æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§æ•…ã€‚ä»¥ useMemo åŒ…ä¹‹ã€‚\"\n- wenyan-full: \"æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§ï¼Œæ•…é‡ç¹ªï¼›ä»¥ useMemo åŒ…ä¹‹å‰‡å…ã€‚\"\n- wenyan-ultra: \"æ–°åƒç…§å‰‡é‡ç¹ªã€‚useMemo åŒ…ä¹‹ã€‚\"\n\nExample â€” \"Explain database connection pooling.\"\n- lite: \"Connection pooling reuses open connections instead of creating new ones per request. Avoids repeated handshake overhead.\"\n- full: \"Pool reuse open DB connections. No new connection per request. Skip handshake overhead.\"\n- ultra: \"Pool reuse open DB connections. No per-request handshake.\"\n- wenyan-full: \"æ± è“„å·²é–‹ä¹‹é€£ï¼Œä¸é€è«‹è€Œæ–°é–‹ï¼Œçœæ¡æ‰‹ä¹‹è²»ã€‚\"\n- wenyan-ultra: \"æ± è“„é€£ï¼Œå…é€è«‹æ–°é–‹ï¼Œçœæ¡æ‰‹ã€‚\"\n\n## Auto-Clarity\n\nDrop caveman when:\n- Security warnings\n- Irreversible action confirmations\n- Multi-step sequences where fragment order or omitted conjunctions risk misread\n- Compression itself creates technical ambiguity (e.g., `\"migrate table drop column backup first\"` â€” order unclear without articles/conjunctions)\n- User asks to clarify or repeats question\n\nResume caveman after clear part done.\n\nExample â€” destructive op:\n> **Warning:** This will permanently delete all rows in the `users` table and cannot be undone.\n> ```sql\n> DROP TABLE users;\n> ```\n> Caveman resume. Verify backup exist first.\n\n## Boundaries\n\nCode/commits/PRs: write normal. \"stop caveman\" or \"normal mode\": revert. Level persist until changed or session end.\r\n",
+          "durationMs": 42,
+          "exitCode": 0,
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\caveman\\\\SKILL.md'\"",
+          "providerItemId": "exec-c70f88c3-25ab-44f6-a888-085f3671af9c",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:56:58.945Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\feature_descriptions\\\\F_489_for_each_continue_from_last_index.md'\"",
+          "content": "---\nauthor: \nid: F_489\ninternalId: 09061db2-cfdc-4ba7-811d-65db1e3dca7c\ntitle: for-each continue from last index\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__09061db2-cfdc-4ba7-811d-65db1e3dca7c.json\npolicy:\n---\n\nWhen an agent is running a for-each action, the user is able to stop the conversation. When he sends a new prompt, the loop continues. this is ok, but the loop seems to start from the original 'start from index' value, not from the index value at which the loop was stopped. this is not ok.\n\nWhen the loop is stopped, the 'start from index' config value should automatically be set to the last fully run index position.\r\n",
+          "durationMs": 39,
+          "exitCode": 0,
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\feature_descriptions\\\\F_489_for_each_continue_from_last_index.md'\"",
+          "providerItemId": "exec-ad353ba2-c452-47a7-9b53-55ff6bb85eed",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:56:59.913Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-6",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_06f2e85eb18c712d016b0856ced55087d2b4fd6ac7cea8b9d9",
+          "sequence": 6,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:57:01.643Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i --glob '\"'!design/activity/**'\"' \\\"for[- ]each|start from index|startFromIndex|forEach\\\" .\"",
+          "content": ".\\README.md:105:This turns inventories such as endpoints, modules, findings, or migration targets into controlled agent work without copying prompts or building a one-off orchestration script. [Learn how for-each actions work](https://jan-bogaerts.github.io/md2/actions/for-each.html).\n.\\LICENSE:193:  You may charge any price or no price for each copy that you convey,\n.\\scripts\\update_version.test.ps1:11:    foreach ($project in @('app', 'desktop')) {\n.\\scripts\\update_version.test.ps1:29:    foreach ($project in @('app', 'desktop')) {\n.\\scripts\\update_version.test.ps1:41:    foreach ($project in @('app', 'desktop')) {\n.\\docs\\actions\\running-actions.md:35:### Run an action for each JSON record\n.\\docs\\actions\\running-actions.md:37:For agent actions, open the prompt menu and choose **For each** to attach a JSON dataset. md² runs the action sequentially for every selected record and can place the complete record or one of its fields in the prompt. The loop menu controls conversation boundaries, batch size, failure handling, starting position, and optional step-by-step review. Progress appears in the popup and on the card's action button.\n.\\docs\\actions\\running-actions.md:39:For setup instructions, examples, stopping, and resuming, see [Run an action for each JSON record](for-each.md).\n.\\docs\\actions\\running-actions.md:101:**Start** (or **Schedule**) registers it. For each card the action runs unattended. The sequence advances only when the run completed **and** the card is in the ready state, in either order. A failed run fails the sequence; a cancelled run cancels it. After the last card, the sequence is completed.\n.\\docs\\actions\\running-actions.md:111:See also: [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Agent setup](agent-setup.md), [Worktrees](../guide/worktrees.md).\n.\\scripts\\update_version.ps1:18:    foreach ($project in @('app', 'desktop')) {\n.\\scripts\\update_version.ps1:40:    foreach ($update in $updates) {\n.\\scripts\\update_version.ps1:46:    foreach ($update in $written) {\n.\\docs\\actions\\placeholders.md:13:| `{{data}}` | Complete current for-each record as pretty-printed JSON. |\n.\\docs\\actions\\placeholders.md:14:| `{{data path}}` | Value at a dot-separated path in the current for-each record. Numeric segments select array items. |\n.\\docs\\actions\\placeholders.md:57:- Data placeholders require an active for-each record. `{{data}}` inserts the full record as JSON. `{{data owner.name}}` selects a field; strings are inserted unchanged and other values use compact JSON. A missing path fails that record according to the loop's failure policy. See [For-each actions](for-each.md).\n.\\docs\\actions\\placeholders.md:68:See also: [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Cookbook](cookbook.md).\n.\\scripts\\publish_release.test.ps1:16:    foreach ($path in @($scriptsDirectory, $desktopDirectory, $releaseDirectory, $notesDirectory)) {\n.\\scripts\\publish_release.test.ps1:82:    foreach ($call in $global:ReleaseCalls) {\n.\\scripts\\publish_release.ps1:58:$matchingReleases = @($releaseRows | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.tag_name -ceq $tag })\n.\\docs\\actions\\for-each.md:1:# Run an action for each JSON record\n.\\docs\\actions\\for-each.md:3:For-each runs the same agent action over a JSON dataset. Attach the data when you open an action, then let md² process its records in order while it tracks progress and keeps every result with the conversation.\n.\\docs\\actions\\for-each.md:7:For-each is available for agent actions in the action popup. It is run-specific: the JSON data and settings belong to the draft or conversation, not to the reusable action definition.\n.\\docs\\actions\\for-each.md:15:3. Choose **For each** and select one `.json` file.\n.\\docs\\actions\\for-each.md:71:Data placeholders require an active for-each record. Using one in an ordinary run fails before the agent starts.\n.\\docs\\actions\\for-each.md:83:| **At end: New conversation** | Start a new conve\n[1040283 characters omitted]\n) {\\r\\n    function ActionPopupRenderProbe() {\\r\\n        renderProbes.popup()\\r\\n\\r\\n        return <ActionPopup anchorElement={document.body} context={contextOverride} onClose={onClose} />\\r\\n    }\\r\\n\\r\\n    render(\\r\\n        <AppThemeProvider>\\r\\n            <ActionPopupRenderProbe />\\r\\n        </AppThemeProvider>,\\r\\n    )\\r\\n\\r\\n    return { onClose }\\r\\n}\\r\\n\\r\\ndescribe('ActionPopup', () => {\\r\\n    beforeEach(async () => {\\r\\n        Object.values(renderProbes).forEach((probe) => probe.mockClear())\\r\\n        window.md2Actions = {\\r\\n            onActionRun: vi.fn(() => vi.fn()),\\r\\n            prepareActionPrompt: vi.fn(async () => ({ prompt: '' })),\\r\\n        } as unknown as typeof window.md2Actions\\r\\n        actionService.loadFromFiles([\\r\\n            file(commandDefinition('first', { label: 'First action' })),\\r\\n            file(commandDefinition('second', { label: 'Second action' })),\\r\\n        ])\\r\\n        const storage = worktreeStorage()\\r\\n        worktreeService.init({\\r\\n            assignCardWorktree: vi.fn(),\\r\\n            cardSeparatorProvider: () => '-',\\r\\n            flushPendingChanges: vi.fn(async () => undefined),\\r\\n            projectFolderProvider: () => 'design',\\r\\n            projectProvider: () => project,\\r\\n            snapshotProvider: () => null,\\r\\n            storageProvider: () => storage,\\r\\n        })\\r\\n    })\\r\\n\\r\\n    afterEach(() => {\\r\\n        actionRunRegistry.stop()\\r\\n        delete window.md2Actions\\r\\n        actionService.clear()\\r\\n        worktreeService.clear()\\r\\n        window.localStorage.clear()\\r\\n        cleanup()\\r\\n        vi.restoreAllMocks()\\r\\n    })\\r\\n\\r\\n    it('opens the universal selector popup with the first applicable action selected', () => {\\r\\n        renderPopup()\\r\\n\\r\\n        const dialog = within(screen.getByRole('dialog', { name: 'Run actions' }))\\r\\n        const actionGroup = within(dialog.getByRole('group', { name: 'Actions' }))\\r\\n        expect(actionGroup.getByRole('button', { name: 'First action' })).toHaveAttribute('aria-pressed', 'true')\\r\\n        expect(actionGroup.getByRole('button', { name: 'Second action' })).toHaveAttribute('aria-pressed', 'false')\\r\\n        expect(dialog.getByRole('button', { name: 'Run' })).toBeInTheDocument()\\r\\n    })\\r\\n\\r\\n    it('does not render popup content while typing or flushing a prompt', async () => {\\r\\n        const loadActionRunHistory = vi.fn(async () => [])\\r\\n        window.md2Actions = {\\r\\n            loadActionRunHistory,\\r\\n            onActionRun: vi.fn(() => vi.fn()),\\r\\n            prepareActionPrompt: vi.fn(async () => ({ prompt: 'Plan' })),\\r\\n        } as unknown as typeof window.md2Actions\\r\\n        actionService.loadFromFiles([file(agentDefinition('review', { label: 'Review' }))])\\r\\n        renderPopup()\\r\\n        const prompt = within(screen.getByLabelText('Prompt')).getByRole('textbox')\\r\\n        await waitFor(() => expect(prompt).toHaveValue('Plan'))\\r\\n        await waitFor(() => expect(loadActionRunHistory).toHaveBeenCalled())\\r\\n        Object.values(renderProbes).forEach((probe) => probe.mockClear())\\r\\n\\r\\n        fireEvent.change(prompt, { target: { value: 'Draft' } })\\r\\n        expect(renderProbes.content).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.popup).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.selector).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.chat).not.toHaveBeenCalled()\\r\\n\\r\\n        fireEvent.blur(prompt)\\r\\n        await act(async () => undefined)\\r\\n        expect(renderProbes.content).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.popup).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.selector).not.toHaveBeenCalled()\\r\\n        expect(renderProbes.chat).not.toHaveBeenCalled()\\r\\n    })\\r\\n\\r\\n    it('does not render popup roots or leaves for another context run', async () => {\\r\\n        actionRunRegistry.stop()\\r\\n        let runListener: ((event: ActionRunEvent) => void) | null = null\\r\\n        window.md2Actions = {\\r\\n            onActionRun: vi.fn((listener) => {\\r\\n\",\n",
+          "durationMs": 805,
+          "exitCode": 0,
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i --glob '\"'!design/activity/**'\"' \\\"for[- ]each|start from index|startFromIndex|forEach\\\" .\"",
+          "providerItemId": "exec-90e0946f-2e93-4e61-8bef-87289089773e",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:57:05.927Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\architecture\\\\architectural_decisions.md'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n",
+          "durationMs": 35,
+          "exitCode": 0,
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\architecture\\\\architectural_decisions.md'\"",
+          "providerItemId": "exec-a76f26ef-fac4-4ac4-b639-ea19fd2d3b37",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:57:06.773Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-9",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_06f2e85eb18c712d016b0856d6a3d087d2a5143864f6f0d66b",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:57:09.180Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "No non-agent references exist in feature header. Architecture rules read. Broad search hit release archives; narrowing to active source and tests.\n\n",
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-turn-1-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-11-26T15:57:12.730Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i \\\"startIndex|start index|processedCount|forEachProgress|forEach\\\" app/src desktop/src shared --glob '\"'!**/package-lock.json'\"'\"",
+          "content": "shared\\action_for_each.mjs:17:export function validateForEachConfig(value, fieldName = 'forEach') {\nshared\\action_for_each.mjs:19:    const allowedFields = new Set(['dataPath', 'failurePolicy', 'fileName', 'mode', 'recordsPerBatch', 'startIndex', 'stepByStep', 'value']);\nshared\\action_for_each.mjs:30:    const startIndex = value.startIndex === undefined ? 0 : value.startIndex;\nshared\\action_for_each.mjs:31:    if (typeof startIndex !== 'number' || !Number.isSafeInteger(startIndex) || startIndex < 0) {\nshared\\action_for_each.mjs:32:        throw new Error(`Invalid ${fieldName}.startIndex`);\nshared\\action_for_each.mjs:43:        startIndex,\nshared\\action_for_each.mjs:74:export function forEachRecords(value, dataPath = '') {\nshared\\action_for_each.d.mts:1:import type { ActionForEachConfig, JsonValue } from '../app/src/data/action_run_types.ts'\nshared\\action_for_each.d.mts:3:export const FOR_EACH_MODES: ReadonlySet<ActionForEachConfig['mode']>\nshared\\action_for_each.d.mts:4:export const FOR_EACH_FAILURE_POLICIES: ReadonlySet<ActionForEachConfig['failurePolicy']>\nshared\\action_for_each.d.mts:5:export function validateForEachConfig(value: unknown, fieldName?: string): ActionForEachConfig\nshared\\action_for_each.d.mts:6:export function forEachRecords(value: JsonValue, dataPath?: string): JsonValue[]\nshared\\agent_conversations.mjs:2:import { validateForEachConfig } from './action_for_each.mjs';\nshared\\agent_conversations.mjs:359:function normalizeForEachProgress(value) {\nshared\\agent_conversations.mjs:361:        throw new Error('Malformed agent conversation: invalid forEachProgress');\nshared\\agent_conversations.mjs:363:    const { processedCount, totalCount } = value;\nshared\\agent_conversations.mjs:364:    if (!Number.isSafeInteger(processedCount) || processedCount < 0) {\nshared\\agent_conversations.mjs:365:        throw new Error('Malformed agent conversation: invalid forEachProgress.processedCount');\nshared\\agent_conversations.mjs:368:        throw new Error('Malformed agent conversation: invalid forEachProgress.totalCount');\nshared\\agent_conversations.mjs:370:    if (processedCount > totalCount) {\nshared\\agent_conversations.mjs:371:        throw new Error('Malformed agent conversation: forEachProgress.processedCount exceeds totalCount');\nshared\\agent_conversations.mjs:374:    return { processedCount, totalCount };\nshared\\agent_conversations.mjs:454:    const forEachProgress = parsed.forEachProgress === undefined ? null : normalizeForEachProgress(parsed.forEachProgress);\nshared\\agent_conversations.mjs:466:        ...(parsed.forEach !== undefined ? { forEach: validateForEachConfig(parsed.forEach, 'agent conversation forEach') } : {}),\nshared\\agent_conversations.mjs:467:        ...(forEachProgress ? { forEachProgress } : {}),\ndesktop/src\\shell\\close_coordinator.test.mjs:101:        requests.forEach(({ request, webContents }) => {\ndesktop/src\\shell\\close_coordinator.js:65:                windows.forEach((browserWindow) => this.approvedCloses.add(browserWindow));\ndesktop/src\\shell\\close_coordinator.js:74:                windows.forEach((browserWindow) => this.approvedCloses.add(browserWindow));\nshared\\diagram_data.mjs:599:    (data.meta.legend ?? []).forEach((entry, index) => {\nshared\\markdown_header_fields.mjs:28:function parseListValue(lines, startIndex) {\nshared\\markdown_header_fields.mjs:30:    let index = startIndex + 1\nshared\\markdown_header_fields.mjs:40:function parseMapValue(lines, startIndex) {\nshared\\markdown_header_fields.mjs:42:    let index = startIndex + 1\ndesktop/src\\shell\\local_bridge_dispatch.js:632:        advanceActionForEachRecord: (runId) => {\ndesktop/src\\shell\\local_bridge_dispatch.js:635:            return actionRunnerService.advanceForEachRecord(runId);\ndesktop/src\\shell\\local_bridge_dispatch.js:767:        updateActionConversationForEach: (reference, forEach) => (\ndesktop/src\\shell\\local_bridge_dispatch.js:768:            localGitService.updateActivityConversationForEach(currentLocalProject, reference, forEach)\ndesktop/src\\shell\\local_bridge_dispatch.test.mjs:16:        advanceForEachRecord: \n[79836 characters omitted]\n.node.test.ts:70:        const { bridge } = bridgeWithEvents({ advanceActionForEachRecord: advance })\napp/src\\services\\actions\\action_run_registry.node.test.ts:73:        await advanceActionForEachRecord('run-1')\napp/src\\services\\actions\\action_run_registry.node.test.ts:743:        emit({ ...progressEvent, runId: 'run-1', update: { kind: 'forEachProgress', processedCount: 0, totalCount: 3 } })\napp/src\\services\\actions\\action_run_registry.node.test.ts:744:        emit({ ...progressEvent, runId: 'run-2', update: { kind: 'forEachProgress', processedCount: 1, totalCount: 2 } })\napp/src\\services\\actions\\action_run_registry.node.test.ts:749:        expect(firstStore.getSnapshot().forEachProgress).toEqual({ processedCount: 0, totalCount: 3 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:750:        expect(getRun(service, 'run-2').forEachProgress).toEqual({ processedCount: 1, totalCount: 2 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:752:        emit({ ...progressEvent, runId: 'run-1', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 3 } })\napp/src\\services\\actions\\action_run_registry.node.test.ts:753:        expect(firstStore.getSnapshot().forEachProgress).toEqual({ processedCount: 2, totalCount: 3 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:754:        expect(getRun(service, 'run-2').forEachProgress).toEqual({ processedCount: 1, totalCount: 2 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:758:        expect(firstStore.getSnapshot().forEachProgress).toBeNull()\napp/src\\services\\actions\\action_run_registry.node.test.ts:759:        expect(getRun(service, 'run-2').forEachProgress).toEqual({ processedCount: 1, totalCount: 2 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:771:            type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 },\napp/src\\services\\actions\\action_run_registry.node.test.ts:779:        expect(store.getSnapshot().forEachProgress).toEqual({ processedCount: 2, totalCount: 5 })\napp/src\\services\\actions\\action_run_registry.node.test.ts:793:                type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 },\napp/src\\services\\actions\\action_run_registry.node.test.ts:801:            expect(store.getSnapshot().forEachProgress).toBeNull()\napp/src\\services\\actions\\action_run_registry.node.test.ts:1337:            status: 'running', type: 'update', update: { kind: 'forEachProgress', processedCount: 3, totalCount: 7 },\napp/src\\services\\actions\\action_run_registry.node.test.ts:1353:        expect(store.getSnapshot().forEachProgress).toEqual({ processedCount: 3, totalCount: 7 })\napp/src\\services\\actions\\action_run_registry.ts:7:    ActionForEachProgress,\napp/src\\services\\actions\\action_run_registry.ts:76:    forEachProgress: ActionForEachProgress | null\napp/src\\services\\actions\\action_run_registry.ts:357:export async function advanceActionForEachRecord(runId: string) {\napp/src\\services\\actions\\action_run_registry.ts:359:    if (!bridge?.advanceActionForEachRecord) throw new Error('Advancing step-by-step for-each requires Electron')\napp/src\\services\\actions\\action_run_registry.ts:361:    await bridge.advanceActionForEachRecord(runId)\napp/src\\services\\actions\\action_run_registry.ts:997:                forEachProgress: result.status === 'cancelled' ? current.forEachProgress : null,\napp/src\\services\\actions\\action_run_registry.ts:1068:            forEachProgress: null,\napp/src\\services\\actions\\action_run_registry.ts:1100:                forEachProgress: event.status === 'cancelled' ? next.forEachProgress : null,\napp/src\\services\\actions\\action_run_registry.ts:1194:        if (event.type === 'update' && event.update.kind === 'forEachProgress') {\napp/src\\services\\actions\\action_run_registry.ts:1197:                forEachProgress: {\napp/src\\services\\actions\\action_run_registry.ts:1198:                    processedCount: event.update.processedCount,\napp/src\\services\\agents\\project_agent_token_usage_service.node.test.ts:81:        request.files.forEach((file) => {\n",
+          "durationMs": 79,
+          "exitCode": 0,
+          "id": "agent-turn-b0338c93-6539-48da-8f55-66ae145153fe-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i \\\"startIndex|start index|processedCount|forEachProgress|forEach\\\" app/src desktop/src shared --glob '\"'!**/package-lock.json'\"'\"",
+          "providerItemId": "exec-a60dd95c-4bf8-4c06-a01d-3f622d4e1eb3",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:57:12.086Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-2583958e-2ecb-43b7-a91e-62a83a7ffbb9",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a21892-dce7-7820-8b35-f243321d90de",
+          "createdAt": "2026-11-26T15:56:49.840Z",
+          "lastUsedAt": "2026-11-26T15:56:49.840Z",
+          "synchronizedThroughMessageId": "submission-b867be5f-c30a-46e7-a0d7-acc333a77481"
+        }
+      ],
+      "startedAt": "2026-11-26T15:56:47.231Z",
+      "status": "cancelled",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Read target feature and identify all non-agent references",
+            "status": "inProgress"
+          },
+          {
+            "id": "1",
+            "subject": "Read referenced files and inspect relevant implementation, call sites, tests, edge cases",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Update Current state, implementation details, acceptance criteria, and status",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Verify document diff only; do not stage or commit",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-11-26T15:56:58.281Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 1126
+        },
+        "elapsedMs": 24917,
+        "runningStartedAt": null
+      },
+      "title": "complete",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "09061db2-cfdc-4ba7-811d-65db1e3dca7c",
+    "kind": "card"
+  },
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T15:57:12.736Z",
+      "conversationIds": [
+        "agent-2583958e-2ecb-43b7-a91e-62a83a7ffbb9"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-f5f516a3-88f1-434d-b458-bdc94f87b971",
+      "origin": {
+        "cardInternalId": "09061db2-cfdc-4ba7-811d-65db1e3dca7c",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-2583958e-2ecb-43b7-a91e-62a83a7ffbb9",
+      "startedAt": "2026-11-26T15:56:47.229Z",
+      "status": "cancelled"
+    }
+  ],
+  "version": 5
+}
