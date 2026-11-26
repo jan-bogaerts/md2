@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__0bb68e1f-19fe-4682-b63e-61255c98ccbf.json
 policy:
-branch: f_485_indicate_on_action_button_of_card_when_scheduled
-worktree: 1
 changedFiles:
   - app/src/components/actions/run/trigger/card_run_button.test.tsx
   - app/src/components/actions/run/trigger/card_run_button.tsx
