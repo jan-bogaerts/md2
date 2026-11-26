@@ -3,7 +3,7 @@ author:
 id: F_486
 internalId: 436d391a-89dc-49f2-aeab-19814112fab7
 title: file-diff allow closing tabs
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,11 @@ agents:
 policy:
 branch: f_486_file_diff_allow_closing_tabs
 worktree: 1
+changedFiles:
+  - app/src/components/card_view/card_commit_diff_panel.test.tsx
+  - app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts
+  - app/src/components/card_view/diff_workspace/diff_workspace_service.ts
+  - app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx
 ---
 We recently improved the diff-view (on cards) by splitting it up in tabs: each file that is opened is shown in a tab. this works good, but there is currently no way to close the tab again, which is not ok, user should be able to close the tab. When mouse is over tab, show a close button at end of tab.
 
