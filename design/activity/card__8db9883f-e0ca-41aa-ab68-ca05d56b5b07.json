@@ -20,10 +20,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
       "cardPath": "design/feature_descriptions/F_488_add_tooltips_to_links.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T15:41:18.188Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 62126
+        "usedTokens": 64947
       },
       "entries": [
         {
@@ -360,10 +360,11 @@
           "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-28",
           "kind": "event",
           "label": "AskUserQuestion",
+          "output": "The user answered: \"F_488 tooltip on action-popup conversation links: what is 'full path'? Agents often write relative hrefs like `app/src/app.tsx:12`. Option A shows href as written. Option B resolves to absolute path using card's repository root (worktree folder when card has worktree, else project root), e.g. `C:/repo/app/src/app.tsx:12`.\"=\"Resolved absolute (Recommended)\", \"F_488: which conversation links get tooltip? Local file links (repo/absolute paths) vs web links (https://...).\"=\"All links (Recommended)\". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.",
           "providerItemId": "toolu_01NC2HrmgG6nXQgcBBKJCdTw",
           "sequence": 28,
-          "status": "inProgress",
-          "timestamp": "2026-11-26T15:22:54.305Z",
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:46.936Z",
           "type": "tool.AskUserQuestion"
         },
         {
@@ -413,6 +414,67 @@
           "role": "user",
           "sequence": 30,
           "timestamp": "2026-11-26T15:40:46.899Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-31",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRnvVHjJUyoT5DoTWCVW:thinking:0",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:40:58.011Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAnswers clear. Writing doc now.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-11-26T15:40:58.013Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-33",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01VD6csBGx7y1tQwGxFoAGSd",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:09.895Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-34",
+          "insertions": 32,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01PTwPXLXDNhmHsRL8rLh33w",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:09.917Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nI added `Current state`, `Implementation details` and `Acceptance criteria` to `design/feature_descriptions/F_488_add_tooltips_to_links.md`, and set `status` to `ready for implementation`. Nothing staged or committed.\n\n**What doc says:**\n- **What it shows:** your two answers. Every link gets tooltip. Local file links show absolute path that click would open, `:line` suffix kept. Relative link joins card's repository root: worktree folder when card has one, else project root. Web links show full URL; `#` anchors show href.\n- **Where it goes:** new function `resolveActionConversationLinkTooltip` in `action_conversation_link_navigation.ts`. `ActionConversationLink` wraps its link in MUI `Tooltip`.\n- **When title is computed:** when tooltip opens, not when message renders. Two reasons: worktree assignment can change after message renders, and path lookup can throw (no project loaded, bad worktree assignment). AGENTS.md forbids throwing during render.\n- **If path can't be resolved:** tooltip shows link as written, no dialog on hover. Click still reports error through `dialogService` like today.\n- **Tests:** new cases for path resolution and for showing tooltip on hover.\n\n**Decision in doc, not asked:** tooltip shows paths with forward slashes (`C:/repo/...`), same as existing path code. Windows-style backslashes would need one extra conversion step. Say if you want that.\n\nFollowing AGENTS.md, title is kept in link component's local state. I judged it short-lived display text, not application state that belongs in service.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 35,
+          "timestamp": "2026-11-26T15:41:18.188Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -423,39 +485,86 @@
           "agent": "claude",
           "conversationId": "cc9ec84f-ac92-4400-a043-c336cfc342a3",
           "createdAt": "2026-11-26T15:22:01.406Z",
-          "lastUsedAt": "2026-11-26T15:22:01.406Z",
-          "synchronizedThroughMessageId": "submission-4a23c886-c7eb-4ccc-a9bf-b58bdba2d63e",
+          "lastUsedAt": "2026-11-26T15:41:18.188Z",
+          "synchronizedThroughMessageId": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-4",
           "usageBaseline": {
-            "costUsd": 0,
+            "costUsd": 0.6189278,
+            "resultId": "8bb202b6-db62-4449-b527-9c6cfdd33274",
             "tokens": {
-              "cachedInputTokens": 0,
-              "inputTokens": 0,
-              "outputTokens": 0,
+              "cachedInputTokens": 704901,
+              "inputTokens": 27,
+              "outputTokens": 5491,
               "reasoningTokens": 0,
-              "totalTokens": 0
+              "totalTokens": 710419
             }
           }
         }
       ],
       "startedAt": "2026-11-26T15:21:56.813Z",
-      "status": "running",
+      "status": "completed",
       "timer": {
         "breakdown": {
-          "reasoningMs": 4317,
-          "toolMs": 17033
+          "reasoningMs": 11733,
+          "toolMs": 28965
         },
-        "elapsedMs": 57492,
-        "runningStartedAt": "2026-11-26T15:40:46.899Z"
+        "elapsedMs": 88781,
+        "runningStartedAt": null
       },
       "title": "complete",
+      "usage": {
+        "cachedInputTokens": 704901,
+        "inputTokens": 27,
+        "outputTokens": 5491,
+        "reasoningTokens": 0,
+        "totalTokens": 710419,
+        "costUsd": 0.6189278
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "4fc1699e773c0304a7d9bfda208353d8f7d09a00",
+          "committedAt": "2026-11-26T16:41:18+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/F_488_add_tooltips_to_links.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 33
+        }
+      ],
+      "completedAt": "2026-11-26T15:41:21.452Z",
+      "conversationIds": [
+        "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-d9c41e91-2237-4e47-8c1e-452532bad6eb",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4",
+      "startedAt": "2026-11-26T15:21:56.812Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }
