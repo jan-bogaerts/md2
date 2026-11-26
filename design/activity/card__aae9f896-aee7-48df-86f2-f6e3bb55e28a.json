@@ -1090,6 +1090,14 @@
           "role": "assistant",
           "sequence": 26,
           "timestamp": "2026-11-26T11:04:43.477Z"
+        },
+        {
+          "content": "go",
+          "id": "submission-aa067397-e33d-404c-902e-ac42c8880eb3",
+          "kind": "message",
+          "role": "user",
+          "sequence": 27,
+          "timestamp": "2026-11-26T12:57:00.013Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1100,12 +1108,12 @@
           "agent": "codex",
           "conversationId": "01a21786-4d54-7040-a49d-f31385850a97",
           "createdAt": "2026-11-26T11:03:28.725Z",
-          "lastUsedAt": "2026-11-26T11:04:43.477Z",
-          "synchronizedThroughMessageId": "agent-turn-fed4dd10-dbee-46ad-ac16-e71753cd8d71-turn-1-assistant-2"
+          "lastUsedAt": "2026-11-26T12:57:00.084Z",
+          "synchronizedThroughMessageId": "submission-aa067397-e33d-404c-902e-ac42c8880eb3"
         }
       ],
       "startedAt": "2026-11-26T11:03:27.098Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -1137,7 +1145,7 @@
           "toolMs": 2687
         },
         "elapsedMs": 76379,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-11-26T12:57:00.013Z"
       },
       "title": "implement",
       "usage": {
@@ -1148,7 +1156,7 @@
         "totalTokens": 624593
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
