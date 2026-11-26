@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__1c955d60-3655-4ed7-8495-b3cfc8a79704.json
 policy:
+branch: b_382_scheduled_actions_incorrectly_implemented
+worktree: 1
 ---
 a scheduled action that was scheduled to continue a conversation when the account-limits were reset, failed with the message:
 
