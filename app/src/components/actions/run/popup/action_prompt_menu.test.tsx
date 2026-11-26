@@ -143,6 +143,54 @@ describe('ActionPromptMenu', () => {
         await waitFor(() => expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(saved));
     });
 
+    it('exposes the submitted start index to Send before persistence resolves', async () => {
+        const forEach: ActionForEachConfig = {
+            failurePolicy: 'logAndContinue', fileName: 'saved.json', mode: 'newConversation', recordsPerBatch: 1,
+            startIndex: 0, stepByStep: false, value: [1, 2, 3],
+        };
+        const persistence = deferred<AgentConversation>();
+        const updateActionConversationForEach = vi.fn(async () => persistence.promise);
+        const bridge = { onActionRun: vi.fn(() => vi.fn()), updateActionConversationForEach } as unknown as ElectronActionBridge;
+        setActionBridgeOverride(bridge);
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        act(() => conversationStore.updateConversation({ ...conversation(), forEach }));
+        await user.click(await screen.findByRole('button', { name: 'For each: saved.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Setup' }));
+        await user.clear(await screen.findByRole('spinbutton', { name: 'Start index' }));
+        await user.type(screen.getByRole('spinbutton', { name: 'Start index' }), '2');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(updateActionConversationForEach).toHaveBeenCalled());
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach?.startIndex).toBe(2);
+        const saved = { ...forEach, startIndex: 2 };
+        await act(async () => persistence.resolve({ ...conversation(), forEach: saved }));
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(saved);
+    });
+
+    it('reports a failed for-each save and restores the persisted configuration', async () => {
+        const forEach: ActionForEachConfig = {
+            failurePolicy: 'logAndContinue', fileName: 'saved.json', mode: 'addPrompt', recordsPerBatch: 1,
+            startIndex: 1, stepByStep: false, value: [1, 2, 3],
+        };
+        const updateActionConversationForEach = vi.fn(async () => { throw new Error('Disk full'); });
+        const bridge = { onActionRun: vi.fn(() => vi.fn()), updateActionConversationForEach } as unknown as ElectronActionBridge;
+        setActionBridgeOverride(bridge);
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        act(() => conversationStore.updateConversation({ ...conversation(), forEach }));
+        await user.click(await screen.findByRole('button', { name: 'For each: saved.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Setup' }));
+        await user.clear(await screen.findByRole('spinbutton', { name: 'Start index' }));
+        await user.type(screen.getByRole('spinbutton', { name: 'Start index' }), '2');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(dialogService.error).toHaveBeenCalledWith(
+            expect.objectContaining({ message: 'Disk full' }), { fallbackMessage: 'For-each settings could not be saved' },
+        ));
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(forEach);
+    });
+
     it.each(['completed', 'failed'] as const)('disables Compact while running, then enables it after %s without a subline', async (state) => {
         const conversationId = generateUuid();
         const { conversationStore } = renderMenu(true, undefined, conversationId);

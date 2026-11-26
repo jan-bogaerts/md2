@@ -31,6 +31,11 @@ interface ActionPromptMenuProps {
     promptDraft: ActionPromptDraft;
 }
 
+/** Finds the stored conversation with the given canonical conversation id. */
+function findConversation(conversationStore: ActionConversationStore, conversationId: string) {
+    return conversationStore.getSnapshot().conversations.find(({ id }) => id === conversationId) ?? null;
+}
+
 /** Owns prompt menu interaction, attachment picking, and captured compact targets. */
 export function ActionPromptMenu({ actionId, bindingStore, context, conversationStore, inputStore, promptDraft }: ActionPromptMenuProps) {
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -65,8 +70,17 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
         if (displayed) {
             const bridge = getElectronActionBridge();
             if (!bridge?.updateActionConversationForEach) throw new Error('For-each persistence is not available');
-            const updated = await bridge.updateActionConversationForEach(displayed.path, config);
-            conversationStore.updateConversation(updated);
+            const submitted = config ?? undefined;
+            const persisted = displayed.forEach;
+            conversationStore.updateConversation({ ...displayed, forEach: submitted });
+            try {
+                const updated = await bridge.updateActionConversationForEach(displayed.path, config);
+                if (findConversation(conversationStore, displayed.id)?.forEach === submitted) conversationStore.updateConversation(updated);
+            } catch (error) {
+                const current = findConversation(conversationStore, displayed.id);
+                if (current && current.forEach === submitted) conversationStore.updateConversation({ ...current, forEach: persisted });
+                throw error;
+            }
             return;
         }
         inputStore.setForEach(actionId, config);
