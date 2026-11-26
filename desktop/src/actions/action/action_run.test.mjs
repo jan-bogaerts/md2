@@ -132,30 +132,36 @@ describe('ActionRun', () => {
     ])('finishes ordered streaming for-each records in %s mode', async (mode, expectedCalls) => {
         let turn = 0;
         const activeTurns = new Map();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 turn += 1;
                 const conversationId = input.runInput.conversationId ?? 'conversation-1';
-                if (!input.compactOnly) {
-                    const runId = `agent-run-${turn}`;
-                    const completion = deferred();
-                    activeTurns.set(runId, completion);
-                    input.onActiveRunChange(runId);
+                const runId = `agent-run-${turn}`;
+                const completion = deferred();
+                activeTurns.set(runId, completion);
+                input.onActiveRunChange(runId);
+                if (input.compactOnly) {
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalled());
+                    const compactRequest = agentRunnerService.compact.mock.calls.at(-1)[1];
+                    input.onEvent({ requestId: compactRequest.requestId, type: 'compactSettled' });
+                } else {
                     input.onEvent({ error: null, status: 'running', type: 'turnCompleted' });
-                    await completion.promise;
-                    input.onActiveRunChange(null);
                 }
+                await completion.promise;
+                input.onActiveRunChange(null);
                 return {
                     agent: 'codex', changedPaths: [`file-${turn}.ts`], conversationId,
                     exitCode: 0, model: 'gpt', prompt: 'run', reference: `run-${turn}.json`, stderr: '', stdout: '',
                     thinkingLevel: 'none',
                 };
             }),
-        };
-        const agentRunnerService = {
-            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
-            hasPendingInteraction: vi.fn(() => false),
-            stop: vi.fn(),
         };
         const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: '{{data name}}', streaming: true, type: 'agent'});
         const { events, localGitService, run } = createRun(rootAction, {
@@ -179,7 +185,7 @@ describe('ActionRun', () => {
             .toBeLessThan(localGitService.appendActionActivity.mock.invocationCallOrder[0]);
         const recordCalls = agentExecutor.execute.mock.calls.filter(([input]) => !input.compactOnly);
         expect(recordCalls.map(([input]) => input.forEachRecord.name)).toEqual(['first', 'second', 'third']);
-        expect(agentRunnerService.finish).toHaveBeenCalledTimes(3);
+        expect(agentRunnerService.finish).toHaveBeenCalledTimes(expectedCalls);
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([0, 1, 2, 3]);
         if (mode === 'newConversation') {
@@ -299,23 +305,45 @@ describe('ActionRun', () => {
     });
 
     it('compacts after each full batch when another processed record remains', async () => {
+        const compactProcessCompletion = deferred();
+        let compactSessionReady = false;
+        let compactProcessClosed = false;
+        const agentRunnerService = {
+            canCompact: vi.fn(() => compactSessionReady),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    expect(agentRunnerService.compact).not.toHaveBeenCalled();
+                    compactSessionReady = true;
+                    input.onEvent({ type: 'sessionReady' });
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ explanation: 'Context compacted', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    compactProcessClosed = true;
+                    input.onActiveRunChange(null);
                     return {
                         agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
                         model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: '', stdout: '', thinkingLevel: 'none',
                     };
                 }
+                if (input.forEachRecord === 'four') expect(compactProcessClosed).toBe(true);
                 return {
                     agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1', exitCode: 0,
                     model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '', thinkingLevel: 'none',
                 };
             }),
         };
-        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
         const { events, run } = createRun(rootAction, {
             agentExecutor,
+            agentRunnerService,
             runInput: {
                 forEach: {
                     failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 3,
@@ -333,6 +361,16 @@ describe('ActionRun', () => {
         expect(recordCalls.map(([input]) => input.forEachRecord)).toEqual(['one', 'two', 'three', 'four', 'five']);
         expect(compactCalls).toHaveLength(1);
         expect(compactCalls[0][0].runInput.continueFrom).toBe('record-three.json');
+        expect(agentRunnerService.compact).toHaveBeenCalledWith(
+            'compact-agent-run',
+            expect.objectContaining({
+                actionId: 'main', context, conversationId: 'conversation-1', provider: 'codex',
+                reference: 'record-three.json', state: 'queued',
+            }),
+        );
+        expect(agentRunnerService.finish).toHaveBeenCalledWith('compact-agent-run');
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'completed']);
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([2, 3, 4, 5, 6, 7]);
     });
@@ -433,13 +471,27 @@ describe('ActionRun', () => {
     });
 
     it('logs a failed batch compaction and continues with the next record', async () => {
+        const compactProcessCompletion = deferred();
         const appendActivityConversationEvent = vi.fn(async () => undefined);
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ error: 'compact failed', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
                     return {
-                        agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 1,
-                        model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: 'compact failed', stdout: '', thinkingLevel: 'none',
+                        agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                        model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: '', stdout: '', thinkingLevel: 'none',
                     };
                 }
                 return {
@@ -448,9 +500,10 @@ describe('ActionRun', () => {
                 };
             }),
         };
-        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
         const { run } = createRun(rootAction, {
             agentExecutor,
+            agentRunnerService,
             localGitService: { appendActivityConversationEvent },
             runInput: {
                 forEach: {
@@ -466,6 +519,143 @@ describe('ActionRun', () => {
         expect(appendActivityConversationEvent).toHaveBeenCalledWith(
             project, 'record-two.json', expect.objectContaining({ content: 'For-each record 2 failed: compact failed' }),
         );
+    });
+
+    it('stops after a failed batch compaction when configured', async () => {
+        const compactProcessCompletion = deferred();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ error: 'compact failed', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'stopOnFirstFailure', fileName: 'records.json', mode: 'compact', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ failure: 'compact failed', status: 'failed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord ?? 'compact')).toEqual(['one', 'two', 'compact']);
+    });
+
+    it('treats a compact process closing without confirmation as a loop failure', async () => {
+        const appendActivityConversationEvent = vi.fn(async () => undefined);
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { events, run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            localGitService: { appendActivityConversationEvent },
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(appendActivityConversationEvent).toHaveBeenCalledWith(
+            project,
+            'record-two.json',
+            expect.objectContaining({ content: 'For-each record 2 failed: Compact session ended before compaction was confirmed' }),
+        );
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'failed']);
+    });
+
+    it('cancels automatic compaction, closes its provider process, and starts no later record', async () => {
+        const compactProcessCompletion = deferred();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(() => compactProcessCompletion.resolve()),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { events, run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 1,
+                    value: ['one', 'two'],
+                },
+                prompt: 'run',
+            },
+        });
+        await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+
+        run.cancel();
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'cancelled' });
+        expect(agentRunnerService.stop).toHaveBeenCalledWith('compact-agent-run');
+        expect(agentRunnerService.finish).not.toHaveBeenCalled();
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord ?? 'compact')).toEqual(['one', 'compact']);
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'failed']);
     });
 
     it.each(['question', 'approval'])('keeps a streaming for-each record active for a pending %s', async (interaction) => {
