@@ -494,6 +494,10 @@
       "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
       "cardPath": "design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md",
       "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 1000000,
+        "usedTokens": 61278
+      },
       "entries": [
         {
           "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
@@ -502,6 +506,113 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-11-26T15:40:11.882Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md\"}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-2",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_485\n4\tinternalId: 0bb68e1f-19fe-4682-b63e-61255c98ccbf\n5\ttitle: indicate on action button of card when scheduled\n6\tstatus: ready for implementation\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__0bb68e1f-19fe-4682-b63e-61255c98ccbf.json\n11\tpolicy:\n12\tbranch: f_485_indicate_on_action_button_of_card_when_scheduled\n13\tworktree: 1\n14\t---\n15\t\n16\tWe can schedule an action on a card in which case it will run in the future when a condition is met.\n17\t\n18\tThere is currently little UI feedback though to show that an action on a card is already scheduled for execution. this should be improved.\n19\t\n20\tLets show a small timer somewhere on the action button of the cards.\n21\t\n22\t## Current state\n23\t\n24\t* F_400 (release 0.8.0) added a scheduled marker to `CardRunButton` (`app/src/components/actions/run/trigger/card_run_button.tsx`). `usePendingActionScheduleForCard` reads `activeScheduleService.hasPendingActionForCard(cardInternalId)`, which is true when a pending single-action schedule targets the card through `context.cardInternalId`. The marker is a 12px `TimerOutlined` icon, `warning.main`, labelled `Action scheduled`, placed absolutely at the button's top-right corner.\n25\t* The marker only renders through `showScheduled = scheduled && !isQueued && !isWaiting && !isRunning && !isUnseen`. A card that is running, queued, waiting for input, or has an unseen result shows no timer, even while another action is scheduled for it. Unseen result is common after any completed agent run, so the timer is often hidden.\n26\t* The waiting marker (`HelpCircleOutline`) and the unseen marker (`Circle`) use the same top-right corner as the timer. Showing them together there would overlap.\n27\t\n28\t## implementation details\n29\t\n30\t* In `CardRunButton`, render the timer whenever `scheduled` is true. Remove `showScheduled` and its state exclusions.\n31\t* Move the timer to the bottom-right corner of the button wrapper (`bottom: 0`, `right: 0`) so it does not overlap the top-right waiting or unseen markers. Keep icon, size, `warning.main` color, `zIndex: 2`, and `aria-label=\"Action scheduled\"`. The icon stays absolute, so button width and board layout do not change.\n32\t* Running state keeps its rotating conic border; the timer sits above it through `zIndex`.\n33\t* No service, hook, tooltip, or accessible-name change. `ActionSelectorButton` in the action popup keeps its current behavior.\n34\t* Out of scope: cards in pending sequence schedules, countdown text.\n35\t\n36\t## acceptance criteria\n37\t\n38\t* A card with a pending scheduled action shows the timer on its Run button when idle, queued, running, waiting for input, or with an unseen result.\n39\t* With waiting or unseen state, both the state marker (top-right) and the timer (bottom-right) are visible and do not overlap.\n40\t* A card with no pending schedule targeting it shows no timer in any state.\n41\t* Deleting or completing the last pending matching schedule removes the timer.\n42\t* Tests in `card_run_button.test.tsx`: timer visible together with waiting, running, and unseen states; timer absent without a pending schedule.",
+          "providerItemId": "toolu_01EtRPTFzXw7qXiTQfuvDesp",
+          "sequence": 2,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:20.104Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\components\\\\actions\\\\run\\\\trigger\\\\card_run_button.tsx\"}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-3",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { Box, Button, Tooltip } from '@mui/material'\n2\timport Circle from 'mdi-material-ui/Circle'\n3\timport HelpCircleOutline from 'mdi-material-ui/HelpCircleOutline'\n4\timport Play from 'mdi-material-ui/Play'\n5\timport TimerOutlined from '@mui/icons-material/TimerOutlined'\n6\timport type { MouseEvent } from 'react'\n7\timport type { ActionContext } from '../../../../data/action_context'\n8\timport type { CardHeader } from '../../../../data/data_types'\n9\timport { cardPopupService } from '../../../../services/card_popup_service'\n10\timport { agentStateDescription } from '../../../../services/agents/card_agent_state'\n11\timport { useCardAgentState } from '../../../hooks/use_agent_acknowledgements'\n12\timport { useRunningActionForContext } from '../../../hooks/use_action_runs'\n13\timport { useProjectReadOnly } from '../../../hooks/use_project_read_only'\n14\timport { usePendingActionScheduleForCard } from '../../../hooks/use_pending_action_schedule'\n15\timport { TaskProgressIndicator } from './task_progress_indicator'\n16\t\n17\tinterface CardRunButtonProps {\n18\t    card: { header: Pick<CardHeader, 'internalId'> }\n19\t    context: ActionContext\n20\t}\n21\t\n22\t/** Opens the card action selector and run popup, and surfaces the card's agent state. */\n23\texport function CardRunButton({ card, context }: CardRunButtonProps) {\n24\t    const agentState = useCardAgentState(card.header.internalId)\n25\t    const runningRun = useRunningActionForContext(context)\n26\t    const readOnly = useProjectReadOnly()\n27\t    const scheduled = usePendingActionScheduleForCard(card.header.internalId)\n28\t    const liveStatus = runningRun?.status\n29\t    const isQueued = liveStatus === 'queued'\n30\t    const isWaiting = liveStatus ? liveStatus === 'waitingForInput' : agentState === 'waiting for input'\n31\t    const isRunning = liveStatus ? liveStatus === 'running' : agentState === 'running'\n32\t    const isUnseen = !isQueued && !isWaiting && !isRunning && agentState === 'unseen result'\n33\t    const stateDescription = isQueued\n34\t        ? 'Action is queued'\n35\t        : isWaiting\n36\t            ? agentStateDescription('waiting for input')\n37\t            : isRunning && agentState !== 'running'\n38\t                ? 'Action is running'\n39\t                : agentStateDescription(agentState)\n40\t    const showScheduled = scheduled && !isQueued && !isWaiting && !isRunning && !isUnseen\n41\t    const accent = isWaiting ? 'warning.main' : isUnseen ? 'info.main' : 'primary.main'\n42\t    const handleRun = (event: MouseEvent<HTMLButtonElement>) => {\n43\t        cardPopupService.toggleAction(context, event.currentTarget)\n44\t    }\n45\t\n46\t    const button = (\n47\t        <Box\n48\t            sx={(theme) => ({\n49\t                borderRadius: 99,\n50\t                display: 'inline-flex',\n51\t                overflow: 'hidden',\n52\t                p: isRunning ? '1.5px' : 0,\n53\t                position: 'relative',\n54\t                ...(isRunning && {\n55\t                    '@keyframes md2-run-spin': { to: { transform: 'rotate(1turn)' } },\n56\t                    '&::before': {\n57\t                        animation: 'md2-run-spin 1s linear infinite',\n58\t                        background: `conic-gradient(from 0deg, ${theme.palette.primary.main}, transparent 55%)`,\n59\t                        content: '\"\"',\n60\t                        inset: '-50%',\n61\t                        pointerEvents: 'none',\n62\t                        position: 'absolute',\n63\t                    },\n64\t                }),\n65\t            })}\n66\t        >\n67\t            <Button\n68\t                aria-label={stateDescription ? `Run — ${stateDescription}` : 'Run'}\n69\t                disabled={readOnly}\n70\t                onClick={handleRun}\n71\t                size=\"small\"\n72\t                startIcon={<Play sx={{ fontSize: '13px !important' }} />}\n73\t                sx={{\n74\t                    bgcolor: 'background.paper',\n75\t                    borderColor: isRunning ? 'transparent' : isWaiting ? 'warning.main' : isUnseen ? 'info.main' : undefined,\n76\t                    borderRadius: 99,\n77\t                    color: isWaiting ? 'warning.main' : isUnseen ? 'info.main' : undefined,\n78\t                    fontSize: 11.5,\n79\t                    height: 26,\n80\t                    minWidth: 0,\n81\t                    position: 'relative',\n82\t                    px: 1.25,\n83\t                    zIndex: 1,\n84\t                    '&:hover': { bgcolor: 'background.paper' },\n85\t                }}\n86\t                variant=\"outlined\"\n87\t            >\n88\t                Run\n89\t            </Button>\n90\t            {isWaiting ? <HelpCircleOutline sx={{ color: accent, fontSize: 11, position: 'absolute', right: -2, top: -2, zIndex: 2 }} /> : null}\n91\t            {isUnseen ? <Circle sx={{ color: accent, fontSize: 8, position: 'absolute', right: 0, top: 0, zIndex: 2 }} /> : null}\n92\t            {showScheduled ? <TimerOutlined aria-label=\"Action scheduled\" sx={{ color: 'warning.main', fontSize: 12, position: 'absolute', right: 0, top: 0, zIndex: 2 }} /> : null}\n93\t        </Box>\n94\t    )\n95\t\n96\t    return (\n97\t        <Box sx={{ display: 'inline-flex', flexDirection: 'column', gap: 0.25 }}>\n98\t            <Tooltip title={stateDescription ?? ''}>{button}</Tooltip>\n99\t            {runningRun?.status === 'running' ? <TaskProgressIndicator runId={runningRun.runId} /> : null}\n100\t        </Box>\n101\t    )\n102\t}\n103\t",
+          "providerItemId": "toolu_01JmsyPhQMTCkKQMgx99mjzG",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:24.342Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"pattern\":\"app/src/components/actions/run/trigger/card_run_button.test.tsx\"}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-4",
+          "kind": "event",
+          "label": "Glob",
+          "output": "app\\src\\components\\actions\\run\\trigger\\card_run_button.test.tsx",
+          "providerItemId": "toolu_014dmWw1pK1DtwRES1qpF5M8",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:25.894Z",
+          "type": "tool.Glob"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\components\\\\actions\\\\run\\\\trigger\\\\card_run_button.test.tsx\"}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-5",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'\n2\timport { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'\n3\timport { cardContext } from '../../../../data/action_context'\n4\timport type { ActionRunEvent, ActionRunUpdate, AgentApproval } from '../../../../data/action_run_types'\n5\timport type { ActionFile } from '../../../../data/action_types'\n6\timport { DEFAULT_CARD_TYPES, type AgentConversation, type AgentConversationEvent, type AgentTaskList, type Card, type ProjectSnapshot } from '../../../../data/data_types'\n7\timport { actionRunRegistry } from '../../../../services/actions/action_run_registry'\n8\timport { actionService } from '../../../../services/actions/action_service'\n9\timport { agentAcknowledgementService } from '../../../../services/agents/agent_acknowledgement_service'\n10\timport { cardPopupService } from '../../../../services/card_popup_service'\n11\timport { activeScheduleService } from '../../../../services/actions/active_schedule_service'\n12\timport { dataService } from '../../../../services/data/data_service'\n13\timport { AppThemeProvider } from '../../../../theme/theme_provider'\n14\timport { CardActionPopupHost } from '../popup/card_action_popup_host'\n15\timport { CardRunButton } from './card_run_button'\n16\t\n17\tconst projectState = vi.hoisted(() => ({ snapshot: null as ProjectSnapshot | null }))\n18\t\n19\tvi.mock('../../../hooks/use_project_state', () => ({\n20\t    useProjectState: () => ({\n21\t        project: { branch: 'main', id: 'project', rootPath: 'C:\\\\project' },\n22\t        runningAgents: [],\n23\t        snapshot: projectState.snapshot,\n24\t    }),\n25\t}))\n26\t\n27\tfunction conversation(\n28\t    status: AgentConversation['status'],\n29\t    events: AgentConversationEvent[] = [],\n30\t    actionId?: string,\n31\t): AgentConversation {\n32\t    return {\n33\t        actionId,\n34\t        cardInternalId: 'f-010',\n35\t        cardPath: 'design/F-010.md',\n36\t        completedAt: status === 'running' ? null : '2026-01-01T00:01:00.000Z',\n37\t        entries: events.map((event) => ({ ...event, kind: 'event' })),\n38\t        hasExplicitTitle: true,\n39\t        id: 'agent-1',\n40\t        path: '.md2-agent-logs/agent-1.json',\n41\t        providerSessions: [],\n42\t        startedAt: '2026-01-01T00:00:00.000Z',\n43\t        status,\n44\t        title: 'Agent',\n45\t        viewed: true,\n46\t    }\n47\t}\n48\t\n49\tfunction file(definition: { id: string }): ActionFile {\n50\t    return { content: JSON.stringify(definition), path: `actions/${definition.id}.json` }\n51\t}\n52\t\n53\tfunction commandDefinition(id: string, overrides: Record<string, unknown> = {}) {\n54\t    return { command: 't', description: id, id, label: id, type: 'command', ...overrides }\n55\t}\n56\t\n57\tfunction agentDefinition(id: string, overrides: Record<string, unknown> = {}) {\n58\t    return { description: id, id, label: id, prompt: 't', type: 'agent', ...overrides }\n59\t}\n60\t\n61\tfunction taskList(statuses: AgentTaskList['tasks'][number]['status'][]): AgentTaskList {\n62\t    return {\n63\t        tasks: statuses.map((status, index) => ({ id: `task-${index}`, status, subject: `Task ${index}` })),\n64\t        updatedAt: '2026-01-01T00:00:00.000Z',\n65\t    }\n66\t}\n67\t\n68\tconst card: Card = {\n69\t    agentConversationErrors: [],\n70\t    agentConversations: [],\n71\t    content: '',\n72\t    header: {\n73\t        affects: [], after: null, agentLogReferences: [], changedFiles: [], author: null, id: 'F-010', internalId: 'f-010', owner: null,\n74\t        policy: {}, references: [], status: 'design', title: 'Feature',\n75\t    },\n76\t    hasFrontmatter:true,\n77\t    isActive: true,\n78\t    path: 'design/F-010.md',\n79\t}\n80\t\n81\tconst approval: AgentApproval = {\n82\t    command: 'npm test',\n83\t    filePaths: [],\n84\t    itemId: 'command-1',\n85\t    kind: 'commandExecution',\n86\t    requestId: 41,\n87\t    startedAtMs: 1,\n88\t    threadId: 'thread-1',\n89\t    turnId: 'turn-1',\n90\t}\n91\t\n92\tconst conversationsByCardInternalId = new Map<string, AgentConversation[]>()\n93\t\n94\tfunction cardWith(conversations: AgentConversation[]): Card {\n95\t    conversationsByCardInterna\n[27960 characters omitted]\npletedConversation.path)\n657\t        expect(actionGroup.getByRole('button', { name: 'Run lint' })).toBeInTheDocument()\n658\t    })\n659\t\n660\t    it('opens custom prompt as a normal action without save controls', async () => {\n661\t        renderCardRunButton()\n662\t\n663\t        fireEvent.click(screen.getByRole('button', { name: 'Run' }))\n664\t        const dialog = within(screen.getByRole('dialog'))\n665\t        fireEvent.click(dialog.getByRole('button', { name: 'Custom prompt' }))\n666\t\n667\t        expect(await dialog.findByLabelText('Prompt')).toBeInTheDocument()\n668\t        expect(dialog.queryByLabelText('Preset name')).not.toBeInTheDocument()\n669\t        expect(dialog.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()\n670\t        expect(dialog.getByRole('button', { name: 'Send' })).toBeDisabled()\n671\t    })\n672\t\n673\t    it('shows the plain Run button when the agent is idle', () => {\n674\t        renderCardRunButton()\n675\t\n676\t        expect(screen.getByRole('button', { name: 'Run' })).toBeInTheDocument()\n677\t    })\n678\t\n679\t    it('updates when a persisted conversation is attached after the card renders', () => {\n680\t        renderCardRunButton(cardWith([]))\n681\t\n682\t        expect(screen.getByRole('button', { name: 'Run' })).toBeInTheDocument()\n683\t\n684\t        conversationsByCardInternalId.set('f-010', [conversation('waitingForInput', [], 'implement')])\n685\t        act(() => agentAcknowledgementService.announceConversationsChanged('f-010', ['implement']))\n686\t\n687\t        expect(screen.getByRole('button', { name: /Agent is waiting for input/u })).toBeInTheDocument()\n688\t    })\n689\t\n690\t    it('updates when an unseen conversation is attached after the card renders', () => {\n691\t        renderCardRunButton(cardWith([]))\n692\t\n693\t        expect(screen.getByRole('button', { name: 'Run' })).toBeInTheDocument()\n694\t\n695\t        conversationsByCardInternalId.set('f-010', [{ ...conversation('completed', [], 'implement'), viewed: false }])\n696\t        act(() => agentAcknowledgementService.announceConversationsChanged('f-010', ['implement']))\n697\t\n698\t        expect(screen.getByRole('button', { name: /New agent result available/u })).toBeInTheDocument()\n699\t    })\n700\t\n701\t    it('distinguishes waiting, running, unseen and acknowledged agent states', async () => {\n702\t        window.localStorage.clear()\n703\t        const waiting = conversation('waitingForInput')\n704\t        const { rerender } = render(\n705\t            <AppThemeProvider>\n706\t                <CardRunButton\n707\t                    card={cardWith([waiting])}\n708\t                    context={cardContext(card, DEFAULT_CARD_TYPES)}\n709\t                />\n710\t                <CardActionPopupHost />\n711\t            </AppThemeProvider>,\n712\t        )\n713\t        expect(screen.getByRole('button', { name: 'Run — Agent is waiting for input' })).toBeInTheDocument()\n714\t\n715\t        rerender(\n716\t            <AppThemeProvider>\n717\t                <CardRunButton\n718\t                    card={cardWith([conversation('running')])}\n719\t                    context={cardContext(card, DEFAULT_CARD_TYPES)}\n720\t                />\n721\t                <CardActionPopupHost />\n722\t            </AppThemeProvider>,\n723\t        )\n724\t        expect(screen.getByRole('button', { name: 'Run — Agent is running' })).toBeInTheDocument()\n725\t\n726\t        const completed = { ...conversation('completed'), viewed: false }\n727\t        rerender(\n728\t            <AppThemeProvider>\n729\t                <CardRunButton\n730\t                    card={cardWith([completed])}\n731\t                    context={cardContext(card, DEFAULT_CARD_TYPES)}\n732\t                />\n733\t                <CardActionPopupHost />\n734\t            </AppThemeProvider>,\n735\t        )\n736\t        expect(screen.getByRole('button', { name: 'Run — New agent result available' })).toBeInTheDocument()\n737\t\n738\t        await act(() => agentAcknowledgementService.setViewed('f-010', 'implement', completed, true))\n739\t\n740\t        expect(screen.getByRole('button', { name: 'Run' })).toBeInTheDocument()\n741\t    })\n742\t})\n743\t",
+          "providerItemId": "toolu_01E11iGH1uuFHvJ97MxsCwnz",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:29.006Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-6",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRnuE8P5KPouZbdTK1HM:thinking:0",
+          "sequence": 6,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:40:37.230Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskCreate,TaskUpdate\",\"max_results\":2}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-7",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskCreate\"},{\"type\":\"tool_reference\",\"tool_name\":\"TaskUpdate\"}]",
+          "providerItemId": "toolu_01NJkQTkCLyB2Afczt9wvvou",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:37.637Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-8",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRnvJowZvjrH57QiNhDh:thinking:0",
+          "sequence": 8,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:40:52.782Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Here's the change plan. Nothing is edited yet.\n\n**Block 1: `app/src/components/actions/run/trigger/card_run_button.tsx`**\n- Delete `showScheduled` and the state checks it adds (queued, waiting, running, unseen). The timer renders whenever `scheduled` is true.\n- Move the timer from the top-right corner (`top: 0`) to the bottom-right (`bottom: 0`, `right: 0`). It then no longer overlaps the waiting or unseen marker, which stay top-right.\n- Icon, 12px size, `warning.main` color, `zIndex: 2` and `aria-label=\"Action scheduled\"` all stay. The timer is still absolutely positioned, so button width and board layout don't change.\n\n**Block 2: `card_run_button.test.tsx`**\n- `hasPendingActionForCard` is mocked to `true` in each test below:\n  - With a saved waiting conversation, the waiting marker and the timer both show.\n  - With a saved running conversation, the running label and the timer both show.\n  - With an unseen completed conversation, the unseen label and the timer both show.\n- New test: no pending schedule means no `Action scheduled` element.\n- I'll run only this test file and the lint.\n\n**Block 3:** In `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_485_...md`, set `status` to `ready`.\n\n**Notes:**\n- The spec has no test for \"deleting or completing the last schedule removes the timer\". No hook or service change is needed for it, so I'm not adding a test.\n- I'm not testing the \"no overlap\" criterion in jsdom (the in-memory browser the tests run in). It doesn't lay out pages, so positions can't be checked there.\n\nApprove?",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 9,
+          "timestamp": "2026-11-26T15:40:52.814Z"
+        },
+        {
+          "content": "go",
+          "id": "submission-10785afe-1401-46a3-8189-e460630392c1",
+          "kind": "message",
+          "role": "user",
+          "sequence": 10,
+          "timestamp": "2026-11-26T15:41:00.321Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -512,27 +623,60 @@
           "agent": "claude",
           "conversationId": "94140ba3-ebc5-4b4d-90e2-66a0e95d6df7",
           "createdAt": "2026-11-26T15:40:19.310Z",
-          "lastUsedAt": "2026-11-26T15:40:19.310Z",
-          "synchronizedThroughMessageId": "submission-6da21c19-31c4-475d-94cd-6055d8f3ab93",
+          "lastUsedAt": "2026-11-26T15:41:04.192Z",
+          "synchronizedThroughMessageId": "submission-10785afe-1401-46a3-8189-e460630392c1",
           "usageBaseline": {
-            "costUsd": 0,
+            "costUsd": 0.4314994,
+            "resultId": "36f3d159-815e-4b72-8b81-e9900b7a50f7",
             "tokens": {
-              "cachedInputTokens": 0,
-              "inputTokens": 0,
-              "outputTokens": 0,
+              "cachedInputTokens": 299451,
+              "inputTokens": 14,
+              "outputTokens": 1810,
               "reasoningTokens": 0,
-              "totalTokens": 0
+              "totalTokens": 301275
             }
           }
         }
       ],
       "startedAt": "2026-11-26T15:40:11.882Z",
       "status": "running",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "1",
+            "subject": "Block 1: Show timer in all states, move to bottom-right",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Block 2: Add tests in card_run_button.test.tsx",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Block 3: Set F_485 status to ready",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-11-26T15:40:44.602Z"
+      },
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-11-26T15:40:11.882Z"
+        "breakdown": {
+          "reasoningMs": 9103,
+          "toolMs": 4442
+        },
+        "elapsedMs": 40932,
+        "runningStartedAt": "2026-11-26T15:41:00.321Z"
       },
       "title": "implement",
+      "usage": {
+        "cachedInputTokens": 299451,
+        "inputTokens": 14,
+        "outputTokens": 1810,
+        "reasoningTokens": 0,
+        "totalTokens": 301275,
+        "costUsd": 0.4314994
+      },
       "usageSchemaVersion": 1,
       "viewed": true
     }
