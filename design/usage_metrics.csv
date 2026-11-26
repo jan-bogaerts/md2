@@ -14217,3 +14217,7 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-11-26T15:41:17.510Z,token_usage,claude,,,,,27,704901,5491,0,710419,,,claude-initial
 2026-11-26T15:41:54.740Z,token_usage,claude,,,,,14,378136,2618,0,380768,,,claude-initial
 2026-11-26T15:41:18.207Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,26,0,claude-initial
+2026-11-26T15:41:55.072Z,account_usage,claude,default,weekly,10080,2026-11-29T16:59:00.000Z,,,,,,26,0,claude-initial
+2026-11-26T15:45:47.777Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,26,0,claude-initial
+2026-11-26T15:51:47.804Z,account_usage,claude,default,weekly,10080,2026-11-29T16:59:00.000Z,,,,,,26,0,claude-initial
+2026-11-26T15:53:47.812Z,account_usage,claude,default,weekly,10080,2026-11-29T17:00:00.000Z,,,,,,26,0,claude-initial
