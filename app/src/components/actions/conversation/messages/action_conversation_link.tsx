@@ -1,6 +1,10 @@
 import { useContext, type ComponentProps, type MouseEvent } from 'react'
 import { dialogService } from '../../../../services/dialog_service'
-import { isLocalFileLink, openActionConversationLink } from './action_conversation_link_navigation'
+import {
+    isLocalFileLink,
+    openActionConversationLink,
+    routeActionConversationJsonLink,
+} from './action_conversation_link_navigation'
 import { ActionConversationLinkContext } from './action_conversation_link_context'
 import { INVALID_LOCAL_FILE_LINK_ERROR, isLocalFileLinkError } from '../../../../../../shared/local_file_link_errors.mjs'
 
@@ -32,6 +36,13 @@ export function ActionConversationLink(props: ActionConversationLinkProps) {
 
         event.preventDefault()
         event.stopPropagation()
+        try {
+            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return
+        } catch (error) {
+            reportLinkOpenFailure(error, href)
+            return
+        }
+
         void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))
     }
 

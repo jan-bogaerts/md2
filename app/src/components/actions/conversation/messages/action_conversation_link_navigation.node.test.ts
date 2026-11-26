@@ -3,6 +3,8 @@ import type { Card } from '../../../../data/data_types'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge'
 import { actionService } from '../../../../services/actions/action_service'
 import { dataService } from '../../../../services/data/data_service'
+import { jsonDataService } from '../../../../services/json/json_data_service'
+import { openFilesService } from '../../../../services/open_files_service'
 import { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'
 import { workspaceViewService } from '../../../../services/project/workspace_view_service'
 import { worktreeService } from '../../../../services/project/worktree_service'
@@ -11,6 +13,7 @@ import {
     openActionConversationLink,
     resolveActionConversationLinkPath,
     resolveConversationRepositoryRoot,
+    routeActionConversationJsonLink,
 } from './action_conversation_link_navigation'
 import {
     INVALID_LOCAL_FILE_LINK_ERROR,
@@ -121,16 +124,42 @@ describe('action conversation link navigation', () => {
         expect(open).toHaveBeenCalledWith('design/F_89_links.md')
     })
 
-    it('opens loaded project action JSON in text view', async () => {
+    it('routes loaded project action JSON through JSON data navigation', async () => {
         mockLoadedProject()
         vi.spyOn(actionService, 'getActionByPath').mockReturnValue({ sourcePath: 'design/actions/review.json' } as never)
-        const setViewMode = vi.spyOn(workspaceViewService, 'setViewMode')
-        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)
+        vi.spyOn(workspaceViewService, 'getSnapshot').mockReturnValue({ selectedPath: null, viewMode: 'text' })
+        const document = { kind: 'json', path: 'design/actions/review.json' }
+        vi.spyOn(jsonDataService, 'open').mockResolvedValue(document as never)
+        const openJsonDocument = vi.spyOn(openFilesService, 'openJsonDocument').mockImplementation(() => document as never)
+        const open = vi.spyOn(workspaceNavigationService, 'open')
+        const anchorElement = {} as HTMLElement
 
-        await openActionConversationLink('design/actions/review.json', null)
+        expect(routeActionConversationJsonLink('design/actions/review.JSON', null, anchorElement)).toBe(true)
 
-        expect(setViewMode).toHaveBeenCalledWith('text')
-        expect(open).toHaveBeenCalledWith('design/actions/review.json')
+        await vi.waitFor(() => expect(openJsonDocument).toHaveBeenCalledWith(document))
+        expect(open).not.toHaveBeenCalled()
+    })
+
+    it('routes assigned-worktree JSON as a local document', async () => {
+        mockLoadedProject()
+        const state = dataService.getState()
+        const card: Card = {
+            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',
+            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },
+        }
+        if (!state.snapshot) throw new Error('Missing test snapshot')
+        state.snapshot.activeCards.push(card)
+        vi.mocked(worktreeService.getRecords).mockReturnValue([
+            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },
+        ])
+        vi.spyOn(workspaceViewService, 'getSnapshot').mockReturnValue({ selectedPath: null, viewMode: 'text' })
+        const document = { kind: 'json', path: 'C:/worktrees/1/design/actions/review.json' }
+        const openLocal = vi.spyOn(jsonDataService, 'openLocal').mockResolvedValue(document as never)
+        vi.spyOn(openFilesService, 'openJsonDocument').mockImplementation(() => document as never)
+
+        expect(routeActionConversationJsonLink('design/actions/review.json', 'card-1', {} as HTMLElement)).toBe(true)
+
+        await vi.waitFor(() => expect(openLocal).toHaveBeenCalledWith('C:/worktrees/1/design/actions/review.json'))
     })
 
     it('opens another repository file in configured external editor', async () => {
