@@ -874,10 +874,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
       "cardPath": "design/feature_descriptions/B_390_fatal_crash.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T17:40:09.498Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 71313
+        "usedTokens": 85054
       },
       "entries": [
         {
@@ -1144,6 +1144,314 @@
           "role": "user",
           "sequence": 22,
           "timestamp": "2026-11-26T17:38:28.460Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-23",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRwu3tGk39CtCJ1Y2HYS:thinking:0",
+          "sequence": 23,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:38:30.079Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_run.js",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-24",
+          "insertions": 2,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_run.js has been updated successfully.",
+          "providerItemId": "toolu_01X6yePK1ihnDgGn3XCXZHHo",
+          "sequence": 24,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:38:31.770Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "Now the test, inserted after the first for-each test.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 25,
+          "timestamp": "2026-11-26T17:38:32.607Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_run.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-26",
+          "insertions": 63,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_run.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_011nmfidawC9fQEgM1CfFCut",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:38:41.902Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; npx vitest run src/actions/action/action_run.test.mjs src/actions/action/action_agent_executor.test.mjs 2>&1 | tail -15",
+          "content": " RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  2 passed (2)\n      Tests  142 passed (142)\n   Start at  18:38:43\n   Duration  1.66s (transform 181ms, setup 0ms, import 438ms, tests 1.24s, environment 0ms)",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-27",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; npx vitest run src/actions/action/action_run.test.mjs src/actions/action/action_agent_executor.test.mjs 2>&1 | tail -15",
+          "providerItemId": "toolu_01WPyPpsVPYr1YT1iCxaz21M",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:38:45.502Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-28",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRwvJ7pQxzvtmHQDnFu4:thinking:0",
+          "sequence": 28,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:38:47.036Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nBlock 1 done. Block 2: subscriptions class.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 29,
+          "timestamp": "2026-11-26T17:38:47.036Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\local_bridge_subscriptions.js",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-30",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Write",
+          "output": "File created successfully at: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\local_bridge_subscriptions.js (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01NRUGRrZywyPoW5ks7MTndc",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:38:56.182Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; grep -n \"LOCAL_BRIDGE_EVENT_CHANNEL\\|require('./src/shell\" main.js | head -20; head -20 src/shell/close_coordinator.test.mjs",
+          "content": "21:} = require('./src/shell/application_state_store');\n22:const { readDesktopConfig, resolveBridgeAllowedOrigins, saveDesktopConfig } = require('./src/shell/config');\n38:const { createLocalBridgeDispatch } = require('./src/shell/local_bridge_dispatch');\n39:const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\n47:const { THEME_MODE_STORE_KEY, resolveThemeMode, resolveTitleBarOverlay } = require('./src/shell/theme');\n48:const { registerNavigationGuards, resolveRendererStaticDir, resolveRendererTarget } = require('./src/shell/renderer_security');\n49:const { registerTextContextMenu } = require('./src/shell/text_context_menu');\n60:    LOCAL_BRIDGE_EVENT_CHANNEL,\n73:} = require('./src/shell/ipc_channels');\n74:const { registerUpdateBridge, UpdateService } = require('./src/shell/update_service');\n75:const { CloseCoordinator } = require('./src/shell/close_coordinator');\n76:const { createManagedWindow } = require('./src/shell/window_state');\n78:const { readStartupProjectPath } = require('./src/shell/startup_project_argument');\n79:const { registerRecentProjectsJumpList } = require('./src/shell/recent_projects_jump_list');\n293:                (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId, payload }),\n305:            (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId: subscriptionId, payload }),\nimport { EventEmitter } from 'node:events';\nimport { createRequire } from 'node:module';\nimport { describe, expect, it, vi } from 'vitest';\n\nconst require = createRequire(import.meta.url);\nconst { CloseCoordinator } = require('./close_coordinator');\n\nfunction createWindow() {\n    let destroyed = false;\n    const browserWindow = new EventEmitter();\n    const webContents = new EventEmitter();\n    webContents.isDestroyed = vi.fn(() => destroyed);\n    browserWindow.webContents = webContents;\n    browserWindow.isDestroyed = vi.fn(() => destroyed);\n    browserWindow.close = vi.fn(() => {\n        const event = { preventDefault: vi.fn() };\n        browserWindow.emit('close', event);\n        if (!event.preventDefault.mock.calls.length) destroyed = true;\n    });",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-31",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; grep -n \"LOCAL_BRIDGE_EVENT_CHANNEL\\|require('./src/shell\" main.js | head -20; head -20 src/shell/close_coordinator.test.mjs",
+          "providerItemId": "toolu_01K85mU2kuZbYA4HNZjiiX71",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:38:56.756Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nNow wire into main.js.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-11-26T17:38:58.041Z"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; python - <<'EOF'\nimport io\np='main.js'\ns=io.open(p,encoding='utf-8',newline='').read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nrep(\"const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\\n\",\n    \"const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\\nconst { LocalBridgeSubscriptions, sendLocalBridgeEvent } = require('./src/shell/local_bridge_subscriptions');\\nconst { registerRendererExitDiagnostics } = require('./src/shell/renderer_exit_diagnostics');\\n\")\nrep(\"    LOCAL_BRIDGE_EVENT_CHANNEL,\\n\",\"\")\nrep(\"const subscriptionCleanups = new Map();\\n\",\"const localBridgeSubscriptions = new LocalBridgeSubscriptions();\\n\")\nrep(\"\"\"function subscriptionKey(webContents, subscriptionId) {\n    return `${webContents.id}:${subscriptionId}`;\n}\n\nfunction removeSubscription(webContents, subscriptionId) {\n    const key = subscriptionKey(webContents, subscriptionId);\n    const cleanup = subscriptionCleanups.get(key);\n    if (!cleanup) return;\n\n    cleanup();\n    subscriptionCleanups.delete(key);\n}\n\n\"\"\",\"\")\nrep(\"(payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId, payload }),\",\n    \"(payload) => sendLocalBridgeEvent(event.sender, eventId, payload),\")\nrep(\"\"\"        removeSubscription(event.sender, subscriptionId);\n        const cleanup = localBridgeDispatch.invoke(method, [\n            ...params,\n            (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId: subscriptionId, payload }),\n        ]);\n        subscriptionCleanups.set(subscriptionKey(event.sender, subscriptionId), cleanup);\n        event.sender.once('destroyed', () => removeSubscription(event.sender, subscriptionId));\n\"\"\",\"\"\"        localBridgeSubscriptions.subscribe(\n            event.sender,\n            subscriptionId,\n            (sendEvent) => localBridgeDispatch.invoke(method, [...params, sendEvent]),\n        );\n\"\"\")\nrep(\"\"\"        removeSubscription(event.sender, subscriptionId);\n    });\"\"\",\"\"\"        localBridgeSubscriptions.unsubscribe(event.sender, subscriptionId);\n    });\"\"\")\nrep(\"\"\"    closeCoordinator.bindWindow(window);\n\"\"\",\"\"\"    closeCoordinator.bindWindow(window);\n    registerRendererExitDiagnostics(window.webContents, {\n        hasActiveActionRun: () => actionRunnerService.listActiveRuns().length > 0,\n        log: console.error,\n    });\n\"\"\")\nio.open(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"LOCAL_BRIDGE_EVENT_CHANNEL\\|actionRunnerService =\" main.js",
+          "content": "141:const actionRunnerService = new ActionRunnerService({",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-33",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; python - <<'EOF'\nimport io\np='main.js'\ns=io.open(p,encoding='utf-8',newline='').read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nrep(\"const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\\n\",\n    \"const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\\nconst { LocalBridgeSubscriptions, sendLocalBridgeEvent } = require('./src/shell/local_bridge_subscriptions');\\nconst { registerRendererExitDiagnostics } = require('./src/shell/renderer_exit_diagnostics');\\n\")\nrep(\"    LOCAL_BRIDGE_EVENT_CHANNEL,\\n\",\"\")\nrep(\"const subscriptionCleanups = new Map();\\n\",\"const localBridgeSubscriptions = new LocalBridgeSubscriptions();\\n\")\nrep(\"\"\"function subscriptionKey(webContents, subscriptionId) {\n    return `${webContents.id}:${subscriptionId}`;\n}\n\nfunction removeSubscription(webContents, subscriptionId) {\n    const key = subscriptionKey(webContents, subscriptionId);\n    const cleanup = subscriptionCleanups.get(key);\n    if (!cleanup) return;\n\n    cleanup();\n    subscriptionCleanups.delete(key);\n}\n\n\"\"\",\"\")\nrep(\"(payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId, payload }),\",\n    \"(payload) => sendLocalBridgeEvent(event.sender, eventId, payload),\")\nrep(\"\"\"        removeSubscription(event.sender, subscriptionId);\n        const cleanup = localBridgeDispatch.invoke(method, [\n            ...params,\n            (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId: subscriptionId, payload }),\n        ]);\n        subscriptionCleanups.set(subscriptionKey(event.sender, subscriptionId), cleanup);\n        event.sender.once('destroyed', () => removeSubscription(event.sender, subscriptionId));\n\"\"\",\"\"\"        localBridgeSubscriptions.subscribe(\n            event.sender,\n            subscriptionId,\n            (sendEvent) => localBridgeDispatch.invoke(method, [...params, sendEvent]),\n        );\n\"\"\")\nrep(\"\"\"        removeSubscription(event.sender, subscriptionId);\n    });\"\"\",\"\"\"        localBridgeSubscriptions.unsubscribe(event.sender, subscriptionId);\n    });\"\"\")\nrep(\"\"\"    closeCoordinator.bindWindow(window);\n\"\"\",\"\"\"    closeCoordinator.bindWindow(window);\n    registerRendererExitDiagnostics(window.webContents, {\n        hasActiveActionRun: () => actionRunnerService.listActiveRuns().length > 0,\n        log: console.error,\n    });\n\"\"\")\nio.open(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"LOCAL_BRIDGE_EVENT_CHANNEL\\|actionRunnerService =\" main.js",
+          "providerItemId": "toolu_01MSSUqkyXmNHQryq9kUVVXp",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:06.866Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nBlock 3 module plus both test files.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 34,
+          "timestamp": "2026-11-26T17:39:07.853Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\renderer_exit_diagnostics.js",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-35",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Write",
+          "output": "File created successfully at: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\renderer_exit_diagnostics.js (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01UqEvuENy7p2YxzMEZm36s2",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:28.796Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\renderer_exit_diagnostics.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-36",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Write",
+          "output": "File created successfully at: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\renderer_exit_diagnostics.test.mjs (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Fabbt6M8aqzSG89DWpZaNY",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:28.796Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\local_bridge_subscriptions.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-37",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Write",
+          "output": "File created successfully at: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\shell\\local_bridge_subscriptions.test.mjs (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01FfjhSR1dg6ZX3g9AbCTNHm",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:28.835Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; npx vitest run src/shell/local_bridge_subscriptions.test.mjs src/shell/renderer_exit_diagnostics.test.mjs src/shell/local_bridge_dispatch.test.mjs src/actions/action/action_run.test.mjs src/actions/action/action_agent_executor.test.mjs 2>&1 | tail -15; npm run lint 2>&1 | tail -20",
+          "content": " RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  5 passed (5)\n      Tests  247 passed (247)\n   Start at  18:39:31\n   Duration  1.67s (transform 239ms, setup 0ms, import 711ms, tests 1.41s, environment 0ms)\n\n\n> desktop@0.12.0 lint\n> eslint .",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-38",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; npx vitest run src/shell/local_bridge_subscriptions.test.mjs src/shell/renderer_exit_diagnostics.test.mjs src/shell/local_bridge_dispatch.test.mjs src/actions/action/action_run.test.mjs src/actions/action/action_agent_executor.test.mjs 2>&1 | tail -15; npm run lint 2>&1 | tail -20",
+          "providerItemId": "toolu_016wBpPZ1smWUwY8jfVM5fvn",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:41.281Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-39",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRwzQjncxn6HJMhb3e9v:thinking:0",
+          "sequence": 39,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:39:43.474Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint clean, tests pass. Checking main.js syntax and confirming the regression test fails without the fix.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 40,
+          "timestamp": "2026-11-26T17:39:43.474Z"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; node --check main.js && echo OK; cp src/actions/action/action_run.js /tmp/ar.js; sed -i '/if (recordOffset > 0) delete runInput.submissionId;/d' src/actions/action/action_run.js; npx vitest run src/actions/action/action_run.test.mjs -t \"submission ID only\" 2>&1 | grep -E \"Tests|failed\" | tail -3; cp /tmp/ar.js src/actions/action/action_run.js; git diff --stat",
+          "content": "OK\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯\n Test Files  1 failed (1)\n      Tests  4 failed | 88 skipped (92)\n desktop/main.js                                | 38 ++++++----------\n desktop/src/actions/action/action_run.js       |  2 +\n desktop/src/actions/action/action_run.test.mjs | 63 ++++++++++++++++++++++++++\n 3 files changed, 79 insertions(+), 24 deletions(-)\n[This command modified 1 file you've previously read: src\\actions\\action\\action_run.js. Call Read before editing.]",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-41",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; node --check main.js && echo OK; cp src/actions/action/action_run.js /tmp/ar.js; sed -i '/if (recordOffset > 0) delete runInput.submissionId;/d' src/actions/action/action_run.js; npx vitest run src/actions/action/action_run.test.mjs -t \"submission ID only\" 2>&1 | grep -E \"Tests|failed\" | tail -3; cp /tmp/ar.js src/actions/action/action_run.js; git diff --stat",
+          "providerItemId": "toolu_012Lx5miE3XuSHTnjzvw58TE",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:50.237Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nRegression test fails without the fix and passes with it. Now the status update.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 42,
+          "timestamp": "2026-11-26T17:39:53.829Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_390_fatal_crash.md",
+          "deletions": 1,
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-43",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_390_fatal_crash.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01RA24Cp3UtXuAbGuRA6wtzv",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:55.929Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-44",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRx1WHgUKvyY2jjpSBrq:thinking:0",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:39:57.526Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskUpdate\",\"max_results\":1}",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-45",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskUpdate\"}]",
+          "providerItemId": "toolu_01QtYHN3qHoKa224MGC7vADY",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:39:57.935Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-event-46",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRx1rwubkaAS71nkLFHS:thinking:0",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:40:08.150Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAll three fixes are in. Focused tests pass (5 files, 247 tests) and `npm run lint` in `desktop` is clean. Status in `B_390_fatal_crash.md` is now `ready`.\n\n**Block 1: duplicate message IDs (cause of the duplicate React keys)**\n- In `action_run.js`, `executeAgentForEach` now drops `submissionId` from every record after the first. Before, all records reused the same `submissionId`. Now `AgentRunnerService` generates a unique ID (`<runId>-user`) for each later turn, so every user-message entry gets its own React key.\n- New test in `action_run.test.mjs` covers `addPrompt`, `compact`, `newConversation`, and `newConversation` with batches of 2. It checks that only the first record gets `submission-1` and that all message IDs are unique. I checked that it fails without the fix and passes with it.\n\n**Block 2: sending to a dead renderer**\n- New class `LocalBridgeSubscriptions` in `desktop/src/shell/local_bridge_subscriptions.js` holds the subscription cleanup functions that used to live in `main.js`.\n- `sendLocalBridgeEvent` skips the send when the renderer is destroyed, crashed, or its main frame is detached. That's the condition behind \"Render frame was disposed\".\n- When a renderer is destroyed or terminates (`render-process-gone`), all its subscriptions are removed. The listeners are now registered once per renderer instead of once per subscription.\n- `main.js` uses the guarded send for both subscriptions and invoke-channel events. Tests are in `local_bridge_subscriptions.test.mjs`.\n\n**Block 3: logging why the renderer died**\n- New `registerRendererExitDiagnostics` in `renderer_exit_diagnostics.js`. On `render-process-gone` it logs `{ reason, exitCode, actionRunActive }` and nothing else, so no prompt or conversation content. It's registered for each window in `createWindow` in `main.js`.\n- I logged it with `console.error`, since you didn't pick between that and Sentry (`captureError`). Say if you want Sentry instead.\n- Test in `renderer_exit_diagnostics.test.mjs` checks the logged fields and that no other event data leaks into the log.\n\n**Not verified:** the new wiring in `main.js` has no unit tests; I only ran `node --check` on it. I didn't launch the app, so the real Electron crash path hasn't been tried. As the spec says, transcript virtualization and history paging were left out.",
+          "id": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-7",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-11-26T17:40:09.498Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1154,67 +1462,67 @@
           "agent": "claude",
           "conversationId": "01ef0657-5c5a-445e-ae9f-1823f0b86da3",
           "createdAt": "2026-11-26T17:36:43.906Z",
-          "lastUsedAt": "2026-11-26T17:38:29.539Z",
-          "synchronizedThroughMessageId": "submission-85f68b92-feae-4975-b416-556a911e96a0",
+          "lastUsedAt": "2026-11-26T17:40:09.498Z",
+          "synchronizedThroughMessageId": "agent-turn-aa82cba2-4f24-4b8e-a882-e208d0b2e3bf-turn-2-assistant-7",
           "usageBaseline": {
-            "costUsd": 0.6812545999999999,
-            "resultId": "f49a68eb-380b-4d33-a986-f6dfdf4daf70",
+            "costUsd": 1.1376098,
+            "resultId": "01ae726c-279d-48cb-942d-fc3e4d098d29",
             "tokens": {
-              "cachedInputTokens": 669194,
-              "inputTokens": 25,
-              "outputTokens": 6243,
+              "cachedInputTokens": 1452644,
+              "inputTokens": 47,
+              "outputTokens": 15694,
               "reasoningTokens": 0,
-              "totalTokens": 675462
+              "totalTokens": 1468385
             }
           }
         }
       ],
       "startedAt": "2026-11-26T17:36:40.375Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: submissionId only on first for-each record",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 2: guarded local-bridge subscriptions",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 3: renderer exit diagnostic",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "4",
             "subject": "Block 4: lint, focused tests, status ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T17:37:37.235Z"
+        "updatedAt": "2026-11-26T17:40:00.717Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 25507,
-          "toolMs": 18750
+          "reasoningMs": 35144,
+          "toolMs": 94531
         },
-        "elapsedMs": 69067,
-        "runningStartedAt": "2026-11-26T17:38:28.460Z"
+        "elapsedMs": 170105,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 669194,
-        "inputTokens": 25,
-        "outputTokens": 6243,
+        "cachedInputTokens": 1452644,
+        "inputTokens": 47,
+        "outputTokens": 15694,
         "reasoningTokens": 0,
-        "totalTokens": 675462,
-        "costUsd": 0.6812545999999999
+        "totalTokens": 1468385,
+        "costUsd": 1.1376098
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1248,6 +1556,31 @@
       "startedAt": "2026-11-26T16:19:03.187Z",
       "status": "completed",
       "rootConversationId": "agent-01ab79c3-495e-4a93-bc7e-6310873351ac"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T17:40:09.506Z",
+      "conversationIds": [
+        "agent-82da84c5-9062-4dfb-aa8e-46e27dcdff63"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-0dbf278f-c97c-4bea-8f2b-aa4c93057713",
+      "origin": {
+        "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-26T17:36:37.742Z",
+      "status": "completed",
+      "rootConversationId": "agent-82da84c5-9062-4dfb-aa8e-46e27dcdff63"
     }
   ],
   "version": 5

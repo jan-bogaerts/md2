@@ -3,7 +3,7 @@ author:
 id: B_390
 internalId: 65d25a3c-4bd9-4a08-b32c-74cd480ea019
 title: fatal crash
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,13 @@ agents:
 policy:
 branch: b_390_fatal_crash
 worktree: 1
+changedFiles:
+  - desktop/src/actions/action/action_run.js
+  - desktop/src/actions/action/action_run.test.mjs
+  - desktop/src/shell/local_bridge_subscriptions.js
+  - desktop/src/shell/local_bridge_subscriptions.test.mjs
+  - desktop/src/shell/renderer_exit_diagnostics.js
+  - desktop/src/shell/renderer_exit_diagnostics.test.mjs
 ---
 
 while running a for-each loop, we got a fatal crash: the renderer was blank.
