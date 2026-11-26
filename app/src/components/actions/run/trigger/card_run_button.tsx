@@ -37,7 +37,6 @@ export function CardRunButton({ card, context }: CardRunButtonProps) {
             : isRunning && agentState !== 'running'
                 ? 'Action is running'
                 : agentStateDescription(agentState)
-    const showScheduled = scheduled && !isQueued && !isWaiting && !isRunning && !isUnseen
     const accent = isWaiting ? 'warning.main' : isUnseen ? 'info.main' : 'primary.main'
     const handleRun = (event: MouseEvent<HTMLButtonElement>) => {
         cardPopupService.toggleAction(context, event.currentTarget)
@@ -89,7 +88,7 @@ export function CardRunButton({ card, context }: CardRunButtonProps) {
             </Button>
             {isWaiting ? <HelpCircleOutline sx={{ color: accent, fontSize: 11, position: 'absolute', right: -2, top: -2, zIndex: 2 }} /> : null}
             {isUnseen ? <Circle sx={{ color: accent, fontSize: 8, position: 'absolute', right: 0, top: 0, zIndex: 2 }} /> : null}
-            {showScheduled ? <TimerOutlined aria-label="Action scheduled" sx={{ color: 'warning.main', fontSize: 12, position: 'absolute', right: 0, top: 0, zIndex: 2 }} /> : null}
+            {scheduled ? <TimerOutlined aria-label="Action scheduled" sx={{ bottom: 0, color: 'warning.main', fontSize: 12, position: 'absolute', right: 0, zIndex: 2 }} /> : null}
         </Box>
     )
 

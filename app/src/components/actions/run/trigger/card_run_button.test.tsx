@@ -124,6 +124,39 @@ describe('CardRunButton', () => {
         expect(screen.getByLabelText('Action scheduled')).toBeInTheDocument()
     })
 
+    it('shows timer together with the waiting state', () => {
+        vi.spyOn(activeScheduleService, 'hasPendingActionForCard').mockReturnValue(true)
+        renderCardRunButton(cardWith([conversation('waitingForInput', [], 'implement')]))
+
+        const runButton = screen.getByRole('button', { name: 'Run — Agent is waiting for input' })
+        expect(within(runButton.parentElement as HTMLElement).getByTestId('HelpCircleOutlineIcon')).toBeInTheDocument()
+        expect(screen.getByLabelText('Action scheduled')).toBeInTheDocument()
+    })
+
+    it('shows timer together with the running state', () => {
+        vi.spyOn(activeScheduleService, 'hasPendingActionForCard').mockReturnValue(true)
+        renderCardRunButton(cardWith([conversation('running', [], 'implement')]))
+
+        expect(screen.getByRole('button', { name: 'Run — Agent is running' })).toBeInTheDocument()
+        expect(screen.getByLabelText('Action scheduled')).toBeInTheDocument()
+    })
+
+    it('shows timer together with the unseen result state', () => {
+        vi.spyOn(activeScheduleService, 'hasPendingActionForCard').mockReturnValue(true)
+        renderCardRunButton(cardWith([{ ...conversation('completed', [], 'implement'), viewed: false }]))
+
+        const runButton = screen.getByRole('button', { name: 'Run — New agent result available' })
+        expect(within(runButton.parentElement as HTMLElement).getByTestId('CircleIcon')).toBeInTheDocument()
+        expect(screen.getByLabelText('Action scheduled')).toBeInTheDocument()
+    })
+
+    it('hides timer when no pending schedule targets the card', () => {
+        vi.spyOn(activeScheduleService, 'hasPendingActionForCard').mockReturnValue(false)
+        renderCardRunButton(cardWith([conversation('waitingForInput', [], 'implement')]))
+
+        expect(screen.queryByLabelText('Action scheduled')).not.toBeInTheDocument()
+    })
+
     beforeEach(() => {
         agentAcknowledgementService.reset()
         conversationsByCardInternalId.clear()
