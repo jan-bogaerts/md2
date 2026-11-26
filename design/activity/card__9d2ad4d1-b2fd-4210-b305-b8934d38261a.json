@@ -1723,14 +1723,14 @@
         "agent-321747ad-74d8-4821-83ed-311c02a6dbe6"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-8bb28374-c49d-485b-8f9c-52bf7565d3c0",
       "origin": {
@@ -1739,9 +1739,28 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-321747ad-74d8-4821-83ed-311c02a6dbe6",
       "startedAt": "2026-11-26T13:37:42.240Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-321747ad-74d8-4821-83ed-311c02a6dbe6"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T13:48:28.540Z",
+      "conversationIds": [],
+      "details": {
+        "command": "",
+        "output": "Continuation conversation ID does not match the loaded conversation",
+        "type": "command"
+      },
+      "runId": "action-d3d5b6db-5645-48c9-a0d5-45fcc90f0680",
+      "origin": {
+        "cardInternalId": "9d2ad4d1-b2fd-4210-b305-b8934d38261a",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-11-26T13:48:28.538Z",
+      "status": "failed"
     }
   ],
   "version": 5
