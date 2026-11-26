@@ -1045,10 +1045,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "1c955d60-3655-4ed7-8495-b3cfc8a79704",
       "cardPath": "design/feature_descriptions/B_382_scheduled_actions_incorrectly_implemented.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T10:55:45.845Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 87117
+        "usedTokens": 110686
       },
       "entries": [
         {
@@ -1696,6 +1696,619 @@
           "role": "user",
           "sequence": 48,
           "timestamp": "2026-11-26T10:50:17.991Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-49",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080eed0ec487d2a1762b49d385c630",
+          "sequence": 49,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:50:20.588Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 1 started. Adding runner-owned idempotency and processing-run identification; existing manual prompt API remains unchanged.\n\n",
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 50,
+          "timestamp": "2026-11-26T10:50:20.944Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080efaf8bc87d2a266cae0f5e9ab9b",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:50:34.262Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f044bc087d2a95e720b05d1fdb4",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:50:43.627Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-53",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f0d9e9c87d2a2dab71b38bad811",
+          "sequence": 53,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:50:52.895Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f152e2887d28d47fa16467372dd",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:51:00.443Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_prompt_continuation.test.mjs\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_service.js",
+          "deletions": 2,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-55",
+          "insertions": 159,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-5922865d-ee85-499c-aaec-c0b3a21679b5",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:51:45.818Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-56",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f453a9087d2b4e51035073930b4",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:51:48.502Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs'",
+          "content": "\n> desktop@0.12.0 test\n> vitest run src/actions/action/action_runner_prompt_continuation.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  1 passed (1)\n      Tests  14 passed (14)\n   Start at  11:51:51\n   Duration  541ms (transform 21ms, setup 0ms, import 108ms, tests 272ms, environment 0ms)\n\n",
+          "durationMs": 1327,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-57",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs'",
+          "providerItemId": "exec-45fc40fb-d815-435e-8e83-cc3ba0d2ba7e",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:51:52.091Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-58",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f52d61887d28770b9d84af4a9c2",
+          "sequence": 58,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:02.102Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-59",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f5c28e087d2a40aeab7d63cade1",
+          "sequence": 59,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:11.426Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f5e929087d28e186d08a55f4cca",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:13.862Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"function updateActionScheduleStatus|function failActionSchedule\\\" 'desktop\\\\src\\\\actions\\\\schedule\\\\schedule_store.js'; \"'$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\schedule\\\\schedule_store.js'; \"'$lines[0..130]'",
+          "content": "45:function updateActionScheduleStatus(schedules, scheduleId, status) {\n53:function failActionSchedule(schedules, scheduleId, failure) {\nconst {\r\n    ACTION_SCHEDULES_FILE,\r\n    createScheduleFile: createActionScheduleFile,\r\n    parseScheduleFile: parseActionScheduleFile,\r\n} = require('../../../../shared/action_schedules.mjs');\r\n\r\nfunction appendActionSchedule(schedules, schedule) {\r\n    return createActionScheduleFile([...schedules, schedule]).schedules;\r\n}\r\n\r\nfunction findPendingSchedule(schedules, scheduleId) {\r\n    const schedule = schedules.find((candidate) => candidate.id === scheduleId);\r\n    if (!schedule || schedule.status !== 'pending') return null;\r\n\r\n    return schedule;\r\n}\r\n\r\n/** Finds the running schedule whose current step belongs to the given agent conversation. */\r\nfunction findRunningScheduleForConversation(schedules, conversationId) {\r\n    return schedules.find((schedule) => schedule.status === 'running' && schedule.conversationId === conversationId) ?? null;\r\n}\r\n\r\nfunction pendingTimedScheduleIds(schedules) {\r\n    return new Set(schedules\r\n        .filter((schedule) => schedule.status === 'pending'\r\n            && (schedule.trigger.type === 'at' || schedule.trigger.type === 'account-reset'))\r\n        .map((schedule) => schedule.id));\r\n}\r\n\r\nfunction pendingScheduleIds(schedules) {\r\n    return new Set(schedules.filter(({ status }) => status === 'pending').map(({ id }) => id));\r\n}\r\n\r\nfunction activeSchedules(schedules) {\r\n    return schedules.filter(({ status }) => status === 'failed' || status === 'pending' || status === 'running');\r\n}\r\n\r\nfunction deleteScheduleRecord(schedules, scheduleId) {\r\n    const schedule = schedules.find(({ id }) => id === scheduleId);\r\n    if (!schedule) throw new Error(`Schedule not found: ${scheduleId}`);\r\n\r\n    return createActionScheduleFile(schedules.filter(({ id }) => id !== scheduleId)).schedules;\r\n}\r\n\r\nfunction updateActionScheduleStatus(schedules, scheduleId, status) {\r\n    return createActionScheduleFile(schedules.map((schedule) => {\r\n        if (schedule.id !== scheduleId) return schedule;\r\n\r\n        return { ...schedule, status };\r\n    })).schedules;\r\n}\r\n\r\nfunction failActionSchedule(schedules, scheduleId, failure) {\r\n    return createActionScheduleFile(schedules.map((schedule) => {\r\n        if (schedule.id !== scheduleId) return schedule;\r\n\r\n        return { ...schedule, failure, status: 'failed' };\r\n    })).schedules;\r\n}\r\n\r\nfunction replaceScheduleRecord(schedules, schedule) {\r\n    if (!schedules.some(({ id }) => id === schedule.id)) throw new Error(`Schedule not found: ${schedule.id}`);\r\n\r\n    return createActionScheduleFile(schedules.map((candidate) => candidate.id === schedule.id ? schedule : candidate)).schedules;\r\n}\r\n\r\nfunction cancelPendingActionSchedule(schedules, scheduleId) {\r\n    const schedule = schedules.find((candidate) => candidate.id === scheduleId);\r\n    if (!schedule) throw new Error(`Action schedule not found: ${scheduleId}`);\r\n    if (schedule.status !== 'pending') throw new Error(`Cannot cancel action schedule with status ${schedule.status}`);\r\n\r\n    return updateActionScheduleStatus(schedules, scheduleId, 'cancelled');\r\n}\r\n\r\nmodule.exports = {\r\n    ACTION_SCHEDULES_FILE,\r\n    activeSchedules,\r\n    appendActionSchedule,\r\n    cancelPendingActionSchedule,\r\n    createActionScheduleFile,\r\n    deleteScheduleRecord,\r\n    failActionSchedule,\r\n    findPendingSchedule,\r\n    findRunningScheduleForConversation,\r\n    parseActionScheduleFile,\r\n    pendingScheduleIds,\r\n    pendingTimedScheduleIds,\r\n    replaceScheduleRecord,\r\n    updateActionScheduleStatus,\r\n};\r\n",
+          "durationMs": 845,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-61",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"function updateActionScheduleStatus|function failActionSchedule\\\" 'desktop\\\\src\\\\actions\\\\schedule\\\\schedule_store.js'; \"'$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\schedule\\\\schedule_store.js'; \"'$lines[0..130]'",
+          "providerItemId": "exec-5190ec8f-f59c-40d4-b647-607cdc253218",
+          "sequence": 61,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:52:18.485Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-62",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f67763087d297ebfdf0b8c40e8a",
+          "sequence": 62,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:22.731Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Runner tests pass: 14/14. Block 2 started. Scheduler will branch on runner result: active prompt waits identified run; inactive conversation keeps persisted validation/start path; absent conversation keeps new-run path.\n\n",
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 63,
+          "timestamp": "2026-11-26T10:52:23.785Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_service.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.test.mjs",
+          "deletions": 5,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-64",
+          "insertions": 20,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-139fa370-6876-4de3-8110-024ca3648d1c",
+          "sequence": 64,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:52:38.004Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-65",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f782e1087d2abb0008088826ef5",
+          "sequence": 65,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:39.441Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.test.mjs'; \"'$lines[480..590]'",
+          "content": "        expect(localGitService.schedules()).toEqual([schedule]);\r\n        expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 5000);\r\n    });\r\n\r\n    it('persists a registration prompt and passes it to the scheduled run', async () => {\r\n        const localGitService = createLocalGitService([]);\r\n        const actionRunnerService = {\r\n            subscribe: vi.fn(),\r\n            cancel: vi.fn(),\r\n            submitConversationPrompt: vi.fn(async () => null),\r\n            start: vi.fn(async (_request, options) => options.runId),\r\n            startProject: vi.fn(),\r\n            wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),\r\n        };\r\n        const scheduler = createScheduler(localGitService, { actionRunnerService });\r\n        await startProject(scheduler, localGitService);\r\n        const trigger = { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' };\r\n\r\n        const schedule = await scheduler.registerActionSchedule({ accountId: 'codex-initial', actionId: 'implement', context, prompt: 'Edited prompt', trigger });\r\n        await scheduler.fireSchedule(schedule.id);\r\n\r\n        expect(schedule).toMatchObject({ accountId: 'codex-initial', failure: null, prompt: 'Edited prompt' });\r\n        expect(actionRunnerService.start).toHaveBeenCalledWith({\r\n            actionId: 'implement',\r\n            context: expect.objectContaining({ cardInternalId: context.cardInternalId }),\r\n            runInput: { accountId: 'codex-initial', conversationId: expect.stringMatching(/^agent-/u), prompt: 'Edited prompt' },\r\n        }, { interactive: false, runId: expect.stringMatching(/^action-/u) });\r\n    });\r\n\r\n    it('continues the registered conversation without allocating a replacement identity', async () => {\r\n        const localGitService = createLocalGitService([]);\r\n        const reference = 'design/activity/card__card-022.json#conversation=conversation-1';\r\n        localGitService.activityConversationReference = vi.fn(() => reference);\r\n        localGitService.loadAgentConversation = vi.fn(async () => ({\r\n            actionId: 'implement',\r\n            cardInternalId: 'card-022',\r\n            id: 'conversation-1',\r\n            status: 'waitingForInput',\r\n        }));\r\n        const actionRunnerService = {\r\n            subscribe: vi.fn(),\r\n            cancel: vi.fn(),\r\n            start: vi.fn(async (_request, options) => options.runId),\r\n            startProject: vi.fn(),\r\n            wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),\r\n        };\r\n        const scheduler = createScheduler(localGitService, { actionRunnerService });\r\n        await startProject(scheduler, localGitService);\r\n        const trigger = { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' };\r\n\r\n        const schedule = await scheduler.registerActionSchedule({actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work', trigger});\r\n        await scheduler.fireSchedule(schedule.id);\r\n\r\n        expect(schedule).toMatchObject({ conversationId: 'conversation-1' });\r\n        expect(localGitService.activityConversationReference).toHaveBeenCalledWith(\r\n            scheduler.projectFolder,\r\n            { cardInternalId: 'card-022', kind: 'card' },\r\n            'conversation-1',\r\n        );\r\n        expect(actionRunnerService.start).toHaveBeenCalledWith({\r\n            actionId: 'implement',\r\n            context: expect.objectContaining({ cardInternalId: 'card-022' }),\r\n            runInput: { conversationId: 'conversation-1', continueFrom: reference, prompt: 'Continue work' },\r\n        }, { interactive: false, runId: expect.stringMatching(/^action-/u) });\r\n        expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'completed' }]);\r\n    });\r\n\r\n    it.each([\r\n        ['missing', null, 'conversation conversation-1 could not be loaded: Unknown agent conversation'],\r\n        ['terminal', { actionId: 'implement', cardInternalId: 'card-022', id: 'conversation-1', status: 'completed' }, 'conversation conversation-1 is completed'],\r\n        ['wrong action', { actionId: 'review', cardInternalId: 'card-022', id: 'conversation-1', status: 'running' }, 'conversation conversation-1 belongs to action review, not implement'],\r\n        ['wrong card', { actionId: 'implement', cardInternalId: 'card-other', id: 'conversation-1', status: 'running' }, 'conversation conversation-1 belongs to card card-other, not card-022'],\r\n    ])('fails a continuation schedule with %s conversation state', async (_label, conversation, failure) => {\r\n        const localGitService = createLocalGitService([]);\r\n        localGitService.activityConversationReference = vi.fn(() => (\r\n            'design/activity/card__card-022.json#conversation=conversation-1'\r\n        ));\r\n        localGitService.loadAgentConversation = vi.fn(async () => {\r\n            if (!conversation) throw new Error('Unknown agent conversation');\r\n\r\n            return conversation;\r\n        });\r\n        const actionRunnerService = {\r\n            subscribe: vi.fn(),\r\n            cancel: vi.fn(),\r\n            submitConversationPrompt: vi.fn(async () => null),\r\n            start: vi.fn(),\r\n            startProject: vi.fn(),\r\n            wait: vi.fn(),\r\n        };\r\n        const scheduler = createScheduler(localGitService, { actionRunnerService });\r\n        await startProject(scheduler, localGitService);\r\n        const schedule = await scheduler.registerActionSchedule({\r\n            actionId: 'implement',\r\n            conversationId: 'conversation-1',\r\n            context,\r\n            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },\r\n        });\r\n\r\n        await scheduler.fireSchedule(schedule.id);\r\n\r\n        expect(localGitService.schedules()).toEqual([{ ...schedule, failure, status: 'failed' }]);\r\n        expect(actionRunnerService.start).not.toHaveBeenCalled();\r\n    });\r\n\r\n    it('rejects a blank custom prompt schedule', async () => {\r\n        const localGitService = createLocalGitService([]);\r\n        const scheduler = createScheduler(localGitService);\r\n        await startProject(scheduler, localGitService);\r\n        const trigger = { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' };\r\n\r\n",
+          "durationMs": 125,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-66",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.test.mjs'; \"'$lines[480..590]'",
+          "providerItemId": "exec-a9f19456-34ee-4dbe-8f25-dc75a2daf2f7",
+          "sequence": 66,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:52:42.168Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-67",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f86c83087d2b2ff1f4da59f4f5b",
+          "sequence": 67,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:52:54.046Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-68",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080f8fac8087d2b8311476bd527529",
+          "sequence": 68,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:53:02.931Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_prompt_continuation.test.mjs\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_service.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.test.mjs",
+          "deletions": 21,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-69",
+          "insertions": 30,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-f413267d-4dd5-4864-bc26-26252d004238",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:53:26.161Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-70",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080fa81d1087d295f5181d51f3f2a7",
+          "sequence": 70,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:53:27.387Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.test.mjs'; \"'$lines[500..550]; $lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.js'; \"'$lines[710..770]'",
+          "content": "\r\n        expect(schedule).toMatchObject({ accountId: 'codex-initial', failure: null, prompt: 'Edited prompt' });\r\n        expect(actionRunnerService.start).toHaveBeenCalledWith({\r\n            actionId: 'implement',\r\n            context: expect.objectContaining({ cardInternalId: context.cardInternalId }),\r\n            runInput: { accountId: 'codex-initial', conversationId: expect.stringMatching(/^agent-/u), prompt: 'Edited prompt' },\r\n        }, { interactive: false, runId: expect.stringMatching(/^action-/u) });\r\n    });\r\n\r\n    it('continues the registered conversation without allocating a replacement identity', async () => {\r\n        const localGitService = createLocalGitService([]);\r\n        const reference = 'design/activity/card__card-022.json#conversation=conversation-1';\r\n        localGitService.activityConversationReference = vi.fn(() => reference);\r\n        localGitService.loadAgentConversation = vi.fn(async () => ({\r\n            actionId: 'implement',\r\n            cardInternalId: 'card-022',\r\n            id: 'conversation-1',\r\n            status: 'waitingForInput',\r\n        }));\r\n        const actionRunnerService = {\r\n            subscribe: vi.fn(),\r\n            cancel: vi.fn(),\r\n            submitConversationPrompt: vi.fn(async () => null),\r\n            start: vi.fn(async (_request, options) => options.runId),\r\n            startProject: vi.fn(),\r\n            wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),\r\n        };\r\n        const scheduler = createScheduler(localGitService, { actionRunnerService });\r\n        await startProject(scheduler, localGitService);\r\n        const trigger = { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' };\r\n\r\n        const schedule = await scheduler.registerActionSchedule({actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work', trigger});\r\n        await scheduler.fireSchedule(schedule.id);\r\n\r\n        expect(schedule).toMatchObject({ conversationId: 'conversation-1' });\r\n        expect(localGitService.activityConversationReference).toHaveBeenCalledWith(\r\n            scheduler.projectFolder,\r\n            { cardInternalId: 'card-022', kind: 'card' },\r\n            'conversation-1',\r\n        );\r\n        expect(actionRunnerService.start).toHaveBeenCalledWith({\r\n            actionId: 'implement',\r\n            context: expect.objectContaining({ cardInternalId: 'card-022' }),\r\n            runInput: { conversationId: 'conversation-1', continueFrom: reference, prompt: 'Continue work' },\r\n        }, { interactive: false, runId: expect.stringMatching(/^action-/u) });\r\n        expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'completed' }]);\r\n    });\r\n\r\n    it.each([\r\n        ['missing', null, 'conversation conversation-1 could not be loaded: Unknown agent conversation'],\r\n        ['terminal', { actionId: 'implement', cardInternalId: 'card-022', id: 'conversation-1', status: 'completed' }, 'conversation conversation-1 is completed'],\r\n            if (schedule.kind === 'sequence') {\r\n                executionControl.resolveStarted(null);\r\n                await this.sequenceEngine.activate(scheduleId);\r\n                return;\r\n            }\r\n\r\n            if (executionControl.cancelRequested) {\r\n                executionControl.resolveStarted(null);\r\n                return;\r\n            }\r\n            let continueFrom = null;\r\n            let submission = null;\r\n            if (schedule.conversationId) {\r\n                try {\r\n                    submission = await this.actionRunnerService.submitConversationPrompt({\r\n                        actionId: schedule.actionId,\r\n                        cardInternalId: schedule.context.cardInternalId ?? null,\r\n                        content: schedule.prompt,\r\n                        conversationId: schedule.conversationId,\r\n                        submissionId: schedule.id,\r\n                    });\r\n                    if (!submission) continueFrom = await this.actionScheduleContinuation(schedule, executionContext);\r\n                } catch (error) {\r\n                    const failure = errorMessage(error);\r\n                    await this.mutateSchedules(executionContext, (schedules) => failActionSchedule(schedules, scheduleId, failure));\r\n                    executionControl.resolveStarted(null);\r\n                    return;\r\n                }\r\n            }\r\n            let runId = submission ? null : allocateActionRunId();\r\n            const conversationId = schedule.conversationId ?? allocateConversationId();\r\n            if (runId) this.runIdsByScheduleId.set(scheduleKey, runId);\r\n            const runningSchedule = { ...schedule, conversationId, status: 'running' };\r\n            await this.mutateSchedules(executionContext, (schedules) => replaceScheduleRecord(schedules, runningSchedule));\r\n            if (executionContext.generation !== this.projectGeneration) return;\r\n            if (executionControl.cancelRequested && !submission) {\r\n                await this.updateScheduleStatus(scheduleId, 'pending', executionContext);\r\n                executionControl.resolveStarted(null);\r\n                return;\r\n            }\r\n            if (submission) {\r\n                runId = await submission.processingRunId;\r\n                if (executionContext.generation !== this.projectGeneration) return;\r\n                this.runIdsByScheduleId.set(scheduleKey, runId);\r\n            } else {\r\n                await this.startScheduledAction(runningSchedule, runId, executionContext, continueFrom);\r\n            }\r\n            executionControl.resolveStarted(runId);\r\n            if (executionControl.cancelRequested) this.actionRunnerService.cancel(runId);\r\n            const result = await this.actionRunnerService.wait(runId);\r\n            const status = scheduleStatusFromResult(result.status);\r\n            await this.updateScheduleStatus(scheduleId, status, executionContext);\r\n        } catch (error) {\r\n            executionControl.resolveStarted(null);\r\n            const schedule = await this.findRunningSchedule(scheduleId, executionContext);\r\n            if (schedule) {\r\n                const failure = errorMessage(error);\r\n                await this.mutateSchedules(executionContext, (schedules) => failActionSchedule(schedules, scheduleId, failure));\r\n            }\r\n        } finally {\r\n            executionControl.resolveStarted(null);\r\n",
+          "durationMs": 65,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-71",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.test.mjs'; \"'$lines[500..550]; $lines = Get-Content '\"'desktop\\\\src\\\\actions\\\\action\\\\action_scheduler_service.js'; \"'$lines[710..770]'",
+          "providerItemId": "exec-e210bcc0-84a9-4e73-9776-38b6e700855c",
+          "sequence": 71,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:53:30.052Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-72",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080fb35dcc87d298b8fefe594ad7c4",
+          "sequence": 72,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:53:38.652Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-73",
+          "insertions": 97,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a0b50532-834b-48b2-8c45-26328ec58647",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:54:05.853Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-74",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080fd0039087d2bfb2ee91f962dc37",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:54:07.270Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "\n> desktop@0.12.0 test\n> vitest run src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  2 passed (2)\n      Tests  93 passed (93)\n   Start at  11:54:11\n   Duration  2.09s (transform 109ms, setup 0ms, import 293ms, tests 1.98s, environment 0ms)\n\n",
+          "durationMs": 3472,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-75",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-19c557ac-0897-4483-8eaf-b57737ffa7dc",
+          "sequence": 75,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:54:13.967Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-76",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080fe0d0b887d2878f0e38c19cba28",
+          "sequence": 76,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:54:24.075Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-77",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080fe3c45887d2970ed28b1567bc80",
+          "sequence": 77,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:54:27.031Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Blocks 1–2 implemented. Focused tests pass: 93/93. Active, finalizing-successor, inactive continuation, new conversation, deduplication, ownership rejection, and terminal status paths covered. Starting focused lint and final review.\n\n",
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 78,
+          "timestamp": "2026-11-26T10:54:28.252Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/actions/action/action_runner_service.js src/actions/action/action_scheduler_service.js src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "\n> desktop@0.12.0 lint\n> eslint . src/actions/action/action_runner_service.js src/actions/action/action_scheduler_service.js src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs\n\n",
+          "durationMs": 3956,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-79",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/actions/action/action_runner_service.js src/actions/action/action_scheduler_service.js src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-2c4b7514-83e5-4102-ad99-a5e0b64091e7",
+          "sequence": 79,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:54:39.627Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-80",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080ff1ba3487d2ac56e947a4017c78",
+          "sequence": 80,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:54:40.968Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- desktop/src/actions/action/action_runner_service.js desktop/src/actions/action/action_scheduler_service.js desktop/src/actions/action/action_runner_prompt_continuation.test.mjs desktop/src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "diff --git a/desktop/src/actions/action/action_runner_prompt_continuation.test.mjs b/desktop/src/actions/action/action_runner_prompt_continuation.test.mjs\nindex c0633cf4d..de12fc5c2 100644\n--- a/desktop/src/actions/action/action_runner_prompt_continuation.test.mjs\n+++ b/desktop/src/actions/action/action_runner_prompt_continuation.test.mjs\n@@ -53,6 +53,82 @@ function continuationFailures(run) {\n }\n \n describe('ActionRunnerService prompt continuation', () => {\n+    it('submits a scheduled prompt to the active root conversation and identifies its run', async () => {\n+        const { runner } = createRunner();\n+        const activeRun = acceptingRun('run-1');\n+        Object.assign(activeRun, {\n+            activeConversationId: conversationId,\n+            context,\n+            rootAction: { id: 'review', type: 'agent' },\n+            rootAgentConversationId: conversationId,\n+        });\n+        runner.runs.set(activeRun.runId, activeRun);\n+        const request = {\n+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,\n+            submissionId: 'schedule-1',\n+        };\n+\n+        const firstSubmission = await runner.submitConversationPrompt(request);\n+        const duplicateSubmission = await runner.submitConversationPrompt(request);\n+\n+        expect(firstSubmission).toMatchObject({ entry: { content: 'Continue', id: 'schedule-1' } });\n+        await expect(firstSubmission.processingRunId).resolves.toBe('run-1');\n+        expect(duplicateSubmission).toBe(firstSubmission);\n+        expect(activeRun.enqueueAgentPrompt).toHaveBeenCalledOnce();\n+    });\n+\n+    it('returns null when the conversation has no active root run', async () => {\n+        const { runner } = createRunner();\n+\n+        await expect(runner.submitConversationPrompt({\n+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,\n+            submissionId: 'schedule-1',\n+        })).resolves.toBeNull();\n+    });\n+\n+    it.each([\n+        ['action', { actionId: 'implement' }, 'conversation conversation-1 belongs to action review, not implement'],\n+        ['card', { cardInternalId: 'card-2' }, 'conversation conversation-1 belongs to card card-1, not card-2'],\n+    ])('rejects a scheduled prompt with wrong %s ownership', async (_field, overrides, message) => {\n+        const { runner } = createRunner();\n+        const activeRun = acceptingRun('run-1');\n+        Object.assign(activeRun, {\n+            activeConversationId: conversationId,\n+            context,\n+            rootAction: { id: 'review', type: 'agent' },\n+            rootAgentConversationId: conversationId,\n+        });\n+        runner.runs.set(activeRun.runId, activeRun);\n+\n+        await expect(runner.submitConversationPrompt({\n+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,\n+            submissionId: 'schedule-1', ...overrides,\n+        })).rejects.toThrow(message);\n+        expect(activeRun.enqueueAgentPrompt).not.toHaveBeenCalled();\n+    });\n+\n+    it('identifies the deferred successor that processes a scheduled prompt', async () => {\n+        const { runner } = createRunner();\n+        const { completeWith, run } = closingRun();\n+        runner.runs.set(run.runId, run);\n+        const successor = acceptingRun('run-2');\n+        vi.spyOn(runner, 'start').mockImplementation(async () => {\n+            runner.runs.set(successor.runId, successor);\n+            return successor.runId;\n+        });\n+\n+        const submission = runner.submitConversationPrompt({\n+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,\n+            submissionId: 'schedule-1',\n+        });\n+        runner.runs.delete(run.runId);\n+        completeWith({ changedPaths: [], failure: null, runId: run.runId, status: 'completed' });\n+\n+        const acceptedSubmission = await submission;\n+        expect(acceptedSubmission).toMatchObject({ entry: { dispatchState: 'deferred', id: 'schedule-1' } });\n+        await expect(acceptedSubmission.processingRunI\n[13596 characters omitted]\nmpt).toHaveBeenCalledOnce();\n+        expect(actionRunnerService.start).not.toHaveBeenCalled();\n+        expect(actionRunnerService.wait).toHaveBeenCalledWith('active-run');\n+\n+        completion.resolve({ failure: status === 'failed' ? 'Agent failed' : null, runId: 'active-run', status });\n+        await Promise.all([firstTrigger, duplicateTrigger]);\n+        expect(localGitService.schedules()).toEqual([{ ...schedule, status }]);\n+    });\n+\n+    it('stays running while a finalizing conversation waits for its successor run', async () => {\n+        const localGitService = createLocalGitService([]);\n+        const processingRun = Promise.withResolvers();\n+        const completion = createDeferred();\n+        const actionRunnerService = {\n+            subscribe: vi.fn(),\n+            cancel: vi.fn(),\n+            submitConversationPrompt: vi.fn(async ({ content, submissionId }) => ({\n+                entry: { content, dispatchState: 'deferred', id: submissionId, revision: 0 },\n+                processingRunId: processingRun.promise,\n+            })),\n+            start: vi.fn(),\n+            startProject: vi.fn(),\n+            wait: vi.fn(() => completion.promise),\n+        };\n+        const scheduler = createScheduler(localGitService, { actionRunnerService });\n+        await startProject(scheduler, localGitService);\n+        const schedule = await scheduler.registerActionSchedule({\n+            actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work',\n+            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },\n+        });\n+\n+        const firing = scheduler.fireSchedule(schedule.id);\n+        await vi.waitFor(() => expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'running' }]));\n+        expect(actionRunnerService.wait).not.toHaveBeenCalled();\n+\n+        processingRun.resolve('successor-run');\n+        await vi.waitFor(() => expect(actionRunnerService.wait).toHaveBeenCalledWith('successor-run'));\n+        completion.resolve({ failure: null, runId: 'successor-run', status: 'completed' });\n+        await firing;\n+\n+        expect(actionRunnerService.start).not.toHaveBeenCalled();\n+        expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'completed' }]);\n+    });\n+\n+    it('fails when active conversation ownership rejects the scheduled prompt', async () => {\n+        const localGitService = createLocalGitService([]);\n+        const failure = 'conversation conversation-1 belongs to action review, not implement';\n+        const actionRunnerService = {\n+            subscribe: vi.fn(),\n+            cancel: vi.fn(),\n+            submitConversationPrompt: vi.fn(async () => { throw new Error(failure); }),\n+            start: vi.fn(),\n+            startProject: vi.fn(),\n+            wait: vi.fn(),\n+        };\n+        const scheduler = createScheduler(localGitService, { actionRunnerService });\n+        await startProject(scheduler, localGitService);\n+        const schedule = await scheduler.registerActionSchedule({\n+            actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work',\n+            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },\n+        });\n+\n+        await scheduler.fireSchedule(schedule.id);\n+\n+        expect(localGitService.schedules()).toEqual([{ ...schedule, failure, status: 'failed' }]);\n+        expect(actionRunnerService.start).not.toHaveBeenCalled();\n+    });\n+\n     it.each([\n         ['missing', null, 'conversation conversation-1 could not be loaded: Unknown agent conversation'],\n         ['terminal', { actionId: 'implement', cardInternalId: 'card-022', id: 'conversation-1', status: 'completed' }, 'conversation conversation-1 is completed'],\n@@ -562,6 +661,7 @@ describe('ActionSchedulerService', () => {\n         const actionRunnerService = {\n             subscribe: vi.fn(),\n             cancel: vi.fn(),\n+            submitConversationPrompt: vi.fn(async () => null),\n             start: vi.fn(),\n             startProject: vi.fn(),\n             wait: vi.fn(),\n",
+          "durationMs": 69,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-81",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- desktop/src/actions/action/action_runner_service.js desktop/src/actions/action/action_scheduler_service.js desktop/src/actions/action/action_runner_prompt_continuation.test.mjs desktop/src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-45bdd302-a670-4fa4-a18d-27194adc2bde",
+          "sequence": 81,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:54:43.414Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-82",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b080ffd452487d2b503d320cfcf997e",
+          "sequence": 82,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:54:52.524Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_runner_prompt_continuation.test.mjs\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_scheduler_service.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-83",
+          "insertions": 11,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-c1fcf62f-aad4-4ff9-b564-31be395a745a",
+          "sequence": 83,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:03.365Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-84",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b0810093e1087d2b6509ac836917209",
+          "sequence": 84,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:55:04.508Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "\n> desktop@0.12.0 test\n> vitest run src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  2 passed (2)\n      Tests  93 passed (93)\n   Start at  11:55:07\n   Duration  2.00s (transform 50ms, setup 0ms, import 242ms, tests 1.96s, environment 0ms)\n\n",
+          "durationMs": 2916,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-85",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-4b3c94b5-08ee-4d93-8a3b-5c1ab566e1e9",
+          "sequence": 85,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:09.743Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/actions/action/action_runner_service.js src/actions/action/action_scheduler_service.js src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "",
+          "durationMs": 1662,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-86",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/actions/action/action_runner_service.js src/actions/action/action_scheduler_service.js src/actions/action/action_runner_prompt_continuation.test.mjs src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-6c7ec45c-78a9-4a89-b0f6-70346287a788",
+          "sequence": 86,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:14.708Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-87",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b0810151c0c87d2ab9b40a4c82ea54e",
+          "sequence": 87,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:55:16.350Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Verification clean: 93/93 focused tests; changed files pass focused ESLint. Final block now updates source feature status only.\n\n",
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 88,
+          "timestamp": "2026-11-26T10:55:17.232Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md",
+          "deletions": 1,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-89",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9f0a71b2-3ad1-466d-b55f-7ae307afb361",
+          "sequence": 89,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:26.595Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-90",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b0810219ac087d2b07c9436364f773d",
+          "sequence": 90,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:55:28.868Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- desktop/src/actions/action/action_runner_service.js desktop/src/actions/action/action_scheduler_service.js desktop/src/actions/action/action_runner_prompt_continuation.test.mjs desktop/src/actions/action/action_scheduler_service.test.mjs'",
+          "content": "",
+          "durationMs": 1169,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-91",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- desktop/src/actions/action/action_runner_service.js desktop/src/actions/action/action_scheduler_service.js desktop/src/actions/action/action_runner_prompt_continuation.test.mjs desktop/src/actions/action/action_scheduler_service.test.mjs'",
+          "providerItemId": "exec-b8dec631-2832-4e6f-b837-d4731f065df3",
+          "sequence": 91,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:34.733Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_382_scheduled_actions_incorrectly_implemented.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md:6:statu\r\ns: ready\r\n\r\n\r\n",
+          "durationMs": 669,
+          "exitCode": 0,
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-92",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_382_scheduled_actions_incorrectly_implemented.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-43b9a08f-ad5b-4151-8b42-66f2e9afac48",
+          "sequence": 92,
+          "status": "completed",
+          "timestamp": "2026-11-26T10:55:34.910Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-93",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b081029449887d2ba68ae07cf282a15",
+          "sequence": 93,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:55:36.516Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-event-94",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_00424b6aa7c9ee17016b08102e69a887d2b4b2a58d7410613d",
+          "sequence": 94,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T10:55:41.666Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented B_382.\n\n- Scheduled prompts now enter active conversation’s existing queue.\n- Finalizing runs defer prompt to successor exactly once.\n- Schedule ID provides idempotency.\n- Inactive conversations retain validated continuation path and identity.\n- New-conversation schedules remain unchanged.\n- Schedule waits for processing run’s terminal result.\n- Ownership checks preserved.\n\nChanged:\n\n- [action_runner_service.js](C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/action/action_runner_service.js)\n- [action_scheduler_service.js](C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/action/action_scheduler_service.js)\n- Focused runner and scheduler tests.\n- [Feature status](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_382_scheduled_actions_incorrectly_implemented.md) set to `ready`.\n\nVerification:\n\n- Focused tests: 93/93 passed.\n- Focused ESLint: passed.\n- `git diff --check`: passed.\n- Full suite not run, as requested.\n\n",
+          "id": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 95,
+          "timestamp": "2026-11-26T10:55:45.845Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1706,55 +2319,55 @@
           "agent": "codex",
           "conversationId": "01a21773-1972-77f3-ac5b-48d6ef712482",
           "createdAt": "2026-11-26T10:42:30.726Z",
-          "lastUsedAt": "2026-11-26T10:50:18.042Z",
-          "synchronizedThroughMessageId": "submission-1a339e0b-8338-407b-a63e-bbb691351fbc"
+          "lastUsedAt": "2026-11-26T10:55:45.845Z",
+          "synchronizedThroughMessageId": "agent-turn-7cec71f0-ceda-45c2-b8ca-a241c136c989-turn-2-assistant-5"
         }
       ],
       "startedAt": "2026-11-26T10:42:28.621Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Add idempotent ActionRunnerService conversation-prompt submission that validates live ownership, reuses prompt queue/deferred successor flow, and returns processing run ID; add runner continuation tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Route continuation schedules through conversation submission first, fall back to validated persisted continuation only when inactive, and track processing run through terminal result/cancellation; add scheduler tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Run only focused runner/scheduler tests and focused ESLint; fix related failures",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 4 — Set source feature description status to ready after implementation and verification",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T10:44:58.281Z"
+        "updatedAt": "2026-11-26T10:55:39.905Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 95,
-          "toolMs": 5663
+          "reasoningMs": 153,
+          "toolMs": 34905
         },
-        "elapsedMs": 156975,
-        "runningStartedAt": "2026-11-26T10:50:17.991Z"
+        "elapsedMs": 484829,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 1222784,
-        "inputTokens": 85928,
-        "outputTokens": 2872,
-        "reasoningTokens": 2122,
-        "totalTokens": 1313706
+        "cachedInputTokens": 3338368,
+        "inputTokens": 99004,
+        "outputTokens": 11408,
+        "reasoningTokens": 8218,
+        "totalTokens": 3456998
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1788,6 +2401,33 @@
       "startedAt": "2026-11-26T09:26:50.310Z",
       "status": "completed",
       "rootConversationId": "agent-8fd594fa-520c-483d-923f-9894667ad866"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T10:55:45.858Z",
+      "conversationIds": [
+        "agent-597a2c11-1a49-4e46-9ab1-d5bde568e205"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-60972e4c-8569-4ad2-98f4-19fb5e1667e4",
+      "origin": {
+        "cardInternalId": "1c955d60-3655-4ed7-8495-b3cfc8a79704",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-26T10:42:26.325Z",
+      "status": "completed",
+      "rootConversationId": "agent-597a2c11-1a49-4e46-9ab1-d5bde568e205"
     }
   ],
   "version": 5

@@ -3,7 +3,7 @@ author:
 id: B_382
 internalId: 1c955d60-3655-4ed7-8495-b3cfc8a79704
 title: scheduled actions incorrectly implemented
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,11 @@ agents:
 policy:
 branch: b_382_scheduled_actions_incorrectly_implemented
 worktree: 1
+changedFiles:
+  - desktop/src/actions/action/action_runner_prompt_continuation.test.mjs
+  - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_scheduler_service.js
+  - desktop/src/actions/action/action_scheduler_service.test.mjs
 ---
 a scheduled action that was scheduled to continue a conversation when the account-limits were reset, failed with the message:
 
