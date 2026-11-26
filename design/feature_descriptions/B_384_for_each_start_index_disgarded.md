@@ -3,12 +3,17 @@ author:
 id: B_384
 internalId: 9d2ad4d1-b2fd-4210-b305-b8934d38261a
 title: for-each start index disgarded
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__9d2ad4d1-b2fd-4210-b305-b8934d38261a.json
 policy:
+changedFiles:
+  - app/src/components/actions/run/popup/action_prompt_menu.test.tsx
+  - app/src/components/actions/run/popup/action_prompt_menu.tsx
+  - desktop/src/actions/action/action_run.js
+  - desktop/src/actions/action/action_run.test.mjs
 ---
 
 When a for-each loop is configured as 'at end' to start a new conversation, several things appear to go wrong: a new conversation seems to always be started and the start index is ignored and reset to 0.
