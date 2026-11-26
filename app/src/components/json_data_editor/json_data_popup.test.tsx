@@ -48,4 +48,22 @@ describe('JsonDataPopup', () => {
         }
         expect(popup.getByRole('region', { name: 'JSON data editor' })).toBeInTheDocument();
     });
+
+    it('shows a read-only for-each document beside a project document with the same filename', () => {
+        const projectDocument = new JsonDataDocument('records.json', 'project value', false);
+        const forEachDocument = new JsonDataDocument('records.json', 'for-each value', true);
+        const detachedAnchor = document.createElement('li');
+        const projectEntry: JsonDataPopupEntry = {anchorElement: document.body, document: projectDocument, fallbackAnchorElement: document.body, id: 'json-popup-1', kind: 'json-data'};
+        const forEachEntry: JsonDataPopupEntry = {anchorElement: detachedAnchor, document: forEachDocument, fallbackAnchorElement: document.body, id: 'json-popup-2', kind: 'json-data'};
+        mocks.getSnapshot.mockReturnValue([projectEntry, forEachEntry]);
+
+        render(<JsonDataPopup />);
+
+        const [projectPopup, forEachPopup] = screen.getAllByRole('dialog', { name: 'records.json' });
+        expect(within(projectPopup).getByRole('textbox', { name: 'JSON value' })).toHaveValue('project value');
+        const forEachInput = within(forEachPopup).getByRole('textbox', { name: 'JSON value' });
+        expect(forEachInput).toHaveValue('for-each value');
+        expect(forEachInput).toBeDisabled();
+        expect(forEachDocument.dirty).toBe(false);
+    });
 });

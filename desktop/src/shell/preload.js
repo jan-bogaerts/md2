@@ -132,7 +132,6 @@ const ACTION_METHODS = [
     'startUnattendedAction',
     'updateActionConversationViewed',
     'updateActionConversationForEach',
-    'viewActionForEachData',
     'updateCardActionSettings',
 ];
 const AGENT_ACCOUNT_METHODS = [

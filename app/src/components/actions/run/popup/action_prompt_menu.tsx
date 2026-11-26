@@ -14,7 +14,9 @@ import {
 } from '../../../../services/actions/action_compact_service';
 import type { ActionPromptDraft } from '../../../../services/actions/action_prompt_draft_service';
 import { attachFilesToCardMarkdown, attachFilesToOriginalMarkdown } from '../../../../services/attachments/attachment_workflow';
+import { cardPopupService } from '../../../../services/card_popup_service';
 import { dialogService } from '../../../../services/dialog_service';
+import { JsonDataDocument } from '../../../../services/json/json_data_document';
 import { useBoundRunId, useRunSelector } from '../../../hooks/use_action_runs';
 import { useActionCompactRequests } from '../../../hooks/use_action_compact_requests';
 import { resolveDisplayedConversation, type ActionConversationStore } from '../../conversation/state/action_conversation_store';
@@ -112,15 +114,14 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
     const removeForEach = () => {
         void saveForEach(null).catch((error: unknown) => dialogService.error(error, { fallbackMessage: 'For-each data could not be removed' }));
     };
-    const viewForEach = () => {
+    const viewForEach = (anchorElement: HTMLElement) => {
         if (!forEach) return;
-        const bridge = getElectronActionBridge();
-        if (!bridge?.viewActionForEachData) {
-            dialogService.error(new Error('For-each viewing is not available'));
-            return;
+        try {
+            const document = new JsonDataDocument(forEach.fileName, forEach.value, true);
+            cardPopupService.openJsonData(document, anchorElement);
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: 'For-each data could not be opened' });
         }
-        void bridge.viewActionForEachData(forEach.fileName, forEach.value)
-            .catch((error: unknown) => dialogService.error(error, { fallbackMessage: 'For-each data could not be opened' }));
     };
     const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
         const files = [...(event.target.files ?? [])];

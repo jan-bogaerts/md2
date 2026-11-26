@@ -115,7 +115,20 @@ afterEach(async () => {
 })
 
 describe('CardPopupService', () => {
-    it('reuses and activates one JSON popup per project path', () => {
+    it('opens separate JSON popups for different documents with the same path', () => {
+        const { service } = createService()
+        const projectDocument = new JsonDataDocument('records.json', { value: 1 }, false)
+        const transientDocument = new JsonDataDocument('records.json', [2], true)
+        const projectEntry = service.openJsonData(projectDocument, anchor())
+
+        const transientEntry = service.openJsonData(transientDocument, anchor())
+
+        expect(transientEntry).not.toBe(projectEntry)
+        expect(service.getSnapshot().map((entry) => entry.kind === 'json-data' ? entry.document : null))
+            .toEqual([projectDocument, transientDocument])
+    })
+
+    it('reuses and activates one JSON popup per document instance', () => {
         const { service } = createService()
         const document = new JsonDataDocument('design/data.json', { value: 1 }, false)
         service.openJsonData(document, anchor())

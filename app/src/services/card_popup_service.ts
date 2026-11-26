@@ -300,8 +300,9 @@ export class CardPopupService extends EventTarget {
         this.setEntries([...this.entries, entry]);
     }
 
+    /** Opens or activates the popup of one document instance; equal paths of different instances stay separate. */
     openJsonData(document: JsonDataDocument, anchorElement: HTMLElement) {
-        const existing = this.entries.find((entry) => entry.kind === 'json-data' && entry.document.path === document.path)
+        const existing = this.entries.find((entry) => entry.kind === 'json-data' && entry.document === document)
         if (existing) {
             this.activate(existing.id)
             return existing

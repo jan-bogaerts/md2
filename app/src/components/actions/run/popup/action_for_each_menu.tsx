@@ -12,7 +12,7 @@ interface ActionForEachMenuProps {
     disabled: boolean
     onChange: (config: ActionForEachConfig) => void
     onRemove: () => void
-    onView: () => void
+    onView: (anchorElement: HTMLElement) => void
 }
 
 /** Loop indicator and idle configuration menu for one displayed conversation or draft. */
@@ -34,8 +34,8 @@ export function ActionForEachMenu({ config, disabled, onChange, onRemove, onView
         onRemove()
         close()
     }
-    const view = () => {
-        onView()
+    const view = (event: MouseEvent<HTMLElement>) => {
+        onView(event.currentTarget)
         close()
     }
 

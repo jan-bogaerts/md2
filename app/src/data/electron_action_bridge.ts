@@ -249,7 +249,6 @@ export interface ElectronActionBridge {
     startUnattendedAction?(request: ActionStartRequest): Promise<string>
     updateActionConversationViewed?(reference: string, viewed: boolean): Promise<AgentConversation>
     updateActionConversationForEach?(reference: string, forEach: ActionForEachConfig | null): Promise<AgentConversation>
-    viewActionForEachData?(fileName: string, value: import('./action_run_types').JsonValue): Promise<void>
     updateCardActionSettings?(request: CardActionSettingsRequest): Promise<void>
 }
 
