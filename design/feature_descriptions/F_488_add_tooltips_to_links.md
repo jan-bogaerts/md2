@@ -3,7 +3,7 @@ author:
 id: F_488
 internalId: 8db9883f-e0ca-41aa-ab68-ca05d56b5b07
 title: add tooltips to links
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: f_488_add_tooltips_to_links
 worktree: 2
+changedFiles:
+  - app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts
+  - app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts
 ---
 
 In the conversation log of an action-popup, we show links as underlined text. this is ok. We should also add a tooltip that shows the full path of the link.

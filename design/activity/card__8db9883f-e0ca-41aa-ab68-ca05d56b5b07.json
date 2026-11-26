@@ -540,10 +540,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
       "cardPath": "design/feature_descriptions/F_488_add_tooltips_to_links.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T16:03:22.737Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 53422
+        "usedTokens": 62612
       },
       "entries": [
         {
@@ -675,6 +675,261 @@
           "role": "user",
           "sequence": 11,
           "timestamp": "2026-11-26T16:01:22.704Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts",
+          "deletions": 0,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-12",
+          "insertions": 33,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts has been updated successfully.",
+          "providerItemId": "toolu_019SNronri7oVUyV5hGtP9tU",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:30.612Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-13",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpWBagU1iy1W4jtrQcW:thinking:0",
+          "sequence": 13,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:01:35.857Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Block 1 helper done. Adding node tests.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 14,
+          "timestamp": "2026-11-26T16:01:35.857Z"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages; tail -5 action_conversation_link_navigation.node.test.ts | cat -A | tail -3",
+          "content": "/usr/bin/bash: line 1: cd: app/src/components/actions/conversation/messages: No such file or directory\n        expect(() => resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [{ ...selected, branch: 'other' }] as never)).toThrow(/unavailable/u);$\n    });$\n})$",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-15",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages; tail -5 action_conversation_link_navigation.node.test.ts | cat -A | tail -3",
+          "providerItemId": "toolu_019r66zboTmHiRVw6yihHyT6",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:37.332Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "python - <<'EOF'\np='action_conversation_link_navigation.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"    resolveActionConversationLinkPath,\\n\",\"    resolveActionConversationLinkPath,\\n    resolveActionConversationLinkTooltip,\\n\",1)\nadd='''\ndescribe('resolveActionConversationLinkTooltip', () => {\n    afterEach(() => vi.restoreAllMocks())\n\n    function assignCardWorktree() {\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n    }\n\n    it('resolves a relative link against the project root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('resolves a relative link against the assigned card worktree', () => {\n        mockLoadedProject()\n        assignCardWorktree()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', 'card-1')).toBe('C:/worktrees/1/app/src/app.tsx')\n    })\n\n    it('normalizes an absolute Windows path without joining the root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('D:\\\\\\\\other\\\\\\\\.\\\\\\\\notes.md', null)).toBe('D:/other/notes.md')\n    })\n\n    it('strips the file URL prefix', () => {\n        expect(resolveActionConversationLinkTooltip('file:///C:/repo/design/F_89_links.md', null)).toBe('C:/repo/design/F_89_links.md')\n    })\n\n    it('resolves parent segments', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('design/../app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('keeps a numeric line suffix', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx:12', null)).toBe('C:/repo/app/src/app.tsx:12')\n    })\n\n    it.each(['https://example.com/file.md', '#details'])('returns %s unchanged', (href) => {\n        expect(resolveActionConversationLinkTooltip(href, null)).toBe(href)\n    })\n\n    it('returns the raw href when the path cannot be resolved', () => {\n        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })\n        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('app/src/app.tsx')\n        expect(resolveActionConversationLinkTooltip('design/%E0%A4%A.md', null)).toBe('design/%E0%A4%A.md')\n        expect(warn).toHaveBeenCalledTimes(2)\n    })\n})\n'''\ns=s.rstrip('\\n')+'\\n'+add\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"D:\" action_conversation_link_navigation.node.test.ts | tail -2",
+          "content": "106:            'D:/other/file.md',\n297:        expect(resolveActionConversationLinkTooltip('D:\\other\\.\\notes.md', null)).toBe('D:/other/notes.md')",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-16",
+          "kind": "event",
+          "label": "python - <<'EOF'\np='action_conversation_link_navigation.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"    resolveActionConversationLinkPath,\\n\",\"    resolveActionConversationLinkPath,\\n    resolveActionConversationLinkTooltip,\\n\",1)\nadd='''\ndescribe('resolveActionConversationLinkTooltip', () => {\n    afterEach(() => vi.restoreAllMocks())\n\n    function assignCardWorktree() {\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n    }\n\n    it('resolves a relative link against the project root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('resolves a relative link against the assigned card worktree', () => {\n        mockLoadedProject()\n        assignCardWorktree()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', 'card-1')).toBe('C:/worktrees/1/app/src/app.tsx')\n    })\n\n    it('normalizes an absolute Windows path without joining the root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('D:\\\\\\\\other\\\\\\\\.\\\\\\\\notes.md', null)).toBe('D:/other/notes.md')\n    })\n\n    it('strips the file URL prefix', () => {\n        expect(resolveActionConversationLinkTooltip('file:///C:/repo/design/F_89_links.md', null)).toBe('C:/repo/design/F_89_links.md')\n    })\n\n    it('resolves parent segments', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('design/../app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('keeps a numeric line suffix', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx:12', null)).toBe('C:/repo/app/src/app.tsx:12')\n    })\n\n    it.each(['https://example.com/file.md', '#details'])('returns %s unchanged', (href) => {\n        expect(resolveActionConversationLinkTooltip(href, null)).toBe(href)\n    })\n\n    it('returns the raw href when the path cannot be resolved', () => {\n        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })\n        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('app/src/app.tsx')\n        expect(resolveActionConversationLinkTooltip('design/%E0%A4%A.md', null)).toBe('design/%E0%A4%A.md')\n        expect(warn).toHaveBeenCalledTimes(2)\n    })\n})\n'''\ns=s.rstrip('\\n')+'\\n'+add\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"D:\" action_conversation_link_navigation.node.test.ts | tail -2",
+          "providerItemId": "toolu_01SbWds8JNeHeoczNXBBHeWk",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:52.566Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-17",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpXn9Kqp6wbrP2z2hxM:thinking:0",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:01:58.443Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-18",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01DVJQE37URk4gB46U1YX5e8",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:59.206Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nBlock 2: tooltip in the component.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 19,
+          "timestamp": "2026-11-26T16:02:03.197Z"
+        },
+        {
+          "command": "python - <<'EOF'\np='action_conversation_link.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"import { useContext, type ComponentProps, type MouseEvent } from 'react'\\n\",\n\"import { useContext, useState, type ComponentProps, type MouseEvent } from 'react'\\nimport { Tooltip } from '@mui/material'\\n\",1)\ns=s.replace(\"    openActionConversationLink,\\n\",\"    openActionConversationLink,\\n    resolveActionConversationLinkTooltip,\\n\",1)\ns=s.replace(\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n\"\"\",\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n\n    const handleTooltipOpen = () => {\n        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n    }\n\"\"\",1)\nold=\"\"\"    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\"\"\"\nnew=\"\"\"    const anchor = (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n    if (!href) return anchor\n\n    return (\n        <Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>\n            {anchor}\n        </Tooltip>\n    )\"\"\"\nassert old in s\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8',newline='').write(s)\n\np='action_conversation_link.test.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"\"\"    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",\"\"\"    resolveActionConversationLinkTooltip: vi.fn((href: string) => href),\n    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",1)\ns=s.replace(\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n\"\"\",\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n    resolveActionConversationLinkTooltip: mocks.resolveActionConversationLinkTooltip,\n\"\"\",1)\ns=s.replace(\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\",\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\\nimport userEvent from '@testing-library/user-event'\",1)\ns=s.replace(\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\"\"\",\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n        mocks.resolveActionConversationLinkTooltip.mockClear()\n    })\n\n    it('shows the resolved link target in a tooltip on hover', async () => {\n        mocks.resolveActionConversationLinkTooltip.mockReturnValue('C:/worktrees/1/app/src/app.tsx:12')\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"app/src/app.tsx:12\">App</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n\n        await userEvent.hover(screen.getByRole('link', { name: 'App' }))\n\n        expect(await screen.findByRole('tooltip')).toHaveTextContent('C:/worktrees/1/app/src/app.tsx:12')\n        expect(mocks.resolveActionConversationLinkTooltip).toHaveBeenCalledWith('app/src/app.tsx:12', 'card-1')\n    })\n\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -rln \"user-event\" .. | head -2",
+          "content": "../errors/claude_authentication_required_error.test.tsx\n../events/diff_comment_thread.test.tsx",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-20",
+          "kind": "event",
+          "label": "python - <<'EOF'\np='action_conversation_link.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"import { useContext, type ComponentProps, type MouseEvent } from 'react'\\n\",\n\"import { useContext, useState, type ComponentProps, type MouseEvent } from 'react'\\nimport { Tooltip } from '@mui/material'\\n\",1)\ns=s.replace(\"    openActionConversationLink,\\n\",\"    openActionConversationLink,\\n    resolveActionConversationLinkTooltip,\\n\",1)\ns=s.replace(\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n\"\"\",\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n\n    const handleTooltipOpen = () => {\n        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n    }\n\"\"\",1)\nold=\"\"\"    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\"\"\"\nnew=\"\"\"    const anchor = (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n    if (!href) return anchor\n\n    return (\n        <Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>\n            {anchor}\n        </Tooltip>\n    )\"\"\"\nassert old in s\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8',newline='').write(s)\n\np='action_conversation_link.test.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"\"\"    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",\"\"\"    resolveActionConversationLinkTooltip: vi.fn((href: string) => href),\n    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",1)\ns=s.replace(\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n\"\"\",\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n    resolveActionConversationLinkTooltip: mocks.resolveActionConversationLinkTooltip,\n\"\"\",1)\ns=s.replace(\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\",\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\\nimport userEvent from '@testing-library/user-event'\",1)\ns=s.replace(\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\"\"\",\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n        mocks.resolveActionConversationLinkTooltip.mockClear()\n    })\n\n    it('shows the resolved link target in a tooltip on hover', async () => {\n        mocks.resolveActionConversationLinkTooltip.mockReturnValue('C:/worktrees/1/app/src/app.tsx:12')\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"app/src/app.tsx:12\">App</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n\n        await userEvent.hover(screen.getByRole('link', { name: 'App' }))\n\n        expect(await screen.findByRole('tooltip')).toHaveTextContent('C:/worktrees/1/app/src/app.tsx:12')\n        expect(mocks.resolveActionConversationLinkTooltip).toHaveBeenCalledWith('app/src/app.tsx:12', 'card-1')\n    })\n\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -rln \"user-event\" .. | head -2",
+          "providerItemId": "toolu_011AAvVG2bY5zcV9Sccp3Jxb",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:13.615Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-21",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpZMNNKZjAkUYDwyxu4:thinking:0",
+          "sequence": 21,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:02:19.245Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nMUI Tooltip sets `aria-label` on the child by default, which would replace the link's name with the path. I'll add `describeChild` so the link keeps its text as its name.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-11-26T16:02:19.246Z"
+        },
+        {
+          "command": "sed -i 's|<Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>|<Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>|' action_conversation_link.tsx; grep -n Tooltip action_conversation_link.tsx",
+          "content": "2:import { Tooltip } from '@mui/material'\n7:    resolveActionConversationLinkTooltip,\n34:    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n36:    const handleTooltipOpen = () => {\n37:        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n68:        <Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>\n70:        </Tooltip>",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-23",
+          "kind": "event",
+          "label": "sed -i 's|<Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>|<Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>|' action_conversation_link.tsx; grep -n Tooltip action_conversation_link.tsx",
+          "providerItemId": "toolu_01YT6v167bsdfmynzuJ3Y5qh",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:21.487Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nRunning the two related test files now.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 24,
+          "timestamp": "2026-11-26T16:02:23.492Z"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev2\\\\app; npm run test -- src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts 2>&1 | Select-Object -Last 30\",\"timeout\":300000}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-25",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 test\r\n> vitest run src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  30 passed (30)\r\n   Start at  17:02:26\r\n   Duration  4.93s (transform 925ms, setup 147ms, import 2.72s, tests 438ms, environment 1.32s)",
+          "providerItemId": "toolu_01Agvr7EspHt3WriGT9shYvJ",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:32.255Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/components/actions/conversation/messages/action_conversation_link.tsx src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts; npm run typecheck 2>&1 | Select-Object -Last 15\",\"timeout\":300000}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-26",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 typecheck\r\n> tsc --noEmit",
+          "providerItemId": "toolu_01PmxtrQMyeP5Vo8tv7e7M4G",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:59.059Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint and typecheck clean. Setting status.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-11-26T16:03:02.509Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-28",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01NEBNp3pY3iaKcErP5ECFNU",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:03:04.748Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-29",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpdAVPG2hjXiRLXNpvT:thinking:0",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:03:09.224Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskUpdate\",\"max_results\":1}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-30",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskUpdate\"}]",
+          "providerItemId": "toolu_01Wn1ceyaMjRrDqX7DafEDK2",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:03:09.494Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-31",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpdoTd5zE9e9cmtktTo:thinking:0",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:03:22.333Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nHovering a link in the conversation log now shows a tooltip with its full path. Both related test files pass (30 tests), and lint and typecheck are clean. The feature file's status is now `ready`.\n\n**What the tooltip shows**\n- **Local file link:** the absolute path, keeping any `:line` suffix. A relative link is joined to the card's worktree folder if it has one, otherwise to the project root. The tooltip text is worked out each time it opens, so it follows the current worktree assignment.\n- **Web link or `#anchor`:** the href as written.\n- **Can't be resolved** (no project loaded, bad worktree, bad encoding): the raw href. No dialog appears on hover; the error is only logged to the console with `console.warn`, since the style guide says errors must never be dropped silently.\n- **Empty href:** no tooltip.\n\nClicking a link works the same as before.\n\n**Changes**\n- `action_conversation_link_navigation.ts`: added `resolveActionConversationLinkTooltip`, which does the path resolution above.\n- `action_conversation_link.tsx`: the link is wrapped in an MUI `Tooltip`, with the text kept in local component state.\n- I added `describeChild` to the tooltip, which the spec doesn't mention. By default MUI puts the tooltip text on the link as its `aria-label`, so screen readers would read the path instead of the link text. With `describeChild` the path becomes a description and the link keeps its text as its name.\n\n**Tests**\n- `action_conversation_link_navigation.node.test.ts`: covers the 8 cases from the spec's test plan.\n- `action_conversation_link.test.tsx`: a hover test checks the tooltip text and that the card id is passed. The existing click tests are unchanged.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-11-26T16:03:22.737Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -685,62 +940,62 @@
           "agent": "claude",
           "conversationId": "1944041f-d1fa-444b-9e87-9f6a05eeeec9",
           "createdAt": "2026-11-26T15:59:17.109Z",
-          "lastUsedAt": "2026-11-26T16:01:25.341Z",
-          "synchronizedThroughMessageId": "submission-a6f994d8-ed7f-4bc5-8aaa-5ccbe7600c2a",
+          "lastUsedAt": "2026-11-26T16:03:22.737Z",
+          "synchronizedThroughMessageId": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-6",
           "usageBaseline": {
-            "costUsd": 0.39320640000000007,
-            "resultId": "31c8eb1b-e12a-4031-9c70-e65e073df3a2",
+            "costUsd": 0.7323402000000002,
+            "resultId": "eb4c71c9-7d00-4fc8-bc51-c8c32efa611f",
             "tokens": {
-              "cachedInputTokens": 327965,
-              "inputTokens": 14,
-              "outputTokens": 2754,
+              "cachedInputTokens": 1024968,
+              "inputTokens": 42,
+              "outputTokens": 9087,
               "reasoningTokens": 0,
-              "totalTokens": 330733
+              "totalTokens": 1034097
             }
           }
         }
       ],
       "startedAt": "2026-11-26T15:59:11.652Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: add resolveActionConversationLinkTooltip",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 2: wrap ActionConversationLink in MUI Tooltip",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 3: lint, related tests, set status ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T15:59:59.858Z"
+        "updatedAt": "2026-11-26T16:03:14.249Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 14188,
-          "toolMs": 14226
+          "reasoningMs": 26005,
+          "toolMs": 82915
         },
-        "elapsedMs": 59076,
-        "runningStartedAt": "2026-11-26T16:01:22.704Z"
+        "elapsedMs": 179109,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 327965,
-        "inputTokens": 14,
-        "outputTokens": 2754,
+        "cachedInputTokens": 1024968,
+        "inputTokens": 42,
+        "outputTokens": 9087,
         "reasoningTokens": 0,
-        "totalTokens": 330733,
-        "costUsd": 0.39320640000000007
+        "totalTokens": 1034097,
+        "costUsd": 0.7323402000000002
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -803,6 +1058,31 @@
       "rootActionLabel": "complete",
       "startedAt": "2026-11-26T15:58:42.787Z",
       "status": "failed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T16:03:22.746Z",
+      "conversationIds": [
+        "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-908b18b5-eccb-4a4e-82d0-821c02a16dd6",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-26T15:59:09.971Z",
+      "status": "completed",
+      "rootConversationId": "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff"
     }
   ],
   "version": 5
