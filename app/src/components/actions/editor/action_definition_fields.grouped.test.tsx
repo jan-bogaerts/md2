@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ActionDefinition, RawActionDefinition } from '../../../data/action_types'
 import { actionService } from '../../../services/actions/action_service'
 import { configService } from '../../../services/config/config_service'
+import { dataService } from '../../../services/data/data_service'
 import { AppThemeProvider } from '../../../theme/theme_provider'
 import { ActionDefinitionFields } from './action_definition_fields'
 
@@ -82,6 +83,18 @@ describe('ActionDefinitionFields', () => {
         expect(screen.getByLabelText('Run when card enters state')).toHaveTextContent('No state trigger');
         expect(getDefinition().output).toBeUndefined();
     });
+
+    it('updates icon options through the scoped repository-file event', () => {
+        let repositoryFiles = ['icons/old.svg']
+        vi.spyOn(dataService, 'getRepositoryFiles').mockImplementation(() => repositoryFiles)
+        renderFields({ ...sharedFields, command: 'run', type: 'command' })
+
+        repositoryFiles = ['icons/new.svg']
+        act(() => dataService.dispatchEvent(new Event('repositoryFilesChanged')))
+        fireEvent.mouseDown(screen.getByLabelText('Icon'))
+
+        expect(within(screen.getByRole('listbox')).getByRole('option', { name: 'icons/new.svg' })).toBeInTheDocument()
+    })
 
     it('shows Regular and clears output when Diagram changes to Regular', async () => {
         const user = userEvent.setup();

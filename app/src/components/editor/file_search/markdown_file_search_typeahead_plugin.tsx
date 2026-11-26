@@ -16,11 +16,13 @@ import type { MarkdownFileSearchAnchorRect } from './markdown_file_search_sessio
 import { MarkdownFileSearchSessionProvider } from './markdown_file_search_session_provider'
 import { replaceFileSearchQuery } from './markdown_file_search_selection'
 import { matchFileSearchTriggerForFiles } from './markdown_file_search_trigger'
+import { useRepositoryFiles } from '../../hooks/use_repository_files'
 
 /** Shows repository files at the caret after the user types `@`. */
 export function MarkdownFileSearchTypeaheadPlugin() {
     const [editor] = useLexicalComposerContext();
-    const { overlayContainer, repositoryFiles } = useCellValue(markdownFileSearchConfig$)
+    const { overlayContainer } = useCellValue(markdownFileSearchConfig$)
+    const repositoryFiles = useRepositoryFiles()
     const hasCapturedAnchorRef = useRef(false)
     const [anchorRect, setAnchorRect] = useState<MarkdownFileSearchAnchorRect | null>(null)
     const [query, setQuery] = useState<string | null>(null)

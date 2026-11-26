@@ -56,7 +56,16 @@ const PROJECT_CONFIG_PATH = 'md2.config.json'
 const MARKDOWN_RELOAD_DEBOUNCE_MS = 50
 const MARKDOWN_REMOVAL_GRACE_MS = 750
 const PROJECT_LOAD_ERROR_REPORTED = Symbol('project-load-error-reported')
-const REPOSITORY_LIST_REFRESH_DEBOUNCE_MS = 250
+const REPOSITORY_FILE_UPDATE_DEBOUNCE_MS = 250
+
+type RepositoryFileOutcome = 'absent' | 'present'
+
+function normalizeRepositoryFiles(repositoryFiles: string[]) {
+    const normalizedPaths = repositoryFiles.map(normalizePath)
+
+    return [...new Set(excludeAgentInstructionPaths(normalizedPaths))]
+        .sort((left, right) => left.localeCompare(right))
+}
 
 type ReportedProjectLoadError = object & { [PROJECT_LOAD_ERROR_REPORTED]?: boolean }
 
@@ -143,6 +152,7 @@ export interface ProjectLoadingDeps {
     expectedPersistenceOutcomes(): ExpectedPersistenceOutcomes
     dispatchChanged(): void
     dispatchPersistenceChanged(): void
+    dispatchRepositoryFilesChanged(): void
     dispatchRepositoryChanged(event: ProjectWatchEvent): void
     ensureCardInternalIds(deferredPersistencePaths?: string[]): Promise<void>
     files(): MarkdownFile[]
@@ -162,7 +172,6 @@ export interface ProjectLoadingDeps {
     replaceProjectFiles(files: MarkdownFile[], workingFolder: string, repositoryFiles: string[]): void
     replaceRepositoryFiles(repositoryFiles: string[]): boolean
     updateFiles(updatedFiles: MarkdownFile[], removedPaths: string[], workingFolder: string): void
-    updateRepositoryFile(event: ProjectWatchEvent): void
     requireDependencies(): RequiredDataServiceDependencies
     resetAgentConversations(): void
     snapshot(): ProjectSnapshot | null
@@ -180,8 +189,10 @@ export class ProjectLoading {
     private markdownReloadTimeout: number | null = null
     private mergeConflictVerifyTimeout: number | null = null
     private pendingDetectedCardImportsBySourcePath: Map<string, PendingDetectedCardImport> = new Map()
-    private repositoryListRefreshRevision = 0
-    private repositoryListRefreshTimeout: number | null = null
+    private pendingRepositoryFileOutcomes = new Map<string, RepositoryFileOutcome>()
+    private repositoryFileUpdateTimeout: number | null = null
+    private repositoryRecoveryInProgress = false
+    private repositoryRecoveryRevision = 0
     private watchCleanup: (() => void) | null = null
 
     constructor(
@@ -238,7 +249,7 @@ export class ProjectLoading {
 
     async openProject(project: ProjectReference) {
         const { storage } = this.dependencies.requireDependencies()
-        this.clearRepositoryListRefresh()
+        this.clearRepositoryFileUpdates()
         await this.dependencies.flushPendingChanges()
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
@@ -437,7 +448,7 @@ export class ProjectLoading {
         const currentProject = this.dependencies.project()
         if (!currentProject) throw new Error('Cannot reload project snapshot before a project is open')
 
-        this.clearRepositoryListRefresh()
+        this.clearRepositoryFileUpdates()
         const projectLoadToken = this.dependencies.beginProjectLoad()
         this.prepareAgentConversationLoading(projectLoadToken)
         void this.hydrateProjectConversations()
@@ -457,7 +468,7 @@ export class ProjectLoading {
     }
 
     stopProjectWatch() {
-        this.clearRepositoryListRefresh()
+        this.clearRepositoryFileUpdates()
         if (!this.watchCleanup) return
 
         this.watchCleanup()
@@ -778,11 +789,23 @@ export class ProjectLoading {
         const { config, storage } = this.dependencies.requireDependencies()
         const currentProject = this.dependencies.project()
         if (!currentProject) return
+        const projectLoadToken = this.dependencies.projectToken()
+        const recoveryRevision = this.beginRepositoryRecovery()
 
         try {
             await this.verifyExpectedPersistenceOutcomes()
-            const projectFiles = await storage.loadProject(currentProject, config.projectFolder)
-            if (this.dependencies.project() !== currentProject) return
+            const [projectFiles, listedRepositoryFiles] = await Promise.all([
+                storage.loadProject(currentProject, config.projectFolder),
+                storage.listRepositoryFiles(currentProject),
+            ])
+            if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)
+                || recoveryRevision !== this.repositoryRecoveryRevision) return
+
+            const repositoryFiles = normalizeRepositoryFiles(listedRepositoryFiles)
+            if (this.dependencies.replaceRepositoryFiles(repositoryFiles)) {
+                this.dependencies.dispatchRepositoryFilesChanged()
+            }
+            this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
 
             const currentFiles = this.dependencies.files().filter((file) => isProjectMarkdownPath(file.path, config.projectFolder))
             const currentFilesByPath = new Map(currentFiles.map((file) => [file.path, file]))
@@ -803,12 +826,13 @@ export class ProjectLoading {
                 if (!loadedPaths.has(file.path)) this.handleProjectWatchEvent({ changeKind: 'removed', path: file.path })
             }
         } catch (error) {
+            this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
             reportOptionalProjectLoadFailure('Project resynchronization', error)
         }
     }
 
     private handleProjectWatchEvent(event: ProjectWatchEvent) {
-        this.scheduleRepositoryListRefreshIfStructural(event)
+        this.scheduleRepositoryFileUpdate(event)
         if (mergeConflictService.isConflictedPath(event.path)) {
             this.scheduleMergeConflictVerification()
             return
@@ -824,15 +848,12 @@ export class ProjectLoading {
     }
 
     private handleExternalProjectWatchEvent(event: ProjectWatchEvent) {
-        const isStructural = this.isStructuralRepositoryEvent(event)
         if (agentInstructionsService.hasFile(event.path)) {
-            if (!isStructural) this.dependencies.updateRepositoryFile(event)
             this.dependencies.dispatchRepositoryChanged(event)
             void this.reloadAgentInstructionFromWatch(event)
             return
         }
 
-        if (!isStructural) this.dependencies.updateRepositoryFile(event)
         this.dependencies.dispatchRepositoryChanged(event)
         if (event.path === PROJECT_CONFIG_PATH) {
             void this.reloadProjectConfigFromWatch()
@@ -855,67 +876,75 @@ export class ProjectLoading {
         this.scheduleMarkdownReload(event)
     }
 
-    private scheduleRepositoryListRefreshIfStructural(event: ProjectWatchEvent) {
-        if (!this.isStructuralRepositoryEvent(event)) return
-
+    private scheduleRepositoryFileUpdate(event: ProjectWatchEvent) {
         const project = this.dependencies.project()
-        const storage = this.dependencies.storage()
-        if (!project || !storage) return
+        if (!project) return
 
-        this.clearRepositoryListRefresh()
-        const projectLoadToken = this.dependencies.projectToken()
-        const refreshRevision = this.repositoryListRefreshRevision
-        this.repositoryListRefreshTimeout = window.setTimeout(() => {
-            this.repositoryListRefreshTimeout = null
-            void this.refreshRepositoryList(project, projectLoadToken, refreshRevision)
-        }, REPOSITORY_LIST_REFRESH_DEBOUNCE_MS)
-    }
-
-    private isStructuralRepositoryEvent(event: ProjectWatchEvent) {
-        if (event.changeKind === 'removed') return true
-
-        const repositoryFiles = this.dependencies.snapshot()?.repositoryFiles ?? []
         const normalizedPath = normalizePath(event.path)
+        const outcome: RepositoryFileOutcome = event.changeKind === 'removed' ? 'absent' : 'present'
+        this.pendingRepositoryFileOutcomes.set(normalizedPath, outcome)
+        if (this.repositoryRecoveryInProgress) return
 
-        return !repositoryFiles.some((path) => normalizePath(path) === normalizedPath)
+        this.clearRepositoryFileUpdateTimeout()
+        const projectLoadToken = this.dependencies.projectToken()
+        this.repositoryFileUpdateTimeout = window.setTimeout(() => {
+            this.repositoryFileUpdateTimeout = null
+            this.applyPendingRepositoryFileOutcomes(project, projectLoadToken)
+        }, REPOSITORY_FILE_UPDATE_DEBOUNCE_MS)
     }
 
-    private async refreshRepositoryList(
-        project: ProjectReference,
-        projectLoadToken: number,
-        refreshRevision: number,
-    ) {
-        const storage = this.dependencies.storage()
-        if (!storage || !this.isCurrentRepositoryListRefresh(project, projectLoadToken, refreshRevision)) return
+    private applyPendingRepositoryFileOutcomes(project: ProjectReference, projectLoadToken: number) {
+        if (!this.dependencies.isCurrentLoad(project, projectLoadToken)) return
 
-        try {
-            const listedPaths = await storage.listRepositoryFiles(project)
-            if (!this.isCurrentRepositoryListRefresh(project, projectLoadToken, refreshRevision)) return
-
-            const repositoryFiles = excludeAgentInstructionPaths(listedPaths)
-                .sort((left, right) => left.localeCompare(right))
-            if (this.dependencies.replaceRepositoryFiles(repositoryFiles)) this.dependencies.dispatchChanged()
-        } catch (error) {
-            if (!this.isCurrentRepositoryListRefresh(project, projectLoadToken, refreshRevision)) return
-            reportOptionalProjectLoadFailure('Repository file index', error)
+        const outcomes = this.pendingRepositoryFileOutcomes
+        this.pendingRepositoryFileOutcomes = new Map()
+        const knownInstructionPaths = agentInstructionsService.getSnapshot().files.map(({ path }) => path)
+        const repositoryFilesByPath = new Map(
+            [...(this.dependencies.snapshot()?.repositoryFiles ?? []), ...knownInstructionPaths]
+                .map((path) => [normalizePath(path), normalizePath(path)]),
+        )
+        for (const [path, outcome] of outcomes) {
+            if (outcome === 'absent') repositoryFilesByPath.delete(path)
+            else repositoryFilesByPath.set(path, path)
+        }
+        const repositoryFiles = normalizeRepositoryFiles([...repositoryFilesByPath.values()])
+        if (this.dependencies.replaceRepositoryFiles(repositoryFiles)) {
+            this.dependencies.dispatchRepositoryFilesChanged()
         }
     }
 
-    private isCurrentRepositoryListRefresh(
-        project: ProjectReference,
-        projectLoadToken: number,
-        refreshRevision: number,
-    ) {
-        return refreshRevision === this.repositoryListRefreshRevision
-            && this.dependencies.isCurrentLoad(project, projectLoadToken)
+    private beginRepositoryRecovery() {
+        this.repositoryRecoveryRevision += 1
+        this.repositoryRecoveryInProgress = true
+        this.pendingRepositoryFileOutcomes.clear()
+        this.clearRepositoryFileUpdateTimeout()
+
+        return this.repositoryRecoveryRevision
     }
 
-    private clearRepositoryListRefresh() {
-        this.repositoryListRefreshRevision += 1
-        if (this.repositoryListRefreshTimeout === null) return
+    private completeRepositoryRecovery(
+        recoveryRevision: number,
+        project: ProjectReference,
+        projectLoadToken: number,
+    ) {
+        if (recoveryRevision !== this.repositoryRecoveryRevision) return
 
-        window.clearTimeout(this.repositoryListRefreshTimeout)
-        this.repositoryListRefreshTimeout = null
+        this.repositoryRecoveryInProgress = false
+        this.applyPendingRepositoryFileOutcomes(project, projectLoadToken)
+    }
+
+    private clearRepositoryFileUpdateTimeout() {
+        if (this.repositoryFileUpdateTimeout === null) return
+
+        window.clearTimeout(this.repositoryFileUpdateTimeout)
+        this.repositoryFileUpdateTimeout = null
+    }
+
+    private clearRepositoryFileUpdates() {
+        this.repositoryRecoveryRevision += 1
+        this.repositoryRecoveryInProgress = false
+        this.pendingRepositoryFileOutcomes.clear()
+        this.clearRepositoryFileUpdateTimeout()
     }
 
     private async reloadAgentInstructionFromWatch(event: ProjectWatchEvent) {
@@ -1054,7 +1083,7 @@ export class ProjectLoading {
 
     private publishObservedRepositoryChange(observedOutcome: ObservedPersistenceOutcome) {
         const event = this.watchEventFromObserved(observedOutcome)
-        this.dependencies.updateRepositoryFile(event)
+        this.scheduleRepositoryFileUpdate(event)
         this.dependencies.dispatchRepositoryChanged(event)
     }
 

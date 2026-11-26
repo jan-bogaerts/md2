@@ -9,6 +9,7 @@ import { openFilesService } from '../../services/open_files_service'
 import { telemetryService } from '../../services/telemetry/telemetry_service'
 import { useActionFileTreeActions } from '../hooks/use_action_file_tree_actions'
 import { useProjectState } from '../hooks/use_project_state'
+import { useRepositoryFiles } from '../hooks/use_repository_files'
 import { useProjectReadOnly } from '../hooks/use_project_read_only'
 import { useAgentInstructions } from '../hooks/use_agent_instructions'
 import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'
@@ -24,7 +25,6 @@ const TREE_ROW_HEIGHT = 28
 const TREE_VERTICAL_PADDING = 4
 const LOGS_FOLDER_NAME = 'logs'
 const EMPTY_CARDS: Card[] = []
-const EMPTY_REPOSITORY_FILES: string[] = []
 
 interface FileTreeViewProps {
     actionsFolder: string
@@ -119,7 +119,7 @@ export function FileTreeView(props: FileTreeViewProps) {
     const readOnly = useProjectReadOnly()
     const activeCards = snapshot?.activeCards ?? EMPTY_CARDS
     const backgroundCards = snapshot?.backgroundCards ?? EMPTY_CARDS
-    const repositoryFiles = snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
+    const repositoryFiles = useRepositoryFiles()
     const actions = useActionFileTreeActions()
     const { files: agentInstructionFiles } = useAgentInstructions()
     const specialFolderPaths = useMemo(

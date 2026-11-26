@@ -4,7 +4,6 @@ import { MarkdownFileSearchTypeaheadPlugin } from './markdown_file_search_typeah
 
 interface MarkdownFileSearchPluginParams {
     overlayContainer?: HTMLElement | null
-    repositoryFiles: readonly string[]
 }
 
 /** Connects repository-file configuration and caret typeahead to an MDXEditor realm. */

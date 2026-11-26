@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card } from '../../data/data_types'
 import { dataService } from '../../services/data/data_service'
@@ -56,6 +56,11 @@ describe('AffectsEditorDialog', () => {
                 workingFolder: 'design',
             },
         })
+        vi.spyOn(dataService, 'getRepositoryFiles').mockReturnValue([
+            'app/src/old.ts',
+            'app/src/new.ts',
+            'design/F-1-root.md',
+        ])
     })
 
     afterEach(() => {
@@ -111,5 +116,30 @@ describe('AffectsEditorDialog', () => {
         fireEvent.change(screen.getByRole('combobox', { name: 'Add affected file' }), { target: { value: 'missing.ts' } })
 
         expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+    })
+
+    it('uses repository files published through the scoped event', () => {
+        vi.mocked(dataService.getRepositoryFiles).mockReturnValue([
+            'app/src/old.ts',
+            'design/F-1-root.md',
+        ])
+        render(
+            <AffectsEditorDialog
+                cardPath="design/F-1-root.md"
+                onClose={vi.fn()}
+                onSave={vi.fn()}
+            />,
+        )
+        fireEvent.change(screen.getByRole('combobox', { name: 'Add affected file' }), { target: { value: 'app/src/new.ts' } })
+        expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+
+        vi.mocked(dataService.getRepositoryFiles).mockReturnValue([
+            'app/src/old.ts',
+            'app/src/new.ts',
+            'design/F-1-root.md',
+        ])
+        act(() => dataService.dispatchEvent(new Event('repositoryFilesChanged')))
+
+        expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled()
     })
 })

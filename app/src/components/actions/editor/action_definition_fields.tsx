@@ -10,7 +10,7 @@ import {
     actionService,
     type ActionDraftChangedDetail,
 } from '../../../services/actions/action_service'
-import { useProjectState } from '../../hooks/use_project_state'
+import { useRepositoryFiles } from '../../hooks/use_repository_files'
 import { ActionAgentCapabilityFields } from '../agent/action_agent_capability_fields'
 import { ActionEditorField } from './action_editor_field'
 import { ActionFilterEditor } from './action_filter_editor'
@@ -21,8 +21,6 @@ import { ActionEditorTextField } from './action_editor_text_field'
 import { ActionDefinitionGroup } from './action_definition_group'
 
 const ICON_FILE_PATTERN = /\.(svg|png|jpe?g|gif|webp)$/iu
-const EMPTY_REPOSITORY_FILES: string[] = []
-
 interface ActionDefinitionFieldsProps {
     actionId: string
     actions: ActionDefinition[]
@@ -38,8 +36,7 @@ export const ActionDefinitionFields = memo(function ActionDefinitionFields(props
         actionId, actions, cardTypes, sourcePath,
         specialContextTypes, states, worktrees,
     } = props
-    const { snapshot } = useProjectState()
-    const repositoryFiles = snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
+    const repositoryFiles = useRepositoryFiles()
     const [, setDraftRevision] = useState(0)
     useEffect(() => {
         let previousDraft = actionService.draftStore.getDraft(actionId)

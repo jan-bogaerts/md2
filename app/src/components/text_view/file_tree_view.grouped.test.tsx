@@ -29,6 +29,7 @@ function renderTree(initialSnapshot: ProjectSnapshot | null, workingFolder = ini
         snapshot: initialSnapshot,
     }
     vi.spyOn(dataService, 'getState').mockImplementation(() => state)
+    vi.spyOn(dataService, 'getRepositoryFiles').mockImplementation(() => state.snapshot?.repositoryFiles ?? [])
     openFilesService.init({ actionService, agentInstructionsService, dataService })
     render(
         <AppThemeProvider>
@@ -48,9 +49,16 @@ function renderTree(initialSnapshot: ProjectSnapshot | null, workingFolder = ini
     )
 
     return {
+        updateRepositoryFiles(repositoryFiles: string[]) {
+            state = { ...state, snapshot: state.snapshot ? { ...state.snapshot, repositoryFiles } : null }
+            act(() => dataService.dispatchEvent(new Event('repositoryFilesChanged')))
+        },
         updateSnapshot(nextSnapshot: ProjectSnapshot) {
             state = { ...state, snapshot: nextSnapshot }
-            act(() => dataService.dispatchEvent(new Event('changed')))
+            act(() => {
+                dataService.dispatchEvent(new Event('repositoryFilesChanged'))
+                dataService.dispatchEvent(new Event('changed'))
+            })
         },
     }
 }
@@ -152,6 +160,14 @@ describe('FileTreeView', () => {
 
         expect(treeItemForButton('todo 1')).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByRole('button', { name: 'Active' })).toBeInTheDocument()
+    })
+
+    it('updates repository-only tree rows through the scoped event', () => {
+        const tree = renderTree(snapshot([], [], ['README.md']))
+
+        tree.updateRepositoryFiles(['README.md', 'src/new.ts'])
+
+        expect(screen.getByRole('button', { name: 'src 1' })).toBeInTheDocument()
     })
 
     it('only mounts the rows inside the virtualized viewport', () => {

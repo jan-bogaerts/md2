@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import {
     $createParagraphNode, $createTextNode, $getRoot, $isTextNode, $nodesOfType, COPY_COMMAND, PASTE_COMMAND, UNDO_COMMAND,
-    getNearestEditorFromDOMNode, $getSelection, KEY_DOWN_COMMAND,
+    getNearestEditorFromDOMNode, $getSelection, $isRangeSelection, KEY_DOWN_COMMAND,
 } from 'lexical';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +17,9 @@ import { MarkdownDocumentHistoryStore } from './history/markdown_document_histor
 import { MarkdownReliabilityDataSourceFixture } from './markdown_reliability_data_source_fixture';
 import * as plainMarkdown from './plain_markdown_realm_plugin';
 import { REPORTED_STACK_TRACE } from './markdown_stack_trace_fixture';
+import { dataService, REPOSITORY_FILES_CHANGED_EVENT } from '../../services/data/data_service';
+import * as markdownFileSearchRealm from './file_search/markdown_file_search_realm_plugin';
+import * as markdownFileSearchOptions from './file_search/markdown_file_search_options';
 
 const IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aU2EAAAAASUVORK5CYII=';
 
@@ -67,6 +70,20 @@ function pasteRich(markdown: string, mimeType = 'text/plain') {
 
 function richText() {
     return richEditor().getEditorState().read(() => $getRoot().getTextContent());
+}
+
+function richSelection() {
+    return richEditor().getEditorState().read(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) throw new Error('Expected rich-text range selection');
+
+        return {
+            anchorKey: selection.anchor.key,
+            anchorOffset: selection.anchor.offset,
+            focusKey: selection.focus.key,
+            focusOffset: selection.focus.offset,
+        };
+    });
 }
 
 function selectRichText(anchor: number, focus = anchor) {
@@ -120,6 +137,29 @@ describe('Markdown reliability with installed MDXEditor', () => {
         appendRichParagraph();
         expect(handle.current?.getMarkdown()).toContain('first\nsecond');
         expect(document.querySelector('.mdxeditor-content br')).not.toBeInTheDocument();
+    });
+
+    it('updates file-search results without rerendering or replacing the active editor document', async () => {
+        let repositoryFiles = ['docs/old.md'];
+        vi.spyOn(dataService, 'getRepositoryFiles').mockImplementation(() => repositoryFiles);
+        const fileSearchPlugin = vi.spyOn(markdownFileSearchRealm, 'markdownFileSearchPlugin');
+        const createFileSearchOptions = vi.spyOn(markdownFileSearchOptions, 'createFileSearchOptions');
+        const { handle } = renderEditor('stable text ');
+        const editor = richEditor();
+        const pluginCallCount = fileSearchPlugin.mock.calls.length;
+        await waitFor(() => expect(createFileSearchOptions).toHaveBeenCalledWith(['docs/old.md'], null));
+        selectRichText(3);
+        const markdown = handle.current?.getMarkdown();
+        const selection = richSelection();
+
+        repositoryFiles = ['docs/new.md'];
+        act(() => dataService.dispatchEvent(new Event(REPOSITORY_FILES_CHANGED_EVENT)));
+
+        await waitFor(() => expect(createFileSearchOptions).toHaveBeenCalledWith(['docs/new.md'], null));
+        expect(fileSearchPlugin).toHaveBeenCalledTimes(pluginCallCount);
+        expect(richEditor()).toBe(editor);
+        expect(handle.current?.getMarkdown()).toBe(markdown);
+        expect(richSelection()).toEqual(selection);
     });
 
     it('imports full, collapsed and shortcut references with case and whitespace normalization', () => {

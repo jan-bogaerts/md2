@@ -12,7 +12,6 @@ import {
     type ClipboardEvent, type DragEvent, type FocusEvent, type MouseEvent, type ReactNode,
 } from 'react'
 import type { ActionPlaceholder } from '../../data/action_placeholders'
-import { useProjectState } from '../hooks/use_project_state'
 import { dialogService } from '../../services/dialog_service'
 import { useAppTheme } from '../../theme/use_app_theme'
 import { HorizontalScrollArea } from '../horizontal_scroll_area'
@@ -50,7 +49,6 @@ import { openMarkdownLink } from './links/markdown_link_dialog_navigation';
 const DEFAULT_CODE_LANGUAGE = ''
 const CODE_BLOCK_LANGUAGES = { '': 'Plain text', js: 'JavaScript', ts: 'TypeScript', tsx: 'TSX', bash: 'Shell' }
 const EMPTY_PLACEHOLDERS: readonly ActionPlaceholder[] = []
-const EMPTY_REPOSITORY_FILES: readonly string[] = []
 
 export interface MarkdownEditorHandle {
     flush(): boolean
@@ -156,8 +154,6 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
     const binding = props.binding
     const historyStore = props.historyStore
     const draft = props.draft
-    const { snapshot } = useProjectState()
-    const repositoryFiles = snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
     const initialDocumentRef = useRef<MarkdownDocumentSnapshot | null>(null)
     if (!initialDocumentRef.current) initialDocumentRef.current = initialDocument(props)
     const initialDocumentSnapshot = initialDocumentRef.current
@@ -564,7 +560,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         ] : []),
         ...(!hideToolbar || onAttachFiles ? [toolbarPlugin({ toolbarContents })] : []),
         markdownPlaceholderPlugin({ overlayContainer, placeholders }),
-        markdownFileSearchPlugin({ overlayContainer, repositoryFiles }),
+        markdownFileSearchPlugin({ overlayContainer }),
         ...(localTextSearch ? [markdownLocalTextSearchPlugin({ overlayContainer, readOnly })] : []),
         markdownPastePlugin({ getSelectionMarkdown, imagePasteHandler, insertMarkdown, readOnly }),
         ...(historyPlugin ? [historyPlugin] : []),

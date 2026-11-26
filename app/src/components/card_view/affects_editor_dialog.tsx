@@ -1,10 +1,8 @@
 import { Autocomplete, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useProjectState } from '../hooks/use_project_state'
+import { useRepositoryFiles } from '../hooks/use_repository_files'
 import { filterAffectsSuggestions } from './affects_suggestions'
 import { useCardAffects, type CardAffectsSnapshot } from './use_project_card'
-
-const EMPTY_REPOSITORY_FILES: string[] = []
 
 interface AffectsEditorDialogProps {
     cardPath: string | null
@@ -35,8 +33,7 @@ function AffectedFileChip(props: AffectedFileChipProps) {
 
 function AffectsEditorContent(props: AffectsEditorContentProps) {
     const { card, onClose, onSave } = props
-    const { snapshot } = useProjectState()
-    const repositoryFiles = snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
+    const repositoryFiles = useRepositoryFiles()
     const [draftAffects, setDraftAffects] = useState<string[]>(card.affects)
     const [input, setInput] = useState('')
 
