@@ -3,7 +3,7 @@ author:
 id: B_383
 internalId: aae9f896-aee7-48df-86f2-f6e3bb55e28a
 title: file diff tab bar not working properly
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,10 @@ agents:
 policy:
 branch: b_383_file_diff_tab_bar_not_working_properly
 worktree: 2
+changedFiles:
+  - app/package-lock.json
+  - app/src/components/card_view/diff_workspace/diff_workspace_tabs.test.tsx
+  - app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx
 ---
 
 we can show a list of file - diffs for a card. this works ok. When we click on a file in the list, we open a tab for that file. when there are too many tabs, we get a button to scroll to the right. however, there is something wrong with the button to scroll to the right: this is not visible.
