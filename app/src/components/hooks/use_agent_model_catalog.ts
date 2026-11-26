@@ -30,7 +30,7 @@ export function useAgentModelCatalog(
         }
     }, [accountId, profile, service, snapshot]);
     const refresh = useCallback(async () => {
-        if (profile) await service.loadCatalog(profile, accountId, true);
+        if (profile) await service.refreshCatalog(profile, accountId);
     }, [accountId, profile, service]);
 
     return { ...snapshot, refresh };

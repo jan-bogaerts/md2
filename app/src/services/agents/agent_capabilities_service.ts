@@ -4,6 +4,7 @@ import { initialAgentAccountId, supportsAgentAccounts } from '../../data/agent_a
 import { getElectronDataBridge, type AgentAvailability } from '../../data/electron_data_bridge';
 import { getElectronActionBridge } from '../../data/electron_action_bridge';
 import { register } from '../service_injector';
+import { codexCliUpdateService, type CodexCliUpdateService } from './codex_cli_update_service';
 
 export interface CapabilityState<T> {
     error: string | null;
@@ -28,6 +29,7 @@ export interface AgentCapabilitiesProvider {
     onModelCatalogChanged?(callback: (catalog: AgentModelCatalog) => void): () => void;
 }
 
+const CODEX_AGENT = 'codex';
 const EMPTY_CATALOG: AgentCatalogSnapshot = { catalog: null, error: null, loading: false };
 const EMPTY_SNAPSHOT: AgentCapabilitiesSnapshot = { availability: { error: null, loading: false, values: {} } };
 
@@ -81,15 +83,17 @@ const hostProvider: AgentCapabilitiesProvider = {
 export class AgentCapabilitiesService extends EventTarget {
     private availabilityPromise: Promise<void> | null = null;
     private availabilityRequest: object | null = null;
+    private readonly codexUpdater: CodexCliUpdateService;
     private readonly catalogs = new Map<string, AgentCatalogSnapshot>();
     private readonly pendingCatalogs = new Map<string, Promise<void>>();
     private readonly provider: AgentCapabilitiesProvider;
     private snapshot = EMPTY_SNAPSHOT;
     private unsubscribeCatalogs: (() => void) | null = null;
 
-    constructor(provider: AgentCapabilitiesProvider = hostProvider) {
+    constructor(provider: AgentCapabilitiesProvider = hostProvider, codexUpdater: CodexCliUpdateService = codexCliUpdateService) {
         super();
         this.provider = provider;
+        this.codexUpdater = codexUpdater;
         this.applyCatalog = this.applyCatalog.bind(this);
         register('agentCapabilitiesService', this);
     }
@@ -140,6 +144,15 @@ export class AgentCapabilitiesService extends EventTarget {
         this.dispatchEvent(new Event(`catalog:${key}`));
 
         return request;
+    }
+
+    /** User-requested discovery; Codex asks to update its CLI first because the installed CLI defines the catalog. */
+    refreshCatalog(profile: AgentProfile, accountId?: string) {
+        if (profile.name !== CODEX_AGENT) return this.loadCatalog(profile, accountId, true);
+
+        this.codexUpdater.requestUpdateBeforeRefresh(() => this.loadCatalog(profile, accountId, true));
+
+        return Promise.resolve();
     }
 
     private subscribeToCatalogs() {

@@ -88,4 +88,18 @@ describe('CodexCliUpdateService', () => {
         expect(source.value.updateCodexCli).toHaveBeenCalledTimes(2)
         service.stop()
     })
+
+    it('reports a missing updater without prompting or refreshing the catalog', () => {
+        const dialogs = new DialogService()
+        const warning = vi.spyOn(dialogs, 'warning')
+        const error = vi.spyOn(dialogs, 'error')
+        const refreshCatalog = vi.fn(async () => undefined)
+        const service = new CodexCliUpdateService(() => null, dialogs)
+
+        service.requestUpdateBeforeRefresh(refreshCatalog)
+
+        expect(error).toHaveBeenCalledWith(expect.any(Error), { fallbackMessage: 'Codex update failed' })
+        expect(warning).not.toHaveBeenCalled()
+        expect(refreshCatalog).not.toHaveBeenCalled()
+    })
 })

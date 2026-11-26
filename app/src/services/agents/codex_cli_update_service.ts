@@ -14,6 +14,7 @@ export class CodexCliUpdateService {
     private readonly bridgeProvider: CodexRuntimeBridgeProvider
     private readonly dialogs: DialogService
     private unsubscribeUpdateRequired: (() => void) | null = null
+    private updating = false
 
     constructor(
         bridgeProvider: CodexRuntimeBridgeProvider = getElectronCodexRuntimeBridge,
@@ -39,6 +40,37 @@ export class CodexCliUpdateService {
         this.unsubscribeUpdateRequired?.()
         this.unsubscribeUpdateRequired = null
         this.bridge = null
+    }
+
+    /** Asks to update Codex before a model refresh; the refresh runs only after a successful update. */
+    requestUpdateBeforeRefresh(refreshCatalog: () => Promise<void>) {
+        const bridge = this.bridgeProvider()
+        if (!bridge?.updateCodexCli) {
+            this.dialogs.error(new Error('Codex CLI update is not available'), { fallbackMessage: 'Codex update failed' })
+            return
+        }
+
+        this.dialogs.warning(
+            'Codex models come from the installed Codex CLI. Update Codex to the latest version before refreshing models?',
+            {
+                action: {
+                    callback: () => this.updateCodexAndRefresh(bridge, refreshCatalog),
+                    label: 'Update Codex',
+                },
+                title: 'Update Codex before refresh',
+            },
+        )
+    }
+
+    private async updateCodexAndRefresh(bridge: ElectronCodexRuntimeBridge, refreshCatalog: () => Promise<void>) {
+        if (this.updating) return
+        this.updating = true
+        try {
+            await this.updateCodex(bridge)
+            await refreshCatalog()
+        } finally {
+            this.updating = false
+        }
     }
 
     private handleUpdateRequired(bridge: ElectronCodexRuntimeBridge, update: CodexUpdateRequired) {

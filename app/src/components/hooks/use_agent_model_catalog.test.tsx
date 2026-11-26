@@ -17,14 +17,14 @@ describe('useAgentModelCatalog', () => {
         vi.useFakeTimers();
         const getModelCatalog = vi.fn(async () => agentCatalogFixture(profile));
         const service = new AgentCapabilitiesService({getAgentAvailability: vi.fn(async () => ({})), getConnectionIdentity: () => 'host', getModelCatalog});
+        const refreshCatalog = vi.spyOn(service, 'refreshCatalog').mockResolvedValue();
         await service.loadCatalog(profile);
         const { result } = renderHook(() => useAgentModelCatalog(profile, undefined, service));
         await act(async () => { await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000); });
 
         expect(getModelCatalog).toHaveBeenCalledOnce();
         await act(async () => { await result.current.refresh(); });
-        expect(getModelCatalog).toHaveBeenCalledTimes(2);
-        expect(getModelCatalog).toHaveBeenLastCalledWith(profile, undefined, true);
+        expect(refreshCatalog).toHaveBeenCalledExactlyOnceWith(profile, undefined);
     });
 
     it('does not automatically retry a catalog after a failed manual refresh', async () => {
