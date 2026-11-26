@@ -1976,6 +1976,29 @@
       "startedAt": "2026-11-26T11:03:24.677Z",
       "status": "completed",
       "rootConversationId": "agent-f02343d4-8762-4b4a-a2cb-e0d2211bd8c2"
+    },
+    {
+      "commits": [
+        {
+          "commit": "993c8620583a188fe06947deb58a8bff81ffc96b",
+          "committedAt": "2026-11-26T14:52:10+01:00",
+          "deletions": 1,
+          "filePaths": [
+            "app/src/components/card_view/diff_workspace/diff_workspace_tabs.test.tsx",
+            "app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx"
+          ],
+          "filesChanged": 2,
+          "insertions": 218,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T14:52:10+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "aae9f896-aee7-48df-86f2-f6e3bb55e28a",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

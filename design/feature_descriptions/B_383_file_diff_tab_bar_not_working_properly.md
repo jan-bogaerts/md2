@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__aae9f896-aee7-48df-86f2-f6e3bb55e28a.json
 policy:
-branch: b_383_file_diff_tab_bar_not_working_properly
-worktree: 2
 changedFiles:
   - app/package-lock.json
   - app/src/components/card_view/diff_workspace/diff_workspace_tabs.test.tsx
