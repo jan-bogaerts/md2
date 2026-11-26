@@ -3,7 +3,7 @@ author:
 id: B_387
 internalId: 9cf5692d-8b72-48a8-ae86-2c26fa04cfd1
 title: for-each does not remember position
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,11 @@ agents:
 policy:
 branch: b_387_for_each_does_not_remember_position
 worktree: 3
+changedFiles:
+  - app/src/components/actions/conversation/tasks/for_each_progress_stop_flow.test.tsx
+  - app/src/services/actions/action_run_registry.ts
+  - app/src/services/agents/agent_integration.test.ts
+  - app/src/services/agents/agent_integration.ts
 ---
 When a for-each is stopped, we still want to keep it's position within the list. The progress bar should continue to show the position even after it has been stopped. This is ok after reloading the conversation, but not after just stopping it. so it is stored, but the UI is not updated correctly?
 
