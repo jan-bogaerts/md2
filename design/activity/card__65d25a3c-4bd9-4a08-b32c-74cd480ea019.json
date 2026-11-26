@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
       "cardPath": "design/feature_descriptions/B_390_fatal_crash.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T17:33:51.441Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 82999
+        "usedTokens": 103127
       },
       "entries": [
         {
@@ -557,6 +557,249 @@
           "role": "user",
           "sequence": 41,
           "timestamp": "2026-11-26T17:32:33.190Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d35cacc87d29858aa36304c0e88",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:32:36.081Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m using the technical-writer skill because this is a structured feature-description update. I’ll align the new sections with nearby feature documents and the verified crash analysis, then change only the requested file.\n\n",
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 43,
+          "timestamp": "2026-11-26T17:32:37.754Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 80,
+          "exitCode": 0,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-44",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-9a962231-be38-4995-9bd6-0ad257b8f55e",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:32:39.550Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-45",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d3a8c9887d2a3e49604170f6c4f",
+          "sequence": 45,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:32:40.783Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; rg -l --glob '*.md' '\"'^status: ready for implementation$'\"' design/feature_descriptions | Select-Object -First 5 | ForEach-Object { \\\"FILE: \"'$_\"; Get-Content -Raw $_ }'",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n",
+          "durationMs": 466,
+          "exitCode": 1,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-46",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; rg -l --glob '*.md' '\"'^status: ready for implementation$'\"' design/feature_descriptions | Select-Object -First 5 | ForEach-Object { \\\"FILE: \"'$_\"; Get-Content -Raw $_ }'",
+          "providerItemId": "exec-0a6bbedf-675b-4b07-ab5b-4413fe4011ed",
+          "sequence": 46,
+          "status": "failed",
+          "timestamp": "2026-11-26T17:32:46.913Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-47",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d421cc487d2ba913b90a31e0357",
+          "sequence": 47,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:32:48.424Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l --glob '*.md' '\"'^## Current state|''^## current state'\"' design/feature_descriptions | Select-Object -First 6 | ForEach-Object { \\\"FILE: \"'$_\"; Get-Content -Raw $_ }; Get-Content -Raw '\"'design/feature_descriptions/B_390_fatal_crash.md'\"",
+          "content": "FILE: design/feature_descriptions\\B_384_for_each_start_index_disgarded.md\r\n---\nauthor: \nid: B_384\ninternalId: 9d2ad4d1-b2fd-4210-b305-b8934d38261a\ntitle: for-each start index disgarded\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__9d2ad4d1-b2fd-4210-b305-b8934d38261a.json\npolicy:\nchangedFiles:\n  - app/src/components/actions/run/popup/action_prompt_menu.test.tsx\n  - app/src/components/actions/run/popup/action_prompt_menu.tsx\n  - desktop/src/actions/action/action_run.js\n  - desktop/src/actions/action/action_run.test.mjs\n---\n\nWhen a for-each loop is configured as 'at end' to start a new conversation, several things appear to go wrong: a new conversation seems to always be started and the start index is ignored and reset to 0.\n\nBoth are wrong. when a prompt is sent and it is to start a loop, don't drop the start index and don't start a new conversation.\n\n'at end' is for that: what happens at the end of the prompt, not at the start.\n\n## Current state\n\nThe action-start IPC request contains the complete for-each configuration. The desktop reads `runInput.forEach` from that request and applies `records.slice(startIndex)`, so it honors the start index when the request contains the current value.\n\nFor an existing conversation, saving the setup first persists the configuration through `updateActionConversationForEach`. The conversation store is updated only after that asynchronous call returns, while the setup dialog closes immediately. Sending during that interval builds the action-start request from the stale conversation store and can therefore send the previous start index.\n\nIn `newConversation` mode, `ActionRun.executeAgentForEach` explicitly removes the supplied `continueFrom` value for the first processed record and assigns a new conversation ID. Later batch boundaries already start new conversations correctly. The first-record special case incorrectly applies the \"At end\" behavior before any record has run.\n\n## Implementation details\n\n* In `action_prompt_menu.tsx`, update the displayed conversation in `ActionConversationStore` with the submitted for-each configuration before awaiting desktop persistence. The action-start request must continue to read conversation-owned configuration from this store.\n* Persist the same submitted configuration through `updateActionConversationForEach`. On persistence failure, report the existing error and restore or reload the persisted configuration without overwriting a newer edit.\n* In `ActionRun.executeAgentForEach`, remove the first-record branch that deletes `continueFrom` and creates a new conversation ID. Preserve a supplied continuation for the first processed record. Keep the existing later-batch behavior: `newConversation` starts a new conversation only when a completed batch is followed by another record.\n* Add renderer coverage proving that an existing conversation exposes the submitted configuration to Send before persistence resolves and that a failed save restores persisted state.\n* Add desktop coverage combining `continueFrom`, a non-zero `startIndex`, and `newConversation`. Verify that the selected records start in the supplied conversation and that only later batch boundaries create new conversations.\n\n## Acceptance criteria\n\n* Saving a non-zero start index for an existing conversation updates the conversation store immediately.\n* Sending while for-each persistence is still pending includes the submitted start index in the action-start IPC request.\n* A persistence failure reports an error and leaves the conversation store consistent with persisted state.\n* The desktop processes only records at and after the supplied start index.\n* When `continueFrom` is supplied, the first processed record continues that conversation in every for-each mode, including `newConversation`.\n* In `newConversation` mode, a new conversation starts only after a completed batch when another record remains.\n* Existing for-each modes, progress indexes, failure handling, and step-by-step behavior remain unchanged.\n\r\nFILE: design/feature_descriptions\\B_382_scheduled_actio\n[18491 characters omitted]\nsationId` from the selected split but lets `continuationPath` prefer the bound source conversation. The desktop loads the source conversation from that path and correctly rejects the mismatched ID.\n\n## Implementation details\n\n* Keep `AgentConversation.id` as the canonical md2 identity. A split must retain its newly generated internal ID and matching persistence reference.\n* Add a provider-fork operation for built-in providers. At split time, fork every provider session whose synchronized transcript includes the selected split boundary and store the returned provider session ID on the split conversation.\n* For Codex, call app-server `thread/fork` with the source thread ID and the provider turn that corresponds to the selected md2 message. Persist the provider turn identity needed for this mapping when transcript events are recorded.\n* For Claude, use `--resume <session-id> --fork-session` when the selected message is the synchronized endpoint of that provider session. For an earlier split point, start a new Claude session with the truncated md2 transcript because the CLI does not expose a non-interactive arbitrary-checkpoint fork.\n* Keep provider forking outside `activity_files.js`. The provider layer returns the forked `providerSessions`; activity persistence owns creation and storage of the new `AgentConversation`.\n* Do not persist a partially created split when provider forking fails. Report the provider error and leave the source conversation unchanged.\n* Restore the renderer invariant that a selected conversation and a bound run cannot identify different conversations. Clear a terminal source run binding when selecting or continuing the split.\n* Build `continueFrom` and `conversationId` from the same resolved `AgentConversation`. Keep the desktop mismatch validation unchanged.\n* Add focused tests for provider-session forking, provider failure, conversation selection and binding, and the reported split-switch-stop-continue sequence.\n\n## Acceptance criteria\n\n* Splitting creates a new `AgentConversation.id` and a persistence reference containing that ID.\n* A Codex split creates a distinct provider thread at the selected turn and stores its returned ID on the split conversation.\n* A Claude split at the synchronized session endpoint creates a distinct provider session and stores its returned ID on the split conversation.\n* A Claude split before the synchronized endpoint starts a distinct provider session from the transcript truncated at the selected message.\n* Continuing either split resumes its own provider session and never resumes the source provider session.\n* Provider-fork failure is reported and does not persist a partial split conversation.\n* Switching between the source and split conversations, stopping the source, and continuing the split sends a matching `conversationId` and `continueFrom` reference.\n* The desktop continues to reject mismatched conversation identity and persistence references.\n* Existing conversation switching, waiting state, provider/account switching, and non-split continuation behavior remain unchanged.\n* Focused app and desktop tests and their respective linters pass.\n\r\n---\nauthor: \nid: B_390\ninternalId: 65d25a3c-4bd9-4a08-b32c-74cd480ea019\ntitle: fatal crash\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__65d25a3c-4bd9-4a08-b32c-74cd480ea019.json\npolicy:\n---\n\nwhile running a for-each loop, we got a fatal crash: the renderer was blank.\n\nThe desktop process was giving this error:\n\n> Error sending from webFrameMain:  Error: Render frame was disposed before WebFrameMain could be accessed\n\nThe renderer had a lot of these errors:\n\n> Encountered two children with the same key, \n>\n> `submission-2a410c17-f7c7-455e-8851-a76748b57979`\n>\n> . Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted â€” the behavior is unsupported and could change in a future version.\n\nCould it be that the conversation log had become too long and the action-popup could no longer render it properly?\r\n",
+          "durationMs": 125,
+          "exitCode": 0,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l --glob '*.md' '\"'^## Current state|''^## current state'\"' design/feature_descriptions | Select-Object -First 6 | ForEach-Object { \\\"FILE: \"'$_\"; Get-Content -Raw $_ }; Get-Content -Raw '\"'design/feature_descriptions/B_390_fatal_crash.md'\"",
+          "providerItemId": "exec-66525bc9-de1d-4c2e-bbf4-c9c80d9fd1a7",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:32:51.613Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-49",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d4b4b2c87d2b1cc41a3e6ae6431",
+          "sequence": 49,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:32:57.497Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/components/actions/conversation/transcript/action_conversation_history.tsx'; Get-Content -Raw 'app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx'; rg -n --glob '*.{ts,tsx}' \\\"virtual|content-visibility|IntersectionObserver|stableGroups\\\" app/src/components/actions/conversation app/src/components | Select-Object -First 150; rg -n \\\"render-process-gone|crashed|process-gone\\\" desktop/main.js desktop/src app/src\"",
+          "content": "import { memo, useSyncExternalStore } from 'react'\nimport type { ActionConversationChatlogTracker } from './action_conversation_chatlog_tracker'\nimport { ActionConversationGroupList } from './action_conversation_group_list'\nimport type { ActionConversationCommandOperations } from '../state/action_conversation_command_service'\n\ninterface ActionConversationHistoryProps {\n    commands: ActionConversationCommandOperations\n    tracker: ActionConversationChatlogTracker\n}\n\n/** Subscribes to and renders low-change conversation groups. */\nexport const ActionConversationHistory = memo(function ActionConversationHistory(\n    { commands, tracker }: ActionConversationHistoryProps,\n) {\n    const groups = useSyncExternalStore(\n        tracker.subscribeStableGroups,\n        tracker.getStableGroups,\n        tracker.getStableGroups,\n    )\n\n    return <ActionConversationGroupList commands={commands} groups={groups} tracker={tracker} />\n})\n\r\nimport { useSyncExternalStore } from 'react'\nimport type { ActionConversationChatlogTracker } from './action_conversation_chatlog_tracker'\nimport { ActionConversationReservedBlock } from './action_conversation_reserved_block'\n\ninterface ActionConversationReservedBlocksProps {\n    tracker: ActionConversationChatlogTracker\n}\n\n/** Renders placeholders reserved for changing conversation groups. */\nexport function ActionConversationReservedBlocks({ tracker }: ActionConversationReservedBlocksProps) {\n    const count = useSyncExternalStore(\n        tracker.subscribeReservedBlockCount,\n        tracker.getReservedBlockCount,\n        tracker.getReservedBlockCount,\n    )\n\n    return Array.from({ length: count }, (_, index) => (\n        <ActionConversationReservedBlock key={`reserved-block-${index}`} />\n    ))\n}\n\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:26:const STABLE_GROUPS_CHANGED_EVENT = 'stableGroupsChanged'\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:150:    if (!active) return { evolvingGroups: EMPTY_GROUPS, stableGroups: groups }\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:154:    const stableGroups: ActionConversationRenderGroup[] = []\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:160:        if (stable) stableGroups.push(group)\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:167:    return { evolvingGroups, stableGroups }\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:215:    private stableGroups: ActionConversationRenderGroup[] = EMPTY_GROUPS\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:265:        this.stableGroups = EMPTY_GROUPS\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:277:    readonly getStableGroups = () => this.stableGroups\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:443:            this.publishViewChanges(this.stableGroups, this.conversationEvolvingGroups, this.reservedBlockCount)\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:475:        let stableGroups = this.stableGroups\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:480:            stableGroups = reconcileRenderGroups(identityChanged ? EMPTY_GROUPS : stableGroups, split.stableGroups)\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:485:            stableGroups = reconcileRenderGroups(stableGroups, [...stableGroups, ...movedGroups])\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:491:            const split = splitGroups([...stableGroups, ...evolvingGroups], conversation.entries, runIsActive(status))\r\napp/src/components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:492:            stableGroups = reconcileRenderGroups(stableGro\n[8083 characters omitted]\noolGroup = stableGroups.find(({ kind }) => kind === 'terminalToolCalls')\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:390:        expect(tracker.getStableGroups()).toBe(stableGroups)\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:402:        const stableGroups = tracker.getStableGroups()\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:410:        expect(tracker.getStableGroups()).not.toBe(stableGroups)\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:423:        const stableGroups = tracker.getStableGroups()\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:430:        expect(tracker.getStableGroups()).toBe(stableGroups)\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:461:        const stableGroups = tracker.getStableGroups()\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:470:        expect(tracker.getStableGroups()).not.toBe(stableGroups)\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:496:        const stableGroups = tracker.getStableGroups()\r\napp/src/components/actions/conversation\\transcript\\action_conversation_chatlog_tracker.node.test.ts:502:        expect(tracker.getStableGroups()).toBe(stableGroups)\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:24:    callback: IntersectionObserverCallback;\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:30:class IntersectionObserverStub {\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:33:    constructor(callback: IntersectionObserverCallback) {\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:99:    const entry = { isIntersecting, target: record.target } as IntersectionObserverEntry;\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:100:    act(() => record.callback([entry], {} as IntersectionObserver));\r\napp/src/components\\card_view\\diff_workspace\\diff_workspace_tabs.test.tsx:118:        vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);\r\napp/src/components\\text_view\\file_tree_view.grouped.test.tsx:173:    it('only mounts the rows inside the virtualized viewport', () => {\r\napp/src/components\\editor\\placeholders\\markdown_placeholder_menu.tsx:26:    const virtualAnchor = useMemo(() => createVirtualAnchor(anchorRect), [anchorRect])\r\napp/src/components\\editor\\placeholders\\markdown_placeholder_menu.tsx:30:            anchorEl={virtualAnchor}\r\napp/src/components\\text_view\\file_tree_context.ts:30:/** Access dependencies shared by virtualized file-tree rows with a safe fallback. */\r\napp/src/components\\json_data_editor\\json_data_editor.test.tsx:253:    it('only mounts array rows inside the virtualized viewport', () => {\r\napp/src/components\\json_data_editor\\json_array_virtual_table.tsx:10:/** MUI table surface used by the virtualized JSON array. */\r\napp/src/components\\json_data_editor\\json_array_scalar_editor.tsx:13:/** Native scalar controls for virtualized array rows. */\r\napp/src/components\\json_data_editor\\json_array_editor.tsx:14:import { JsonArrayVirtualTable } from './json_array_virtual_table';\r\napp/src/components\\json_data_editor\\json_array_editor.tsx:15:import { JsonArrayVirtualTableHead } from './json_array_virtual_table_head';\r\napp/src/components\\editor\\file_search\\markdown_file_search_menu.grouped.test.tsx:65:    it('renders project files through an accessible virtualized list', async () => {\r\napp/src\\services\\search\\search_regexp_agent.node.test.ts:101:            throw new Error('agent process crashed')\napp/src\\services\\search\\search_regexp_agent.node.test.ts:105:        await expect(createSearchRegexpAgent({ bridgeProvider: () => failedBridge })('find cards')).rejects.toThrow('agent process crashed')\n",
+          "durationMs": 233,
+          "exitCode": 0,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-50",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/components/actions/conversation/transcript/action_conversation_history.tsx'; Get-Content -Raw 'app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx'; rg -n --glob '*.{ts,tsx}' \\\"virtual|content-visibility|IntersectionObserver|stableGroups\\\" app/src/components/actions/conversation app/src/components | Select-Object -First 150; rg -n \\\"render-process-gone|crashed|process-gone\\\" desktop/main.js desktop/src app/src\"",
+          "providerItemId": "exec-ee03c43f-846b-444e-84b9-d77096861d9f",
+          "sequence": 50,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:33:01.715Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d56bb4887d2a9137e8f56ef86df",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:33:09.731Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/components/actions/conversation/search/action_conversation_search_service.ts'; Get-Content -Raw 'app/src/components/actions/conversation/search/action_conversation_search_row.tsx'\"",
+          "content": "export interface ConversationTextMatch {\n    end: number\n    start: number\n}\n\nexport type ConversationSearchDirection = 'next' | 'previous'\n\ninterface ConversationSearchKeyboardEvent {\n    altKey: boolean\n    ctrlKey: boolean\n    key: string\n    metaKey: boolean\n    preventDefault: () => void\n    stopPropagation: () => void\n}\n\ninterface ConversationTextSegment {\n    end: number\n    node: Text\n    start: number\n}\n\nexport interface ConversationSearchDocument {\n    segments: ConversationTextSegment[]\n    text: string\n    viewport: HTMLElement\n}\n\nconst ACTIVE_MATCH_CHANGED_EVENT = 'active-match-changed'\nconst CASE_SENSITIVE_CHANGED_EVENT = 'case-sensitive-changed'\nconst DRAFT_TERM_CHANGED_EVENT = 'draft-term-changed'\nconst OPEN_CHANGED_EVENT = 'open-changed'\nconst RESULT_COUNT_CHANGED_EVENT = 'result-count-changed'\nconst SUBMITTED_TERM_CHANGED_EVENT = 'submitted-term-changed'\nconst TRANSCRIPT_MOUNTED_CHANGED_EVENT = 'transcript-mounted-changed'\nconst SEARCH_DEBOUNCE_MS = 800\n\nfunction elementIsVisible(element: Element, viewport: HTMLElement) {\n    for (let current: Element | null = element; current && current !== viewport; current = current.parentElement) {\n        if (current.hasAttribute('hidden') || current.getAttribute('aria-hidden') === 'true') return false\n\n        const style = window.getComputedStyle(current)\n        if (style.display === 'none' || style.visibility === 'hidden') return false\n    }\n\n    return true\n}\n\n/**\n * Builds ordered visible text and offset-to-DOM mappings for one viewport.\n * `textSelector` limits text to nodes inside matching elements.\n */\nexport function createConversationSearchDocument(viewport: HTMLElement, textSelector?: string): ConversationSearchDocument {\n    const walker = document.createTreeWalker(viewport, NodeFilter.SHOW_TEXT)\n    const segments: ConversationTextSegment[] = []\n    const textParts: string[] = []\n    let offset = 0\n    let node = walker.nextNode()\n    while (node) {\n        const textNode = node as Text\n        const value = textNode.data\n        const parentElement = textNode.parentElement\n        const selected = !textSelector || !!parentElement?.closest(textSelector)\n        if (value && parentElement && selected && elementIsVisible(parentElement, viewport)) {\n            const end = offset + value.length\n            segments.push({ end, node: textNode, start: offset })\n            textParts.push(value)\n            offset = end\n        }\n        node = walker.nextNode()\n    }\n\n    return { segments, text: textParts.join(''), viewport }\n}\n\nfunction normalizedText(value: string, caseSensitive: boolean) {\n    return caseSensitive ? value : value.toLocaleLowerCase()\n}\n\n/** Returns ordered, non-overlapping visible-text matches. */\nexport function findConversationTextMatches(text: string, term: string, caseSensitive: boolean) {\n    if (!term) return []\n\n    const searchableText = normalizedText(text, caseSensitive)\n    const searchableTerm = normalizedText(term, caseSensitive)\n    const matches: ConversationTextMatch[] = []\n    let offset = 0\n    while (offset <= searchableText.length - searchableTerm.length) {\n        const start = searchableText.indexOf(searchableTerm, offset)\n        if (start < 0) break\n\n        const end = start + term.length\n        matches.push({ end, start })\n        offset = end\n    }\n\n    return matches\n}\n\n/** Finds next or previous match, wrapping once at transcript boundaries. */\nexport function findConversationTextMatch(\n    matches: ConversationTextMatch[],\n    offset: number,\n    direction: ConversationSearchDirection,\n) {\n    if (matches.length === 0) return null\n    if (direction === 'previous') return matches.findLast(({ end }) => end <= offset) ?? matches.at(-1) ?? null\n\n    return matches.find(({ start }) => start >= offset) ?? matches[0]\n}\n\n/** DOM range covering one match of a search document, or null when the mapping is gone. */\nexport function rangeForMatch(searchDocument: ConversationSearchDocument, match: ConversationTextMatch) {\n    const startSegment = searchDocument.segments.find(({ end, start }) => match.start \n[11609 characters omitted]\nonst submittedTerm = useSyncExternalStore(\n        service.subscribeSubmittedTerm,\n        service.getSubmittedTerm,\n        service.getSubmittedTerm,\n    )\n    const caseSensitive = useSyncExternalStore(\n        service.subscribeCaseSensitive,\n        service.getCaseSensitive,\n        service.getCaseSensitive,\n    )\n    const resultCount = useSyncExternalStore(\n        service.subscribeResultCount,\n        service.getResultCount,\n        service.getResultCount,\n    )\n    useSyncExternalStore(service.subscribeActiveMatch, service.getActiveMatchIndex, service.getActiveMatchIndex)\n    if (!open) return null\n\n    const handleTermChange = (event: ChangeEvent<HTMLInputElement>) => {\n        service.setDraftTerm(event.target.value)\n    }\n    const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {\n        if (event.key !== 'Enter') return\n\n        event.preventDefault()\n        service.submitSearch()\n    }\n    const handleSubmit = () => {\n        service.submitSearch()\n    }\n    const handlePrevious = () => {\n        service.selectPrevious()\n    }\n    const handleNext = () => {\n        service.selectNext()\n    }\n    const handleCaseToggle = () => {\n        service.toggleCaseSensitive()\n    }\n    const handleClose = () => {\n        service.closeSearch()\n    }\n\n    return (\n        <Box\n            aria-label=\"Conversation search\"\n            role=\"search\"\n            sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 0.75, minWidth: 0 }}\n        >\n            <TextField\n                autoFocus\n                onChange={handleTermChange}\n                onKeyDown={handleInputKeyDown}\n                placeholder=\"Find in conversation\"\n                size=\"small\"\n                slotProps={{\n                    htmlInput: { 'aria-label': 'Find in conversation' },\n                    input: {\n                        startAdornment: (\n                            <InputAdornment position=\"start\">\n                                <Tooltip title=\"Search\">\n                                    <IconButton aria-label=\"Search\" edge=\"start\" onClick={handleSubmit} size=\"small\">\n                                        <SearchOutlined fontSize=\"small\" />\n                                    </IconButton>\n                                </Tooltip>\n                            </InputAdornment>\n                        ),\n                    },\n                }}\n                sx={{ flex: '1 1 160px', minWidth: 140 }}\n                value={draftTerm}\n            />\n            {resultCount === null ? null : (\n                <Typography aria-live=\"polite\" sx={{ flexShrink: 0 }} variant=\"body2\">\n                    {resultCount} {resultCount === 1 ? 'result' : 'results'}\n                </Typography>\n            )}\n            <Tooltip title=\"Previous result\">\n                <span>\n                    <IconButton aria-label=\"Previous result\" disabled={!submittedTerm} onClick={handlePrevious} size=\"small\">\n                        <ArrowUpwardOutlined fontSize=\"small\" />\n                    </IconButton>\n                </span>\n            </Tooltip>\n            <Tooltip title=\"Next result\">\n                <span>\n                    <IconButton aria-label=\"Next result\" disabled={!submittedTerm} onClick={handleNext} size=\"small\">\n                        <ArrowDownwardOutlined fontSize=\"small\" />\n                    </IconButton>\n                </span>\n            </Tooltip>\n            <Tooltip title=\"Match case\">\n                <ToggleButton\n                    aria-label=\"Match case\"\n                    onClick={handleCaseToggle}\n                    selected={caseSensitive}\n                    size=\"small\"\n                    value=\"case-sensitive\"\n                >\n                    Aa\n                </ToggleButton>\n            </Tooltip>\n            <Tooltip title=\"Close search\">\n                <IconButton aria-label=\"Close search\" onClick={handleClose} size=\"small\">\n                    <Close fontSize=\"small\" />\n                </IconButton>\n            </Tooltip>\n        </Box>\n    )\n}\n\r\n",
+          "durationMs": 63,
+          "exitCode": 0,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-52",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/components/actions/conversation/search/action_conversation_search_service.ts'; Get-Content -Raw 'app/src/components/actions/conversation/search/action_conversation_search_row.tsx'\"",
+          "providerItemId": "exec-93687650-6399-45e8-ad91-103bb2be709f",
+          "sequence": 52,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:33:11.781Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-53",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d60232887d2ac881ac3a260b71f",
+          "sequence": 53,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:33:18.343Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The documentation structure will separate the confirmed identity defect from the unproven renderer-termination cause. The implementation will fix the producer, add focused regression coverage, and add Electron lifecycle diagnostics instead of asserting that the React warning itself caused the crash.\n\n",
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 54,
+          "timestamp": "2026-11-26T17:33:19.528Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_390_fatal_crash.md",
+          "deletions": 2,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-55",
+          "insertions": 29,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9e743d1c-c9d1-43c8-abba-e8de0c1b434d",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:33:35.318Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-56",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d72306087d2bc1e1fde9c288fa6",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:33:36.429Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_390_fatal_crash.md'; git diff --check -- 'design/feature_descriptions/B_390_fatal_crash.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_390_fatal_crash.md b/design/feature_descriptions/B_390_fatal_crash.md\nindex 3e2c9e2d5..c9c9909dc 100644\n--- a/design/feature_descriptions/B_390_fatal_crash.md\n+++ b/design/feature_descriptions/B_390_fatal_crash.md\n@@ -3,7 +3,7 @@ author:\n id: B_390\n internalId: 65d25a3c-4bd9-4a08-b32c-74cd480ea019\n title: fatal crash\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -25,4 +25,31 @@ The renderer had a lot of these errors:\n >\n > . Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.\n \n-Could it be that the conversation log had become too long and the action-popup could no longer render it properly?\n\\ No newline at end of file\n+Could it be that the conversation log had become too long and the action-popup could no longer render it properly?\n+\n+## Current state\n+\n+`ActionRun.executeAgentForEach` copies the original `runInput` into every record turn. When that input contains a `submissionId`, every turn passes the same ID to `AgentRunnerService`, which creates multiple user-message entries with that ID. The conversation renderer uses message IDs as React keys, so these entries produce the reported duplicate-key warnings and unsupported reconciliation behavior.\n+\n+The transcript mounts every stable and evolving render group. A long conversation therefore increases DOM and Markdown-rendering work, but the available evidence does not establish that transcript length terminated the renderer. React duplicate-key warnings are not fatal by themselves.\n+\n+The desktop `WebFrameMain was disposed` error occurs after the renderer is gone: an action-run subscription still attempts to send an event through its disposed frame. The desktop does not currently record Electron's `render-process-gone` reason, so the original termination cause cannot be distinguished from an out-of-memory condition or another Chromium failure.\n+\n+## Implementation details\n+\n+* Keep the submitted `submissionId` only on the first processed for-each record. Remove it from every later record input so `AgentRunnerService` generates a unique message ID for each automatic turn.\n+* Do not deduplicate entries in the renderer or change `AgentConversation.id`. Fix identity at the producer and preserve every loop prompt in canonical conversation order.\n+* Add desktop regression coverage for every for-each mode. Start with a `submissionId` and verify that only the first record receives it and that all generated conversation message IDs are unique.\n+* Register Electron `render-process-gone` handling for application windows and log the reason, exit code, and whether an action run was active. Do not include conversation content in the diagnostic.\n+* Before sending local-bridge subscription events, verify that the target `webContents` and frame are still available. Remove the subscription when the renderer is destroyed and do not report the resulting disposal race as the crash cause.\n+* Keep transcript virtualization or history paging outside this fix unless the new renderer-exit diagnostic confirms resource exhaustion from long conversations.\n+\n+## Acceptance criteria\n+\n+* A multi-record for-each run creates a unique ID for every user-message entry.\n+* The submission ID that starts the run identifies only the first processed record and is not reused by later records or batches.\n+* The action popup renders the complete for-each transcript without duplicate React key warnings.\n+* Existing for-each modes, start indexes, batching, continuation references, progress reporting, step-by-step behavior, and failure handling remain unchanged.\n+* Renderer termination records Electron's reason and exit code without recording prompt or conversation content.\n+* Action-run publication stops cleanly when its renderer is destroyed and does not emit `Render frame was disposed` errors.\n+* Focused desktop action-run and local-bridge tests pass.\n",
+          "durationMs": 100,
+          "exitCode": 0,
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-57",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_390_fatal_crash.md'; git diff --check -- 'design/feature_descriptions/B_390_fatal_crash.md'\"",
+          "providerItemId": "exec-8c7adf97-9824-4674-bda2-41975d897fc8",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-11-26T17:33:39.160Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-event-58",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e0cd4a4af383164016b086d7be73087d2ac10536f7f24b9e2",
+          "sequence": 58,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T17:33:46.136Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The requested sections are now in place. The technical-writing pass kept the scope explicit: fix the confirmed reused identity, capture the missing crash reason, and defer transcript virtualization until diagnostics show it is needed.\n\n",
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 59,
+          "timestamp": "2026-11-26T17:33:47.145Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_390_fatal_crash.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_390_fatal_crash.md) with:\n\n- Status set to `ready for implementation`.\n- `Current state`.\n- `Implementation details`.\n- `Acceptance criteria`.\n\nThe diff passes `git diff --check`. No tests were run because only documentation changed.\n\n",
+          "id": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 60,
+          "timestamp": "2026-11-26T17:33:51.441Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -567,47 +810,47 @@
           "agent": "codex",
           "conversationId": "01a218a7-3e2f-7501-8e71-3603fa9dded7",
           "createdAt": "2026-11-26T16:19:04.270Z",
-          "lastUsedAt": "2026-11-26T17:32:33.308Z",
-          "synchronizedThroughMessageId": "submission-9f267dd6-f144-41c3-b02d-411c843c3588"
+          "lastUsedAt": "2026-11-26T17:33:51.441Z",
+          "synchronizedThroughMessageId": "agent-turn-4b125e33-8d98-44e4-8199-ae3c86900c0b-turn-2-assistant-4"
         }
       ],
       "startedAt": "2026-11-26T16:19:03.189Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the implicated flow",
+            "subject": "Review architecture rules and nearby feature-description structure",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace relevant code, call sites, and failure handling",
+            "subject": "Draft concise current state, implementation details, and acceptance criteria",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report findings and propose a focused solution",
+            "subject": "Update only B_390 and verify the diff",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T16:21:17.924Z"
+        "updatedAt": "2026-11-26T17:33:48.789Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 388,
-          "toolMs": 5883
+          "reasoningMs": 432,
+          "toolMs": 7568
         },
-        "elapsedMs": 142255,
-        "runningStartedAt": "2026-11-26T17:32:33.190Z"
+        "elapsedMs": 220506,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 1294976,
-        "inputTokens": 64753,
-        "outputTokens": 3263,
-        "reasoningTokens": 1590,
-        "totalTokens": 1364582
+        "cachedInputTokens": 2310656,
+        "inputTokens": 83684,
+        "outputTokens": 5174,
+        "reasoningTokens": 2985,
+        "totalTokens": 2402499
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -617,6 +860,34 @@
     "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T17:33:51.450Z",
+      "conversationIds": [
+        "agent-01ab79c3-495e-4a93-bc7e-6310873351ac"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-e5cb7f07-5be4-4156-ad8c-aa3e48d39f57",
+      "origin": {
+        "cardInternalId": "65d25a3c-4bd9-4a08-b32c-74cd480ea019",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-01ab79c3-495e-4a93-bc7e-6310873351ac",
+      "startedAt": "2026-11-26T16:19:03.187Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }
