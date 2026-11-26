@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__255739ac-b987-4ed0-97da-788772827592.json
 policy:
-branch: f_481_allow_resize_borders_of_json_editor
-worktree: 3
 changedFiles:
   - app/src/components/json_data_editor/json_data_popup.test.tsx
   - app/src/components/json_data_editor/json_data_popup.tsx

@@ -1699,6 +1699,29 @@
       "startedAt": "2026-11-25T15:15:37.775Z",
       "status": "completed",
       "rootConversationId": "agent-60b49e53-5106-4a66-a361-32297ee99ff2"
+    },
+    {
+      "commits": [
+        {
+          "commit": "aae6af7fa65aa5bd2e47d61ed5c17d367256d70b",
+          "committedAt": "2026-11-26T10:42:31+01:00",
+          "deletions": 0,
+          "filePaths": [
+            "app/src/components/json_data_editor/json_data_popup.test.tsx",
+            "app/src/components/json_data_editor/json_data_popup.tsx"
+          ],
+          "filesChanged": 2,
+          "insertions": 52,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T10:42:31+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "255739ac-b987-4ed0-97da-788772827592",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

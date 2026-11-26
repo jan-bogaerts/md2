@@ -276,6 +276,14 @@
           "role": "assistant",
           "sequence": 21,
           "timestamp": "2026-11-25T15:16:51.718Z"
+        },
+        {
+          "content": "ok",
+          "id": "submission-ef443252-7622-4a74-b200-e1cb7b2dd820",
+          "kind": "message",
+          "role": "user",
+          "sequence": 22,
+          "timestamp": "2026-11-26T09:43:08.701Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -286,12 +294,12 @@
           "agent": "codex",
           "conversationId": "01a21347-1859-7443-a5d9-3db7d15ce9ab",
           "createdAt": "2026-11-25T15:15:56.940Z",
-          "lastUsedAt": "2026-11-25T15:16:51.718Z",
-          "synchronizedThroughMessageId": "agent-turn-9236b995-26e8-49ed-9bf8-9750bad24765-turn-1-assistant-4"
+          "lastUsedAt": "2026-11-26T09:43:08.776Z",
+          "synchronizedThroughMessageId": "submission-ef443252-7622-4a74-b200-e1cb7b2dd820"
         }
       ],
       "startedAt": "2026-11-25T15:15:55.960Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -323,7 +331,7 @@
           "toolMs": 2014
         },
         "elapsedMs": 55758,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-11-26T09:43:08.701Z"
       },
       "title": "complete",
       "usage": {
@@ -334,7 +342,7 @@
         "totalTokens": 391321
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
