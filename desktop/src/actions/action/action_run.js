@@ -810,13 +810,7 @@ class ActionRun {
                 ...(continueConversation ? { continueFrom: previousResult.reference, conversationId: previousResult.conversationId } : {}),
                 ...(!continueConversation && recordOffset > 0 ? { conversationId: `agent-${crypto.randomUUID()}` } : {}),
             };
-            if (config.mode === 'newConversation') {
-                if (startsLaterBatch) delete runInput.continueFrom;
-                if (recordOffset === 0 && this.runInput.continueFrom) {
-                    delete runInput.continueFrom;
-                    runInput.conversationId = `agent-${crypto.randomUUID()}`;
-                }
-            }
+            if (startsLaterBatch) delete runInput.continueFrom;
             try {
                 const result = await this.executeAgentActionOnce(
                     action,

@@ -370,6 +370,39 @@ describe('ActionRun', () => {
         ]);
     });
 
+    it('continues the supplied conversation from the start index before starting later batches', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
+                model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '', thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                continueFrom: 'existing.json',
+                conversationId: 'conversation-existing',
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three', 'four'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        const recordInputs = agentExecutor.execute.mock.calls.map(([input]) => input);
+        expect(recordInputs.map(({ forEachRecord }) => forEachRecord)).toEqual(['one', 'two', 'three', 'four']);
+        expect(recordInputs.map(({ runInput }) => runInput.continueFrom)).toEqual([
+            'existing.json', 'record-one.json', undefined, 'record-three.json',
+        ]);
+        const conversationIds = recordInputs.map(({ runInput }) => runInput.conversationId);
+        expect(conversationIds.slice(0, 2)).toEqual(['conversation-existing', 'conversation-existing']);
+        expect(conversationIds[2]).not.toBe('conversation-existing');
+        expect(conversationIds[3]).toBe(conversationIds[2]);
+    });
+
     it('does not compact a failed boundary record', async () => {
         const appendActivityConversationEvent = vi.fn(async () => undefined);
         const agentExecutor = {
