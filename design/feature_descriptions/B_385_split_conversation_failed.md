@@ -3,7 +3,7 @@ author:
 id: B_385
 internalId: 8d4835a4-6318-4414-a347-ec88f87534aa
 title: split conversation failed
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,28 @@ agents:
 policy:
 branch: b_385_split_conversation_failed
 worktree: 2
+changedFiles:
+  - app/src/components/actions/conversation/state/action_conversation_store.node.test.ts
+  - app/src/components/actions/conversation/state/action_conversation_store.ts
+  - app/src/components/actions/run/popup/action_popup_operations.node.test.ts
+  - app/src/components/actions/run/popup/action_popup_operations.ts
+  - app/src/data/data_types.ts
+  - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_runner_service.test.mjs
+  - desktop/src/actions/activity/activity_files.js
+  - desktop/src/actions/activity/activity_files.test.mjs
+  - desktop/src/actions/agent/agent_conversation.js
+  - desktop/src/actions/agent/agent_conversation.test.mjs
+  - desktop/src/actions/agent/agent_provider_fork.js
+  - desktop/src/actions/agent/agent_provider_fork.test.mjs
+  - desktop/src/actions/agent/agent_run_state.js
+  - desktop/src/actions/agent/agent_run_transcript.js
+  - desktop/src/actions/agent/agent_runner_service.js
+  - desktop/src/actions/agent/agent_runner_state.test.mjs
+  - desktop/src/actions/agent/agent_streaming_event_handlers.js
+  - desktop/src/shell/local_bridge_dispatch.js
+  - desktop/src/shell/local_bridge_dispatch.test.mjs
+  - shared/agent_conversations.mjs
 ---
 
 We had a conversation, then did a split. we switched back and forth between the old and the newly split conversation. Stopped the old conversation then continued with the newly split one. Note: when we did the split, the conversation was waiting for input, so the newly split conversation also received that state which was good.&#x20;
