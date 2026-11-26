@@ -9,4 +9,4 @@ affects:
 agents:
 policy:
 ---
-
+We recently improved the diff-view (on cards) by splitting it up in tabs: each file that is opened is shown in a tab. this works good, but there is currently no way to close the tab again, which is not ok, user should be able to close the tab. When mouse is over tab, show a close button at end of tab.
