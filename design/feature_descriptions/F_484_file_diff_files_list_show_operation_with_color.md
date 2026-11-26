@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__4a77fb7e-a00b-4201-bab0-44c590475d91.json
 policy:
-branch: f_484_file_diff_files_list_show_operation_with_color
-worktree: 1
 changedFiles:
   - app/src/components/card_view/card_commit_diff_panel.test.tsx
   - app/src/components/card_view/diff_workspace/commit_diff_workspace_source.ts

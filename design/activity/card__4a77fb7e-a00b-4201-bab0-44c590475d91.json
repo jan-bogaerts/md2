@@ -2822,14 +2822,14 @@
         "agent-ed57f2a3-9d0f-46f8-a773-018396a7521f"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-e052a10c-25df-453c-a1ed-c33cb97d040a",
       "origin": {
@@ -2838,9 +2838,52 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-ed57f2a3-9d0f-46f8-a773-018396a7521f",
       "startedAt": "2026-11-26T09:46:19.262Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-ed57f2a3-9d0f-46f8-a773-018396a7521f"
+    },
+    {
+      "commits": [
+        {
+          "commit": "22e1072ef62b356efb4e9bf6320d19c405144d75",
+          "committedAt": "2026-11-26T10:59:49+01:00",
+          "deletions": 36,
+          "filePaths": [
+            "app/src/components/card_view/card_commit_diff_panel.test.tsx",
+            "app/src/components/card_view/diff_workspace/commit_diff_workspace_source.ts",
+            "app/src/components/card_view/diff_workspace/diff_workspace_files_tab.tsx",
+            "app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts",
+            "app/src/components/card_view/diff_workspace/diff_workspace_types.ts",
+            "app/src/components/shell/main_window.test.tsx",
+            "app/src/data/electron_action_bridge.node.test.ts",
+            "app/src/data/electron_action_bridge.ts",
+            "app/src/data/project_session.service.test.ts",
+            "app/src/services/actions/electron_action_runner.node.test.ts",
+            "app/src/services/data/diff_service.node.test.ts",
+            "app/src/services/data/diff_service.ts",
+            "app/src/services/data/remote_control_action_bridge.node.test.ts",
+            "app/src/services/data/remote_control_action_bridge.ts",
+            "app/src/services/project/project_session_service.service.test.ts",
+            "app/src/services/search/search_regexp_agent.node.test.ts",
+            "desktop/src/git/diff_service.js",
+            "desktop/src/git/diff_service.test.mjs",
+            "desktop/src/shell/local_bridge_dispatch.js",
+            "desktop/src/shell/local_bridge_dispatch.test.mjs",
+            "desktop/src/shell/preload.js",
+            "desktop/src/shell/preload.test.mjs"
+          ],
+          "filesChanged": 22,
+          "insertions": 247,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T10:59:49+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "4a77fb7e-a00b-4201-bab0-44c590475d91",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
