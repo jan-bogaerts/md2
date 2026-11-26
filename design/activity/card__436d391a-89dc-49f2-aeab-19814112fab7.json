@@ -1403,6 +1403,31 @@
       "startedAt": "2026-11-26T13:53:40.943Z",
       "status": "completed",
       "rootConversationId": "agent-9f1ef261-1e1f-4032-8929-8ab5cb3c137b"
+    },
+    {
+      "commits": [
+        {
+          "commit": "f1423b8733a29de9f0cd4fa68599d341661c8613",
+          "committedAt": "2026-11-26T16:03:06+01:00",
+          "deletions": 4,
+          "filePaths": [
+            "app/src/components/card_view/card_commit_diff_panel.test.tsx",
+            "app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts",
+            "app/src/components/card_view/diff_workspace/diff_workspace_service.ts",
+            "app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx"
+          ],
+          "filesChanged": 4,
+          "insertions": 188,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T16:03:06+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "436d391a-89dc-49f2-aeab-19814112fab7",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

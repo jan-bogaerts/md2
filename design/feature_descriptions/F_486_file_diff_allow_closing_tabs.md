@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__436d391a-89dc-49f2-aeab-19814112fab7.json
 policy:
-branch: f_486_file_diff_allow_closing_tabs
-worktree: 1
 changedFiles:
   - app/src/components/card_view/card_commit_diff_panel.test.tsx
   - app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts
