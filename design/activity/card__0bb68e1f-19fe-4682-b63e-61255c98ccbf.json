@@ -23,7 +23,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 78612
+        "usedTokens": 79214
       },
       "entries": [
         {
@@ -233,7 +233,7 @@
           "kind": "message",
           "role": "assistant",
           "sequence": 17,
-          "timestamp": "2026-11-26T13:03:48.563Z"
+          "timestamp": "2026-11-26T14:20:30.748Z"
         },
         {
           "content": "{\"pattern\":\"(?i)timer|Action scheduled\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\",\"glob\":\"*.md\",\"output_mode\":\"content\"}",
@@ -308,7 +308,7 @@
           "label": "AskUserQuestion",
           "providerItemId": "toolu_01PF9yDWLKK5rB4eUbzg6MX5",
           "sequence": 23,
-          "status": "inProgress",
+          "status": "cancelled",
           "timestamp": "2026-11-26T13:04:13.649Z",
           "type": "tool.AskUserQuestion"
         },
@@ -395,13 +395,39 @@
       },
       "title": "complete",
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
     "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T14:20:30.757Z",
+      "conversationIds": [
+        "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-a0f96188-7864-44f4-b85a-e5cc01e03067",
+      "origin": {
+        "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "startedAt": "2026-11-26T13:03:11.213Z",
+      "status": "cancelled",
+      "rootConversationId": "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0"
+    }
+  ],
   "version": 5
 }
