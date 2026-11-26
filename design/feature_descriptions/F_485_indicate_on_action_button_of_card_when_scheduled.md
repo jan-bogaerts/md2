@@ -3,7 +3,7 @@ author:
 id: F_485
 internalId: 0bb68e1f-19fe-4682-b63e-61255c98ccbf
 title: indicate on action button of card when scheduled
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: f_485_indicate_on_action_button_of_card_when_scheduled
 worktree: 1
+changedFiles:
+  - app/src/components/actions/run/trigger/card_run_button.test.tsx
+  - app/src/components/actions/run/trigger/card_run_button.tsx
 ---
 
 We can schedule an action on a card in which case it will run in the future when a condition is met.

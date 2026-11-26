@@ -493,10 +493,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
       "cardPath": "design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md",
-      "completedAt": null,
+      "completedAt": "2026-11-26T15:41:55.065Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 61278
+        "usedTokens": 64324
       },
       "entries": [
         {
@@ -613,6 +613,128 @@
           "role": "user",
           "sequence": 10,
           "timestamp": "2026-11-26T15:41:00.321Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.tsx",
+          "deletions": 1,
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-11",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.tsx has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01FHrFXs3BePKtA9C4oraVcQ",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:07.273Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.tsx",
+          "deletions": 1,
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-12",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.tsx has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01QV6uwbnMHa17n2Xn16fadu",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:07.296Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "Now tests. Add after the existing timer test.",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 13,
+          "timestamp": "2026-11-26T15:41:10.368Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.test.tsx",
+          "deletions": 0,
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-14",
+          "insertions": 33,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\components\\actions\\run\\trigger\\card_run_button.test.tsx has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Tc5mYjTPhG3ezUN6esnpXz",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:16.774Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-15",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRnxgSzSNjFr89NQKWuq:thinking:0",
+          "sequence": 15,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:41:20.673Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"command\":\"cd app; npm run test -- src/components/actions/run/trigger/card_run_button.test.tsx\",\"description\":\"Run card run button tests\",\"timeout\":300000}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-16",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 test\n> vitest run src/components/actions/run/trigger/card_run_button.test.tsx\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  26 passed (26)\n   Start at  16:41:23\n   Duration  9.68s (transform 1.73s, setup 117ms, import 4.06s, tests 4.46s, environment 912ms)",
+          "providerItemId": "toolu_01JZq7JEDx158LAX975UxWeY",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:33.324Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/components/actions/run/trigger/card_run_button.tsx src/components/actions/run/trigger/card_run_button.test.tsx\",\"description\":\"Lint changed files\",\"timeout\":180000}",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-17",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "(PowerShell completed with no output)",
+          "providerItemId": "toolu_017C832rmUWVRbbXhbX9cQUQ",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:40.353Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint clean. Status update:",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 18,
+          "timestamp": "2026-11-26T15:41:44.517Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md",
+          "deletions": 1,
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-event-19",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_485_indicate_on_action_button_of_card_when_scheduled.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01PSojYJ6jq6PFXogd1NGVBd",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:47.764Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nThe Run button now shows the timer whenever an action is scheduled for the card, whatever state the card is in. All 26 tests in `card_run_button.test.tsx` pass and lint is clean on both changed files.\n\n- **Block 1, `card_run_button.tsx`:** I removed `showScheduled`, which used to hide the timer while the card was queued, waiting, running or had an unseen result. The timer moved to the bottom-right corner, so the waiting and unseen markers keep the top-right to themselves. Icon, size, color, stacking order and `aria-label` are unchanged.\n- **Block 2, `card_run_button.test.tsx`:** Four new tests:\n  - timer shows next to the waiting marker;\n  - timer shows while the card is running;\n  - timer shows next to the unseen marker;\n  - no timer when no schedule targets the card.\n- **Block 3:** The F_485 `status` is now `ready` in the feature file under `md2\\design\\feature_descriptions`.\n\nAs noted in the plan, two acceptance criteria have no test:\n- **Timer disappears when the last schedule is deleted or completed:** the timer reads the existing schedule hook directly, and that hook didn't change.\n- **Markers don't overlap:** the tests run in a simulated browser that doesn't compute positions, so the corners can only be checked by eye in the app.",
+          "id": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 20,
+          "timestamp": "2026-11-26T15:41:55.065Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -623,62 +745,62 @@
           "agent": "claude",
           "conversationId": "94140ba3-ebc5-4b4d-90e2-66a0e95d6df7",
           "createdAt": "2026-11-26T15:40:19.310Z",
-          "lastUsedAt": "2026-11-26T15:41:04.192Z",
-          "synchronizedThroughMessageId": "submission-10785afe-1401-46a3-8189-e460630392c1",
+          "lastUsedAt": "2026-11-26T15:41:55.065Z",
+          "synchronizedThroughMessageId": "agent-turn-63b0c010-d0b0-4e48-b306-999658a4ef55-turn-2-assistant-3",
           "usageBaseline": {
-            "costUsd": 0.4314994,
-            "resultId": "36f3d159-815e-4b72-8b81-e9900b7a50f7",
+            "costUsd": 0.5873495999999999,
+            "resultId": "49a59144-fc1e-4687-a49e-ab3d262813a8",
             "tokens": {
-              "cachedInputTokens": 299451,
-              "inputTokens": 14,
-              "outputTokens": 1810,
+              "cachedInputTokens": 677587,
+              "inputTokens": 28,
+              "outputTokens": 4428,
               "reasoningTokens": 0,
-              "totalTokens": 301275
+              "totalTokens": 682043
             }
           }
         }
       ],
       "startedAt": "2026-11-26T15:40:11.882Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: Show timer in all states, move to bottom-right",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 2: Add tests in card_run_button.test.tsx",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 3: Set F_485 status to ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T15:40:44.602Z"
+        "updatedAt": "2026-11-26T15:41:46.826Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 9103,
-          "toolMs": 4442
+          "reasoningMs": 9419,
+          "toolMs": 34422
         },
-        "elapsedMs": 40932,
-        "runningStartedAt": "2026-11-26T15:41:00.321Z"
+        "elapsedMs": 95676,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 299451,
-        "inputTokens": 14,
-        "outputTokens": 1810,
+        "cachedInputTokens": 677587,
+        "inputTokens": 28,
+        "outputTokens": 4428,
         "reasoningTokens": 0,
-        "totalTokens": 301275,
-        "costUsd": 0.4314994
+        "totalTokens": 682043,
+        "costUsd": 0.5873495999999999
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -747,6 +869,31 @@
       "startedAt": "2026-11-26T15:22:55.959Z",
       "status": "completed",
       "rootConversationId": "agent-bdd1cee0-3f24-4a4d-8b37-3bfef665dad0"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T15:41:55.072Z",
+      "conversationIds": [
+        "agent-05360937-61ff-4396-a751-a19201d2855c"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-7b74d524-007f-4857-9383-c64161c70c19",
+      "origin": {
+        "cardInternalId": "0bb68e1f-19fe-4682-b63e-61255c98ccbf",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-26T15:40:06.275Z",
+      "status": "completed",
+      "rootConversationId": "agent-05360937-61ff-4396-a751-a19201d2855c"
     }
   ],
   "version": 5
