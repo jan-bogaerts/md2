@@ -3,7 +3,7 @@ author:
 id: F_484
 internalId: 4a77fb7e-a00b-4201-bab0-44c590475d91
 title: file diff files list show operation with color
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,29 @@ agents:
 policy:
 branch: f_484_file_diff_files_list_show_operation_with_color
 worktree: 1
+changedFiles:
+  - app/src/components/card_view/card_commit_diff_panel.test.tsx
+  - app/src/components/card_view/diff_workspace/commit_diff_workspace_source.ts
+  - app/src/components/card_view/diff_workspace/diff_workspace_files_tab.tsx
+  - app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts
+  - app/src/components/card_view/diff_workspace/diff_workspace_types.ts
+  - app/src/components/shell/main_window.test.tsx
+  - app/src/data/electron_action_bridge.node.test.ts
+  - app/src/data/electron_action_bridge.ts
+  - app/src/data/project_session.service.test.ts
+  - app/src/services/actions/electron_action_runner.node.test.ts
+  - app/src/services/data/diff_service.node.test.ts
+  - app/src/services/data/diff_service.ts
+  - app/src/services/data/remote_control_action_bridge.node.test.ts
+  - app/src/services/data/remote_control_action_bridge.ts
+  - app/src/services/project/project_session_service.service.test.ts
+  - app/src/services/search/search_regexp_agent.node.test.ts
+  - desktop/src/git/diff_service.js
+  - desktop/src/git/diff_service.test.mjs
+  - desktop/src/shell/local_bridge_dispatch.js
+  - desktop/src/shell/local_bridge_dispatch.test.mjs
+  - desktop/src/shell/preload.js
+  - desktop/src/shell/preload.test.mjs
 ---
 
 We currently show a list of files that were changed in a diff-view. this works, but we just list the files, we don't indicate if they were added, deleted or changed. best if we do this with color? red \= deleted, green \= new
