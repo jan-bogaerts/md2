@@ -487,6 +487,7 @@ describe('ActionSchedulerService', () => {
         const actionRunnerService = {
             subscribe: vi.fn(),
             cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async () => null),
             start: vi.fn(async (_request, options) => options.runId),
             startProject: vi.fn(),
             wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),
@@ -504,6 +505,7 @@ describe('ActionSchedulerService', () => {
             context: expect.objectContaining({ cardInternalId: context.cardInternalId }),
             runInput: { accountId: 'codex-initial', conversationId: expect.stringMatching(/^agent-/u), prompt: 'Edited prompt' },
         }, { interactive: false, runId: expect.stringMatching(/^action-/u) });
+        expect(actionRunnerService.submitConversationPrompt).not.toHaveBeenCalled();
     });
 
     it('continues the registered conversation without allocating a replacement identity', async () => {
@@ -519,6 +521,7 @@ describe('ActionSchedulerService', () => {
         const actionRunnerService = {
             subscribe: vi.fn(),
             cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async () => null),
             start: vi.fn(async (_request, options) => options.runId),
             startProject: vi.fn(),
             wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),
@@ -541,7 +544,108 @@ describe('ActionSchedulerService', () => {
             context: expect.objectContaining({ cardInternalId: 'card-022' }),
             runInput: { conversationId: 'conversation-1', continueFrom: reference, prompt: 'Continue work' },
         }, { interactive: false, runId: expect.stringMatching(/^action-/u) });
+        expect(actionRunnerService.submitConversationPrompt).toHaveBeenCalledWith({
+            actionId: 'implement', cardInternalId: 'card-022', content: 'Continue work',
+            conversationId: 'conversation-1', submissionId: schedule.id,
+        });
         expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'completed' }]);
+    });
+
+    it.each(['completed', 'cancelled', 'failed'])('submits once to an active conversation and applies its %s result', async (status) => {
+        const localGitService = createLocalGitService([]);
+        const completion = createDeferred();
+        const actionRunnerService = {
+            subscribe: vi.fn(),
+            cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async ({ content, submissionId }) => ({
+                entry: { content, dispatchState: 'queued', id: submissionId, revision: 0 },
+                processingRunId: Promise.resolve('active-run'),
+            })),
+            start: vi.fn(),
+            startProject: vi.fn(),
+            wait: vi.fn(() => completion.promise),
+        };
+        const scheduler = createScheduler(localGitService, { actionRunnerService });
+        await startProject(scheduler, localGitService);
+        const schedule = await scheduler.registerActionSchedule({
+            actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work',
+            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },
+        });
+
+        const firstTrigger = scheduler.fireSchedule(schedule.id);
+        const duplicateTrigger = scheduler.fireSchedule(schedule.id);
+        await vi.waitFor(() => expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'running' }]));
+
+        expect(actionRunnerService.submitConversationPrompt).toHaveBeenCalledWith({
+            actionId: 'implement', cardInternalId: 'card-022', content: 'Continue work',
+            conversationId: 'conversation-1', submissionId: schedule.id,
+        });
+        expect(actionRunnerService.submitConversationPrompt).toHaveBeenCalledOnce();
+        expect(actionRunnerService.start).not.toHaveBeenCalled();
+        expect(actionRunnerService.wait).toHaveBeenCalledWith('active-run');
+
+        completion.resolve({ failure: status === 'failed' ? 'Agent failed' : null, runId: 'active-run', status });
+        await Promise.all([firstTrigger, duplicateTrigger]);
+        expect(localGitService.schedules()).toEqual([{ ...schedule, status }]);
+    });
+
+    it('stays running while a finalizing conversation waits for its successor run', async () => {
+        const localGitService = createLocalGitService([]);
+        const processingRun = Promise.withResolvers();
+        const completion = createDeferred();
+        const actionRunnerService = {
+            subscribe: vi.fn(),
+            cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async ({ content, submissionId }) => ({
+                entry: { content, dispatchState: 'deferred', id: submissionId, revision: 0 },
+                processingRunId: processingRun.promise,
+            })),
+            start: vi.fn(),
+            startProject: vi.fn(),
+            wait: vi.fn(() => completion.promise),
+        };
+        const scheduler = createScheduler(localGitService, { actionRunnerService });
+        await startProject(scheduler, localGitService);
+        const schedule = await scheduler.registerActionSchedule({
+            actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work',
+            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },
+        });
+
+        const firing = scheduler.fireSchedule(schedule.id);
+        await vi.waitFor(() => expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'running' }]));
+        expect(actionRunnerService.wait).not.toHaveBeenCalled();
+
+        processingRun.resolve('successor-run');
+        await vi.waitFor(() => expect(actionRunnerService.wait).toHaveBeenCalledWith('successor-run'));
+        completion.resolve({ failure: null, runId: 'successor-run', status: 'completed' });
+        await firing;
+
+        expect(actionRunnerService.start).not.toHaveBeenCalled();
+        expect(localGitService.schedules()).toEqual([{ ...schedule, status: 'completed' }]);
+    });
+
+    it('fails when active conversation ownership rejects the scheduled prompt', async () => {
+        const localGitService = createLocalGitService([]);
+        const failure = 'conversation conversation-1 belongs to action review, not implement';
+        const actionRunnerService = {
+            subscribe: vi.fn(),
+            cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async () => { throw new Error(failure); }),
+            start: vi.fn(),
+            startProject: vi.fn(),
+            wait: vi.fn(),
+        };
+        const scheduler = createScheduler(localGitService, { actionRunnerService });
+        await startProject(scheduler, localGitService);
+        const schedule = await scheduler.registerActionSchedule({
+            actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work',
+            trigger: { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' },
+        });
+
+        await scheduler.fireSchedule(schedule.id);
+
+        expect(localGitService.schedules()).toEqual([{ ...schedule, failure, status: 'failed' }]);
+        expect(actionRunnerService.start).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -562,6 +666,7 @@ describe('ActionSchedulerService', () => {
         const actionRunnerService = {
             subscribe: vi.fn(),
             cancel: vi.fn(),
+            submitConversationPrompt: vi.fn(async () => null),
             start: vi.fn(),
             startProject: vi.fn(),
             wait: vi.fn(),

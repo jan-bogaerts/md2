@@ -122,6 +122,8 @@ class ActionRunnerService {
         this.compactConversationCancellations = new Map();
         // Predecessor run ID -> prompts submitted while that run was finalizing, continued by one successor run.
         this.promptContinuations = new Map();
+        // Submission ID -> one conversation-targeted prompt operation. Scheduled trigger retries reuse its result.
+        this.conversationPromptSubmissions = new Map();
     }
 
     // Paths arrive already resolved and validated from resolveProjectPaths, and states from the same
@@ -183,6 +185,7 @@ class ActionRunnerService {
         this.releasesFolder = null;
         this.configuredStates = [];
         this.conversationReservations.clear();
+        this.conversationPromptSubmissions.clear();
         this.actionDefinitionCache?.stop();
     }
 
@@ -408,6 +411,80 @@ class ActionRunnerService {
         }
     }
 
+    /** Submits one idempotent prompt to the active root run for a conversation. */
+    async submitConversationPrompt(request) {
+        if (!request || typeof request !== 'object') throw new Error('Missing conversation prompt submission');
+        for (const field of ['actionId', 'conversationId', 'submissionId']) {
+            if (typeof request[field] !== 'string' || request[field].length === 0) {
+                throw new Error(`Missing conversation prompt ${field}`);
+            }
+        }
+        const cardInternalId = request.cardInternalId ?? null;
+        if (cardInternalId !== null && (typeof cardInternalId !== 'string' || cardInternalId.length === 0)) {
+            throw new Error('Invalid conversation prompt cardInternalId');
+        }
+        const stored = this.conversationPromptSubmissions.get(request.submissionId);
+        if (stored) {
+            if (
+                stored.actionId !== request.actionId
+                || stored.cardInternalId !== cardInternalId
+                || stored.content !== request.content
+                || stored.conversationId !== request.conversationId
+            ) throw new Error(`Conversation prompt submission ${request.submissionId} belongs to another request`);
+
+            return stored.operation;
+        }
+        const target = this.findConversationPromptTarget(request.conversationId);
+        if (!target) return null;
+        if (typeof request.content !== 'string' || request.content.trim().length === 0) {
+            throw new Error('Missing conversation prompt content');
+        }
+        if (target.run.rootAction.id !== request.actionId) {
+            throw new Error(`conversation ${request.conversationId} belongs to action ${target.run.rootAction.id}, not ${request.actionId}`);
+        }
+        const targetCardInternalId = target.run.context.cardInternalId ?? null;
+        if (targetCardInternalId !== cardInternalId) {
+            throw new Error(`conversation ${request.conversationId} belongs to card ${targetCardInternalId ?? 'project'}, not ${cardInternalId ?? 'project'}`);
+        }
+        const operation = this.submitPromptToConversationTarget(target.runId, request.content, request.submissionId);
+        this.conversationPromptSubmissions.set(request.submissionId, {
+            actionId: request.actionId,
+            cardInternalId,
+            content: request.content,
+            conversationId: request.conversationId,
+            operation,
+        });
+
+        return operation;
+    }
+
+    findConversationPromptTarget(conversationId) {
+        const run = [...this.runs.values()].find((candidate) => (
+            candidate.rootAgentConversationId === conversationId
+            && candidate.activeConversationId === conversationId
+        ));
+        if (run) return { run, runId: run.runId };
+        for (const [runId, continuation] of this.promptContinuations) {
+            if (continuation.conversationId === conversationId) return { run: continuation.predecessor, runId };
+        }
+
+        return null;
+    }
+
+    async submitPromptToConversationTarget(runId, content, submissionId) {
+        const entry = await this.enqueueAgentPrompt(runId, content, submissionId);
+        if (entry.dispatchState !== 'deferred') return { entry, processingRunId: Promise.resolve(runId) };
+        const continuation = this.promptContinuations.get(runId);
+        if (!continuation) throw new Error(`Missing deferred prompt continuation for action run: ${runId}`);
+        const processingRunId = continuation.processingRun.then((outcome) => {
+            if (outcome.error) throw outcome.error;
+
+            return outcome.runId;
+        });
+
+        return { entry, processingRunId };
+    }
+
     /** Routes a prompt for an already finalized run to its successor, or keeps it until the successor starts. */
     routeToContinuation(continuation, content, submissionId) {
         if (continuation.successorRunId) return this.enqueueAgentPrompt(continuation.successorRunId, content, submissionId);
@@ -432,7 +509,15 @@ class ActionRunnerService {
             || run.runInput.forEach
         ) throw closedError;
         const existing = this.promptContinuations.get(run.runId);
-        const continuation = existing ?? { conversationId, entries: [], predecessor: run, successorRunId: null };
+        const processingRun = existing ? null : Promise.withResolvers();
+        const continuation = existing ?? {
+            conversationId,
+            entries: [],
+            predecessor: run,
+            processingRun: processingRun.promise,
+            resolveProcessingRun: processingRun.resolve,
+            successorRunId: null,
+        };
         const entry = createDeferredPrompt(content, submissionId);
         continuation.entries.push(entry);
         if (!existing) {
@@ -455,14 +540,16 @@ class ActionRunnerService {
             const successorRunId = await this.start(request, { continuationPrompt });
             continuation.entries.shift();
             const successor = this.requireRun(successorRunId);
+            continuation.successorRunId = successorRunId;
+            continuation.resolveProcessingRun({ runId: successorRunId });
             // Queue operations are chained synchronously, so forwarded prompts keep their submission order.
             const forwards = continuation.entries.map((entry) => (
                 this.settleForwardedPrompt(successor, entry, successor.enqueueAgentPrompt(entry.content, entry.id))
             ));
             continuation.entries = [];
-            continuation.successorRunId = successorRunId;
             await Promise.all(forwards);
         } catch (error) {
+            continuation.resolveProcessingRun({ error });
             this.promptContinuations.delete(predecessor.runId);
             const entries = continuation.entries;
             continuation.entries = [];

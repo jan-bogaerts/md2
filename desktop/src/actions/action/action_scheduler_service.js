@@ -719,9 +719,17 @@ class ActionSchedulerService {
                 return;
             }
             let continueFrom = null;
+            let submission = null;
             if (schedule.conversationId) {
                 try {
-                    continueFrom = await this.actionScheduleContinuation(schedule, executionContext);
+                    submission = await this.actionRunnerService.submitConversationPrompt({
+                        actionId: schedule.actionId,
+                        cardInternalId: schedule.context.cardInternalId ?? null,
+                        content: schedule.prompt,
+                        conversationId: schedule.conversationId,
+                        submissionId: schedule.id,
+                    });
+                    if (!submission) continueFrom = await this.actionScheduleContinuation(schedule, executionContext);
                 } catch (error) {
                     const failure = errorMessage(error);
                     await this.mutateSchedules(executionContext, (schedules) => failActionSchedule(schedules, scheduleId, failure));
@@ -729,17 +737,24 @@ class ActionSchedulerService {
                     return;
                 }
             }
-            const runId = allocateActionRunId();
+            let runId = submission ? null : allocateActionRunId();
             const conversationId = schedule.conversationId ?? allocateConversationId();
-            this.runIdsByScheduleId.set(scheduleKey, runId);
+            if (runId) this.runIdsByScheduleId.set(scheduleKey, runId);
             const runningSchedule = { ...schedule, conversationId, status: 'running' };
             await this.mutateSchedules(executionContext, (schedules) => replaceScheduleRecord(schedules, runningSchedule));
-            if (executionContext.generation !== this.projectGeneration || executionControl.cancelRequested) {
+            if (executionContext.generation !== this.projectGeneration) return;
+            if (executionControl.cancelRequested && !submission) {
                 await this.updateScheduleStatus(scheduleId, 'pending', executionContext);
                 executionControl.resolveStarted(null);
                 return;
             }
-            await this.startScheduledAction(runningSchedule, runId, executionContext, continueFrom);
+            if (submission) {
+                runId = await submission.processingRunId;
+                if (executionContext.generation !== this.projectGeneration) return;
+                this.runIdsByScheduleId.set(scheduleKey, runId);
+            } else {
+                await this.startScheduledAction(runningSchedule, runId, executionContext, continueFrom);
+            }
             executionControl.resolveStarted(runId);
             if (executionControl.cancelRequested) this.actionRunnerService.cancel(runId);
             const result = await this.actionRunnerService.wait(runId);
