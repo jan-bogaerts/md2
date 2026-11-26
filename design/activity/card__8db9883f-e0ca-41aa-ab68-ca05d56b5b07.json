@@ -535,6 +535,204 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+      "cardPath": "design/feature_descriptions/F_488_add_tooltips_to_links.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 1000000,
+        "usedTokens": 53422
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-5a7e3c21-0f58-4672-8bf4-ce7dac165ccc",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T15:59:11.652Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design/feature_descriptions/F_488_add_tooltips_to_links.md\"}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-2",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_488\n4\tinternalId: 8db9883f-e0ca-41aa-ab68-ca05d56b5b07\n5\ttitle: add tooltips to links\n6\tstatus: ready for implementation\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__8db9883f-e0ca-41aa-ab68-ca05d56b5b07.json\n11\tpolicy:\n12\tbranch: f_488_add_tooltips_to_links\n13\tworktree: 2\n14\t---\n15\t\n16\tIn the conversation log of an action-popup, we show links as underlined text. this is ok. We should also add a tooltip that shows the full path of the link.\n17\t\n18\t## Current state\n19\t\n20\t`ActionConversationMessage` renders message markdown with `ReactMarkdown` and maps every anchor to `ActionConversationLink` (`app/src/components/actions/conversation/messages/action_conversation_link.tsx`). The link is a plain `<a>` without `title` or tooltip. `ActionConversationLinkContext` supplies the conversation's `cardInternalId`.\n21\t\n22\tLocal file links (as decided by `isLocalFileLink`) are often relative to the repository, e.g. `app/src/app.tsx:12`. On click, `openActionConversationLink` resolves them against the conversation repository root from `resolveConversationRepositoryRoot`. That root is the assigned worktree folder when the card has a worktree, otherwise the project root. Resolution can throw (no project loaded, invalid worktree assignment). Today errors only surface on click through `dialogService`. Web links (`http(s)://`, `//`) open in a new window; `#` anchors use browser navigation.\n23\t\n24\t## Implementation details\n25\t\n26\t- Add `resolveActionConversationLinkTooltip(href, cardInternalId)` to `action_conversation_link_navigation.ts`:\n27\t  - Non-local link (`isLocalFileLink` false): return `href` unchanged (full URL or anchor).\n28\t  - Local link: decode, strip `file://` prefix and the leading slash before a drive letter, convert `\\` to `/`. Relative path: join with `resolveConversationRepositoryRoot(...)` from the current `dataService` state and `worktreeService.getRecords()`. Normalize `.` and `..` segments. Keep a numeric `:line` suffix.\n29\t  - Absolute Windows path: normalize only, no root join.\n30\t  - Resolution failure (no project/snapshot, invalid worktree, invalid encoding): return raw `href`. Do not show a dialog on hover. The same error still reaches `dialogService` on click, as today.\n31\t- `ActionConversationLink`: wrap the `<a>` in MUI `Tooltip` (theme default `arrow: true`). Compute the title when the tooltip opens (`onOpen` handler constant), not during render. Reason: resolution reads service state and may throw, and the worktree assignment can change after the message renders. Hold the title in local component state. It is transient display data, not application state.\n32\t- No tooltip when `href` is empty.\n33\t- Click, `rel`, and `target` behavior stays unchanged.\n34\t- No change to `ActionConversationMessage`, `actionConversationUrlTransform`, or the existing navigation functions.\n35\t\n36\t### Tests\n37\t\n38\t- `action_conversation_link_navigation.node.test.ts`: relative link with project root; relative link with card worktree root; absolute Windows path; `file:///C:/...` URL; `../` segment; `:line` suffix kept; web URL and `#anchor` returned unchanged; resolution failure returns raw href.\n39\t- `action_conversation_link.test.tsx`: hovering a link shows a tooltip with the resolved text (mock the new function); clicking still routes as before.\n40\t\n41\t## Acceptance criteria\n42\t\n43\t- Hovering any link in an action-popup conversation message shows a tooltip.\n44\t- A local file link tooltip shows the absolute path that a click would open, including the `:line` suffix. Relative links resolve against the card's worktree folder when assigned, else the project root.\n45\t- A web link tooltip shows the full URL. An anchor link tooltip shows the href.\n46\t- When the path cannot be resolved, the tooltip shows the raw href and no error dialog appears on hover.\n47\t- Links remain underlined and click behavior is unchanged.",
+          "providerItemId": "toolu_01F7iG1fv6KSt6rKHzdbqUuu",
+          "sequence": 2,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:17.910Z",
+          "type": "tool.Read"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages; ls; cat action_conversation_link.tsx action_conversation_link_navigation.ts; ls *.test.* 2>/dev/null",
+          "content": "action_conversation_code_block.test.tsx\naction_conversation_code_block.tsx\naction_conversation_copy_button.tsx\naction_conversation_item_commands.test.tsx\naction_conversation_link.test.tsx\naction_conversation_link.tsx\naction_conversation_link_context.ts\naction_conversation_link_navigation.node.test.ts\naction_conversation_link_navigation.ts\naction_conversation_message.test.tsx\naction_conversation_message.tsx\naction_conversation_message_commands.tsx\naction_conversation_table.test.tsx\naction_conversation_table.tsx\naction_conversation_url_transform.ts\nimport { useContext, type ComponentProps, type MouseEvent } from 'react'\nimport { dialogService } from '../../../../services/dialog_service'\nimport {\n    isLocalFileLink,\n    openActionConversationLink,\n    routeActionConversationJsonLink,\n} from './action_conversation_link_navigation'\nimport { ActionConversationLinkContext } from './action_conversation_link_context'\nimport { INVALID_LOCAL_FILE_LINK_ERROR, isLocalFileLinkError } from '../../../../../../shared/local_file_link_errors.mjs'\n\ntype ActionConversationLinkProps = ComponentProps<'a'>\n\nfunction isExternalWebLink(href: string) {\n    return /^https?:\\/\\//iu.test(href) || href.startsWith('//')\n}\n\n/** Show expected link validation failures without telemetry; report everything else. */\nfunction reportLinkOpenFailure(error: unknown, href: string) {\n    if (isLocalFileLinkError(error, INVALID_LOCAL_FILE_LINK_ERROR)) {\n        dialogService.displayError(error.message)\n        return\n    }\n\n    dialogService.error(error, { fallbackMessage: `Local file link could not be opened: ${href}` })\n}\n\n/** Markdown anchor that routes local repository files without browser navigation. */\nexport function ActionConversationLink(props: ActionConversationLinkProps) {\n    const { href, onClick, rel, target, ...anchorProps } = props\n    const opensOutsideRenderer = !!href && isExternalWebLink(href)\n    const cardInternalId = useContext(ActionConversationLinkContext)\n\n    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {\n        onClick?.(event)\n        if (event.defaultPrevented || !href || !isLocalFileLink(href)) return\n\n        event.preventDefault()\n        event.stopPropagation()\n        try {\n            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return\n        } catch (error) {\n            reportLinkOpenFailure(error, href)\n            return\n        }\n\n        void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))\n    }\n\n    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n}\nimport { getElectronActionBridge } from '../../../../data/electron_action_bridge'\nimport { actionService } from '../../../../services/actions/action_service'\nimport { dataService } from '../../../../services/data/data_service'\nimport { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\nimport { workspaceViewService } from '../../../../services/project/workspace_view_service'\nimport { worktreeService } from '../../../../services/project/worktree_service'\nimport { routeResolvedJsonLink } from '../../../../services/json/json_link_navigation'\nimport { isJsonLink, resolveJsonLinkFromRepositoryRoot } from '../../../../services/json/json_link_path'\nimport type { ProjectSnapshot, WorktreeRecord } from '../../../../data/data_types'\nimport { resolveWorktreeAssignment } from '../../../../../../shared/worktree_assignment.mjs';\nimport {\n    INVALID_LOCAL_FILE_LINK_ERROR,\n    LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR,\n    isLocalFileLinkError,\n    localFileLinkError,\n} from '../../../../../../shared/local_file_link_errors.mjs'\n\nconst ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:\\//iu\nconst ENCODED_ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:(?:%2f|%5c)/iu\nconst FILE_URL_PATTERN = /^file:\\/+/iu\nconst URL_SCHEME_PATTERN = /^[a-z]\n[3769 characters omitted]\nf: string, repositoryRoot: string, repositoryFiles: readonly string[]) {\n    if (!repositoryRoot) return null\n\n    const decodedPath = stripNumericLineSuffix(fileUrlPath(decodeLinkPath(href.trim()))).replace(/\\\\/gu, '/')\n    let normalizedRoot: string\n    let normalizedTarget: string\n    try {\n        normalizedRoot = normalizePathSegments(repositoryRoot, true).replace(/\\/+$/u, '')\n        normalizedTarget = normalizePathSegments(decodedPath, true)\n    } catch {\n        return null\n    }\n    let relativePath = normalizedTarget\n    if (ABSOLUTE_WINDOWS_PATH_PATTERN.test(normalizedTarget)) {\n        const normalizedRootLower = normalizedRoot.toLowerCase()\n        const normalizedTargetLower = normalizedTarget.toLowerCase()\n        if (!normalizedTargetLower.startsWith(`${normalizedRootLower}/`)) return null\n        relativePath = normalizedTarget.slice(normalizedRoot.length + 1)\n    }\n    const canonicalPath = repositoryFiles.find((candidate) => (\n        normalizePathSegments(candidate, false).toLowerCase() === relativePath.toLowerCase()\n    ))\n    if (!canonicalPath) return null\n\n    return canonicalPath.replace(/\\\\/gu, '/')\n}\n\n/** Route eligible conversation JSON through the managed JSON editor. */\nexport function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {\n    if (!isJsonLink(href)) return false\n\n    const { project, snapshot } = dataService.getState()\n    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n\n    const repositoryRoot = resolveConversationRepositoryRoot(\n        cardInternalId,\n        project.rootPath ?? '',\n        snapshot,\n        worktreeService.getRecords(),\n    )\n    const target = resolveJsonLinkFromRepositoryRoot(repositoryRoot, href, project.rootPath ?? null, snapshot.repositoryFiles)\n    if (!target) return false\n\n    return routeResolvedJsonLink(target, anchorElement)\n}\n\n/** Open local chat link in internal project editor, configured external editor, or the operating system for outside files. */\nexport async function openActionConversationLink(href: string, cardInternalId: string | null) {\n    const { project, snapshot } = dataService.getState()\n    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n\n    const repositoryRoot = resolveConversationRepositoryRoot(\n        cardInternalId,\n        project.rootPath ?? '',\n        snapshot,\n        worktreeService.getRecords(),\n    )\n    const repositoryPath = resolveActionConversationLinkPath(href, repositoryRoot, snapshot.repositoryFiles)\n    const projectFolder = normalizePathSegments(dataService.getConfig()?.projectFolder ?? '', false)\n    const isProjectMarkdown = repositoryPath !== null\n        && isPathInsideFolder(repositoryPath, projectFolder)\n        && repositoryPath.toLowerCase().endsWith('.md')\n    const isLoadedProjectAction = repositoryPath !== null\n        && isPathInsideFolder(repositoryPath, projectFolder)\n        && actionService.getActionByPath(repositoryPath) !== null\n    if (isProjectMarkdown || isLoadedProjectAction) {\n        workspaceViewService.setViewMode('text')\n        workspaceNavigationService.open(repositoryPath)\n        return\n    }\n\n    const bridge = getElectronActionBridge()\n    if (!bridge) throw new Error('Opening local project files requires Electron local mode')\n\n    const request = { path: stripWindowsDriveLeadingSlash(href), repositoryRoot }\n    try {\n        await bridge.openInEditor(request)\n    } catch (error) {\n        if (!isLocalFileLinkError(error, LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR)) throw error\n        if (!bridge.openLocalFileWithSystem) throw new Error('Opening files outside the repository requires Electron local mode')\n\n        await bridge.openLocalFileWithSystem(request)\n    }\n}\naction_conversation_code_block.test.tsx\naction_conversation_item_commands.test.tsx\naction_conversation_link.test.tsx\naction_conversation_link_navigation.node.test.ts\naction_conversation_message.test.tsx\naction_conversation_table.test.tsx",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-3",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages; ls; cat action_conversation_link.tsx action_conversation_link_navigation.ts; ls *.test.* 2>/dev/null",
+          "providerItemId": "toolu_01BB4kLSBV6YSsQUxWe1Yopq",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:30.271Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-4",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpMJwSeMH8koMBtA5Sc:thinking:0",
+          "sequence": 4,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:59:35.105Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages 2>/dev/null; cat action_conversation_link.test.tsx; head -80 action_conversation_link_navigation.node.test.ts; grep -n \"describe\\|vi.mock\" action_conversation_link_navigation.node.test.ts",
+          "content": "import { cleanup, fireEvent, render, screen } from '@testing-library/react'\nimport { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'\nimport { ActionConversationLinkContext } from './action_conversation_link_context'\n\nconst mocks = vi.hoisted(() => ({\n    openActionConversationLink: vi.fn(async () => undefined),\n    routeActionConversationJsonLink: vi.fn(),\n}))\n\nvi.mock('./action_conversation_link_navigation', () => ({\n    isLocalFileLink: (href: string) => !href.startsWith('http') && !href.startsWith('#'),\n    openActionConversationLink: mocks.openActionConversationLink,\n    routeActionConversationJsonLink: mocks.routeActionConversationJsonLink,\n}))\n\nimport { ActionConversationLink } from './action_conversation_link'\n\ndescribe('ActionConversationLink', () => {\n    afterEach(() => cleanup())\n\n    beforeEach(() => {\n        mocks.openActionConversationLink.mockClear()\n        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\n    it('routes accepted JSON with card identity and clicked anchor', () => {\n        mocks.routeActionConversationJsonLink.mockReturnValue(true)\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"design/actions/review.JSON\">Review</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n        const link = screen.getByRole('link', { name: 'Review' })\n\n        expect(fireEvent.click(link)).toBe(false)\n        expect(mocks.routeActionConversationJsonLink).toHaveBeenCalledWith('design/actions/review.JSON', 'card-1', link)\n        expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n    })\n\n    it.each([\n        'design/data.json?raw=true',\n        'design/data.json#section',\n        'design/note.md',\n    ])('keeps generic local navigation when JSON routing declines %s', (href) => {\n        mocks.routeActionConversationJsonLink.mockReturnValue(false)\n        render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n\n        expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(false)\n        expect(mocks.openActionConversationLink).toHaveBeenCalledWith(href, null)\n    })\n\n    it.each(['https://example.com/data.json', '#section'])(\n        'keeps browser navigation for %s',\n        (href) => {\n            render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n\n            expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(true)\n            expect(mocks.routeActionConversationJsonLink).not.toHaveBeenCalled()\n            expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n        },\n    )\n})\nimport { afterEach, describe, expect, it, vi } from 'vitest'\nimport type { Card } from '../../../../data/data_types'\nimport { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge'\nimport { actionService } from '../../../../services/actions/action_service'\nimport { dataService } from '../../../../services/data/data_service'\nimport { jsonDataService } from '../../../../services/json/json_data_service'\nimport { openFilesService } from '../../../../services/open_files_service'\nimport { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\nimport { workspaceViewService } from '../../../../services/project/workspace_view_service'\nimport { worktreeService } from '../../../../services/project/worktree_service'\nimport {\n    isLocalFileLink,\n    openActionConversationLink,\n    resolveActionConversationLinkPath,\n    resolveConversationRepositoryRoot,\n    routeActionConversationJsonLink,\n} from './action_conversation_link_navigation'\nimport {\n    INVALID_LOCAL_FILE_LINK_ERROR,\n    LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR,\n    localFileLinkError,\n} from '../../../../../../shared/local_file_link_errors.mjs'\n\nconst REPOSITORY_FILES = [\n    'app/src/app.tsx',\n    'design/F_89_links.md',\n    'design/actions/review.json',\n]\n\nfunction mockLoadedProject() {\n    vi.spyOn(dataService, 'getState').mockReturnValue({\n        project: { branch: 'main', id: 'local', rootPath: 'C:/repo' },\n        runningAgents: [],\n        snapshot: {\n            activeCards: [],\n            backgroundCards: [],\n            repositoryFiles: REPOSITORY_FILES,\n            workingFolder: 'design',\n        },\n    })\n    vi.spyOn(dataService, 'getConfig').mockReturnValue({\n        actionsFolder: 'design/actions',\n        archivedFolder: 'design/archived',\n        autoCommitDelayMs: 30000,\n        backgroundShade: 'blue',\n        cardSeparator: '_',\n        cardTypes: [],\n        deleteBranchAfterIntegration: false,\n        deleteBranchesAfterRelease: false,\n        diagramFooter: 'Save to {{diagram-file}}.',\n        diagramsFolder: 'design/diagrams',\n        includeProjectFolderInGit: true,\n        pinnedConversations: [],\n        projectFolder: 'design',\n        pushMode: 'manual',\n        releasesFolder: 'design/releases',\n        states: [],\n        workingFolder: 'design',\n    })\n    vi.spyOn(worktreeService, 'getRecords').mockReturnValue([])\n}\n\ndescribe('action conversation link navigation', () => {\n    afterEach(() => {\n        setActionBridgeOverride(null)\n        vi.restoreAllMocks()\n    })\n\n    it('classifies repository paths and Windows paths as local while preserving web links', () => {\n        expect(isLocalFileLink('design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('C:\\\\repo\\\\design\\\\F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('C:%5Crepo%5Cdesign%5CF_89_links.md')).toBe(true)\n        expect(isLocalFileLink('/C:/repo/design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('file:///C:/repo/design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('https://example.com/file.md')).toBe(false)\n        expect(isLocalFileLink('mailto:test@example.com')).toBe(false)\n        expect(isLocalFileLink('#details')).toBe(false)\n    })\n\n    it('normalizes relative and absolute Windows paths to canonical repository paths', () => {\n1:import { afterEach, describe, expect, it, vi } from 'vitest'\n63:describe('action conversation link navigation', () => {\n152:        vi.mocked(worktreeService.getRecords).mockReturnValue([\n229:        vi.mocked(worktreeService.getRecords).mockReturnValue([",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-5",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages 2>/dev/null; cat action_conversation_link.test.tsx; head -80 action_conversation_link_navigation.node.test.ts; grep -n \"describe\\|vi.mock\" action_conversation_link_navigation.node.test.ts",
+          "providerItemId": "toolu_01PjYDkUjti4hBB6xWFBucWK",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:36.709Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages 2>/dev/null; sed -n 140,175p action_conversation_link_navigation.node.test.ts; grep -rn \"Tooltip\" --include=*.tsx ../.. | head -5; grep -rn \"MuiTooltip\" -A4 ../../../../ --include=*.ts | head -10",
+          "content": "        expect(open).not.toHaveBeenCalled()\n    })\n\n    it('routes assigned-worktree JSON as a local document', async () => {\n        mockLoadedProject()\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n        vi.spyOn(workspaceViewService, 'getSnapshot').mockReturnValue({ selectedPath: null, viewMode: 'text' })\n        const document = { kind: 'json', path: 'C:/worktrees/1/design/actions/review.json' }\n        const openLocal = vi.spyOn(jsonDataService, 'openLocal').mockResolvedValue(document as never)\n        vi.spyOn(openFilesService, 'openJsonDocument').mockImplementation(() => document as never)\n\n        expect(routeActionConversationJsonLink('design/actions/review.json', 'card-1', {} as HTMLElement)).toBe(true)\n\n        await vi.waitFor(() => expect(openLocal).toHaveBeenCalledWith('C:/worktrees/1/design/actions/review.json'))\n    })\n\n    it('opens another repository file in configured external editor', async () => {\n        mockLoadedProject()\n        const openInEditor = vi.fn(async () => undefined)\n        setActionBridgeOverride({ openInEditor } as unknown as ElectronActionBridge)\n\n        await openActionConversationLink('app/src/app.tsx', null)\n\n        expect(openInEditor).toHaveBeenCalledWith({ path: 'app/src/app.tsx', repositoryRoot: 'C:/repo' })\n    })\n\n    it('removes a browser-style leading slash before opening an absolute Windows path', async () => {\n../../agent/action_agent_selectors.tsx:10:    Tooltip,\n../../agent/action_agent_selectors.tsx:83:    const securityTooltip = settings.permissionModeSupported\n../../agent/action_agent_selectors.tsx:210:            <Tooltip title={securityTooltip}>\n../../agent/action_agent_selectors.tsx:233:            </Tooltip>\n../../conversation/action_conversation_chat_integration.grouped.test.tsx:296:        expect(await screen.findByText('Context usage: 16%', { selector: '.MuiTooltip-tooltip' })).toBeInTheDocument()\n../../../../theme/app_theme.ts:150:            MuiTooltip: { defaultProps: { arrow: true } },\n../../../../theme/app_theme.ts-151-        },\n../../../../theme/app_theme.ts-152-    })\n../../../../theme/app_theme.ts-153-}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-6",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages 2>/dev/null; sed -n 140,175p action_conversation_link_navigation.node.test.ts; grep -rn \"Tooltip\" --include=*.tsx ../.. | head -5; grep -rn \"MuiTooltip\" -A4 ../../../../ --include=*.ts | head -10",
+          "providerItemId": "toolu_01P2tEYHd28FNemzRZR1bMw5",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:43.148Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-7",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpNEnwPo2M5dGMyDbwZ:thinking:0",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:59:51.587Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskCreate\",\"max_results\":1}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-8",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskCreate\"}]",
+          "providerItemId": "toolu_01Q6UvUVBCuxZB5dtqfdCd2Z",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:51.986Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-9",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpPYVKohcHYDFqrNzC5:thinking:0",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:00:10.224Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "I've read the spec and the code and made one task per block. No edits yet. Here is the plan:\n\n**Block 1: Path helper** (`app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts`)\n- I'll add an exported `resolveActionConversationLinkTooltip(href, cardInternalId)`.\n  - **Not a local file link:** return `href` unchanged (web URL or `#anchor`).\n  - **Local file link:** decode the href, remove `file://` and the slash before a drive letter, then cut off and remember a numeric `:line` suffix.\n  - **Relative path:** join it to the conversation's repository root (the worktree folder if the card has one, else the project root, via `resolveConversationRepositoryRoot`). Clean up `.` and `..` with the existing `normalizePathSegments`, then put the `:line` suffix back.\n  - **Absolute Windows path:** clean up only, no join.\n- If anything fails (no project loaded, bad worktree, bad encoding, `..` going above the drive root), it returns the raw `href`. It also logs a `console.warn`, because the style guide says errors must never be dropped silently. It never shows a dialog.\n- Tests go in `action_conversation_link_navigation.node.test.ts`: the 8 cases from the spec.\n\n**Block 2: Tooltip** (`action_conversation_link.tsx`)\n- I'll wrap the `<a>` in MUI `Tooltip` (the theme already turns on the arrow by default). This happens only when `href` is not empty.\n- The tooltip text lives in local `useState`, set at first to `href`. A `handleTooltipOpen` constant recomputes it each time the tooltip opens, so it reflects the current worktree.\n- Click, `rel` and `target` behavior stays the same.\n- Tests go in `action_conversation_link.test.tsx`. The mock gets the new function. A hover test checks the resolved text, and the existing click tests stay.\n\n**Block 3: Finish**\n- Run lint and the 2 related test files in `app/`.\n- Set `status: ready` in `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`.\n\nOne choice the spec doesn't cover: the tooltip text starts as the raw `href` instead of empty, so MUI always has a title to show. It gets replaced right away when the tooltip opens.\n\nShould I go ahead?",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-11-26T16:00:10.728Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "1944041f-d1fa-444b-9e87-9f6a05eeeec9",
+          "createdAt": "2026-11-26T15:59:17.109Z",
+          "lastUsedAt": "2026-11-26T16:00:10.728Z",
+          "synchronizedThroughMessageId": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-1-assistant-1",
+          "usageBaseline": {
+            "costUsd": 0.39320640000000007,
+            "resultId": "31c8eb1b-e12a-4031-9c70-e65e073df3a2",
+            "tokens": {
+              "cachedInputTokens": 327965,
+              "inputTokens": 14,
+              "outputTokens": 2754,
+              "reasoningTokens": 0,
+              "totalTokens": 330733
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-11-26T15:59:11.652Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "1",
+            "subject": "Block 1: add resolveActionConversationLinkTooltip",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Block 2: wrap ActionConversationLink in MUI Tooltip",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Block 3: lint, related tests, set status ready",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-11-26T15:59:59.858Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 14188,
+          "toolMs": 14226
+        },
+        "elapsedMs": 59076,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 327965,
+        "inputTokens": 14,
+        "outputTokens": 2754,
+        "reasoningTokens": 0,
+        "totalTokens": 330733,
+        "costUsd": 0.39320640000000007
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
