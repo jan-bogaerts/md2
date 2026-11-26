@@ -204,6 +204,50 @@ describe('CardCommitDiffPanel', () => {
         expect(generateDiff).toHaveBeenCalledWith({ commit: 'a'.repeat(40), filePath: 'app/other.ts' })
     })
 
+    it('closes a non-active file tab without selecting it first', async () => {
+        installBridge({
+            readFileAtCommit: vi.fn(async ({ parent }: { parent: boolean }) => ({
+                content: `---\ntitle: Card\n---\n${parent ? 'Old body' : 'New body'}`,
+                exists: true,
+            })),
+        } as Partial<ElectronActionBridge>)
+        renderPanel()
+        fireEvent.click(await findFileLink('app/other.ts'))
+        await screen.findByRole('region', { name: 'Diff app/other.ts' })
+        fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+        fireEvent.click(fileLink(cardPath))
+        await screen.findByLabelText('Historical Markdown diff')
+
+        fireEvent.click(screen.getByRole('button', { name: 'Close app/other.ts' }))
+
+        expect(screen.queryByRole('tab', { name: 'app/other.ts' })).not.toBeInTheDocument()
+        expect(screen.getByRole('tab', { name: cardPath })).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByLabelText('Historical Markdown diff')).toBeInTheDocument()
+    })
+
+    it('shows the neighboring diff after closing the active file tab', async () => {
+        installBridge()
+        renderPanel()
+        fireEvent.click(await findFileLink('app/other.ts'))
+        await screen.findByRole('region', { name: 'Diff app/other.ts' })
+        fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+        fireEvent.click(fileLink(cardPath))
+
+        fireEvent.click(screen.getByRole('button', { name: `Close ${cardPath}` }))
+
+        expect(screen.getByRole('tab', { name: 'app/other.ts' })).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByRole('region', { name: 'Diff app/other.ts' })).toBeInTheDocument()
+    })
+
+    it('does not render a close button for the Files tab', async () => {
+        installBridge()
+        renderPanel()
+
+        await screen.findByRole('tab', { name: 'Files' })
+
+        expect(screen.queryByRole('button', { name: 'Close Files' })).not.toBeInTheDocument()
+    })
+
     it('keeps duplicate filenames distinguishable by full-path tab names', async () => {
         installBridge({
             listCommitChanges: vi.fn(async () => [

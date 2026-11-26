@@ -1,5 +1,6 @@
-import { Tab, Tabs, Tooltip } from '@mui/material';
-import { useEffect, useRef, useSyncExternalStore, type SyntheticEvent } from 'react';
+import { Box, IconButton, Tab, Tabs, Tooltip } from '@mui/material';
+import Close from 'mdi-material-ui/Close';
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent, type SyntheticEvent } from 'react';
 import type { DiffWorkspaceService } from './diff_workspace_service';
 
 interface DiffWorkspaceTabsProps {
@@ -47,6 +48,12 @@ export function DiffWorkspaceTabs({ workspace }: DiffWorkspaceTabsProps) {
         if (path) workspace.openFile(path);
     };
 
+    const handleClose = (event: MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        const path = event.currentTarget.dataset.path;
+        if (path) workspace.closeFile(path);
+    };
+
     return (
         <Tabs
             allowScrollButtonsMobile
@@ -60,7 +67,14 @@ export function DiffWorkspaceTabs({ workspace }: DiffWorkspaceTabsProps) {
                 flexShrink: 0,
                 minHeight: 40,
                 '& .MuiTabs-indicator': { height: 2 },
-                '& .MuiTab-root': { color: 'text.secondary', minHeight: 40, py: 0, textTransform: 'none' },
+                '& .MuiTab-root': {
+                    color: 'text.secondary',
+                    minHeight: 40,
+                    py: 0,
+                    textTransform: 'none',
+                    '& .diff-workspace-close': { opacity: 0 },
+                    '&:hover .diff-workspace-close, &.Mui-focusVisible .diff-workspace-close, &:focus-within .diff-workspace-close': { opacity: 1 },
+                },
                 '& .MuiTab-root.Mui-selected': { color: 'primary.main' },
             }}
             value={activeIndex}
@@ -71,7 +85,24 @@ export function DiffWorkspaceTabs({ workspace }: DiffWorkspaceTabsProps) {
                 <Tab
                     aria-label={path}
                     key={path}
-                    label={<Tooltip title={path}><span>{fileName(path)}</span></Tooltip>}
+                    label={(
+                        <Box component="span" sx={{ alignItems: 'center', display: 'flex', gap: 1 }}>
+                            <Tooltip title={path}><span>{fileName(path)}</span></Tooltip>
+                            <Tooltip title={`Close ${path}`}>
+                                <IconButton
+                                    aria-label={`Close ${path}`}
+                                    className="diff-workspace-close"
+                                    component="span"
+                                    data-path={path}
+                                    onClick={handleClose}
+                                    size="small"
+                                    sx={{ color: 'text.disabled', flexShrink: 0, height: 20, width: 20 }}
+                                >
+                                    <Close sx={{ fontSize: 15 }} />
+                                </IconButton>
+                            </Tooltip>
+                        </Box>
+                    )}
                     value={index + 1}
                 />
             ))}

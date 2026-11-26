@@ -84,6 +84,97 @@ describe('DiffWorkspaceService', () => {
         expect(service.getFileState('app/a.ts')).toEqual({ content: patchContent('patch app/a.ts'), status: 'ready' });
     });
 
+    it('closes a non-active tab without changing the active tab', async () => {
+        const service = new DiffWorkspaceService();
+        const { source } = createSource();
+        service.setSource(source);
+        await settle();
+        service.openFile('app/a.ts');
+        service.openFile('docs/a.ts');
+        const activeListener = vi.fn();
+        service.subscribeActivePath(activeListener);
+
+        service.closeFile('app/a.ts');
+
+        expect(service.getOpenPaths()).toEqual(['docs/a.ts']);
+        expect(service.getActivePath()).toBe('docs/a.ts');
+        expect(activeListener).not.toHaveBeenCalled();
+    });
+
+    it('activates the right neighbor when closing the active tab', async () => {
+        const service = new DiffWorkspaceService();
+        const { source } = createSource();
+        service.setSource(source);
+        await settle();
+        service.openFile('app/a.ts');
+        service.openFile('docs/a.ts');
+        service.openFile('new.ts');
+        service.openFile('docs/a.ts');
+
+        service.closeFile('docs/a.ts');
+
+        expect(service.getOpenPaths()).toEqual(['app/a.ts', 'new.ts']);
+        expect(service.getActivePath()).toBe('new.ts');
+    });
+
+    it('activates the left neighbor when closing the last active tab', async () => {
+        const service = new DiffWorkspaceService();
+        const { source } = createSource();
+        service.setSource(source);
+        await settle();
+        service.openFile('app/a.ts');
+        service.openFile('docs/a.ts');
+
+        service.closeFile('docs/a.ts');
+
+        expect(service.getOpenPaths()).toEqual(['app/a.ts']);
+        expect(service.getActivePath()).toBe('app/a.ts');
+    });
+
+    it('shows Files when closing the only active file tab', async () => {
+        const service = new DiffWorkspaceService();
+        const { source } = createSource();
+        service.setSource(source);
+        await settle();
+        service.openFile('app/a.ts');
+
+        service.closeFile('app/a.ts');
+
+        expect(service.getOpenPaths()).toEqual([]);
+        expect(service.getActivePath()).toBeNull();
+    });
+
+    it('reopens a closed ready path without loading it again', async () => {
+        const service = new DiffWorkspaceService();
+        const { loadFile, source } = createSource();
+        service.setSource(source);
+        await settle();
+        service.openFile('app/a.ts');
+        await settle();
+        service.closeFile('app/a.ts');
+
+        service.openFile('app/a.ts');
+
+        expect(service.getFileState('app/a.ts')).toEqual({ content: patchContent('patch app/a.ts'), status: 'ready' });
+        expect(loadFile).toHaveBeenCalledTimes(1);
+    });
+
+    it('publishes no event when closing an unknown path', async () => {
+        const service = new DiffWorkspaceService();
+        const { source } = createSource();
+        service.setSource(source);
+        await settle();
+        const activeListener = vi.fn();
+        const openPathsListener = vi.fn();
+        service.subscribeActivePath(activeListener);
+        service.subscribeOpenPaths(openPathsListener);
+
+        service.closeFile('missing.ts');
+
+        expect(activeListener).not.toHaveBeenCalled();
+        expect(openPathsListener).not.toHaveBeenCalled();
+    });
+
     it('ignores paths that are not in the manifest', async () => {
         const service = new DiffWorkspaceService();
         const { loadFile, source } = createSource();
