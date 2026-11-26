@@ -1,0 +1,117 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "aae9f896-aee7-48df-86f2-f6e3bb55e28a",
+      "cardPath": "design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md",
+      "completedAt": "2026-11-26T10:11:50.182Z",
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-f2c95d54-be8b-461b-92fb-bbe6ea9be02e",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T10:11:46.796Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-fe86e4eb-5896-4949-afac-919616ed31d2",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a21756-fe88-78a2-8151-a33f12eea6d9",
+          "createdAt": "2026-11-26T10:11:48.295Z",
+          "lastUsedAt": "2026-11-26T10:11:48.295Z",
+          "synchronizedThroughMessageId": "submission-f2c95d54-be8b-461b-92fb-bbe6ea9be02e"
+        }
+      ],
+      "startedAt": "2026-11-26T10:11:46.796Z",
+      "status": "failed",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 0
+        },
+        "elapsedMs": 3386,
+        "runningStartedAt": null
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    },
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "aae9f896-aee7-48df-86f2-f6e3bb55e28a",
+      "cardPath": "design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_383_file_diff_tab_bar_not_working_properly.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-83c0b446-65cc-4186-a46a-4cf569d620f6",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T10:14:56.467Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-3bec31a4-ab10-4cab-9d12-3c5c5797757a",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a21759-e36c-7403-93bc-117d73c40061",
+          "createdAt": "2026-11-26T10:14:57.406Z",
+          "lastUsedAt": "2026-11-26T10:14:57.406Z",
+          "synchronizedThroughMessageId": "submission-83c0b446-65cc-4186-a46a-4cf569d620f6"
+        }
+      ],
+      "startedAt": "2026-11-26T10:14:56.467Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-11-26T10:14:56.467Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "aae9f896-aee7-48df-86f2-f6e3bb55e28a",
+    "kind": "card"
+  },
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T10:11:50.193Z",
+      "conversationIds": [
+        "agent-fe86e4eb-5896-4949-afac-919616ed31d2"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-c36c4384-8e9d-4cf2-91d9-326e99d0c50f",
+      "origin": {
+        "cardInternalId": "aae9f896-aee7-48df-86f2-f6e3bb55e28a",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-11-26T10:11:46.795Z",
+      "status": "cancelled",
+      "rootConversationId": "agent-fe86e4eb-5896-4949-afac-919616ed31d2"
+    }
+  ],
+  "version": 5
+}
