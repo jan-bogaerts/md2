@@ -588,6 +588,8 @@ export class AgentIntegration {
 
     private handleActionRunEvent(event: ActionRunEvent) {
         if (event.type === 'agentState') {
+            // An inactive-agent event only reports process availability, not conversation state.
+            if (event.interactionReady === false) return
             this.applyConversationStatus(event, event.status)
             return
         }
