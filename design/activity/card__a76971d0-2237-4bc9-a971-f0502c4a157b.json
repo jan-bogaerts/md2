@@ -207,7 +207,7 @@
       },
       "title": "complete",
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -222,12 +222,12 @@
         "agent-649ba34a-cd62-4800-8013-b1a0e3394149"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-f8cf5db9-0047-4785-ba86-96d65aa71808",
       "origin": {
@@ -236,9 +236,9 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-649ba34a-cd62-4800-8013-b1a0e3394149",
       "startedAt": "2026-11-26T17:55:21.081Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-649ba34a-cd62-4800-8013-b1a0e3394149"
     }
   ],
   "version": 5
