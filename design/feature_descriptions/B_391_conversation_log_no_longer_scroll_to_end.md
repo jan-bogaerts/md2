@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__fd53426b-2594-4024-b7a6-a40cd3e8207b.json
 policy:
+branch: b_391_conversation_log_no_longer_scroll_to_end
+worktree: 1
 ---
 
 Something broke I think, the conversation log on the action-popup no longer seems to continue scolling to the end. at least not when the log is longer (from a for-each loop).
