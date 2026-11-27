@@ -8,7 +8,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 75603
+        "usedTokens": 76910
       },
       "entries": [
         {
@@ -506,6 +506,49 @@
           "role": "assistant",
           "sequence": 37,
           "timestamp": "2026-11-26T18:03:51.690Z"
+        },
+        {
+          "content": "sounds like another hack. there must be a better way, no?\n\nwe know when the data will refresh no?",
+          "id": "submission-a02a9066-7c2b-4771-bfb9-a63ee54cd8c2",
+          "kind": "message",
+          "role": "user",
+          "sequence": 38,
+          "timestamp": "2026-11-27T09:03:49.582Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-39",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b0947819e8087d2bd8a37de6dfa404e",
+          "sequence": 39,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:04:01.198Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-40",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094787a63487d287d96cd68d928ea6",
+          "sequence": 40,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:04:07.331Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Yes. We know when the tracker data changes; the mistake is scrolling from that notification before React renders the new data.\n\nA cleaner solution is:\n\n- Keep `useSyncExternalStore` as the data-refresh trigger.\n- In the components that render the changed groups, run `useLayoutEffect(scrollToEnd, [groups])`.\n- Do the same for reserved-block count changes.\n- Remove the immediate scroll and `queueMicrotask` calls from the tracker subscriptions.\n\n`useLayoutEffect` runs after React has committed the new transcript DOM but before painting, so `scrollHeight` is current. It requires no observer, timeout, animation frame, or revision counter.\n\nThe regression test should publish tracker data first, let React commit it, and then verify the scroll position. The current test pre-adjusts `scrollHeight`, which hides the ordering bug.\n\n",
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 41,
+          "timestamp": "2026-11-27T09:04:10.785Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -516,8 +559,8 @@
           "agent": "codex",
           "conversationId": "01a21905-6232-7080-8300-4ffe72ba9670",
           "createdAt": "2026-11-26T18:01:54.868Z",
-          "lastUsedAt": "2026-11-26T18:03:51.690Z",
-          "synchronizedThroughMessageId": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-1-assistant-3"
+          "lastUsedAt": "2026-11-27T09:04:10.785Z",
+          "synchronizedThroughMessageId": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-2-assistant-1"
         }
       ],
       "startedAt": "2026-11-26T18:01:51.333Z",
@@ -547,19 +590,19 @@
           "reasoningMs": 174,
           "toolMs": 8753
         },
-        "elapsedMs": 120357,
+        "elapsedMs": 141560,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
         "cachedInputTokens": 938112,
-        "inputTokens": 57725,
-        "outputTokens": 2334,
-        "reasoningTokens": 1703,
-        "totalTokens": 999874
+        "inputTokens": 133614,
+        "outputTokens": 2510,
+        "reasoningTokens": 2548,
+        "totalTokens": 1076784
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
