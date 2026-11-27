@@ -170,7 +170,7 @@
           "kind": "message",
           "role": "assistant",
           "sequence": 12,
-          "timestamp": "2026-11-26T17:55:33.499Z"
+          "timestamp": "2026-11-27T09:23:25.728Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -214,6 +214,32 @@
     "cardInternalId": "a76971d0-2237-4bc9-a971-f0502c4a157b",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-27T09:23:25.755Z",
+      "conversationIds": [
+        "agent-649ba34a-cd62-4800-8013-b1a0e3394149"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-f8cf5db9-0047-4785-ba86-96d65aa71808",
+      "origin": {
+        "cardInternalId": "a76971d0-2237-4bc9-a971-f0502c4a157b",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-649ba34a-cd62-4800-8013-b1a0e3394149",
+      "startedAt": "2026-11-26T17:55:21.081Z",
+      "status": "cancelled"
+    }
+  ],
   "version": 5
 }
