@@ -171,6 +171,14 @@
           "role": "assistant",
           "sequence": 12,
           "timestamp": "2026-11-27T09:23:25.728Z"
+        },
+        {
+          "content": "continue",
+          "id": "submission-1c9a1e8b-999d-4dd0-81b8-280a44cbffa3",
+          "kind": "message",
+          "role": "user",
+          "sequence": 13,
+          "timestamp": "2026-11-27T14:30:29.918Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -181,8 +189,8 @@
           "agent": "claude",
           "conversationId": "1ac44b98-8d2b-488d-b39f-dbaa1019402b",
           "createdAt": "2026-11-26T17:55:23.203Z",
-          "lastUsedAt": "2026-11-26T17:55:23.203Z",
-          "synchronizedThroughMessageId": "submission-e42af4f4-66f1-457c-8fce-539486b0e107",
+          "lastUsedAt": "2026-11-27T14:30:34.982Z",
+          "synchronizedThroughMessageId": "submission-1c9a1e8b-999d-4dd0-81b8-280a44cbffa3",
           "usageBaseline": {
             "costUsd": 0,
             "tokens": {
@@ -196,14 +204,14 @@
         }
       ],
       "startedAt": "2026-11-26T17:55:21.083Z",
-      "status": "waitingForInput",
+      "status": "running",
       "timer": {
         "breakdown": {
           "reasoningMs": 1394,
           "toolMs": 5326
         },
         "elapsedMs": 12416,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-11-27T14:30:29.918Z"
       },
       "title": "complete",
       "usageSchemaVersion": 1,
