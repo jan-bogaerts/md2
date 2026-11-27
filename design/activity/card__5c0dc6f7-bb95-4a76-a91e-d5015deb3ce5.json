@@ -3588,6 +3588,47 @@
       "startedAt": "2026-11-27T14:31:36.075Z",
       "status": "completed",
       "rootConversationId": "agent-c97edf45-4ec9-45d6-a587-908ca9ee17eb"
+    },
+    {
+      "commits": [
+        {
+          "commit": "9bf541f3b94b18697c3454fb5b5440797940e747",
+          "committedAt": "2026-11-27T15:57:25+01:00",
+          "deletions": 96,
+          "filePaths": [
+            "app/src/components/actions/agent/action_agent_preset_name_owner.tsx",
+            "app/src/components/actions/agent/action_agent_prompt.test.tsx",
+            "app/src/components/actions/agent/action_agent_prompt.tsx",
+            "app/src/components/actions/run/popup/action_popup_operations.node.test.ts",
+            "app/src/components/actions/run/popup/action_popup_operations.ts",
+            "app/src/components/actions/run/popup/action_popup_run_controls.tsx",
+            "app/src/components/actions/run/popup/action_popup_runtime.ts",
+            "app/src/components/actions/run/popup/action_popup_session_service.node.test.ts",
+            "app/src/components/actions/run/popup/action_popup_types.ts",
+            "app/src/components/actions/run/popup/action_prompt_split_layout_store.test.ts",
+            "app/src/components/actions/run/popup/action_prompt_split_layout_store.ts",
+            "app/src/components/actions/run/popup/action_prompt_splitter.tsx",
+            "app/src/data/action_run_types.ts",
+            "app/src/services/actions/action_prompt_draft_service.node.test.ts",
+            "app/src/services/actions/action_prompt_draft_service.ts",
+            "app/src/test/action_popup_runtime_fixture.ts",
+            "desktop/src/actions/action/action_run.js",
+            "desktop/src/actions/action/action_run.test.mjs",
+            "desktop/src/actions/action/action_run_request.js",
+            "desktop/src/actions/action/action_run_request.test.mjs"
+          ],
+          "filesChanged": 20,
+          "insertions": 662,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-27T15:57:25+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "5c0dc6f7-bb95-4a76-a91e-d5015deb3ce5",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

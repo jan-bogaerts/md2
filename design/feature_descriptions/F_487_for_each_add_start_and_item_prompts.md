@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__5c0dc6f7-bb95-4a76-a91e-d5015deb3ce5.json
 policy:
-branch: f_487_for_each_add_start_and_item_prompts
-worktree: 1
 changedFiles:
   - app/src/components/actions/agent/action_agent_preset_name_owner.tsx
   - app/src/components/actions/agent/action_agent_prompt.test.tsx
