@@ -821,10 +821,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
       "cardPath": "design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md",
-      "completedAt": null,
+      "completedAt": "2026-11-27T09:30:27.374Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 63649
+        "usedTokens": 70425
       },
       "entries": [
         {
@@ -1133,6 +1133,220 @@
           "role": "user",
           "sequence": 25,
           "timestamp": "2026-11-27T09:28:36.391Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts",
+          "deletions": 0,
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-26",
+          "insertions": 2,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts has been updated successfully.",
+          "providerItemId": "toolu_0195nR7YQgZbsS2Ztcdt8X8h",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:28:42.507Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-27",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChTCMhCCvZctKV67FcjrC:thinking:0",
+          "sequence": 27,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:28:46.985Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev2\\\\app\\\\src\\\\services\\\\agents\\\\agent_integration.test.ts\",\"offset\":1579,\"limit\":40}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-28",
+          "kind": "event",
+          "label": "Read",
+          "output": "1579\t        expect(conversations[0].status).toBe('failed')\n1580\t        expect(cardAgentState(conversations)).toBe('idle')\n1581\t    })\n1582\t\n1583\t    it('adopts the corrected activity record on a later load when no live run holds the conversation', async () => {\n1584\t        configService.init()\n1585\t        let actionRunCallback: ((event: ActionRunEvent) => void) | null = null\n1586\t        window.md2Actions = {\n1587\t            onActionRun: (callback: (event: ActionRunEvent) => void) => {\n1588\t                actionRunCallback = callback\n1589\t\n1590\t                return vi.fn()\n1591\t            },\n1592\t        } as unknown as typeof window.md2Actions\n1593\t        const reference = 'design/activity/project.json#conversation=project-agent'\n1594\t        const corrected = { ...conversation(reference), cardInternalId: null, cardPath: null, id: 'project-agent', status: 'failed' as const }\n1595\t        const storage = createStorage({\n1596\t            listAgentConversationReferences: vi.fn(async () => [reference]),\n1597\t            loadAgentConversation: vi.fn(async () => corrected),\n1598\t        })\n1599\t        const service = createDataService()\n1600\t        service.init({ storage })\n1601\t        await service.projectLoading.openProject({ branch: 'main', id: 'project' })\n1602\t        if (!actionRunCallback) throw new Error('Action run callback not registered')\n1603\t        const emitActionRun = actionRunCallback as (event: ActionRunEvent) => void\n1604\t\n1605\t        const context = { kind: 'project' as const }\n1606\t        const runEvent = {\n1607\t            actionId: 'implement', context, runId: 'project-run', phase: 'main' as const,\n1608\t            rootActionId: 'implement', status: 'running' as const,\n1609\t        }\n1610\t        const running = { ...corrected, completedAt: null, status: 'running' as const }\n1611\t        emitActionRun({ ...runEvent, type: 'update', update: { conversation: running, kind: 'agentStarted' } })\n1612\t        emitActionRun({ ...runEvent, status: 'cancelled', type: 'run' })\n1613\t        expect(actionRunRegistry.hasLiveConversation('project-agent')).toBe(false)\n1614\t\n1615\t        await service.projectLoading.reloadCurrentProjectSnapshot();\n1616\t        await expect(service.listAgentConversations(context)).resolves.toEqual([corrected])\n1617\t    })\n1618\t",
+          "providerItemId": "toolu_012ssjSdU5jaXZJQx9rquNZv",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:28:47.781Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-29",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChTCN7TUFbsK88zfauRbr:thinking:0",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:28:52.674Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-30",
+          "insertions": 75,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.test.ts has been updated successfully.",
+          "providerItemId": "toolu_011gYd4qBEsYPsUp4G3GWsFZ",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:04.093Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"cd app; npm run test -- src/services/agents/agent_integration.test.ts src/components/actions/run/popup/action_selector.test.tsx 2>&1 | Select-Object -Last 25\",\"description\":\"Run related tests\",\"timeout\":300000}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-31",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 test\r\n> vitest run src/services/agents/agent_integration.test.ts src/components/actions/run/popup/action_selector.test.tsx\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  62 passed (62)\r\n   Start at  10:29:12\r\n   Duration  4.78s (transform 1.38s, setup 731ms, import 3.46s, tests 1.99s, environment 2.76s)",
+          "providerItemId": "toolu_01CN9zWki4qHem6dazLj34ep",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:17.148Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-32",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChTCQHFeCYGNHnMwXXjaW:thinking:0",
+          "sequence": 32,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:29:22.066Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Checking that the new test fails without the fix.",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 33,
+          "timestamp": "2026-11-27T09:29:22.067Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts",
+          "deletions": 1,
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-34",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts has been updated successfully.",
+          "providerItemId": "toolu_01APiNssA1HN8mBSHRf6rdr1",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:24.100Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/services/agents/agent_integration.test.ts -t \\\"inactive-agent\\\" 2>&1 | Select-String -Pattern \\\"passed|failed|AssertionError\\\" | Select-Object -First 8\",\"description\":\"Run regression test without fix\",\"timeout\":300000}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-35",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\n ❯ |ui| src/services/agents/agent_integration.test.ts (48 tests | 1 failed) 775ms\r\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\r\nAssertionError: expected 'running' to be 'completed' // Object.is equality\r\n Test Files  1 failed (1)\r\n      Tests  1 failed | 47 passed (48)",
+          "providerItemId": "toolu_01X5x9p4gFbiiJYtx5JvGy1K",
+          "sequence": 35,
+          "status": "failed",
+          "timestamp": "2026-11-27T09:29:28.438Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nFails as expected without fix. Restoring.",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 36,
+          "timestamp": "2026-11-27T09:29:32.684Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts",
+          "deletions": 0,
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-37",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\services\\agents\\agent_integration.ts has been updated successfully.",
+          "providerItemId": "toolu_01VYDeve3HjxZP3wnnRScCgZ",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:36.973Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/services/agents/agent_integration.test.ts 2>&1 | Select-String -Pattern \\\"Tests |Test Files\\\"\",\"description\":\"Re-run agent integration tests with fix\",\"timeout\":300000}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-38",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " Test Files  1 passed (1)\r\n      Tests  48 passed (48)\r\n   Duration  2.78s (transform 657ms, setup 104ms, import 975ms, tests 726ms, environment 850ms)",
+          "providerItemId": "toolu_01Lut6hTFZE1wHqbQZG5Tvqp",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:41.225Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/services/agents/agent_integration.ts src/services/agents/agent_integration.test.ts\",\"description\":\"Lint changed files\",\"timeout\":300000}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-39",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "(PowerShell completed with no output)",
+          "providerItemId": "toolu_012SAF4q3XSkKaNbiUxU2abe",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:29:54.828Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npm run typecheck 2>&1 | Select-Object -Last 15\",\"description\":\"Typecheck app\",\"timeout\":600000}",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-40",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 typecheck\r\n> tsc --noEmit",
+          "providerItemId": "toolu_019ipdboEXGmsvkPBoEfwqQF",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:30:12.723Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md",
+          "deletions": 1,
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-event-41",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01DnNDPK6ddUJBcc1eZ3yNBm",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:30:18.345Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nFixed: when a for-each run finishes, the card's action button no longer keeps spinning. Related tests, lint and typecheck all pass.\n\n**Fix** (`app/src/services/agents/agent_integration.ts`, `handleActionRunEvent`): when an agent process closes, the desktop sends one last `agentState` event with `interactionReady: false`. That event only says no agent process is accepting input, so it now no longer changes the saved conversation status. Before, it flipped a completed conversation back to `running`, which kept the spinner on. The action popup still receives the same event through `ActionRunRegistry`, so it still becomes non-interactive between records and during finalization. Events with `interactionReady: true` and the run's final status are applied as before.\n\n**Tests added** (`agent_integration.test.ts`):\n- The spec's sequence: `agentStarted`, then `agentClosed` (completed), then that last `agentState` event, then the run's completed event. The saved conversation stays `completed` and the card state is not `running`, both after the last `agentState` event and after the run's completed event. I removed the fix temporarily to check: the test then fails with \"expected 'running' to be 'completed'\", so it does catch this bug.\n- A `waitingForInput` state followed by a `running` state, both with `interactionReady: true`, still update the card state.\n\n**Checks:** `agent_integration.test.ts` and `action_selector.test.tsx` (the card action button's tests) pass, 62 tests in all. ESLint on the changed files and `npm run typecheck` are clean.\n\nThe spec's `status` is now `ready`, in `C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_392_for_each_loop_not_fully_stopped.md`.",
+          "id": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 42,
+          "timestamp": "2026-11-27T09:30:27.374Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1143,62 +1357,62 @@
           "agent": "claude",
           "conversationId": "657047f2-860b-4f22-871f-a7d85281b40f",
           "createdAt": "2026-11-27T09:24:16.102Z",
-          "lastUsedAt": "2026-11-27T09:28:40.517Z",
-          "synchronizedThroughMessageId": "submission-df25bf07-9714-42e8-b88b-4873515fd490",
+          "lastUsedAt": "2026-11-27T09:30:27.374Z",
+          "synchronizedThroughMessageId": "agent-turn-31019c94-a9c4-43f3-bcd1-877b160e98d9-turn-2-assistant-3",
           "usageBaseline": {
-            "costUsd": 0.5846068,
-            "resultId": "e645dcea-91a0-47be-8fdc-7e1522dc72dc",
+            "costUsd": 0.835719,
+            "resultId": "b5019b80-b024-41ac-9069-82f25d4d6d42",
             "tokens": {
-              "cachedInputTokens": 687118,
-              "inputTokens": 27,
-              "outputTokens": 4459,
+              "cachedInputTokens": 1226955,
+              "inputTokens": 45,
+              "outputTokens": 8970,
               "reasoningTokens": 0,
-              "totalTokens": 691604
+              "totalTokens": 1235970
             }
           }
         }
       ],
       "startedAt": "2026-11-27T09:24:11.021Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: skip inactive agentState in AgentIntegration",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 2: add agent-integration tests and run related tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 3: set spec status to ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-27T09:25:31.440Z"
+        "updatedAt": "2026-11-27T09:30:18.027Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 30523,
-          "toolMs": 14670
+          "reasoningMs": 70588,
+          "toolMs": 85588
         },
-        "elapsedMs": 88412,
-        "runningStartedAt": "2026-11-27T09:28:36.391Z"
+        "elapsedMs": 199395,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 687118,
-        "inputTokens": 27,
-        "outputTokens": 4459,
+        "cachedInputTokens": 1226955,
+        "inputTokens": 45,
+        "outputTokens": 8970,
         "reasoningTokens": 0,
-        "totalTokens": 691604,
-        "costUsd": 0.5846068
+        "totalTokens": 1235970,
+        "costUsd": 0.835719
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1232,6 +1446,31 @@
       "startedAt": "2026-11-27T09:06:15.930Z",
       "status": "completed",
       "rootConversationId": "agent-8c0198df-8a75-4e64-82ab-36cef0c33ce1"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-27T09:30:27.385Z",
+      "conversationIds": [
+        "agent-1d2ff659-4d7d-4a0a-9156-e4c25d690300"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-50a68b63-324b-423d-92a4-32059ad4d96f",
+      "origin": {
+        "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-27T09:24:09.347Z",
+      "status": "completed",
+      "rootConversationId": "agent-1d2ff659-4d7d-4a0a-9156-e4c25d690300"
     }
   ],
   "version": 5
