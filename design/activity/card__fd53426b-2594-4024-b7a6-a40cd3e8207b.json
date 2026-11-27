@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "fd53426b-2594-4024-b7a6-a40cd3e8207b",
       "cardPath": "design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md",
-      "completedAt": null,
+      "completedAt": "2026-11-27T09:19:30.595Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 76910
+        "usedTokens": 82799
       },
       "entries": [
         {
@@ -549,6 +549,207 @@
           "role": "assistant",
           "sequence": 41,
           "timestamp": "2026-11-27T09:04:10.785Z"
+        },
+        {
+          "content": "> Keep useSyncExternalStore as the data-refresh trigger.\r\n> In the components that render the changed groups, run useLayoutEffect(scrollToEnd, [groups]).\n\nok, this sounds worrisome. do you mean that the data is maintained in a different component then which is displaying it?\n\nand if so, why don't we just use an effect triggered when the data changed which scrolls to end (if at end) with setTimeOut(xx, 0);",
+          "id": "submission-089b0714-24e1-4f5b-8440-8b78b83689b7",
+          "kind": "message",
+          "role": "user",
+          "sequence": 42,
+          "timestamp": "2026-11-27T09:17:40.927Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094ab8acd887d29176208cca0405bb",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:17:44.180Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "No. The data remains service-owned by `ActionConversationChatlogTracker`, and the component displaying a group already subscribes to that exact group through `useSyncExternalStore`.\n\nThe flow should be:\n\n1. The tracker changes the group data.\n2. `useSyncExternalStore` causes the displaying component to render.\n3. `useLayoutEffect`, dependent on that group data, scrolls after React commits the DOM.\n\n`setTimeout(..., 0)` would probably appear to fix it, but it schedules scrolling based on elapsed event-loop time rather than confirmed rendering. It can also paint one frame at the wrong position and race with subsequent updates.\n\n`useLayoutEffect` is effectively the “data changed and DOM is now updated” callback we need. It is more direct and deterministic than a timeout.\n\n",
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-3-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-11-27T09:17:47.545Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-b1f4de60-15fb-41c1-b2c1-ff536b22a52d",
+          "kind": "message",
+          "role": "user",
+          "sequence": 45,
+          "timestamp": "2026-11-27T09:18:33.609Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094aec92d887d2aac4cb3ae1bc71f9",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:18:36.082Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m using the technical-writer skill to structure the feature document consistently. I’ll update only this feature file, using the investigated render/scroll lifecycle as the basis.\n\n",
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-4-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-11-27T09:18:37.018Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 46,
+          "exitCode": 0,
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-79bb4c2b-7ae1-47ec-bb31-f8dc956909f4",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:18:39.737Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-49",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094af1760887d29ba7dc3b9669ee6c",
+          "sequence": 49,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:18:40.967Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; rg -n \\\"handleContentChange|subscribeStableGroups|subscribeEvolvingGroups|subscribeReservedBlockCount|useLayoutEffect|scrollToEnd\\\" 'app/src/components/actions/conversation/transcript/action_conversation_transcript.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_history.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx'\"",
+          "content": "---\nauthor: \nid: B_391\ninternalId: fd53426b-2594-4024-b7a6-a40cd3e8207b\ntitle: conversation log no longer scroll to end\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__fd53426b-2594-4024-b7a6-a40cd3e8207b.json\npolicy:\n---\n\nSomething broke I think, the conversation log on the action-popup no longer seems to continue scolling to the end. at least not when the log is longer (from a for-each loop).\n\nwhat is going on?\r\napp/src/components/actions/conversation/transcript/action_conversation_history.tsx:16:        tracker.subscribeStableGroups,\napp/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx:12:        tracker.subscribeReservedBlockCount,\napp/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx:16:        tracker.subscribeEvolvingGroups,\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:2:import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type UIEvent } from 'react'\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:46:    const scrollToEnd = useCallback(() => {\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:66:        scrollToEnd()\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:67:    }, [scrollToEnd])\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:85:        const handleContentChange = () => {\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:86:            scrollToEnd()\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:87:            queueMicrotask(scrollToEnd)\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:94:            handleContentChange()\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:98:            tracker.subscribeStableGroups(handleContentChange),\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:99:            tracker.subscribeEvolvingGroups(handleContentChange),\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:100:            tracker.subscribeReservedBlockCount(handleContentChange),\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:107:    }, [scrollToEnd, searchService, tracker])\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:109:    useLayoutEffect(() => {\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:116:    useLayoutEffect(scrollToEnd, [scrollToEnd, tracker])\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:118:    useLayoutEffect(() => {\napp/src/components/actions/conversation/transcript/action_conversation_transcript.tsx:135:            {tracker ? <ActionConversationCompactProgress onContentChange={scrollToEnd} tracker={tracker} /> : null}\n",
+          "durationMs": 65,
+          "exitCode": 0,
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-50",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; rg -n \\\"handleContentChange|subscribeStableGroups|subscribeEvolvingGroups|subscribeReservedBlockCount|useLayoutEffect|scrollToEnd\\\" 'app/src/components/actions/conversation/transcript/action_conversation_transcript.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_history.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx' 'app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx'\"",
+          "providerItemId": "exec-3e004877-7660-43ca-bd26-3015803d6a52",
+          "sequence": 50,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:18:48.333Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094b02df1087d29be2a3976d4962a6",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:18:58.417Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094b08a16c87d29499d0d71ecb75e9",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:19:04.149Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The technical-writing workflow confirms this should stay an implementation-ready specification, not expand into unrelated architecture changes. I’ll document the service-owned data flow, the post-commit layout effect, conversation-switch behavior, and focused regression coverage.\n\n",
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-4-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 53,
+          "timestamp": "2026-11-27T09:19:05.297Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_391_conversation_log_no_longer_scroll_to_end.md",
+          "deletions": 2,
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-54",
+          "insertions": 31,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-7ad6a1c6-c4a1-4ae1-abc4-81598b2d0e2c",
+          "sequence": 54,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:19:18.118Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-55",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094b18d7c487d2b36177cd3f069778",
+          "sequence": 55,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:19:20.366Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; git diff --numstat -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; git diff -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'\"",
+          "content": "31\t2\tdesign/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md\ndiff --git a/design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md b/design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md\nindex 5269fe6d2..538a09f21 100644\n--- a/design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md\n+++ b/design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md\n@@ -3,7 +3,7 @@ author:\n id: B_391\n internalId: fd53426b-2594-4024-b7a6-a40cd3e8207b\n title: conversation log no longer scroll to end\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -13,4 +13,33 @@ policy:\n \n Something broke I think, the conversation log on the action-popup no longer seems to continue scolling to the end. at least not when the log is longer (from a for-each loop).\n \n-what is going on?\n\\ No newline at end of file\n+what is going on?\n+\n+## Current state\n+\n+`ActionConversationChatlogTracker` owns the derived stable groups, evolving groups, and reserved-block count. The components that render those values subscribe through `useSyncExternalStore`.\n+\n+`ActionConversationTranscript` separately subscribes to the same tracker events and calls `scrollToEnd` immediately, followed by `queueMicrotask(scrollToEnd)`. These calls can run before React has committed the updated groups. The viewport then uses the old `scrollHeight` and remains above the new end. A long for-each conversation makes the missed distance visible across repeated updates.\n+\n+The current `ResizeObserver` only handles changes to the viewport height. It does not correct content updates that were scrolled before their DOM commit. The existing scroll tests set the mocked `scrollHeight` before the tracker update, so they do not reproduce the ordering failure.\n+\n+## Implementation details\n+\n+* Keep conversation data and derived render groups in `ActionConversationChatlogTracker`.\n+* Pass the existing `scrollToEnd` callback to the components that render stable groups, evolving groups, and reserved blocks.\n+* In each rendering component, call the callback from `useLayoutEffect` when its subscribed group reference or block count changes. This runs after React commits the corresponding DOM update and before the browser paints.\n+* Remove the transcript's immediate stable-group, evolving-group, and reserved-block scroll subscriptions, including the queued microtask. Do not add a timeout, animation-frame callback, revision counter, or content observer.\n+* Preserve the existing sticky behavior: automatic scrolling occurs only while the viewport is at the end. Manual scrolling upward must continue to disable it until the user returns to the end.\n+* Keep conversation identity handling after the selected conversation changes. Reset end stickiness and scroll from a layout effect tied to the subscribed conversation identity so the new conversation is already rendered.\n+* Keep viewport resize handling so an end-stuck transcript remains at the end when the popup or input area changes size.\n+* Add regression coverage in which tracker data changes before the mocked rendered content height changes. Cover stable groups, evolving groups, reserved blocks, conversation switching, and a user who has scrolled upward.\n+\n+## Acceptance criteria\n+\n+* A conversation that is at the end remains at the end as messages and events are added during a long for-each run.\n+* Scrolling happens after the updated transcript content is committed, using its current `scrollHeight`.\n+* A user who scrolls upward is not moved when new transcript content arrives.\n+* Automatic scrolling resumes after the user returns to the end.\n+* Selecting another conversation opens that conversation at its end.\n+* Resizing the popup or input area keeps an end-stuck conversation at the end.\n+* The solution uses the existing tracker snapshots and React layout effects without timer-based scheduling or duplicate conversation state.\n",
+          "durationMs": 407,
+          "exitCode": 0,
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-56",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; git diff --numstat -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'; git diff -- 'design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md'\"",
+          "providerItemId": "exec-de8fd6ac-8197-414a-a437-229b65f1815c",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:19:23.699Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-event-57",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0af533d4c57214a1016b094b1d66e887d28691c27264f5b1e6",
+          "sequence": 57,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:19:24.899Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_391_conversation_log_no_longer_scroll_to_end.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_391_conversation_log_no_longer_scroll_to_end.md) with:\n\n- Status set to `ready for implementation`.\n- `Current state`.\n- `Implementation details`.\n- `Acceptance criteria`.\n\nThe document specifies post-commit scrolling with `useLayoutEffect` and rejects timer-based workarounds. No other files were changed.\n\n",
+          "id": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-4-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 58,
+          "timestamp": "2026-11-27T09:19:30.595Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -559,56 +760,84 @@
           "agent": "codex",
           "conversationId": "01a21905-6232-7080-8300-4ffe72ba9670",
           "createdAt": "2026-11-26T18:01:54.868Z",
-          "lastUsedAt": "2026-11-27T09:04:10.785Z",
-          "synchronizedThroughMessageId": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-2-assistant-1"
+          "lastUsedAt": "2026-11-27T09:19:30.595Z",
+          "synchronizedThroughMessageId": "agent-turn-d0c1075e-ab41-47a5-bc52-535bcaea6664-turn-4-assistant-3"
         }
       ],
       "startedAt": "2026-11-26T18:01:51.333Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and relevant project guidance",
+            "subject": "Review the current feature document and confirm the investigated implementation references",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace the conversation log rendering and scroll behavior",
+            "subject": "Add the requested sections and set the status to ready for implementation",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report the root cause and propose a focused solution",
+            "subject": "Verify the final diff is limited to the requested document",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-26T18:03:42.452Z"
+        "updatedAt": "2026-11-27T09:19:27.183Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 174,
-          "toolMs": 8753
+          "reasoningMs": 212,
+          "toolMs": 9882
         },
-        "elapsedMs": 141560,
+        "elapsedMs": 205164,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 938112,
-        "inputTokens": 133614,
-        "outputTokens": 2510,
-        "reasoningTokens": 2548,
-        "totalTokens": 1076784
+        "cachedInputTokens": 1495424,
+        "inputTokens": 215169,
+        "outputTokens": 4181,
+        "reasoningTokens": 3621,
+        "totalTokens": 1718395
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "fd53426b-2594-4024-b7a6-a40cd3e8207b",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-27T09:19:30.602Z",
+      "conversationIds": [
+        "agent-d0be745f-7a02-4232-86e8-57dce82a7e70"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-7564ff97-794e-4245-882c-5762ca955e2f",
+      "origin": {
+        "cardInternalId": "fd53426b-2594-4024-b7a6-a40cd3e8207b",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-11-26T18:01:51.331Z",
+      "status": "completed",
+      "rootConversationId": "agent-d0be745f-7a02-4232-86e8-57dce82a7e70"
+    }
+  ],
   "version": 5
 }
