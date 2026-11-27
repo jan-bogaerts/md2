@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__09061db2-cfdc-4ba7-811d-65db1e3dca7c.json
 policy:
-branch: f_489_for_each_continue_from_last_index
-worktree: 2
 changedFiles:
   - desktop/src/actions/action/action_run.js
   - desktop/src/actions/action/action_run.test.mjs
