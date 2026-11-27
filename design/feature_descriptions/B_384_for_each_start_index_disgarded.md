@@ -14,6 +14,7 @@ changedFiles:
   - app/src/components/actions/run/popup/action_prompt_menu.tsx
   - desktop/src/actions/action/action_run.js
   - desktop/src/actions/action/action_run.test.mjs
+after: aae9f896-aee7-48df-86f2-f6e3bb55e28a
 ---
 
 When a for-each loop is configured as 'at end' to start a new conversation, several things appear to go wrong: a new conversation seems to always be started and the start index is ignored and reset to 0.

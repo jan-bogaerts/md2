@@ -11,6 +11,7 @@ agents:
 policy:
 changedFiles:
   - app/src/services/agents/codex_cli_update_service.ts
+after: 8d4835a4-6318-4414-a347-ec88f87534aa
 ---
 
 We have the 'refresh models' function that checks the codex and claude agents to see if there are new models and updates our internal list.

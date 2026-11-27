@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - app/src/components/shell/menu/app_menu.test.tsx
   - app/src/components/shell/menu/app_menu.tsx
+after: c18a4dbb-14a5-4000-8411-ca486ab96b88
 ---
 we currently show all the 'global' actions on the 'run' menu-bar tab, in the list section, just before 'view active schedules'. these need to be removed.
 

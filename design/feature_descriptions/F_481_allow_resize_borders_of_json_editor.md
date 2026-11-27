@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - app/src/components/json_data_editor/json_data_popup.test.tsx
   - app/src/components/json_data_editor/json_data_popup.tsx
+after: f6820653-0398-4b52-a2ca-be1509597cda
 ---
 
 We have a json editor popup which is resizable. but it appears to be only resizable from the corners, not from the edges - borders. This should also work, just like with the card popup.

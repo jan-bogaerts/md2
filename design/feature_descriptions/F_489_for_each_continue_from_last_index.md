@@ -14,6 +14,7 @@ changedFiles:
   - desktop/src/actions/action/action_run.test.mjs
   - desktop/src/actions/activity/activity_files.js
   - desktop/src/actions/activity/activity_files.test.mjs
+after: 8db9883f-e0ca-41aa-ab68-ca05d56b5b07
 ---
 
 When an agent is running a for-each action, the user is able to stop the conversation. When he sends a new prompt, the loop continues. this is ok, but the loop seems to start from the original 'start from index' value, not from the index value at which the loop was stopped. this is not ok.

@@ -16,6 +16,7 @@ changedFiles:
   - desktop/src/shell/local_bridge_subscriptions.test.mjs
   - desktop/src/shell/renderer_exit_diagnostics.js
   - desktop/src/shell/renderer_exit_diagnostics.test.mjs
+after: dcf998eb-fc8f-468b-b928-0e63cb8b0fd4
 ---
 
 while running a for-each loop, we got a fatal crash: the renderer was blank.

@@ -31,6 +31,7 @@ changedFiles:
   - desktop/src/shell/local_bridge_dispatch.js
   - desktop/src/shell/local_bridge_dispatch.test.mjs
   - shared/agent_conversations.mjs
+after: 9d2ad4d1-b2fd-4210-b305-b8934d38261a
 ---
 
 We had a conversation, then did a split. we switched back and forth between the old and the newly split conversation. Stopped the old conversation then continued with the newly split one. Note: when we did the split, the conversation was waiting for input, so the newly split conversation also received that state which was good.&#x20;

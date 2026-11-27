@@ -15,6 +15,7 @@ changedFiles:
   - app/src/components/actions/conversation/transcript/action_conversation_history.tsx
   - app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx
   - app/src/components/actions/conversation/transcript/action_conversation_transcript.tsx
+after: 65d25a3c-4bd9-4a08-b32c-74cd480ea019
 ---
 
 Something broke I think, the conversation log on the action-popup no longer seems to continue scolling to the end. at least not when the log is longer (from a for-each loop).

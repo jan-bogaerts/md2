@@ -13,6 +13,7 @@ changedFiles:
   - app/package-lock.json
   - app/src/components/card_view/diff_workspace/diff_workspace_tabs.test.tsx
   - app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx
+after: 1c955d60-3655-4ed7-8495-b3cfc8a79704
 ---
 
 we can show a list of file - diffs for a card. this works ok. When we click on a file in the list, we open a tab for that file. when there are too many tabs, we get a button to scroll to the right. however, there is something wrong with the button to scroll to the right: this is not visible.

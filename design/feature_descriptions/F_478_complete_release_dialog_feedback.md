@@ -18,6 +18,7 @@ changedFiles:
   - app/src/components/shell/project/use_project_toolbar_menu_actions.ts
   - app/src/services/release_operations.service.test.ts
   - app/src/services/release_operations.ts
+after: 738ccf12-efd6-4878-b37d-fbe9bda35c8a
 ---
 we recently did some updates to some of the dialogs so they provide a better feedback then just a disabled dialog. see [F_476_integrate_into_project_dialog_feedback.md](design/releases/0.12.0/F_476_integrate_into_project_dialog_feedback.md).
 

@@ -14,6 +14,7 @@ changedFiles:
   - app/src/services/actions/action_run_registry.ts
   - app/src/services/agents/agent_integration.test.ts
   - app/src/services/agents/agent_integration.ts
+after: d1f4b465-5211-49e9-9e19-5f4ff6e48a5b
 ---
 When a for-each is stopped, we still want to keep it's position within the list. The progress bar should continue to show the position even after it has been stopped. This is ok after reloading the conversation, but not after just stopping it. so it is stored, but the UI is not updated correctly?
 

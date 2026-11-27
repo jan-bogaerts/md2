@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts
   - app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts
+after: 436d391a-89dc-49f2-aeab-19814112fab7
 ---
 
 In the conversation log of an action-popup, we show links as underlined text. this is ok. We should also add a tooltip that shows the full path of the link.

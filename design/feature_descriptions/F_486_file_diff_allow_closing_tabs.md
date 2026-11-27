@@ -14,6 +14,7 @@ changedFiles:
   - app/src/components/card_view/diff_workspace/diff_workspace_service.node.test.ts
   - app/src/components/card_view/diff_workspace/diff_workspace_service.ts
   - app/src/components/card_view/diff_workspace/diff_workspace_tabs.tsx
+after: 0bb68e1f-19fe-4682-b63e-61255c98ccbf
 ---
 We recently improved the diff-view (on cards) by splitting it up in tabs: each file that is opened is shown in a tab. this works good, but there is currently no way to close the tab again, which is not ok, user should be able to close the tab. When mouse is over tab, show a close button at end of tab.
 

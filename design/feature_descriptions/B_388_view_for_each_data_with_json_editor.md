@@ -14,6 +14,7 @@ changedFiles:
   - app/src/components/json_data_editor/json_data_popup.test.tsx
   - app/src/services/card_popup_service.test.ts
   - app/src/services/card_popup_service.ts
+after: 9cf5692d-8b72-48a8-ae86-2c26fa04cfd1
 ---
 
 We have a context menu item to 'view' the data in a for-each loop. This still opens the file in an external editor, we should open it with our own json editor popup

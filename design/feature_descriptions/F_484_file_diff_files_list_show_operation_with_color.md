@@ -32,6 +32,7 @@ changedFiles:
   - desktop/src/shell/local_bridge_dispatch.test.mjs
   - desktop/src/shell/preload.js
   - desktop/src/shell/preload.test.mjs
+after: 8a024100-0699-4481-8894-3eb51bc2ee12
 ---
 
 We currently show a list of files that were changed in a diff-view. this works, but we just list the files, we don't indicate if they were added, deleted or changed. best if we do this with color? red \= deleted, green \= new

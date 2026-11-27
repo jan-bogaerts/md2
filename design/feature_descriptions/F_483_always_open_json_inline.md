@@ -17,6 +17,7 @@ changedFiles:
   - app/src/services/json/json_link_navigation.ts
   - app/src/services/json/json_link_path.node.test.ts
   - app/src/services/json/json_link_path.ts
+after: 76b09967-dbc4-4659-80fe-776b01d6a527
 ---
 
 we recently introduced a json editor popup in the app which works ok. this opens when you click on a json link, when in a card, but apparantly not when the link is in a conversation log.

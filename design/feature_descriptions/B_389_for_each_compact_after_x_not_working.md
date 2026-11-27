@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - desktop/src/actions/action/action_run.js
   - desktop/src/actions/action/action_run.test.mjs
+after: 05742478-deae-4616-af34-52d507cc8b8c
 ---
 
 I have a for-each loop running. it was supposed to compact the conversation after 5 items, but it just seems stuck. no visual feedback that a compact is running and the app also no longer advances to the next items, so the loop seems broken.
