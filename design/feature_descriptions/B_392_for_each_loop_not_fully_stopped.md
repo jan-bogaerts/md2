@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__738ccf12-efd6-4878-b37d-fbe9bda35c8a.json
 policy:
-branch: b_392_for_each_loop_not_fully_stopped
-worktree: 2
 changedFiles:
   - app/src/services/agents/agent_integration.test.ts
   - app/src/services/agents/agent_integration.ts

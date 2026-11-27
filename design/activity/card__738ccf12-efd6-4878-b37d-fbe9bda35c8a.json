@@ -1471,6 +1471,29 @@
       "startedAt": "2026-11-27T09:24:09.347Z",
       "status": "completed",
       "rootConversationId": "agent-1d2ff659-4d7d-4a0a-9156-e4c25d690300"
+    },
+    {
+      "commits": [
+        {
+          "commit": "784e911ee58e8b0313b13d00b1b347e0e81af46a",
+          "committedAt": "2026-11-27T10:34:37+01:00",
+          "deletions": 0,
+          "filePaths": [
+            "app/src/services/agents/agent_integration.test.ts",
+            "app/src/services/agents/agent_integration.ts"
+          ],
+          "filesChanged": 2,
+          "insertions": 77,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-27T10:34:37+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
