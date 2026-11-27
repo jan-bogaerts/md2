@@ -28,7 +28,7 @@ describe('ActionPopupSessionService', () => {
         if (!first || !second) throw new Error('Missing selected runtime');
         const storeNames = [
             'agentLayoutStore', 'bindingStore', 'commandLayoutStore', 'conversationStore', 'historyStore', 'inputStore',
-            'resultStore', 'scheduleStore',
+            'promptSplitLayoutStore', 'resultStore', 'scheduleStore',
         ] as const;
 
         storeNames.forEach((storeName) => expect(first[storeName]).not.toBe(second[storeName]));

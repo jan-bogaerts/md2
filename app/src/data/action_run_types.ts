@@ -42,6 +42,7 @@ export interface ActionRunInput {
     model?: string
     permissionMode?: PermissionMode
     prompt?: string
+    startPrompt?: string
     submissionId?: string
     thinkingLevel?: ThinkingLevel
     speedMode?: SpeedMode;

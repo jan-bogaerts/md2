@@ -4,6 +4,7 @@ import { ActionRunSettingsStore } from '../services/actions/action_run_settings_
 import { ActionConversationSearchService } from '../components/actions/conversation/search/action_conversation_search_service'
 import { ActionConversationStore } from '../components/actions/conversation/state/action_conversation_store'
 import { ActionInputLayoutStore } from '../components/actions/run/popup/action_input_layout_store'
+import { ActionPromptSplitLayoutStore } from '../components/actions/run/popup/action_prompt_split_layout_store'
 import { ActionPopupFocusRequest } from '../components/actions/run/popup/action_popup_focus_request'
 import type { ActionPopupRuntime } from '../components/actions/run/popup/action_popup_types'
 import { ActionUsageScopeStore } from '../components/actions/run/popup/action_usage_scope_store'
@@ -34,6 +35,7 @@ export function createTestPopupRuntime(
 
     return {
         agentLayoutStore: new ActionInputLayoutStore('agent'),
+        promptSplitLayoutStore: new ActionPromptSplitLayoutStore(),
         bindingStore,
         commandLayoutStore: new ActionInputLayoutStore('command'),
         conversationSearchService: new ActionConversationSearchService(),

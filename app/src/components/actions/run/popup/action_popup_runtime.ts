@@ -11,6 +11,7 @@ import { ActionRunInputStore } from '../state/action_run_input_store'
 import { ActionRunResultStore } from '../state/action_run_result_store'
 import { ActionUsageScopeStore } from './action_usage_scope_store'
 import { ActionInputLayoutStore } from './action_input_layout_store';
+import { ActionPromptSplitLayoutStore } from './action_prompt_split_layout_store';
 import { ActionPopupFocusRequest } from './action_popup_focus_request';
 import { ActionUsageValuesService } from './action_usage_values_service'
 import type { ActionPopupRuntime } from './action_popup_types'
@@ -52,6 +53,7 @@ export function createActionPopupBindings(
         bindingStore,
         commandLayoutStore: new ActionInputLayoutStore('command'),
         agentLayoutStore: new ActionInputLayoutStore('agent'),
+        promptSplitLayoutStore: new ActionPromptSplitLayoutStore(),
         conversationSearchService: new ActionConversationSearchService(),
         conversationStore,
         focusRequest: new ActionPopupFocusRequest(),

@@ -826,9 +826,13 @@ class ActionRun {
             const startsLaterBatch = config.mode === 'newConversation'
                 && recordOffset > 0
                 && recordOffset % recordsPerBatch === 0;
+            const startsConversation = (recordOffset === 0 && !this.runInput.continueFrom) || startsLaterBatch;
+            const prompt = startsConversation && this.runInput.startPrompt?.length > 0
+                ? this.runInput.startPrompt : this.runInput.prompt;
             const continueConversation = !startsLaterBatch && previousResult?.reference;
             const runInput = {
                 ...this.runInput,
+                prompt,
                 ...(continueConversation ? { continueFrom: previousResult.reference, conversationId: previousResult.conversationId } : {}),
                 ...(!continueConversation && recordOffset > 0 ? { conversationId: `agent-${crypto.randomUUID()}` } : {}),
             };

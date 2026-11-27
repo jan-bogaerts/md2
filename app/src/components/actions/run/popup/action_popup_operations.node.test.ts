@@ -303,7 +303,7 @@ describe('runPopupAction waiting follow-up', () => {
         expect(draft.getSnapshot()).toBe('Newer editor text')
     })
 
-    it('submits draft for-each configuration with a new conversation', async () => {
+    it('submits start and item prompts for a new for-each conversation and clears both drafts', async () => {
         runAction.mockResolvedValue({ changedPaths: [], logs: [], status: 'completed' })
         const inputStore = new ActionRunInputStore()
         const forEach = {
@@ -321,11 +321,20 @@ describe('runPopupAction waiting follow-up', () => {
             load: vi.fn(async () => undefined),
         })
         operation.bindingStore.setRunId(null)
-        actionPromptDraftService.getDraft(action.id, context, null, { prepare: false }).edit('{{data name}}')
+        const startDraft = actionPromptDraftService.getDraft(action.id, context, null, { prepare: false })
+        const itemDraft = actionPromptDraftService.getItemDraft(action.id, context, null)
+        startDraft.edit('Start {{data name}}')
+        itemDraft.edit('Item {{data name}}')
 
         await runPopupAction(operation)
 
-        expect(runAction).toHaveBeenCalledWith(action, expect.any(Object), expect.objectContaining({ forEach }), expect.any(Function))
+        expect(runAction).toHaveBeenCalledWith(action, expect.any(Object), expect.objectContaining({
+            forEach,
+            prompt: 'Item {{data name}}',
+            startPrompt: 'Start {{data name}}',
+        }), expect.any(Function))
+        expect(startDraft.getSnapshot()).toBe('')
+        expect(itemDraft.getSnapshot()).toBe('')
     })
 
     it('keeps a newer history selection when a pending run starts', async () => {

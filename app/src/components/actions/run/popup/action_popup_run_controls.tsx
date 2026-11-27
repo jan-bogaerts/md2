@@ -13,6 +13,8 @@ import { isBrowsingHistoricalConversation } from '../../conversation/state/actio
 import {
     advancePopupForEachRecord,
     cancelPopupAction,
+    currentActionForEach,
+    currentActionItemPromptDraft,
     currentActionPromptDraft,
     finishPopupAction,
     runPopupAction,
@@ -40,6 +42,7 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
     const scheduled = usePendingActionScheduleForCardAndAction(assignmentContext.cardInternalId, action.id);
     const boundRunId = useBoundRunId(bindingStore);
     const runStatus = useRunSelector(boundRunId, (run) => run?.status ?? 'idle');
+    const sessionActive = runStatus === 'queued' || runStatus === 'running' || runStatus === 'waitingForInput';
     const agentActive = useRunSelector(boundRunId, (run) => {
         const active = run?.status === 'queued' || run?.status === 'running' || run?.status === 'waitingForInput';
 
@@ -59,26 +62,35 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
     const nextConversationId = useActionRunSelector(
         action.id, assignmentContext, (run) => run?.conversation?.id ?? null,
     );
-    const promptDraft = currentActionPromptDraft(
-        action, assignmentContext, bindingStore, conversationStore, false, agentActive ? '' : undefined,
-    );
-    const promptEmpty = useSyncExternalStore(promptDraft.subscribe, promptDraft.getEmptySnapshot, promptDraft.getEmptySnapshot);
-    const editorSnapshot = useSyncExternalStore(
-        promptDraft.subscribeEditor,
-        promptDraft.getEditorSnapshot,
-        promptDraft.getEditorSnapshot,
-    );
     const conversationSnapshot = useSyncExternalStore(
         conversationStore.subscribe,
         conversationStore.getSnapshot,
         conversationStore.getSnapshot,
+    );
+    useSyncExternalStore(inputStore.subscribe, inputStore.getSnapshot, inputStore.getSnapshot);
+    const promptDraft = currentActionPromptDraft(
+        action, assignmentContext, bindingStore, conversationStore, false, agentActive ? '' : undefined,
+    );
+    const forEach = currentActionForEach(action.id, inputStore, conversationStore);
+    const runPromptDraft = !sessionActive && action.type === 'agent' && forEach
+        ? currentActionItemPromptDraft(action, assignmentContext, bindingStore, conversationStore)
+        : promptDraft;
+    const promptEmpty = useSyncExternalStore(promptDraft.subscribe, promptDraft.getEmptySnapshot, promptDraft.getEmptySnapshot);
+    const runPromptEmpty = useSyncExternalStore(
+        runPromptDraft.subscribe,
+        runPromptDraft.getEmptySnapshot,
+        runPromptDraft.getEmptySnapshot,
+    );
+    const editorSnapshot = useSyncExternalStore(
+        promptDraft.subscribeEditor,
+        promptDraft.getEditorSnapshot,
+        promptDraft.getEditorSnapshot,
     );
     const scheduleOpen = useSyncExternalStore(
         scheduleStore.subscribe,
         scheduleStore.getOpenSnapshot,
         scheduleStore.getOpenSnapshot,
     );
-    const sessionActive = runStatus === 'queued' || runStatus === 'running' || runStatus === 'waitingForInput';
     const browsingHistory = isBrowsingHistoricalConversation(
         liveConversationId ? { id: liveConversationId } : null,
         conversationSnapshot.selectedConversation,
@@ -88,6 +100,7 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
     const running = runStatus === 'queued' || runStatus === 'running';
     const waitingForAgentInput = (runStatus === 'waitingForInput' && agentActive) || orphanWaiting;
     const promptHasText = !promptEmpty;
+    const runPromptHasText = !runPromptEmpty;
     const hasDisplayedConversation = !!liveConversationId || !!conversationSnapshot.selectedConversation;
     const showStop = running || (runStatus === 'waitingForInput' && !agentActive);
     const showFinish = waitingForAgentInput;
@@ -101,7 +114,7 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
     const scheduleAvailable = showSchedule && settings.backendAvailable;
     const showAgentSend = (!sessionActive && !orphanWaiting && action.type === 'agent')
         || (waitingForAgentInput && promptHasText)
-        || (agentActive && interactionReady && promptHasText);
+        || (agentActive && interactionReady && runPromptHasText);
     const showCommandRun = !orphanWaiting && !hasDisplayedConversation && action.type === 'command';
     const showStopControl = showStop && !showAgentSend;
     const primaryButtonVisible = showAgentSend || showCommandRun;
@@ -114,7 +127,7 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
     const runDisabled = browsingHistory || actionPopupRunDisabled(
         action,
         runState,
-        promptDraft.getSnapshot(),
+        runPromptDraft.getSnapshot(),
         editorSnapshot.preparationStatus,
     );
     const operationInput = {
@@ -133,6 +146,7 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
         if (browsingHistory) return;
 
         promptDraft.requestFlush();
+        if (runPromptDraft !== promptDraft) runPromptDraft.requestFlush();
         await runPopupAction(operationInput);
     };
     const handleCancel = () => {

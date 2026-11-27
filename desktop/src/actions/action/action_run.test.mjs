@@ -367,6 +367,109 @@ describe('ActionRun', () => {
         await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
     });
 
+    it.each(['addPrompt', 'compact'])('uses the start prompt once for a fresh %s run with a non-zero start index', async (mode) => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode, recordsPerBatch: 10,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Start {{data}}', 'Item {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the start prompt for every new-conversation batch', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three', 'four'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Start {{data}}', 'Item {{data}}', 'Start {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the item prompt when resuming, then the start prompt for a later new conversation', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                continueFrom: 'existing.json',
+                conversationId: 'conversation-existing',
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three', 'four'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Item {{data}}', 'Item {{data}}', 'Start {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the item prompt for every record when the start prompt is empty', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: { failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', value: ['one', 'two'] },
+                prompt: 'Item {{data}}',
+                startPrompt: '',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Item {{data}}', 'Item {{data}}']);
+    });
+
     it('compacts after each full batch when another processed record remains', async () => {
         const compactProcessCompletion = deferred();
         let compactSessionReady = false;

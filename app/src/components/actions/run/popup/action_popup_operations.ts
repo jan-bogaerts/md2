@@ -62,11 +62,40 @@ export function currentActionPromptDraft(
     commandInitialValue?: string,
 ) {
     const initialValue = action.type === 'command' ? commandInitialValue ?? action.command ?? '' : undefined
-    const runId = bindingStore.getSnapshot()
-    const liveConversationId = runId ? actionRunRegistry.getRunStore(runId)?.getSnapshot().conversation?.id ?? null : null
-    const conversationId = conversationStore.getSnapshot().selectedConversation?.id ?? liveConversationId
+    const conversationId = currentPromptConversationId(bindingStore, conversationStore)
 
     return actionPromptDraftService.getDraft(action.id, context, conversationId, { initialValue, prepare })
+}
+
+export function currentActionItemPromptDraft(
+    action: ActionDefinition,
+    context: ActionContext,
+    bindingStore: ActionRunBindingStore,
+    conversationStore: ActionConversationStore,
+) {
+    const conversationId = currentPromptConversationId(bindingStore, conversationStore)
+
+    return actionPromptDraftService.getItemDraft(action.id, context, conversationId)
+}
+
+export function currentActionForEach(
+    actionId: string,
+    inputStore: ActionRunInputStore,
+    conversationStore: ActionConversationStore,
+) {
+    return conversationStore.getSnapshot().selectedConversation?.forEach
+        ?? inputStore.getSnapshot().forEachByAction[actionId]
+        ?? null
+}
+
+function currentPromptConversationId(
+    bindingStore: ActionRunBindingStore,
+    conversationStore: ActionConversationStore,
+) {
+    const runId = bindingStore.getSnapshot()
+    const liveConversationId = runId ? actionRunRegistry.getRunStore(runId)?.getSnapshot().conversation?.id ?? null : null
+
+    return conversationStore.getSnapshot().selectedConversation?.id ?? liveConversationId
 }
 
 function activeRunHasHistoricalDisplay(
@@ -111,6 +140,7 @@ async function runWithPrompt(
     submittedDiagramPath: string | null = null,
     submittedConversationId: string | null = null,
     executionContext: ActionContext = currentCardExecutionContext(input.context),
+    startPrompt?: string,
 ) {
     const {
         action, bindingStore, context, conversationStore, historyStore, resultStore, settings,
@@ -131,8 +161,7 @@ async function runWithPrompt(
         const diagramPath = submittedDiagramPath ?? currentActionPromptDraft(
             action, context, bindingStore, conversationStore, false,
         ).getDiagramPath()
-        const forEach = conversationStore.getSnapshot().selectedConversation?.forEach
-            ?? input.inputStore.getSnapshot().forEachByAction[action.id]
+        const forEach = currentActionForEach(action.id, input.inputStore, conversationStore)
         const runInput = action.type === 'agent'
             ? {
                 ...(settings.accountId ? { accountId: settings.accountId } : {}),
@@ -142,6 +171,7 @@ async function runWithPrompt(
                 ...(diagramPath ? { diagramPath } : {}),
                 ...(forEach ? { forEach } : {}),
                 prompt,
+                ...(forEach && startPrompt !== undefined ? { startPrompt } : {}),
                 ...(submissionId ? { submissionId } : {}),
                 ...(settings.model ? { model: settings.model } : {}),
                 ...(settings.permissionMode ? { permissionMode: settings.permissionMode } : {}),
@@ -206,8 +236,13 @@ export async function runPopupAction(input: ActionPopupOperationInput) {
 
     const sessionActive = run?.status === 'queued' || run?.status === 'running' || run?.status === 'waitingForInput'
     const agentActive = sessionActive && run?.activeActionType === 'agent'
+    const forEach = currentActionForEach(action.id, input.inputStore, conversationStore)
     const promptDraft = currentActionPromptDraft(action, context, bindingStore, conversationStore, false, agentActive ? '' : undefined)
-    const prompt = promptDraft.getSnapshot()
+    const itemPromptDraft = !sessionActive && action.type === 'agent' && forEach
+        ? currentActionItemPromptDraft(action, context, bindingStore, conversationStore)
+        : null
+    const prompt = itemPromptDraft?.getSnapshot() ?? promptDraft.getSnapshot()
+    const startPrompt = itemPromptDraft ? promptDraft.getSnapshot() : undefined
     if (agentActive && prompt.trim().length === 0) return
 
     if (agentActive && run) {
@@ -245,8 +280,11 @@ export async function runPopupAction(input: ActionPopupOperationInput) {
         ? actionRunRegistry.beginSubmission(action.id, executionContext, prompt, null, conversationId)
         : null;
     const diagramPath = promptDraft.getDiagramPath()
-    if (submissionId) promptDraft.clearForSend()
-    await runWithPrompt(input, prompt, null, submissionId, diagramPath, conversationId, executionContext)
+    if (submissionId || itemPromptDraft) {
+        promptDraft.clearForSend()
+        itemPromptDraft?.clearForSend()
+    }
+    await runWithPrompt(input, prompt, null, submissionId, diagramPath, conversationId, executionContext, startPrompt)
 }
 
 /**

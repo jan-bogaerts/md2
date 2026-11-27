@@ -22,8 +22,10 @@ function promptDraftContextIdentity(context: ActionContext) {
     return context.cardInternalId ? `card${DRAFT_KEY_SEPARATOR}${context.cardInternalId}` : actionContextIdentity(context)
 }
 
-function promptDraftKey(actionId: string, context: ActionContext, conversationId: string | null) {
-    return `${actionId}${DRAFT_KEY_SEPARATOR}${promptDraftContextIdentity(context)}${DRAFT_KEY_SEPARATOR}${conversationId ?? 'new'}`
+function promptDraftKey(actionId: string, context: ActionContext, conversationId: string | null, suffix?: string) {
+    const key = `${actionId}${DRAFT_KEY_SEPARATOR}${promptDraftContextIdentity(context)}${DRAFT_KEY_SEPARATOR}${conversationId ?? 'new'}`
+
+    return suffix ? `${key}${DRAFT_KEY_SEPARATOR}${suffix}` : key
 }
 
 /** Stable prompt state shared by editor and prompt-dependent leaf controls. */
@@ -200,6 +202,15 @@ export class ActionPromptDraftService {
 
     getDraft(actionId: string, context: ActionContext, conversationId: string | null, options: ActionPromptDraftOptions) {
         const key = promptDraftKey(actionId, context, conversationId)
+        return this.getDraftByKey(key, options)
+    }
+
+    getItemDraft(actionId: string, context: ActionContext, conversationId: string | null) {
+        const key = promptDraftKey(actionId, context, conversationId, 'item')
+        return this.getDraftByKey(key, { prepare: false })
+    }
+
+    private getDraftByKey(key: string, options: ActionPromptDraftOptions) {
         const current = this.drafts.get(key)
         if (current) return current
 
@@ -219,8 +230,18 @@ export class ActionPromptDraftService {
 
     /** Gives a newly created conversation the draft used to start it. */
     attachNewConversation(actionId: string, context: ActionContext, conversationId: string) {
-        const newKey = promptDraftKey(actionId, context, null)
-        const conversationKey = promptDraftKey(actionId, context, conversationId)
+        this.moveNewConversationDraft(actionId, context, conversationId)
+        this.moveNewConversationDraft(actionId, context, conversationId, 'item')
+    }
+
+    private moveNewConversationDraft(
+        actionId: string,
+        context: ActionContext,
+        conversationId: string,
+        suffix?: string,
+    ) {
+        const newKey = promptDraftKey(actionId, context, null, suffix)
+        const conversationKey = promptDraftKey(actionId, context, conversationId, suffix)
         const draft = this.drafts.get(newKey)
         if (!draft || this.drafts.has(conversationKey)) return
         draft.requestFlush()

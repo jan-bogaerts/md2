@@ -4,7 +4,13 @@ import type { ActionDefinition } from '../../../data/action_types'
 import type { ActionRunSettingsStore } from '../../../services/actions/action_run_settings_service'
 import type { ActionConversationStore } from '../conversation/state/action_conversation_store'
 import type { ActionHistoryStore } from '../run/state/action_history_store'
-import { currentActionPromptDraft, currentActionRun, saveAndRunPopupAction } from '../run/popup/action_popup_operations'
+import {
+    currentActionForEach,
+    currentActionItemPromptDraft,
+    currentActionPromptDraft,
+    currentActionRun,
+    saveAndRunPopupAction,
+} from '../run/popup/action_popup_operations'
 import { actionPopupRunDisabled } from '../run/popup/action_popup_run_disabled'
 import type { ActionRunInputStore } from '../run/state/action_run_input_store'
 import type { ActionRunResultStore } from '../run/state/action_run_result_store'
@@ -38,6 +44,10 @@ export function ActionAgentPresetNameOwner(props: ActionAgentPresetNameOwnerProp
         const runStatus = run?.status ?? 'idle'
         const sessionActive = runStatus === 'queued' || runStatus === 'running' || runStatus === 'waitingForInput'
         const promptDraft = currentActionPromptDraft(action, context, bindingStore, conversationStore, false)
+        const forEach = currentActionForEach(action.id, inputStore, conversationStore)
+        const runPromptDraft = !sessionActive && forEach
+            ? currentActionItemPromptDraft(action, context, bindingStore, conversationStore)
+            : promptDraft
         const runState = {
             agentActive: sessionActive && run?.activeActionType === 'agent',
             hasApprovals: !!run?.approvals.length,
@@ -50,7 +60,7 @@ export function ActionAgentPresetNameOwner(props: ActionAgentPresetNameOwnerProp
         if (saveDisabled || actionPopupRunDisabled(
             action,
             runState,
-            promptDraft.getSnapshot(),
+            runPromptDraft.getSnapshot(),
             promptDraft.getEditorSnapshot().preparationStatus,
         )) return
 

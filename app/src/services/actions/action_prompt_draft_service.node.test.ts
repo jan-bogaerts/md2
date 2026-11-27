@@ -211,6 +211,20 @@ describe('ActionPromptDraftService', () => {
         expect(service.getDraft('review', context, 'conversation-2', { prepare: false })).not.toBe(newConversationDraft)
     })
 
+    it('keeps an unprepared item draft separate and attaches it to the new conversation', () => {
+        const service = new ActionPromptDraftService()
+        const startDraft = service.getDraft('review', context, null, { prepare: true })
+        const itemDraft = service.getItemDraft('review', context, null)
+        itemDraft.edit('Each item')
+
+        service.attachNewConversation('review', context, 'conversation-1')
+
+        expect(itemDraft).not.toBe(startDraft)
+        expect(itemDraft.getEditorSnapshot().preparationStatus).toBe('ready')
+        expect(service.getItemDraft('review', context, 'conversation-1')).toBe(itemDraft)
+        expect(service.getItemDraft('review', context, null)).not.toBe(itemDraft)
+    })
+
     it('uses card identity across card and file entry points', () => {
         const service = new ActionPromptDraftService()
         const cardContext = { cardInternalId: 'card-1', file: 'old.md', kind: 'card' as const }
