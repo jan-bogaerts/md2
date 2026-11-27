@@ -948,10 +948,12 @@ class ActionRun {
     async persistCancelledForEachProgress() {
         if (!this.runInput.forEach || !this.forEachProgress || !this.activeConversationReference) return;
 
-        await this.localGitService.updateActivityConversationForEachProgress(
+        const forEach = { ...this.runInput.forEach, startIndex: this.forEachProgress.processedCount };
+        await this.localGitService.updateActivityConversationForEachCheckpoint(
             this.project,
             this.activeConversationReference,
             this.forEachProgress,
+            forEach,
         );
     }
 

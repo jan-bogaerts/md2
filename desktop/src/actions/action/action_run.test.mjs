@@ -69,7 +69,7 @@ function createRun(rootAction, overrides = {}) {
             return { relativePath: 'design/activity/card__card-1.json' };
         }),
         appendActionRunHistory,
-        updateActivityConversationForEachProgress: vi.fn(async () => undefined),
+        updateActivityConversationForEachCheckpoint: vi.fn(async () => undefined),
         ...overrides.localGitService,
     };
     const commandRunner = overrides.commandRunner ?? vi.fn(async (_project, command, _signal, onOutput) => {
@@ -1054,9 +1054,13 @@ describe('ActionRun', () => {
         expect(agentRunnerService.finish).not.toHaveBeenCalled();
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([0]);
-        expect(localGitService.updateActivityConversationForEachProgress)
-            .toHaveBeenCalledWith(project, 'run.json', { processedCount: 0, totalCount: 2 });
-        expect(localGitService.updateActivityConversationForEachProgress.mock.invocationCallOrder[0])
+        expect(localGitService.updateActivityConversationForEachCheckpoint).toHaveBeenCalledWith(
+            project,
+            'run.json',
+            { processedCount: 0, totalCount: 2 },
+            expect.objectContaining({ startIndex: 0, value: [1, 2] }),
+        );
+        expect(localGitService.updateActivityConversationForEachCheckpoint.mock.invocationCallOrder[0])
             .toBeLessThan(localGitService.appendActionActivity.mock.invocationCallOrder[0]);
     });
 
@@ -1114,8 +1118,83 @@ describe('ActionRun', () => {
         expect(completed.status).toBe('cancelled');
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([1, 2]);
-        expect(localGitService.updateActivityConversationForEachProgress)
-            .toHaveBeenCalledWith(project, 'run.json', { processedCount: 2, totalCount: 3 });
+        expect(localGitService.updateActivityConversationForEachCheckpoint).toHaveBeenCalledWith(
+            project,
+            'run.json',
+            { processedCount: 2, totalCount: 3 },
+            expect.objectContaining({ startIndex: 2, value: ['zero', 'one', 'two'] }),
+        );
+    });
+
+    it('continues from the persisted checkpoint and retries the interrupted record', async () => {
+        const interruptedTurn = deferred();
+        const interruptedTurnStarted = deferred();
+        let checkpointForEach;
+        const firstResult = {
+            agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+            model: 'gpt', prompt: 'run', reference: 'run.json', stderr: '', stdout: '', thinkingLevel: 'none',
+        };
+        const firstAgentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (firstAgentExecutor.execute.mock.calls.length === 1) return firstResult;
+                input.onActiveRunChange('agent-run');
+                interruptedTurnStarted.resolve();
+                const result = await interruptedTurn.promise;
+                input.onActiveRunChange(null);
+
+                return result;
+            }),
+        };
+        const firstAgentRunnerService = {
+            finish: vi.fn(),
+            hasPendingInteraction: () => false,
+            stop: vi.fn(() => interruptedTurn.resolve(firstResult)),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { run: firstRun } = createRun(rootAction, {
+            agentExecutor: firstAgentExecutor,
+            agentRunnerService: firstAgentRunnerService,
+            localGitService: {
+                updateActivityConversationForEachCheckpoint: vi.fn(async (_project, _reference, _progress, forEach) => {
+                    checkpointForEach = forEach;
+                }),
+            },
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', startIndex: 1,
+                    stepByStep: true, value: ['zero', 'one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+        await interruptedTurnStarted.promise;
+        firstRun.cancel();
+        await expect(firstRun.completion).resolves.toMatchObject({ status: 'cancelled' });
+
+        expect(checkpointForEach).toMatchObject({ startIndex: 2 });
+        const continuedAgentExecutor = {
+            execute: vi.fn(async (input) => ({
+                ...firstResult,
+                reference: `record-${input.forEachRecord}.json`,
+            })),
+        };
+        const { events, run: continuedRun } = createRun(
+            action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'}),
+            {
+                agentExecutor: continuedAgentExecutor,
+                runInput: {
+                    continueFrom: 'run.json',
+                    conversationId: 'conversation-1',
+                    forEach: checkpointForEach,
+                    prompt: 'run',
+                },
+            },
+        );
+
+        await expect(continuedRun.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(continuedAgentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord)).toEqual(['two', 'three']);
+        expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
+            .toEqual([2, 3, 4]);
     });
 
     it('records two same-card runs independently while release waits for both', async () => {

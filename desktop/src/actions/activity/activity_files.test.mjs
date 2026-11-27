@@ -24,7 +24,7 @@ const {
     splitActivityConversation,
     upsertActivityConversation,
     updateCardActionSettings,
-    updateActivityConversationForEachProgress,
+    updateActivityConversationForEachCheckpoint,
     updateActivityConversationViewed,
 } = require('./activity_files');
 const { projectOperationCoordinator } = require('../../project/project_operation_coordinator');
@@ -680,11 +680,15 @@ describe('project activity conversations', () => {
         }
     });
 
-    it('persists for-each progress only on the targeted conversation', async () => {
+    it('persists the for-each checkpoint only on the targeted conversation', async () => {
         const rootPath = await mkdtemp(join(tmpdir(), 'md2-progress-conversation-'));
         const project = { branch: 'main', rootPath };
         const reference = 'design/activity/project.json#conversation=conversation-1';
-        const source = waitingConversation();
+        const forEach = {
+            failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', recordsPerBatch: 1,
+            startIndex: 2, stepByStep: false, value: ['zero', 'one', 'two'],
+        };
+        const source = { ...waitingConversation(), forEach: { ...forEach, startIndex: 0 } };
         const untouched = { ...waitingConversation(), id: 'conversation-2', title: 'Untouched' };
         const forEachProgress = { processedCount: 2, totalCount: 5 };
         try {
@@ -692,12 +696,15 @@ describe('project activity conversations', () => {
             await upsertActivityConversation(project, 'design', { kind: 'project' }, source);
             await upsertActivityConversation(project, 'design', { kind: 'project' }, untouched);
 
-            const updated = await updateActivityConversationForEachProgress(project, reference, forEachProgress);
+            const updated = await updateActivityConversationForEachCheckpoint(project, reference, forEachProgress, forEach);
             const persisted = JSON.parse(await readFile(join(rootPath, 'design', 'activity', 'project.json'), 'utf8'));
+            const reloaded = await loadActivityConversation(project, reference);
 
-            expect(updated).toMatchObject({ forEachProgress, id: source.id, path: reference });
-            expect(persisted.conversations.find(({ id }) => id === source.id).forEachProgress).toEqual(forEachProgress);
+            expect(updated).toMatchObject({ forEach, forEachProgress, id: source.id, path: reference });
+            expect(persisted.conversations.find(({ id }) => id === source.id)).toMatchObject({ forEach, forEachProgress });
+            expect(reloaded).toMatchObject({ forEach, forEachProgress });
             expect(persisted.conversations.find(({ id }) => id === untouched.id)).not.toHaveProperty('forEachProgress');
+            expect(persisted.conversations.find(({ id }) => id === untouched.id)).not.toHaveProperty('forEach');
         } finally {
             await rm(rootPath, { force: true, recursive: true });
         }
