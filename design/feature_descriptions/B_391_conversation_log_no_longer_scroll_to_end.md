@@ -3,7 +3,7 @@ author:
 id: B_391
 internalId: fd53426b-2594-4024-b7a6-a40cd3e8207b
 title: conversation log no longer scroll to end
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,12 @@ agents:
 policy:
 branch: b_391_conversation_log_no_longer_scroll_to_end
 worktree: 1
+changedFiles:
+  - app/src/components/actions/conversation/action_conversation_chat.grouped.test.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_history.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_reserved_blocks.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_transcript.tsx
 ---
 
 Something broke I think, the conversation log on the action-popup no longer seems to continue scolling to the end. at least not when the log is longer (from a for-each loop).
