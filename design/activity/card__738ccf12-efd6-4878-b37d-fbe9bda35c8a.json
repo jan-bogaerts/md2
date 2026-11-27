@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
       "cardPath": "design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md",
-      "completedAt": null,
+      "completedAt": "2026-11-27T09:12:00.815Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 95727
+        "usedTokens": 107247
       },
       "entries": [
         {
@@ -589,6 +589,164 @@
           "role": "assistant",
           "sequence": 42,
           "timestamp": "2026-11-27T09:08:33.709Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-6cbd44db-8192-4247-8a1a-9144d996be64",
+          "kind": "message",
+          "role": "user",
+          "sequence": 43,
+          "timestamp": "2026-11-27T09:11:16.689Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05039a16e931671c016b094938b2f087d2b0f40d4a42dcc1d9",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:11:20.258Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll use the technical-writer skill to keep the feature description concise and consistent. The code-path investigation from the previous turn already covers the required implementation analysis; I’ll now update only the requested document and verify the diff.\n\n",
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 45,
+          "timestamp": "2026-11-27T09:11:21.299Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 219,
+          "exitCode": 0,
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-46",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-0404c27e-5589-4f58-bc82-8e4334912ddf",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:11:25.200Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-47",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05039a16e931671c016b09493f6ec887d296370933cd228203",
+          "sequence": 47,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:11:26.957Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The skill reinforces a minimal, accuracy-first structure. I’m matching nearby feature descriptions so the new sections use the project’s established terminology and acceptance-criteria style.\n\n",
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 48,
+          "timestamp": "2026-11-27T09:11:28.227Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l -S \"## Current state\" design/feature_descriptions | Select-Object -First 8 | ForEach-Object { Write-Output \"--- $_\"; Get-Content $_ | Select-Object -First 100 }'",
+          "content": "--- design/feature_descriptions\\B_382_scheduled_actions_incorrectly_implemented.md\r\n---\r\nauthor: \r\nid: B_382\r\ninternalId: 1c955d60-3655-4ed7-8495-b3cfc8a79704\r\ntitle: scheduled actions incorrectly implemented\r\nstatus: ready\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__1c955d60-3655-4ed7-8495-b3cfc8a79704.json\r\npolicy:\r\nchangedFiles:\r\n  - desktop/src/actions/action/action_runner_prompt_continuation.test.mjs\r\n  - desktop/src/actions/action/action_runner_service.js\r\n  - desktop/src/actions/action/action_scheduler_service.js\r\n  - desktop/src/actions/action/action_scheduler_service.test.mjs\r\n---\r\na scheduled action that was scheduled to continue a conversation when the account-limits were reset, failed with the message:\r\n\r\n> Kind: action\r\n>\r\n> Action: implement (47dafdc7-0be7-4d56-bb5a-07c813906416)\r\n>\r\n> Status: failed\r\n>\r\n> Trigger: Claude / Default / default / five_hour at 25 Nov 2026, 17:30\r\n>\r\n> Created: 25 Nov 2026, 14:59\r\n>\r\n> Current target: F_375 â€” shape and material fill in meta data (design/feature descriptions/F_375_shape_and_material_fill_in_meta_data.md)\r\n>\r\n> Failure: Agent conversation already has a running turn: agent-4b63cc23-2f28-491b-81c9-5d5bdc9a1d15\r\n\r\nThis is a clear indicator that the algorithm is still incorrectly implemented. I tried to correct this previously, but clearly this has been don either too specific for the case at the time or just incorrectly.\r\n\r\nThe entire point of the schedule was to send the scheduled prompt to that running agent so that it could be continued! The algorithm still seems to try and create new conversations. In the previous fix, I also got the impression that only the conversation id that is sent to the claude-agent, was used for a new conversation. This is not correct. A scheduled prompt can be for a new conversation, but it can also just continue the conversation at which the schedule was set.\r\n\r\n## Current state\r\n\r\nThe schedule UI sends the edited prompt and the displayed `AgentConversation.id`. The scheduler persists both values and validates that the stored conversation belongs to the scheduled action and card.\r\n\r\nWhen the trigger fires, the scheduler always calls `ActionRunnerService.start`. For a continuation, it supplies the stored conversation ID and a `continueFrom` reference. This works only when the conversation has no active turn. If the original action run is still active, `AgentRunnerService` rejects the second turn with `Agent conversation already has a running turn`.\r\n\r\n`ActionRunnerService.enqueueAgentPrompt` already supports prompts submitted to an active run and defers a prompt to a successor run when the current run is finalizing. Scheduled prompts do not use this path.\r\n\r\n## Implementation details\r\n\r\n* Keep `AgentConversation.id` as the scheduled continuation identity. Do not allocate a replacement conversation ID for a schedule that contains one.\r\n* Add an `ActionRunnerService` operation that submits a prompt to the active run for a conversation. It must use the existing prompt queue and deferred-continuation behavior, and it must identify the run or successor that processes the prompt.\r\n* When a continuation schedule fires, first submit its prompt through that operation. Use the schedule ID as the submission ID so repeated trigger handling cannot add the prompt twice.\r\n* If the conversation has no active run, retain the existing persisted-conversation validation and start a continuation with `continueFrom` and the same conversation ID.\r\n* If the schedule has no conversation ID, retain the existing behavior that allocates a new conversation and starts a new action run.\r\n* Keep the schedule in `running` state until the run or deferred successor that processes the prompt finishes. Apply its completed, cancelled, or failed result to the schedule.\r\n* Preserve the current action, card, and conversation ownership checks before starting a persisted continuation. Do not add legacy-shape fallbacks or a second prompt-queue implementation in the scheduler.\r\n* Add focused tests to `action_scheduler_service.test.mjs` and the action-runn\n[26130 characters omitted]\n/actions/action/action_run.test.mjs\r\n  - desktop/src/shell/local_bridge_subscriptions.js\r\n  - desktop/src/shell/local_bridge_subscriptions.test.mjs\r\n  - desktop/src/shell/renderer_exit_diagnostics.js\r\n  - desktop/src/shell/renderer_exit_diagnostics.test.mjs\r\n---\r\n\r\nwhile running a for-each loop, we got a fatal crash: the renderer was blank.\r\n\r\nThe desktop process was giving this error:\r\n\r\n> Error sending from webFrameMain:  Error: Render frame was disposed before WebFrameMain could be accessed\r\n\r\nThe renderer had a lot of these errors:\r\n\r\n> Encountered two children with the same key, \r\n>\r\n> `submission-2a410c17-f7c7-455e-8851-a76748b57979`\r\n>\r\n> . Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted â€” the behavior is unsupported and could change in a future version.\r\n\r\nCould it be that the conversation log had become too long and the action-popup could no longer render it properly?\r\n\r\n## Current state\r\n\r\n`ActionRun.executeAgentForEach` copies the original `runInput` into every record turn. When that input contains a `submissionId`, every turn passes the same ID to `AgentRunnerService`, which creates multiple user-message entries with that ID. The conversation renderer uses message IDs as React keys, so these entries produce the reported duplicate-key warnings and unsupported reconciliation behavior.\r\n\r\nThe transcript mounts every stable and evolving render group. A long conversation therefore increases DOM and Markdown-rendering work, but the available evidence does not establish that transcript length terminated the renderer. React duplicate-key warnings are not fatal by themselves.\r\n\r\nThe desktop `WebFrameMain was disposed` error occurs after the renderer is gone: an action-run subscription still attempts to send an event through its disposed frame. The desktop does not currently record Electron's `render-process-gone` reason, so the original termination cause cannot be distinguished from an out-of-memory condition or another Chromium failure.\r\n\r\n## Implementation details\r\n\r\n* Keep the submitted `submissionId` only on the first processed for-each record. Remove it from every later record input so `AgentRunnerService` generates a unique message ID for each automatic turn.\r\n* Do not deduplicate entries in the renderer or change `AgentConversation.id`. Fix identity at the producer and preserve every loop prompt in canonical conversation order.\r\n* Add desktop regression coverage for every for-each mode. Start with a `submissionId` and verify that only the first record receives it and that all generated conversation message IDs are unique.\r\n* Register Electron `render-process-gone` handling for application windows and log the reason, exit code, and whether an action run was active. Do not include conversation content in the diagnostic.\r\n* Before sending local-bridge subscription events, verify that the target `webContents` and frame are still available. Remove the subscription when the renderer is destroyed and do not report the resulting disposal race as the crash cause.\r\n* Keep transcript virtualization or history paging outside this fix unless the new renderer-exit diagnostic confirms resource exhaustion from long conversations.\r\n\r\n## Acceptance criteria\r\n\r\n* A multi-record for-each run creates a unique ID for every user-message entry.\r\n* The submission ID that starts the run identifies only the first processed record and is not reused by later records or batches.\r\n* The action popup renders the complete for-each transcript without duplicate React key warnings.\r\n* Existing for-each modes, start indexes, batching, continuation references, progress reporting, step-by-step behavior, and failure handling remain unchanged.\r\n* Renderer termination records Electron's reason and exit code without recording prompt or conversation content.\r\n* Action-run publication stops cleanly when its renderer is destroyed and does not emit `Render frame was disposed` errors.\r\n* Focused desktop action-run and local-bridge tests pass.\r\n",
+          "durationMs": 359,
+          "exitCode": 0,
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l -S \"## Current state\" design/feature_descriptions | Select-Object -First 8 | ForEach-Object { Write-Output \"--- $_\"; Get-Content $_ | Select-Object -First 100 }'",
+          "providerItemId": "exec-25d9c9a3-cd46-4e35-86a3-61ca28a181dd",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:11:30.867Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-50",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05039a16e931671c016b094946902c87d29eaa4d9f09428abe",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:11:34.147Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_392_for_each_loop_not_fully_stopped.md",
+          "deletions": 2,
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-51",
+          "insertions": 26,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-4ed0187c-caab-4fec-9da8-8b63fb6cb5bc",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:11:46.940Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05039a16e931671c016b094955062087d295aab8264950907e",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:11:48.547Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md'; Get-Content -Raw 'design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md b/design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md\nindex d952e8dc6..cb98b7d82 100644\n--- a/design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md\n+++ b/design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md\n@@ -3,7 +3,7 @@ author:\n id: B_392\n internalId: 738ccf12-efd6-4878-b37d-fbe9bda35c8a\n title: for each loop not fully stopped\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -11,4 +11,28 @@ agents:\n policy:\n ---\n \n-A for-each loop ran until the end, final record was processed. the progress bar disappeared, the action popup was in the correct state, but the action button on the cards is still spinning. it didn't appear to get notified that the operation was done while the progress bar just below was updated.\n\\ No newline at end of file\n+A for-each loop ran until the end, final record was processed. the progress bar disappeared, the action popup was in the correct state, but the action button on the cards is still spinning. it didn't appear to get notified that the operation was done while the progress bar just below was updated.\n+\n+## Current state\n+\n+The for-each loop finishes and publishes its terminal run state correctly. The progress indicator and action popup read that live state from `ActionRunRegistry`, so they stop as expected.\n+\n+The card action button instead derives its spinner from the statuses of the card's stored conversations. After an agent process closes, `ActionRun` calls `onActiveRunChange(null)` and publishes an `agentState` event with status `running` and `interactionReady: false`. `AgentIntegration` treats every `agentState` event as a conversation-status change, so this process-lifecycle event can change the completed conversation back to `running` and leave the card spinner active.\n+\n+## Implementation details\n+\n+* Keep the `interactionReady: false` event for the action popup and run registry, where it indicates that no agent process currently accepts interaction.\n+* In `AgentIntegration`, do not apply an `agentState` event to stored conversation status when `interactionReady` is false. This event describes process availability, not conversation state.\n+* Continue applying real backend `running`, `waitingForInput`, and failed agent states when interaction is ready, and continue applying terminal run statuses as the final fallback.\n+* Do not change for-each execution, progress reporting, card-state priority, or conversation identity.\n+* Add a focused integration test covering `agentStarted`, a completed `agentClosed`, the trailing inactive-agent event, and the terminal completed run. Verify that the stored conversation remains completed and the card state is no longer running.\n+\n+## Acceptance criteria\n+\n+* Completing the final for-each record removes both the progress indicator and the card action-button spinner.\n+* A trailing `agentState` event with `interactionReady: false` does not change a completed conversation back to `running`.\n+* The action popup still becomes non-interactive while no agent process is active between records or during finalization.\n+* Genuine running and waiting-for-input agent states continue to update the card action button.\n+* Completed, failed, cancelled, and `okButNotAfter` runs leave the stored conversation in the matching terminal state.\n+* Existing for-each modes, batching, progress reporting, cancellation, and conversation acknowledgement behavior remain unchanged.\n+* Focused agent-integration and card-action-button tests pass.\n---\nauthor: \nid: B_392\ninternalId: 738ccf12-efd6-4878-b37d-fbe9bda35c8a\ntitle: for each loop not fully stopped\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__738ccf12-efd6-4878-b37d-fbe9bda35c8a.json\npolicy:\n---\n\nA for-each loop ran until the end, final record was processed. the progress bar disappeared, the action popup was in the correct state, but the action button on the cards is still spinning. it didn't appear to get notified that the operation was done while the progress bar just below was updated.\n\n## Current state\n\nThe for-each loop finishes and publishes its terminal run state correctly. The progress indicator and action popup read that live state from `ActionRunRegistry`, so they stop as expected.\n\nThe card action button instead derives its spinner from the statuses of the card's stored conversations. After an agent process closes, `ActionRun` calls `onActiveRunChange(null)` and publishes an `agentState` event with status `running` and `interactionReady: false`. `AgentIntegration` treats every `agentState` event as a conversation-status change, so this process-lifecycle event can change the completed conversation back to `running` and leave the card spinner active.\n\n## Implementation details\n\n* Keep the `interactionReady: false` event for the action popup and run registry, where it indicates that no agent process currently accepts interaction.\n* In `AgentIntegration`, do not apply an `agentState` event to stored conversation status when `interactionReady` is false. This event describes process availability, not conversation state.\n* Continue applying real backend `running`, `waitingForInput`, and failed agent states when interaction is ready, and continue applying terminal run statuses as the final fallback.\n* Do not change for-each execution, progress reporting, card-state priority, or conversation identity.\n* Add a focused integration test covering `agentStarted`, a completed `agentClosed`, the trailing inactive-agent event, and the terminal completed run. Verify that the stored conversation remains completed and the card state is no longer running.\n\n## Acceptance criteria\n\n* Completing the final for-each record removes both the progress indicator and the card action-button spinner.\n* A trailing `agentState` event with `interactionReady: false` does not change a completed conversation back to `running`.\n* The action popup still becomes non-interactive while no agent process is active between records or during finalization.\n* Genuine running and waiting-for-input agent states continue to update the card action button.\n* Completed, failed, cancelled, and `okButNotAfter` runs leave the stored conversation in the matching terminal state.\n* Existing for-each modes, batching, progress reporting, cancellation, and conversation acknowledgement behavior remain unchanged.\n* Focused agent-integration and card-action-button tests pass.\n\r\n",
+          "durationMs": 103,
+          "exitCode": 0,
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md'; Get-Content -Raw 'design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md'\"",
+          "providerItemId": "exec-b9604346-49c6-4818-a983-4bfd9816e042",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-11-27T09:11:53.024Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05039a16e931671c016b09495b9d2887d2bf2ebeaad03c7257",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-27T09:11:55.214Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_392_for_each_loop_not_fully_stopped.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_392_for_each_loop_not_fully_stopped.md) with:\n\n- Status: `ready for implementation`\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n\nNo other files were changed.\n\n",
+          "id": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 55,
+          "timestamp": "2026-11-27T09:12:00.815Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -599,56 +757,84 @@
           "agent": "codex",
           "conversationId": "01a21c41-5fa8-7e00-9c51-16fc185de078",
           "createdAt": "2026-11-27T09:06:18.001Z",
-          "lastUsedAt": "2026-11-27T09:08:33.709Z",
-          "synchronizedThroughMessageId": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-turn-1-assistant-3"
+          "lastUsedAt": "2026-11-27T09:12:00.815Z",
+          "synchronizedThroughMessageId": "agent-turn-b59e719e-bab7-42db-a656-7e67a5896ae2-turn-2-assistant-3"
         }
       ],
       "startedAt": "2026-11-27T09:06:15.932Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the implicated flow",
+            "subject": "Read the technical-writer instructions and relevant feature-document conventions",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace implementation, call sites, and tests",
+            "subject": "Update B_392 status and requested sections",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report root cause and propose a focused solution",
+            "subject": "Review the document diff for scope and accuracy",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-11-27T09:08:25.517Z"
+        "updatedAt": "2026-11-27T09:11:57.119Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 3,
-          "toolMs": 5305
+          "reasoningMs": 28,
+          "toolMs": 7231
         },
-        "elapsedMs": 137777,
+        "elapsedMs": 181903,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 792832,
-        "inputTokens": 75335,
-        "outputTokens": 3088,
-        "reasoningTokens": 2366,
-        "totalTokens": 873621
+        "cachedInputTokens": 1303680,
+        "inputTokens": 181845,
+        "outputTokens": 4470,
+        "reasoningTokens": 2573,
+        "totalTokens": 1492568
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-11-27T09:12:00.826Z",
+      "conversationIds": [
+        "agent-8c0198df-8a75-4e64-82ab-36cef0c33ce1"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-89d5d005-8075-470a-9f4c-4e56dfebd29d",
+      "origin": {
+        "cardInternalId": "738ccf12-efd6-4878-b37d-fbe9bda35c8a",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-11-27T09:06:15.930Z",
+      "status": "completed",
+      "rootConversationId": "agent-8c0198df-8a75-4e64-82ab-36cef0c33ce1"
+    }
+  ],
   "version": 5
 }
