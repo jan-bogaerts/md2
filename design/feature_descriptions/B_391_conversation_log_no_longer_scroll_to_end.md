@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__fd53426b-2594-4024-b7a6-a40cd3e8207b.json
 policy:
-branch: b_391_conversation_log_no_longer_scroll_to_end
-worktree: 1
 changedFiles:
   - app/src/components/actions/conversation/action_conversation_chat.grouped.test.tsx
   - app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx
