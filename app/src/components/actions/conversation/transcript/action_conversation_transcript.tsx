@@ -1,5 +1,5 @@
 import { Stack } from '@mui/material'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type UIEvent } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type UIEvent } from 'react'
 import { dialogService } from '../../../../services/dialog_service'
 import type { ActionRunBindingStore } from '../../run/state/action_run_binding_store'
 import { ActionConversationChatlogTracker } from './action_conversation_chatlog_tracker'
@@ -29,6 +29,8 @@ function createChatlogTracker(bindingStore: ActionRunBindingStore, store: Action
     return new ActionConversationChatlogTracker(bindingStore, store)
 }
 
+function unsubscribeNothing() {}
+
 function viewportIsAtEnd(viewport: HTMLDivElement) {
     return viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= CHAT_END_TOLERANCE
 }
@@ -40,7 +42,6 @@ export const ActionConversationTranscript = memo(function ActionConversationTran
     const [tracker, setTracker] = useState<ActionConversationChatlogTracker | null>(null)
     const viewportRef = useRef<HTMLDivElement>(null)
     const viewportHeightRef = useRef<number | null>(null)
-    const conversationIdentityRef = useRef<string | null>(null)
     const stuckToEndRef = useRef(true)
 
     const scrollToEnd = useCallback(() => {
@@ -79,32 +80,21 @@ export const ActionConversationTranscript = memo(function ActionConversationTran
         return () => nextTracker.unload()
     }, [bindingStore, store, trackerFactory])
 
+    const subscribeConversation = useCallback((listener: () => void) => (
+        tracker ? tracker.subscribeConversation(listener) : unsubscribeNothing
+    ), [tracker])
+    const getConversationIdentity = useCallback(() => tracker?.getConversationIdentity() ?? null, [tracker])
+    const conversationIdentity = useSyncExternalStore(
+        subscribeConversation, getConversationIdentity, getConversationIdentity,
+    )
+
     useEffect(() => {
         if (!tracker) return undefined
 
-        const handleContentChange = () => {
-            scrollToEnd()
-            queueMicrotask(scrollToEnd)
-        }
-        const handleConversationChange = () => {
-            const conversationIdentity = tracker.getConversationIdentity()
-            if (conversationIdentityRef.current !== conversationIdentity) stuckToEndRef.current = true
-            conversationIdentityRef.current = conversationIdentity
-            searchService.updateConversation(conversationIdentity)
-            handleContentChange()
-        }
-        conversationIdentityRef.current = tracker.getConversationIdentity()
-        const unsubscribers = [
-            tracker.subscribeStableGroups(handleContentChange),
-            tracker.subscribeEvolvingGroups(handleContentChange),
-            tracker.subscribeReservedBlockCount(handleContentChange),
-            tracker.subscribeConversation(handleConversationChange),
-        ]
+        const handleConversationChange = () => searchService.updateConversation(tracker.getConversationIdentity())
 
-        return () => {
-            for (const unsubscribe of unsubscribers) unsubscribe()
-        }
-    }, [scrollToEnd, searchService, tracker])
+        return tracker.subscribeConversation(handleConversationChange)
+    }, [searchService, tracker])
 
     useLayoutEffect(() => {
         const viewport = viewportRef.current
@@ -113,7 +103,10 @@ export const ActionConversationTranscript = memo(function ActionConversationTran
         return searchService.registerTranscript(viewport, tracker.getConversationIdentity())
     }, [searchService, tracker])
 
-    useLayoutEffect(scrollToEnd, [scrollToEnd, tracker])
+    useLayoutEffect(() => {
+        stuckToEndRef.current = true
+        scrollToEnd()
+    }, [conversationIdentity, scrollToEnd])
 
     useLayoutEffect(() => {
         const viewport = viewportRef.current
@@ -129,9 +122,9 @@ export const ActionConversationTranscript = memo(function ActionConversationTran
     return (
         <Stack aria-label="Conversation chat" onScroll={handleScroll} ref={viewportRef} spacing={1} tabIndex={-1}
             sx={{ flex: 1, minHeight: MIN_CHAT_HEIGHT, overflowX: 'hidden', overflowY: 'auto' }}>
-            {tracker ? <ActionConversationHistory commands={commands} tracker={tracker} /> : null}
-            {tracker ? <ActionConversationEvolvingGroups commands={commands} tracker={tracker} /> : null}
-            {tracker ? <ActionConversationReservedBlocks tracker={tracker} /> : null}
+            {tracker ? <ActionConversationHistory commands={commands} onContentChange={scrollToEnd} tracker={tracker} /> : null}
+            {tracker ? <ActionConversationEvolvingGroups commands={commands} onContentChange={scrollToEnd} tracker={tracker} /> : null}
+            {tracker ? <ActionConversationReservedBlocks onContentChange={scrollToEnd} tracker={tracker} /> : null}
             {tracker ? <ActionConversationCompactProgress onContentChange={scrollToEnd} tracker={tracker} /> : null}
         </Stack>
     )
