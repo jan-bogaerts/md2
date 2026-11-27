@@ -3,7 +3,7 @@ author:
 id: F_487
 internalId: 5c0dc6f7-bb95-4a76-a91e-d5015deb3ce5
 title: for-each add start and item prompts
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,27 @@ agents:
 policy:
 branch: f_487_for_each_add_start_and_item_prompts
 worktree: 1
+changedFiles:
+  - app/src/components/actions/agent/action_agent_preset_name_owner.tsx
+  - app/src/components/actions/agent/action_agent_prompt.test.tsx
+  - app/src/components/actions/agent/action_agent_prompt.tsx
+  - app/src/components/actions/run/popup/action_popup_operations.node.test.ts
+  - app/src/components/actions/run/popup/action_popup_operations.ts
+  - app/src/components/actions/run/popup/action_popup_run_controls.tsx
+  - app/src/components/actions/run/popup/action_popup_runtime.ts
+  - app/src/components/actions/run/popup/action_popup_session_service.node.test.ts
+  - app/src/components/actions/run/popup/action_popup_types.ts
+  - app/src/components/actions/run/popup/action_prompt_split_layout_store.test.ts
+  - app/src/components/actions/run/popup/action_prompt_split_layout_store.ts
+  - app/src/components/actions/run/popup/action_prompt_splitter.tsx
+  - app/src/data/action_run_types.ts
+  - app/src/services/actions/action_prompt_draft_service.node.test.ts
+  - app/src/services/actions/action_prompt_draft_service.ts
+  - app/src/test/action_popup_runtime_fixture.ts
+  - desktop/src/actions/action/action_run.js
+  - desktop/src/actions/action/action_run.test.mjs
+  - desktop/src/actions/action/action_run_request.js
+  - desktop/src/actions/action/action_run_request.test.mjs
 ---
 
 In a loop, we don't always need to include the same text for every item.
