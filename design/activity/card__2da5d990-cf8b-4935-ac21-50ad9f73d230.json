@@ -2204,12 +2204,12 @@
         "agent-85d39e79-c2cb-4d74-8a54-56b6c1536b07"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-66dfc0d5-161c-4540-b3d1-2f3dabfc8aa9",
       "origin": {
@@ -2218,9 +2218,33 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-85d39e79-c2cb-4d74-8a54-56b6c1536b07",
       "startedAt": "2026-12-01T14:29:37.766Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-85d39e79-c2cb-4d74-8a54-56b6c1536b07"
+    },
+    {
+      "commits": [
+        {
+          "commit": "d7641e9987df7d98b265bed5d84cf499f4a12ea5",
+          "committedAt": "2026-12-01T16:31:24+01:00",
+          "deletions": 8,
+          "filePaths": [
+            "app/src/data/commit_batcher.test.ts",
+            "app/src/data/commit_batcher.ts",
+            "app/src/services/project/project_loading.test.ts"
+          ],
+          "filesChanged": 3,
+          "insertions": 245,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-01T16:31:24+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

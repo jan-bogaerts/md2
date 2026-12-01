@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__2da5d990-cf8b-4935-ac21-50ad9f73d230.json
 policy:
-branch: b_396_external_change_errors
-worktree: 1
 changedFiles:
   - app/src/data/commit_batcher.test.ts
   - app/src/data/commit_batcher.ts
