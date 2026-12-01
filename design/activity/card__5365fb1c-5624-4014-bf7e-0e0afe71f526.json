@@ -6299,6 +6299,71 @@
       "startedAt": "2026-12-01T12:48:21.388Z",
       "status": "completed",
       "rootConversationId": "agent-1d0c3a62-d3b3-4d57-ada0-99c164de5c78"
+    },
+    {
+      "commits": [
+        {
+          "commit": "ca5c127b9b78a0cb3b9480218de6f79bf901bc0a",
+          "committedAt": "2026-12-01T14:50:52+01:00",
+          "deletions": 223,
+          "filePaths": [
+            "app/src/components/actions/conversation/messages/action_conversation_message.tsx",
+            "app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts",
+            "app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts",
+            "app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx",
+            "app/src/components/actions/conversation/transcript/action_conversation_group_list.tsx",
+            "app/src/components/actions/conversation/transcript/action_conversation_rendering.test.tsx",
+            "app/src/components/actions/run/trigger/card_run_button.test.tsx",
+            "app/src/components/card_view/card_view.test.tsx",
+            "app/src/components/editor/links/markdown_link_dialog_state_plugin.ts",
+            "app/src/components/editor/markdown_editor.tsx",
+            "app/src/components/editor/markdown_editor_link_dialog.real.test.tsx",
+            "app/src/components/hooks/project_toolbar_snapshots.test.tsx",
+            "app/src/components/hooks/use_action_context_card.ts",
+            "app/src/components/hooks/use_active_card_count.ts",
+            "app/src/components/hooks/use_active_cards.ts",
+            "app/src/components/hooks/use_background_card_count.ts",
+            "app/src/components/hooks/use_background_cards.ts",
+            "app/src/components/hooks/use_project_reference.ts",
+            "app/src/components/hooks/use_project_state.test.ts",
+            "app/src/components/hooks/use_project_state.ts",
+            "app/src/components/hooks/use_project_values.test.ts",
+            "app/src/components/project_window_title.test.tsx",
+            "app/src/components/project_window_title.tsx",
+            "app/src/components/shell/menu/project_name_label.grouped.test.tsx",
+            "app/src/components/shell/menu/project_name_label.tsx",
+            "app/src/components/shell/pinned_conversations_indicator.test.tsx",
+            "app/src/components/shell/pinned_conversations_indicator.tsx",
+            "app/src/components/shell/project_agent_usage_summary.test.tsx",
+            "app/src/components/shell/project_agent_usage_summary.tsx",
+            "app/src/components/shell/project_card_count_summary.test.tsx",
+            "app/src/components/shell/project_card_count_summary.tsx",
+            "app/src/components/shell/search/search_control.test.tsx",
+            "app/src/components/shell/search/search_panel.tsx",
+            "app/src/components/stats_view/stats_view.test.tsx",
+            "app/src/components/stats_view/stats_view.tsx",
+            "app/src/components/text_view/file_tree_view.grouped.test.tsx",
+            "app/src/components/text_view/file_tree_view.tsx",
+            "app/src/components/text_view/list_editor_toolbar_controls.test.tsx",
+            "app/src/components/text_view/list_editor_toolbar_controls.tsx",
+            "app/src/components/text_view/text_view.grouped.test.tsx",
+            "app/src/services/agents/agent_usage.ts",
+            "app/src/services/data/data_service.service.test.ts",
+            "app/src/services/data/data_service.ts",
+            "app/src/test/mdx_editor_stub.tsx"
+          ],
+          "filesChanged": 44,
+          "insertions": 752,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-01T14:50:52+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "5365fb1c-5624-4014-bf7e-0e0afe71f526",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
