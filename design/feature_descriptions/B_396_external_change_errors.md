@@ -3,7 +3,7 @@ author:
 id: B_396
 internalId: 2da5d990-cf8b-4935-ac21-50ad9f73d230
 title: external change errors
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,10 @@ agents:
 policy:
 branch: b_396_external_change_errors
 worktree: 1
+changedFiles:
+  - app/src/data/commit_batcher.test.ts
+  - app/src/data/commit_batcher.ts
+  - app/src/services/project/project_loading.test.ts
 ---
 
 We broke something with the latest changes. Now when we open the action popup for a card and try to start a conversation, we get this error:

@@ -1124,10 +1124,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
       "cardPath": "design/feature_descriptions/B_396_external_change_errors.md",
-      "completedAt": null,
+      "completedAt": "2026-12-01T15:10:17.074Z",
       "contextWindowUsage": {
         "capacityTokens": 1000000,
-        "usedTokens": 101140
+        "usedTokens": 122921
       },
       "entries": [
         {
@@ -1622,6 +1622,449 @@
           "role": "user",
           "sequence": 40,
           "timestamp": "2026-12-01T15:06:38.943Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts",
+          "deletions": 1,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-41",
+          "insertions": 2,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01TYVnvRfwXn28U8TNgKMxWP",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:06:42.968Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "Now `writePending` conversion.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 42,
+          "timestamp": "2026-12-01T15:06:43.947Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts",
+          "deletions": 2,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-43",
+          "insertions": 25,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01MSpzDTPJmtG7exgXf1KS5X",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:06:52.516Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts",
+          "deletions": 0,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-44",
+          "insertions": 4,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01SLs4xPrs3cbeQ2uQo82p9Z",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:06:52.516Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-45",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDP9MzhuXqiV4qJz33s:thinking:0",
+          "sequence": 45,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:06:56.635Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\data\\\\commit_batcher.test.ts\",\"limit\":60}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-46",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { describe, expect, it, vi } from 'vitest'\n2\timport {\n3\t    COMMIT_BATCHER_FLUSH_FAILED_EVENT,\n4\t    COMMIT_BATCHER_PENDING_CHANGED_EVENT,\n5\t    CommitBatcher,\n6\t} from './commit_batcher'\n7\timport { createDeferred, type CommitCallback } from '../services/test_support/data_service_test_support'\n8\timport { markdownParsingService } from '../services/data/markdown_parsing_service'\n9\timport type { Card, CommitRequest, WriteFilesRequest } from './data_types'\n10\t\n11\ttype PushCallback = (request: CommitRequest) => Promise<unknown>\n12\ttype WriteCallback = (request: WriteFilesRequest) => Promise<unknown>\n13\t\n14\tfunction createBatcher(\n15\t    commit: CommitCallback,\n16\t    push: PushCallback = vi.fn(async () => undefined),\n17\t    delayMs = 30000,\n18\t    requireCardByInternalId: (internalId: string) => Card = () => { throw new Error('Unexpected card lookup') },\n19\t    writeFiles: WriteCallback = vi.fn(async () => undefined),\n20\t    isLocalOnlyPath: (path: string) => boolean = () => false,\n21\t) {\n22\t    const cardOperations = { commitFiles: commit, isLocalOnlyPath, pushCommittedFiles: push, requireCardByInternalId, writeFiles }\n23\t\n24\t    return new CommitBatcher(cardOperations, () => delayMs)\n25\t}\n26\t\n27\tfunction isDesignPath(path: string) {\n28\t    return path.startsWith('design/')\n29\t}\n30\t\n31\tdescribe('CommitBatcher', () => {\n32\t    it('rejects one write and move with the same normalized target before committing', async () => {\n33\t        const commit = vi.fn<CommitCallback>(async () => undefined)\n34\t        const writeFiles = vi.fn<WriteCallback>(async () => undefined)\n35\t        const batcher = createBatcher(commit, undefined, undefined, undefined, writeFiles)\n36\t        batcher.schedule('main', [\n37\t            { content: 'file', kind: 'file', path: 'design\\\\shared.md' },\n38\t            { actionId: 'review', content: 'action', kind: 'action', path: 'design/shared.md', sourcePath: 'design/source.md' },\n39\t        ], 'Conflicting targets')\n40\t\n41\t        await expect(batcher.flush()).rejects.toThrow('Duplicate persistence target path: design/shared.md')\n42\t\n43\t        expect(commit).not.toHaveBeenCalled()\n44\t        expect(writeFiles).not.toHaveBeenCalled()\n45\t        expect(batcher.describePendingChanges()).toHaveLength(2)\n46\t    })\n47\t\n48\t    it('rejects two moves with the same target before writing pending files', async () => {\n49\t        const commit = vi.fn<CommitCallback>(async () => undefined)\n50\t        const writeFiles = vi.fn<WriteCallback>(async () => undefined)\n51\t        const batcher = createBatcher(commit, undefined, undefined, undefined, writeFiles)\n52\t        batcher.schedule('main', [\n53\t            { actionId: 'review', content: 'action', kind: 'action', path: 'actions/shared.json', sourcePath: 'actions/review.json' },\n54\t            { content: 'diagram', diagramId: 'diagram', kind: 'diagram', path: 'actions/shared.json', sourcePath: 'diagrams/source.json' },\n55\t        ], 'Conflicting moves')\n56\t\n57\t        await expect(batcher.writePending()).rejects.toThrow('Duplicate persistence target path: actions/shared.json')\n58\t\n59\t        expect(commit).not.toHaveBeenCalled()\n60\t        expect(writeFiles).not.toHaveBeenCalled()",
+          "providerItemId": "toolu_013oBy8J9KxpSRyKforESDqs",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:06:58.180Z",
+          "type": "tool.Read"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nNow rewrite `writePending` tests block.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-01T15:06:59.417Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-48",
+          "insertions": 108,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.test.ts has been updated successfully.",
+          "providerItemId": "toolu_018Br66X7B6RVhSn79CyK6ai",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:28.318Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.test.ts",
+          "deletions": 4,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-49",
+          "insertions": 8,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\commit_batcher.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01DMAQfWESfqtmtuoDFdKGP9",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:28.319Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-50",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDRiCkKm7ejsg9xBCBf:thinking:0",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:07:30.214Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"command\":\"cd app; npm run test -- src/data/commit_batcher.test.ts 2>&1 | Select-Object -Last 40\",\"description\":\"Run commit batcher tests\",\"timeout\":300000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-51",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.1 test\r\n> vitest run src/data/commit_batcher.test.ts\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\r\n\r\n\r\n Test Files  1 passed (1)\r\n      Tests  44 passed (44)\r\n   Start at  16:07:32\r\n   Duration  2.27s (transform 679ms, setup 105ms, import 1.01s, tests 199ms, environment 843ms)",
+          "providerItemId": "toolu_012huDEFRLUXu1gihPgEAqyo",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:35.243Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"pattern\":\"export function createStorage|writeFiles|export const files|export function createDataService\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\services\\\\test_support\\\\data_service_test_support.ts\",\"output_mode\":\"content\",\"-A\":4}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-52",
+          "kind": "event",
+          "label": "Grep",
+          "output": "15:export function createDataService() {\n16-    const service = new DataService()\n17-    openFilesService.init({ actionService, agentInstructionsService, dataService: service })\n18-    projectPersistenceService.init({ actionService, dataService: service, openFilesService })\n19-\n--\n23:export const files: MarkdownFile[] = [\n24-    { content: '---\\nid: F-1\\ninternalId: root-card\\ntitle: Root\\nstatus: active\\naffects:\\n  - app/src/app.tsx\\n---\\n\\n# Root', path: 'design/F-1-root.md' },\n25-    { content: '---\\ninternalId: old-card\\n---\\n\\n# Old', path: 'design/history/F-3-old.md' },\n26-    { content: '# Imported', path: 'design/free note.md' },\n27-]\n--\n106:export function createStorage(overrides: Partial<StorageService> = {}): StorageService {\n107-    return {\n108-        checkoutBranch: vi.fn(async (project, branch) => ({ ...project, branch })),\n109-        commit: vi.fn(async () => []),\n110-        deleteFile: vi.fn(),",
+          "providerItemId": "toolu_01DDkoxu9we1mk4CkXQDPi1c",
+          "sequence": 52,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:38.555Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\services\\\\project\\\\markdown_editor_staging.ts\"}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-53",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\tinterface MarkdownEditorStageEventDetail {\n2\t    results: boolean[]\n3\t}\n4\t\n5\tconst MARKDOWN_EDITOR_STAGE_EVENT = 'stage'\n6\tconst markdownEditorStageTarget = new EventTarget()\n7\t\n8\texport function registerMarkdownEditorStage(stage: () => boolean) {\n9\t    const handleStage = (event: Event) => {\n10\t        const detail = (event as CustomEvent<MarkdownEditorStageEventDetail>).detail\n11\t        try {\n12\t            detail.results.push(stage())\n13\t        } catch {\n14\t            detail.results.push(false)\n15\t        }\n16\t    }\n17\t    markdownEditorStageTarget.addEventListener(MARKDOWN_EDITOR_STAGE_EVENT, handleStage)\n18\t\n19\t    return () => markdownEditorStageTarget.removeEventListener(MARKDOWN_EDITOR_STAGE_EVENT, handleStage)\n20\t}\n21\t\n22\t/** Stages every mounted Markdown editor and reports whether all accepted their buffer. */\n23\texport function stageMarkdownEditors() {\n24\t    const detail: MarkdownEditorStageEventDetail = { results: [] }\n25\t    markdownEditorStageTarget.dispatchEvent(new CustomEvent(MARKDOWN_EDITOR_STAGE_EVENT, { detail }))\n26\t\n27\t    return detail.results.every((result) => result)\n28\t}\n29\t",
+          "providerItemId": "toolu_01Mc9KxVvk6kTnwTbN2QVX3C",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:39.078Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-54",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDSZDGnWtG8EBKZ6NWS:thinking:0",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:07:42.815Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app\\\\src\\\\services\\\\test_support\\\\data_service_test_support.ts\",\"offset\":1,\"limit\":150}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-55",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { vi } from 'vitest'\n2\timport type {\n3\t    AgentConversation,\n4\t    CommitRequest,\n5\t    MarkdownFile,\n6\t    StorageService,\n7\t} from '../../data/data_types'\n8\timport { actionService } from '../actions/action_service'\n9\timport { DataService } from '../data/data_service'\n10\timport { projectPersistenceService } from '../project/project_persistence_service'\n11\timport { openFilesService } from '../open_files_service'\n12\timport { createAgentTokenUsageSummary, serializeAgentTokenUsageSummary } from '../../../../shared/agent_token_usage_summary.mjs'\n13\timport { agentInstructionsService } from '../agent_instructions/agent_instructions_service'\n14\t\n15\texport function createDataService() {\n16\t    const service = new DataService()\n17\t    openFilesService.init({ actionService, agentInstructionsService, dataService: service })\n18\t    projectPersistenceService.init({ actionService, dataService: service, openFilesService })\n19\t\n20\t    return service\n21\t}\n22\t\n23\texport const files: MarkdownFile[] = [\n24\t    { content: '---\\nid: F-1\\ninternalId: root-card\\ntitle: Root\\nstatus: active\\naffects:\\n  - app/src/app.tsx\\n---\\n\\n# Root', path: 'design/F-1-root.md' },\n25\t    { content: '---\\ninternalId: old-card\\n---\\n\\n# Old', path: 'design/history/F-3-old.md' },\n26\t    { content: '# Imported', path: 'design/free note.md' },\n27\t]\n28\texport const storageFiles = files.filter((file) => file.path !== 'design/free note.md')\n29\t\n30\texport const githubProject = { branch: 'main', id: 'owner/repo', owner: 'owner', repository: 'repo' }\n31\t\n32\texport function createGithubResponse(payload: unknown) {\n33\t    return {\n34\t        json: async () => payload,\n35\t        ok: true,\n36\t        status: 200,\n37\t    } as Response\n38\t}\n39\t\n40\texport function createGithubRawResponse(content: string) {\n41\t    return {\n42\t        ok: true,\n43\t        status: 200,\n44\t        text: async () => content,\n45\t    } as Response\n46\t}\n47\t\n48\texport function createGithubStatusResponse(status: number) {\n49\t    return {\n50\t        json: async () => ({}),\n51\t        ok: status >= 200 && status < 300,\n52\t        status,\n53\t    } as Response\n54\t}\n55\t\n56\texport function conversation(path = 'design/activity/card__root-card.json#conversation=agent-1'): AgentConversation {\n57\t    return {\n58\t        cardInternalId: 'root-card',\n59\t        cardPath: 'design/F-1-root.md',\n60\t        completedAt: '2026-01-01T00:01:00.000Z',\n61\t        entries: [{ content: 'done', id: 'm1', kind: 'message', role: 'assistant', timestamp: '2026-01-01T00:01:00.000Z' }],\n62\t        hasExplicitTitle: true,\n63\t        id: 'agent-1',\n64\t        path,\n65\t        providerSessions: [],\n66\t        startedAt: '2026-01-01T00:00:00.000Z',\n67\t        status: 'completed',\n68\t        title: 'Agent run',\n69\t        viewed: true,\n70\t    }\n71\t}\n72\t\n73\texport function activeCardFile(id: string, options: { after?: string; sha?: string; status?: string } = {}): MarkdownFile {\n74\t    const content = [\n75\t        '---',\n76\t        `id: ${id.toUpperCase()}`,\n77\t        `internalId: ${id}`,\n78\t        `title: ${id.toUpperCase()}`,\n79\t        `status: ${options.status ?? 'todo'}`,\n80\t        ...(options.after ? [`after: ${options.after}`] : []),\n81\t        '---',\n82\t        '',\n83\t        `# ${id.toUpperCase()}`,\n84\t    ].join('\\n')\n85\t\n86\t    return { content, path: `design/${id.toUpperCase()}-1-${id}.md`, sha: options.sha }\n87\t}\n88\t\n89\texport function createDeferred<T>() {\n90\t    let resolveDeferred: (value: T) => void = () => undefined\n91\t    let rejectDeferred: (reason?: unknown) => void = () => undefined\n92\t    const promise = new Promise<T>((resolve, reject) => {\n93\t        resolveDeferred = resolve\n94\t        rejectDeferred = reject\n95\t    })\n96\t\n97\t    return { promise, reject: rejectDeferred, resolve: resolveDeferred }\n98\t}\n99\t\n100\texport function waitForWorkerTurn() {\n101\t    return new Promise((resolve) => {\n102\t        window.setTimeout(resolve, 0)\n103\t    })\n104\t}\n105\t\n106\texport function createStorage(overrides: Partial<StorageService> = {}): StorageService {\n107\t    return {\n108\t        checkoutBranch: vi.fn(async (project, branch) => ({ ...project, branch })),\n109\t        commit: vi.fn(async () => []),\n110\t        deleteFile: vi.fn(),\n111\t        deleteFolder: vi.fn(),\n112\t        listAgentConversationReferences: vi.fn(async () => []),\n113\t        listBranches: vi.fn(async () => [{ name: 'main' }]),\n114\t        listRepositories: vi.fn(async () => []),\n115\t        listRepositoryFiles: vi.fn(async () => ['agent_token_usage.json', 'app/src/app.tsx', 'app/src/card.tsx', 'design/F-1-root.md']),\n116\t        listTopLevelFolders: vi.fn(async () => [{ name: 'design', path: 'design' }]),\n117\t        loadActionFiles: vi.fn(async () => []),\n118\t        loadAgentConversation: vi.fn(async (_project, path) => conversation(path)),\n119\t        loadActivityConversations: vi.fn(async (_project, path) => [conversation(`${path}#conversation=agent-1`)]),\n120\t        loadProject: vi.fn(async () => ({ files: storageFiles, workingFolder: 'design' })),\n121\t        loadProjectRoot: vi.fn(async () => ({ files: storageFiles, workingFolder: 'design' })),\n122\t        loadProjectConfig: vi.fn(async () => ({ backgroundShade: 'blue' as const, projectFolder: '', pushMode: 'auto' as const, workingFolder: 'design' })),\n123\t        loadTextFile: vi.fn(async (_project, path) => ({ content: serializeAgentTokenUsageSummary(createAgentTokenUsageSummary()), path })),\n124\t        moveFiles: vi.fn(),\n125\t        push: vi.fn(),\n126\t        saveProjectConfig: vi.fn(),\n127\t        ...overrides,\n128\t    }\n129\t}\n130\t\n131\texport type CommitCallback = (request: CommitRequest) => Promise<void>\n132\t",
+          "providerItemId": "toolu_017Jn1sAzTstUCcWojHfx2KA",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:07:42.847Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-56",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDSnQmiVNkVTz8gujQy:thinking:0",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:07:48.516Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-57",
+          "insertions": 97,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01DgCkCvYtyCqrm2zSKy93ci",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:08:01.622Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-58",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDUAMuNuXPEYtsQsS6h:thinking:0",
+          "sequence": 58,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:08:03.356Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-59",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01N2cXZxy1e8WZBP8vU3DeuX",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:08:05.774Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/services/project/project_loading.test.ts -t \\\"action preparation|starts an action after preparation\\\" 2>&1 | Select-Object -Last 60\",\"description\":\"Run new regression tests\",\"timeout\":300000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-60",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.1 test\r\n> vitest run src/services/project/project_loading.test.ts action preparation|starts an action after preparation\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\r\n\r\n\r\n Test Files  1 passed (1)\r\n      Tests  83 passed (83)\r\n   Start at  16:08:07\r\n   Duration  3.30s (transform 736ms, setup 101ms, import 1.16s, tests 1.10s, environment 820ms)",
+          "providerItemId": "toolu_01WM9s9vRmLcq7swjiY53cAE",
+          "sequence": 60,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:08:10.497Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-61",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDUsonCj5KwU4hijXMo:thinking:0",
+          "sequence": 61,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:08:13.683Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAll 83 project-loading tests pass. Now checking the regression test fails without the fix (temporarily swapping in HEAD batcher).",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 62,
+          "timestamp": "2026-12-01T15:08:13.685Z"
+        },
+        {
+          "content": "{\"command\":\"Copy-Item src/data/commit_batcher.ts $env:TEMP/commit_batcher_b396.ts; git show HEAD:app/src/data/commit_batcher.ts | Out-File -Encoding utf8 src/data/commit_batcher.ts; npx vitest run src/services/project/project_loading.test.ts -t \\\"preparation\\\" 2>&1 | Select-String -Pattern \\\"✓|×|FAIL|passed|failed|AssertionError\\\" | Select-Object -First 20; Copy-Item $env:TEMP/commit_batcher_b396.ts src/data/commit_batcher.ts -Force; git diff --stat\",\"description\":\"Verify regression test fails on old batcher then restore\",\"timeout\":300000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-63",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " ❯ |ui| src/services/project/project_loading.test.ts (83 tests | 2 failed | 80 skipped) 31ms\r\n     × starts an action after preparation without rewriting the card or reporting its watcher echo 23ms\r\n     × writes an edit made after action preparation before the conversation starts 4ms\r\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\r\n FAIL  |ui| src/services/project/project_loading.test.ts > ProjectLoading > starts an action after preparation without \r\nrewriting the card or reporting its watcher echo\r\nAssertionError: expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2\r\n FAIL  |ui| src/services/project/project_loading.test.ts > ProjectLoading > writes an edit made after action \r\npreparation before the conversation starts\r\nAssertionError: expected true to be false // Object.is equality\r\n Test Files  1 failed (1)\r\n      Tests  2 failed | 1 passed | 80 skipped (83)\r\n app/src/data/commit_batcher.test.ts              | 121 ++++++++++++++++++++++-\n app/src/data/commit_batcher.ts                   |  34 ++++++-\n app/src/services/project/project_loading.test.ts |  98 ++++++++++++++++++\n 3 files changed, 245 insertions(+), 8 deletions(-)",
+          "providerItemId": "toolu_01969pbBs8fcbVsyMnNhAE5p",
+          "sequence": 63,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:08:20.704Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-64",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDVZz11ShTZuwkdVNUx:thinking:0",
+          "sequence": 64,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:08:22.333Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nRegression test fails on old code and passes with fix; file restored. Now lint, typecheck, related tests.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 65,
+          "timestamp": "2026-12-01T15:08:22.334Z"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/data/commit_batcher.ts src/data/commit_batcher.test.ts src/services/project/project_loading.test.ts; npm run typecheck 2>&1 | Select-Object -Last 15\",\"description\":\"Lint changed files and typecheck\",\"timeout\":600000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-66",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 2\n> app@0.12.1 typecheck\r\n> tsc --noEmit\r\n\r\nsrc/services/project/project_loading.test.ts(2547,63): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.\r\nsrc/services/project/project_loading.test.ts(2547,77): error TS2352: Conversion of type 'undefined' to type '{ files: MarkdownFile[]; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.",
+          "providerItemId": "toolu_014vAMkCFu7XoRehxdSCeycL",
+          "sequence": 66,
+          "status": "failed",
+          "timestamp": "2026-12-01T15:08:44.917Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/services/project/project_persistence_service.node.test.ts src/services/data/card_operations.test.ts src/components/actions/run/popup src/services/project/agent_instruction_project_loading.test.ts src/services/data/data_service.test.ts 2>&1 | Select-Object -Last 25\",\"description\":\"Run related test files\",\"timeout\":600000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-67",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.1 test\r\n> vitest run src/services/project/project_persistence_service.node.test.ts src/services/data/card_operations.test.ts src/components/actions/run/popup src/services/project/agent_instruction_project_loading.test.ts src/services/data/data_service.test.ts\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\r\n\r\nnode.exe : (node:23532) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 run:run-1 listeners \r\nadded to ActionRunRegistry. MaxListeners is 10. Use events.setMaxListeners() to increase limit\r\nAt C:\\Program Files\\nodejs\\npm.ps1:29 char:3\r\n+   & $NODE_EXE $NPM_CLI_JS $args\r\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: ((node:23532) Ma... increase limit:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\n(Use `node --trace-warnings ...` to show where the warning was created)\r\n\r\n Test Files  25 passed (25)\r\n      Tests  410 passed (410)\r\n   Start at  16:08:47\r\n   Duration  40.13s (transform 3.13s, setup 1.32s, import 14.41s, tests 45.75s, environment 12.34s)",
+          "providerItemId": "toolu_01PAYtUe9ztuMnS8PMm5E3CC",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:09:27.999Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nFix type of mock in second test.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 68,
+          "timestamp": "2026-12-01T15:09:30.556Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-69",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts has been updated successfully.",
+          "providerItemId": "toolu_011BSZCWRfVL5mvbEkUqD2om",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:09:36.110Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-70",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_loading.test.ts has been updated successfully.",
+          "providerItemId": "toolu_016wBZg1EBiF5TGmjxbzc9WK",
+          "sequence": 70,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:09:36.111Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"npm run typecheck 2>&1 | Select-Object -Last 10; npx eslint src/data/commit_batcher.ts src/data/commit_batcher.test.ts src/services/project/project_loading.test.ts; npm run test -- src/services/project/project_loading.test.ts src/data/commit_batcher.test.ts 2>&1 | Select-Object -Last 6\",\"description\":\"Typecheck, lint, rerun changed tests\",\"timeout\":600000}",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-71",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.1 typecheck\r\n> tsc --noEmit\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  127 passed (127)\r\n   Start at  16:09:58\r\n   Duration  3.53s (transform 1.53s, setup 240ms, import 2.37s, tests 1.30s, environment 1.96s)",
+          "providerItemId": "toolu_01QttD15xPgC2WJudzEqNrZ5",
+          "sequence": 71,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:10:02.584Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nClean. Update spec status.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-01T15:10:04.177Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_396_external_change_errors.md",
+          "deletions": 1,
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-73",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_396_external_change_errors.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01APjPZ2cUkFsvyEQEfJkkjk",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-01T15:10:06.017Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-event-74",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChbDdLA1rf8GbDy4vekve:thinking:0",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T15:10:12.860Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nB_396 is fixed: starting a conversation from the action popup no longer rewrites the card or reports \"External change ignored\". The new tests, typecheck and lint pass, and the spec `status` is now `ready`.\n\n**Cause.** When the action popup prepares a prompt, `writePending()` writes pending card edits to disk. Before this fix it kept them as content changes and never acknowledged the save reference, so the open card stayed dirty. Starting the conversation then staged and wrote the same content again. The watcher saw that file change while the card was still dirty, so it reported a conflict.\n\n**Fix (in `app/src/data/commit_batcher.ts`):**\n- **After a successful write:** each in-place change becomes a commit-only path entry, meaning Git will stage the file as it already is on disk without writing it again. It keeps the same key and commit messages, and the save reference is acknowledged, so the editor shows the card as saved. For cards, the written content is also recorded as the card's saved source.\n- **Changes that stay content-writing:**\n  - moves (where the file is also renamed)\n  - entries replaced by a newer edit while the write was running\n  - failed writes, which stay dirty and can be retried\n- **Edits after the write:** a new edit to the same card replaces the commit-only entry automatically, because it uses the same key. It is then written before the next action runs.\n- **`hasPendingRepositoryPath`:** now looks for any commit-only entry with that path. The watcher uses this, so it no longer flags the file as a conflict.\n- **At Git commit time:** commit-only entries still go to Git as `paths`, so the commit itself is unchanged. Their `onPersisted` and `onPathCommitted` callbacks now fire after the commit, so action and diagram callbacks still run.\n\n**Tests:**\n- **`commit_batcher.test.ts`:**\n  - I updated two existing tests that were out of date. One expected the save reference not to be acknowledged after a write. The other expected the timed commit to send the file content; it now sends `paths: ['card.md']` with no files.\n  - I added 7 new tests covering: conversion and acknowledge, card source acknowledge, no rewrite on a second preparation, a later edit being written again, an edit made during the write, a failed write, and committing through `paths`.\n- **`project_loading.test.ts`:** 3 regression tests using the real persistence service:\n  - Preparing twice plus a watcher echo writes the card once, reports no conflict, and leaves the card clean but still pending commit.\n  - An edit made after preparation is written before start.\n  - A failed write keeps the card dirty and pending.\n\n  I checked that the first two fail against the old `commit_batcher.ts`.\n\n**Checks run:** typecheck is clean and lint on the changed files is clean. I ran the two changed test files plus the persistence, card-operations, data-service, instruction-loading and action-popup tests: all pass (127 and 410 tests). I did not run the full suite.\n\n**What I decided on the two open points from the plan:** instruction and JSON files queued by `scheduleFileCommit` get the same conversion. A later preparation that only has commit-only entries still calls `writeFiles` with an empty file list; the desktop writes nothing in that case, so I left it.",
+          "id": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-7",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 75,
+          "timestamp": "2026-12-01T15:10:17.074Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1632,64 +2075,64 @@
           "agent": "claude",
           "conversationId": "29222ec4-7085-4a81-ba53-c3e1b5d71eef",
           "createdAt": "2026-12-01T14:29:41.901Z",
-          "lastUsedAt": "2026-12-01T15:06:40.509Z",
-          "synchronizedThroughMessageId": "submission-6f5a45be-f893-40ed-9aa7-1241689ae26a",
+          "lastUsedAt": "2026-12-01T15:10:17.074Z",
+          "synchronizedThroughMessageId": "agent-turn-f98e7c7a-abc8-41ec-9e22-aab1b43575ec-turn-2-assistant-7",
           "usageBaseline": {
-            "costUsd": 1.1451599999999997,
-            "resultId": "0ffeb082-300e-4ab1-befd-ff023a035af3",
+            "costUsd": 1.9359295999999997,
+            "resultId": "7a892a85-a8a8-4c32-a4b9-12f243b423a2",
             "tokens": {
-              "cachedInputTokens": 1316972,
-              "inputTokens": 37,
-              "outputTokens": 11402,
+              "cachedInputTokens": 3012031,
+              "inputTokens": 69,
+              "outputTokens": 25368,
               "reasoningTokens": 0,
-              "totalTokens": 1328411
+              "totalTokens": 3037468
             }
           }
         }
       ],
       "startedAt": "2026-12-01T14:29:39.220Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: CommitBatcher converts written changes to commit-only",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 2: CommitBatcher tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 3: Action-start regression test with watcher echo",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "4",
             "subject": "Block 4: Lint, related tests, set spec status ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-01T14:31:23.100Z"
+        "updatedAt": "2026-12-01T15:10:05.476Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 66833,
-          "toolMs": 22556
+          "reasoningMs": 86305,
+          "toolMs": 194246
         },
-        "elapsedMs": 118327,
-        "runningStartedAt": "2026-12-01T15:06:38.943Z"
+        "elapsedMs": 336458,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 1316972,
-        "inputTokens": 37,
-        "outputTokens": 11402,
+        "cachedInputTokens": 3012031,
+        "inputTokens": 69,
+        "outputTokens": 25368,
         "reasoningTokens": 0,
-        "totalTokens": 1328411,
-        "costUsd": 1.1451599999999997
+        "totalTokens": 3037468,
+        "costUsd": 1.9359295999999997
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -1753,6 +2196,31 @@
       "startedAt": "2026-12-01T14:29:22.690Z",
       "status": "cancelled",
       "rootConversationId": "agent-b71953de-b730-47a2-bc85-6e6e382b88d9"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-01T15:10:17.082Z",
+      "conversationIds": [
+        "agent-85d39e79-c2cb-4d74-8a54-56b6c1536b07"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-66dfc0d5-161c-4540-b3d1-2f3dabfc8aa9",
+      "origin": {
+        "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "rootConversationId": "agent-85d39e79-c2cb-4d74-8a54-56b6c1536b07",
+      "startedAt": "2026-12-01T14:29:37.766Z",
+      "status": "completed"
     }
   ],
   "version": 5
