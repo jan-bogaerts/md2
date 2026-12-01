@@ -3,7 +3,7 @@ author:
 id: B_394
 internalId: 6d1574d2-25c6-4f6d-a109-39b6819485da
 title: systems keeps assigning a new id
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,10 @@ agents:
 policy:
 branch: b_394_systems_keeps_assigning_a_new_id
 worktree: 2
+changedFiles:
+  - app/src/services/data/card_operations.test.ts
+  - app/src/services/data/markdown_header_fields.node.test.ts
+  - shared/markdown_header_fields.mjs
 ---
 
 check this file: "C:\Users\janbo\Documents\dev\vidsy\design\feature descriptions\F_376_investigate_support_for_3d_videos.md"

@@ -10,6 +10,12 @@ agents:
   - design/activity/card__5365fb1c-5624-4014-bf7e-0e0afe71f526.json
 policy:
 changedFiles:
+  - app/src/components/actions/conversation/messages/action_conversation_message.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts
+  - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts
+  - app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_group_list.tsx
+  - app/src/components/actions/conversation/transcript/action_conversation_rendering.test.tsx
   - trace_analyze.mjs
 branch: j_75_analyze_trace
 worktree: 1
@@ -33,15 +39,15 @@ The agent transcript reparses the evolving message with `ReactMarkdown` and sync
 
 * Coalesce content-only evolving conversation changes in `ActionConversationChatlogTracker` so it publishes at most one evolving-groups update per animation frame. Identity, status, structural, and completed-message changes remain immediate.
 * Render an evolving assistant message as lightweight pre-wrapped text. Render it through `ReactMarkdown` when it moves into stable conversation history. Preserve stable group and entry references so unchanged transcript rows do not rerender.
-* Apply a reproducible local package patch for `@mdxeditor/editor` 4.3.3. The link-dialog state calculation must not publish when the previous and next states are both inactive. It must continue publishing when a link is entered, left, edited, removed, or repositioned. Keep the patch under version control and apply it during dependency installation.
+* Do not patch `@mdxeditor/editor`. Pass a gated link dialog component through the public `linkDialogPlugin({ LinkDialog })` parameter. The gated component subscribes only to a derived boolean cell (`linkDialogState$` type is not `inactive`) and renders the stock `LinkDialog` only while that value is true. Inactive-to-inactive state publications therefore do not rerender the gated component, and the stock dialog and its window listeners are not mounted while no link is active. Preview, edit, removal, Ctrl+K, toolbar Create Link, and external-link opening keep using the stock MDXEditor link-dialog logic.
 * Memoize the Markdown editor plugin list and presentation objects. Recreate them only when their actual configuration changes.
 * Replace composite `useProjectState` subscriptions with focused snapshots and granular events. `ProjectWindowTitle` and `ProjectNameLabel` use `useProjectReference`; card collections, counts, usage summaries, search, and toolbar controls subscribe only to the stable values they render. Do not add a compatibility mode to `useProjectState`.
 * Keep Markdown draft updates synchronous. Do not debounce canonical editor content or saving.
-* Add regression tests for coalesced evolving-group publication, the transition from lightweight evolving text to stable Markdown, unchanged link-dialog state during normal typing, complete link create/edit/remove/open behavior, and project-only consumers remaining unchanged after snapshot-only updates.
+* Add regression tests for coalesced evolving-group publication, the transition from lightweight evolving text to stable Markdown, no gated link-dialog rerender during normal typing, complete link create/edit/remove/open behavior, and project-only consumers remaining unchanged after snapshot-only updates.
 
 ## Acceptance criteria
 
-* Normal typing outside a link does not publish link-dialog state changes or rerender `LinkDialog`.
+* Normal typing outside a link does not rerender the gated link dialog or mount the stock `LinkDialog`.
 * The toolbar Create Link action, Ctrl+K, link preview, editing, removal, external-link opening, and existing JSON-link routing continue to work.
 * Multiple content chunks received within one animation frame cause one evolving-groups publication and one transcript render.
 * Evolving assistant content remains readable while streaming and renders as full Markdown when it becomes stable.
