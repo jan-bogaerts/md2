@@ -15690,3 +15690,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-01T16:30:08.134Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,21,0,claude-initial
 2026-12-01T16:32:08.147Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,21,0,claude-initial
 2026-12-01T16:34:08.225Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,22,1,claude-initial
+2026-12-01T16:36:08.238Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,22,0,claude-initial
