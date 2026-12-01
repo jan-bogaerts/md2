@@ -90,6 +90,8 @@ export const setMarkdown$ = Cell(null)
 
 class StubRealm {
     readonly composerChildren: ComponentType[] = []
+    /** Mirrors the gurx realm field used by the link-dialog state comparator plugin. */
+    readonly distinctNodes = new Map<unknown, unknown>()
     private readonly values = new Map<StubCell<unknown>, unknown>()
 
     constructor() {

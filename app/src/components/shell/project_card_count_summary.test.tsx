@@ -5,7 +5,8 @@ import { CardCountSummary } from './project_card_count_summary'
 
 const projectState = vi.hoisted(() => ({ snapshot: null as ProjectSnapshot | null }))
 
-vi.mock('../hooks/use_project_state', () => ({ useProjectState: () => projectState }))
+vi.mock('../hooks/use_active_card_count', () => ({ useActiveCardCount: () => projectState.snapshot?.activeCards.length ?? 0 }))
+vi.mock('../hooks/use_background_card_count', () => ({ useBackgroundCardCount: () => projectState.snapshot?.backgroundCards.length ?? 0 }))
 
 describe('CardCountSummary', () => {
     afterEach(() => {

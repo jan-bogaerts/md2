@@ -23,7 +23,7 @@ vi.mock('../editor/history/markdown_document_undo_redo', () => ({
     ),
 }))
 
-vi.mock('../hooks/use_project_state', () => ({useProjectState: () => ({ project: { branch: 'main', id: 'project' }, runningAgents: [], snapshot: null })}))
+vi.mock('../hooks/use_project_reference', () => ({ useProjectReference: () => ({ branch: 'main', id: 'project' }) }))
 
 function commit(): CardCommit {
     const committedAt = '2026-07-20T10:00:00.000Z'

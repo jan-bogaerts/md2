@@ -65,7 +65,7 @@ function isInsideFolder(cardPath: string, folder: string) {
 
 /** Use persisted project/release totals while deriving current and archived detail from loaded activity. */
 export function projectAgentTokenUsage(
-    snapshot: ProjectSnapshot | null,
+    snapshot: Pick<ProjectSnapshot, 'activeCards' | 'backgroundCards'> | null,
     archivedFolder: string,
     summary: AgentTokenUsageSummary,
 ): ProjectAgentUsage {

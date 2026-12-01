@@ -72,8 +72,13 @@ export const CARD_ADDED_EVENT = 'cardAdded'
 export const CARD_PATH_CHANGED_EVENT = 'cardPathChanged'
 export const CARD_REMOVED_EVENT = 'cardRemoved'
 export const REPOSITORY_FILES_CHANGED_EVENT = 'repositoryFilesChanged'
+/** Dispatched when the current project reference changes. */
+export const PROJECT_REFERENCE_CHANGED_EVENT = 'projectReferenceChanged'
+/** Dispatched when the active or background card collection array is replaced. */
+export const CARD_COLLECTIONS_CHANGED_EVENT = 'cardCollectionsChanged'
 
 const EMPTY_REPOSITORY_FILES: string[] = []
+const EMPTY_CARDS: ProjectSnapshot['activeCards'] = []
 
 function reportCardParseErrors(errors: CardParseError[]) {
     const paths = errors.map(({ path }) => path).join(', ')
@@ -152,6 +157,9 @@ export class DataService extends EventTarget {
     private storage: StorageService | null = null
     private fullProjectLoaded = false
     private repositoryFilesSnapshot: string[] = EMPTY_REPOSITORY_FILES
+    private projectReferenceSnapshot: ProjectReference | null = null
+    private activeCardsSnapshot: ProjectSnapshot['activeCards'] = EMPTY_CARDS
+    private backgroundCardsSnapshot: ProjectSnapshot['backgroundCards'] = EMPTY_CARDS
     private readonly reportedAgentReferenceMigrationConflicts: Set<string> = new Set()
     private readonly projectState: ProjectState
     private readonly saveStateService: SaveStateService
@@ -671,9 +679,27 @@ export class DataService extends EventTarget {
         return { commitBatcher: this.commitBatcher, config, storage: this.storage }
     }
     private dispatchChanged() {
+        this.dispatchProjectReferenceChanged()
+        this.dispatchCardCollectionsChanged()
         this.dispatchRepositoryFilesChanged()
         this.dispatchPersistenceChanged()
         this.dispatchEvent(new CustomEvent<DataServiceState>('changed', { detail: this.getState() }))
+    }
+    private dispatchProjectReferenceChanged() {
+        const { project } = this.projectState
+        if (project === this.projectReferenceSnapshot) return
+
+        this.projectReferenceSnapshot = project
+        this.dispatchEvent(new Event(PROJECT_REFERENCE_CHANGED_EVENT))
+    }
+    private dispatchCardCollectionsChanged() {
+        const activeCards = this.projectState.snapshot?.activeCards ?? EMPTY_CARDS
+        const backgroundCards = this.projectState.snapshot?.backgroundCards ?? EMPTY_CARDS
+        if (activeCards === this.activeCardsSnapshot && backgroundCards === this.backgroundCardsSnapshot) return
+
+        this.activeCardsSnapshot = activeCards
+        this.backgroundCardsSnapshot = backgroundCards
+        this.dispatchEvent(new Event(CARD_COLLECTIONS_CHANGED_EVENT))
     }
     private dispatchRepositoryFilesChanged() {
         const repositoryFiles = this.getRepositoryFiles()

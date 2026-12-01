@@ -1,13 +1,13 @@
 import { Box, Stack, Typography } from '@mui/material'
 import CardsOutline from 'mdi-material-ui/CardsOutline'
-import { useProjectState } from '../hooks/use_project_state'
+import { useActiveCardCount } from '../hooks/use_active_card_count'
+import { useBackgroundCardCount } from '../hooks/use_background_card_count'
 import { MobileStatusRow } from './mobile_status_row'
 
 /** Status-bar totals for all project cards and active cards. */
 export function CardCountSummary({ mobile = false }: { mobile?: boolean }) {
-    const { snapshot } = useProjectState()
-    const activeCardCount = snapshot?.activeCards.length ?? 0
-    const totalCardCount = activeCardCount + (snapshot?.backgroundCards.length ?? 0)
+    const activeCardCount = useActiveCardCount()
+    const totalCardCount = activeCardCount + useBackgroundCardCount()
 
     if (mobile) {
         return (

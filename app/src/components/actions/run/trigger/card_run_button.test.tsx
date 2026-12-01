@@ -16,13 +16,8 @@ import { CardRunButton } from './card_run_button'
 
 const projectState = vi.hoisted(() => ({ snapshot: null as ProjectSnapshot | null }))
 
-vi.mock('../../../hooks/use_project_state', () => ({
-    useProjectState: () => ({
-        project: { branch: 'main', id: 'project', rootPath: 'C:\\project' },
-        runningAgents: [],
-        snapshot: projectState.snapshot,
-    }),
-}))
+vi.mock('../../../hooks/use_active_cards', () => ({ useActiveCards: () => projectState.snapshot?.activeCards ?? [] }))
+vi.mock('../../../hooks/use_background_cards', () => ({ useBackgroundCards: () => projectState.snapshot?.backgroundCards ?? [] }))
 
 function conversation(
     status: AgentConversation['status'],

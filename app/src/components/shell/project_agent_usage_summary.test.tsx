@@ -31,7 +31,8 @@ const { projectConfig, projectState, summaryService } = vi.hoisted(() => {
 })
 
 vi.mock('../hooks/use_project_config', () => ({ useProjectConfig: () => projectConfig }))
-vi.mock('../hooks/use_project_state', () => ({ useProjectState: () => projectState }))
+vi.mock('../hooks/use_active_cards', () => ({ useActiveCards: () => projectState.snapshot?.activeCards ?? [] }))
+vi.mock('../hooks/use_background_cards', () => ({ useBackgroundCards: () => projectState.snapshot?.backgroundCards ?? [] }))
 vi.mock('../../services/agents/project_agent_token_usage_service', () => ({ projectAgentTokenUsageService: summaryService }))
 
 function conversation(id: string, totalTokens: number): AgentConversation {

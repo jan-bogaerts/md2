@@ -11,7 +11,7 @@ import { telemetryService } from '../../services/telemetry/telemetry_service'
 import { openFilesService } from '../../services/open_files_service'
 import { actionService } from '../../services/actions/action_service'
 import { configService } from '../../services/config/config_service'
-import { dataService } from '../../services/data/data_service'
+import { CARD_COLLECTIONS_CHANGED_EVENT, dataService } from '../../services/data/data_service'
 import { AppThemeProvider } from '../../theme/theme_provider'
 import { workspaceViewService } from '../../services/project/workspace_view_service'
 import { actionMarkdownDataSource } from '../editor/data_sources/action_markdown_data_source'
@@ -69,6 +69,7 @@ function setCards(
             workingFolder: 'design/active',
         },
     })
+    vi.spyOn(dataService, 'getRepositoryFiles').mockReturnValue(repositoryFiles)
 }
 
 function renderTextView(
@@ -818,6 +819,7 @@ describe('TextView', () => {
 
         act(() => {
             setCards(activeCards, [])
+            dataService.dispatchEvent(new Event(CARD_COLLECTIONS_CHANGED_EVENT))
             dataService.dispatchEvent(new Event('changed'))
         })
 

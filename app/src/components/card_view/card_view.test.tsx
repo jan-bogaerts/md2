@@ -83,6 +83,7 @@ function setCards(
         runningAgents: [],
         snapshot: { activeCards, backgroundCards: [], repositoryFiles, workingFolder: 'design' },
     })
+    vi.spyOn(dataService, 'getRepositoryFiles').mockReturnValue(repositoryFiles)
 }
 
 function actionFile(definition: unknown): ActionFile {

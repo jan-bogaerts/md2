@@ -31,6 +31,17 @@ const CONVERSATION_STATUS_CHANGED_EVENT = 'conversationStatusChanged'
 const EMPTY_GROUPS: ActionConversationRenderGroup[] = []
 const EMPTY_QUEUED_PROMPTS: ActionQueuedPrompt[] = []
 
+/** Schedules one callback before the next paint. */
+export interface ActionConversationFrameScheduler {
+    cancel(handle: number): void
+    request(callback: () => void): number
+}
+
+const animationFrameScheduler: ActionConversationFrameScheduler = {
+    cancel: (handle) => cancelAnimationFrame(handle),
+    request: (callback) => requestAnimationFrame(callback),
+}
+
 interface RunRegistryBoundary {
     getRunStore(runId: string): ReturnType<ActionRunRegistry['getRunStore']>
     subscribeRun(runId: string, listener: () => void): () => void
@@ -69,6 +80,12 @@ function entriesMatch<T>(first: T[], second: T[]) {
 
 function groupsMatch(first: ActionConversationRenderGroup[], second: ActionConversationRenderGroup[]) {
     return first.length === second.length && first.every((group, index) => group === second[index])
+}
+
+/** Same group keys and kinds in the same order: only group contents may differ. */
+function groupStructureMatches(first: ActionConversationRenderGroup[], second: ActionConversationRenderGroup[]) {
+    return first.length === second.length
+        && first.every((group, index) => group.key === second[index].key && group.kind === second[index].kind)
 }
 
 function reconcileRenderGroups(
@@ -201,6 +218,9 @@ export class ActionConversationChatlogTracker extends EventTarget {
     private evolvingGroups: ActionConversationRenderGroup[] = EMPTY_GROUPS
     private conversationEvolvingGroups: ActionConversationRenderGroup[] = EMPTY_GROUPS;
     private readonly expandedGroupKeys = new Set<string>()
+    private readonly frameScheduler: ActionConversationFrameScheduler
+    private pendingEvolvingGroups: ActionConversationRenderGroup[] | null = null
+    private pendingFrameHandle: number | null = null
     private loaded = false
     private providerSessions: AgentConversation['providerSessions'] | null = null
     private readonly prompts = new Map<string, ActionConversationPrompt>();
@@ -224,10 +244,12 @@ export class ActionConversationChatlogTracker extends EventTarget {
         bindingStore: ActionRunBindingStore,
         conversationStore: ActionConversationStore,
         runRegistry: RunRegistryBoundary = actionRunRegistry,
+        frameScheduler: ActionConversationFrameScheduler = animationFrameScheduler,
     ) {
         super()
         this.bindingStore = bindingStore
         this.conversationStore = conversationStore
+        this.frameScheduler = frameScheduler
         this.runRegistry = runRegistry
     }
 
@@ -260,6 +282,7 @@ export class ActionConversationChatlogTracker extends EventTarget {
         this.unsubscribeSubmissions = null
         this.subscribedRunId = null
         this.loaded = false
+        this.cancelPendingEvolvingGroups()
         this.resetConversationState()
         this.expandedGroupKeys.clear()
         this.stableGroups = EMPTY_GROUPS
@@ -440,7 +463,8 @@ export class ActionConversationChatlogTracker extends EventTarget {
         const conversationChanged = previousConversation !== conversation || this.conversationChange !== change
         const statusChanged = this.status !== status
         if (!conversationChanged && !statusChanged && !conversationStatusChanged) {
-            this.publishViewChanges(this.stableGroups, this.conversationEvolvingGroups, this.reservedBlockCount)
+            const keepDeferring = this.pendingEvolvingGroups !== null
+            this.publishViewChanges(this.stableGroups, this.conversationEvolvingGroups, this.reservedBlockCount, keepDeferring)
             return
         }
 
@@ -472,6 +496,11 @@ export class ActionConversationChatlogTracker extends EventTarget {
             ? currentTurnBoundary(conversation.entries)
             : conversation.entries.length
         const crossBoundaryGrouping = groupingCrossesBoundary(conversation.entries, stableEntryCount)
+        const contentOnly = !replacement && !statusChanged && !conversationStatusChanged && !displayedConversationChanged
+            && !providerSessionsChanged && !visibilityChanged && !crossBoundaryGrouping
+            && stableEntryCount === this.stableEntryCount
+            && change?.kind === 'entry' && change.entryIndex >= stableEntryCount
+            && changedEntry?.kind === 'message'
         let stableGroups = this.stableGroups
         let evolvingGroups = this.conversationEvolvingGroups
         if (replacement || visibilityChanged || crossBoundaryGrouping) {
@@ -526,7 +555,7 @@ export class ActionConversationChatlogTracker extends EventTarget {
         this.reservationGroups = nextReservationGroups
         this.stableEntryCount = stableEntryCount
         this.status = status
-        this.publishViewChanges(stableGroups, evolvingGroups, reservedBlockCount)
+        this.publishViewChanges(stableGroups, evolvingGroups, reservedBlockCount, contentOnly)
         if (conversationStatusChanged || displayedConversationChanged) {
             this.dispatchEvent(new Event(CONVERSATION_STATUS_CHANGED_EVENT))
         }
@@ -546,23 +575,60 @@ export class ActionConversationChatlogTracker extends EventTarget {
         this.status = 'idle'
     }
 
+    /**
+     * Publishes changed view lists. Content-only evolving changes wait for the next animation frame,
+     * so several streamed chunks cause one evolving-groups publication; any other change publishes at once.
+     */
     private publishViewChanges(
         stableGroups: ActionConversationRenderGroup[],
         evolvingGroups: ActionConversationRenderGroup[],
         reservedBlockCount: number,
+        deferContentChange = false,
     ) {
         this.conversationEvolvingGroups = evolvingGroups;
         stableGroups = reconcileRenderGroups(this.stableGroups, this.promptGroups(stableGroups));
-        evolvingGroups = reconcileRenderGroups(this.evolvingGroups, [...this.promptGroups(evolvingGroups), ...this.unsentGroups]);
+        const previousEvolvingGroups = this.pendingEvolvingGroups ?? this.evolvingGroups
+        evolvingGroups = reconcileRenderGroups(previousEvolvingGroups, [...this.promptGroups(evolvingGroups), ...this.unsentGroups]);
         const stableGroupsChanged = this.stableGroups !== stableGroups
         const evolvingGroupsChanged = this.evolvingGroups !== evolvingGroups
         const reservedBlockCountChanged = this.reservedBlockCount !== reservedBlockCount
+        const deferEvolvingGroups = deferContentChange && evolvingGroupsChanged && !stableGroupsChanged
+            && !reservedBlockCountChanged && groupStructureMatches(this.evolvingGroups, evolvingGroups)
+        if (deferEvolvingGroups) {
+            this.deferEvolvingGroups(evolvingGroups)
+            return
+        }
+
+        this.cancelPendingEvolvingGroups()
         this.stableGroups = stableGroups
         this.evolvingGroups = evolvingGroups
         this.reservedBlockCount = reservedBlockCount
         if (stableGroupsChanged) this.dispatchEvent(new Event(STABLE_GROUPS_CHANGED_EVENT))
         if (evolvingGroupsChanged) this.dispatchEvent(new Event(EVOLVING_GROUPS_CHANGED_EVENT))
         if (reservedBlockCountChanged) this.dispatchEvent(new Event(RESERVED_BLOCK_COUNT_CHANGED_EVENT))
+    }
+
+    private deferEvolvingGroups(evolvingGroups: ActionConversationRenderGroup[]) {
+        this.pendingEvolvingGroups = evolvingGroups
+        if (this.pendingFrameHandle !== null) return
+
+        this.pendingFrameHandle = this.frameScheduler.request(this.publishPendingEvolvingGroups)
+    }
+
+    private readonly publishPendingEvolvingGroups = () => {
+        this.pendingFrameHandle = null
+        const pendingEvolvingGroups = this.pendingEvolvingGroups
+        this.pendingEvolvingGroups = null
+        if (!pendingEvolvingGroups || pendingEvolvingGroups === this.evolvingGroups) return
+
+        this.evolvingGroups = pendingEvolvingGroups
+        this.dispatchEvent(new Event(EVOLVING_GROUPS_CHANGED_EVENT))
+    }
+
+    private cancelPendingEvolvingGroups() {
+        if (this.pendingFrameHandle !== null) this.frameScheduler.cancel(this.pendingFrameHandle)
+        this.pendingFrameHandle = null
+        this.pendingEvolvingGroups = null
     }
 
     private subscribe(eventType: string, listener: () => void) {

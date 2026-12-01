@@ -22,12 +22,14 @@ const MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversation
 interface ActionConversationMessageProps {
     commands: ActionConversationCommandOperations
     entry: AgentConversationMessageEntry
+    /** Message belongs to the current turn; assistant content may still stream. */
+    evolving?: boolean
     tracker: ActionConversationChatlogTracker
 }
 
-/** Renders one referentially stable transcript message. */
+/** Renders one referentially stable transcript message. Streaming assistant text skips Markdown parsing. */
 export const ActionConversationMessage = memo(function ActionConversationMessage(
-    { commands, entry, tracker }: ActionConversationMessageProps,
+    { commands, entry, evolving = false, tracker }: ActionConversationMessageProps,
 ) {
     const { markdownContentSx } = useAppTheme()
     const conversation = tracker.getConversation();
@@ -40,6 +42,8 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
     const sent = !delivery || delivery.state === 'sent';
     const label = delivery?.state === 'transmitting' ? 'In transmission' : 'Failed to send';
     const queued = delivery?.state === 'queued' || delivery?.state === 'sending';
+    const content = delivery?.content ?? entry.content;
+    const streaming = evolving && entry.role === 'assistant';
 
     return (
         <Box
@@ -74,13 +78,17 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
                     {delivery?.error ? <Typography color="error" component="div" variant="caption">{delivery.error}</Typography> : null}
                     <ActionConversationLinkContext value={conversation?.cardInternalId ?? null}>
                         <Box className="mdxeditor-content">
-                            <ReactMarkdown
-                                components={MARKDOWN_COMPONENTS}
-                                remarkPlugins={[remarkGfm]}
-                                urlTransform={actionConversationUrlTransform}
-                            >
-                                {delivery?.content ?? entry.content}
-                            </ReactMarkdown>
+                            {streaming ? (
+                                <Box component="p" sx={{ whiteSpace: 'pre-wrap' }}>{content}</Box>
+                            ) : (
+                                <ReactMarkdown
+                                    components={MARKDOWN_COMPONENTS}
+                                    remarkPlugins={[remarkGfm]}
+                                    urlTransform={actionConversationUrlTransform}
+                                >
+                                    {content}
+                                </ReactMarkdown>
+                            )}
                         </Box>
                     </ActionConversationLinkContext>
                 </Box>

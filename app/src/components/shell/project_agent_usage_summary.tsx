@@ -9,7 +9,8 @@ import { projectAgentTokenUsage } from '../../services/agents/agent_usage'
 import { formatTokenCount } from '../agents/token_count_format'
 import { projectAgentTokenUsageService } from '../../services/agents/project_agent_token_usage_service'
 import { useProjectConfig } from '../hooks/use_project_config'
-import { useProjectState } from '../hooks/use_project_state'
+import { useActiveCards } from '../hooks/use_active_cards'
+import { useBackgroundCards } from '../hooks/use_background_cards'
 import { MobileStatusRow } from './mobile_status_row'
 import { ProjectAgentUsageDetails } from './project_agent_usage_details'
 import { StatusDetailsSurface } from './status_details_surface'
@@ -20,14 +21,20 @@ interface ProjectAgentUsageSummaryProps {
 }
 
 export function ProjectAgentUsageSummary({ mobile = false }: ProjectAgentUsageSummaryProps) {
-    const { snapshot } = useProjectState()
+    const activeCards = useActiveCards()
+    const backgroundCards = useBackgroundCards()
     const projectConfig = useProjectConfig()
     const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null)
     const archivedFolder = projectConfig?.archivedFolder ?? `${DEFAULT_PROJECT_FOLDER}/${DEFAULT_ARCHIVED_FOLDER}`
     const summary = useSyncExternalStore(projectAgentTokenUsageService.subscribe, projectAgentTokenUsageService.getSnapshot)
     const totals = useMemo(
-        () => summary ? projectAgentTokenUsage(snapshot, archivedFolder, summary) : null,
-        [archivedFolder, snapshot, summary],
+        () => {
+            if (!summary) return null
+            const cardCollections = { activeCards, backgroundCards }
+
+            return projectAgentTokenUsage(cardCollections, archivedFolder, summary)
+        },
+        [activeCards, archivedFolder, backgroundCards, summary],
     )
 
     const openSummary = (event: MouseEvent<HTMLElement>) => {

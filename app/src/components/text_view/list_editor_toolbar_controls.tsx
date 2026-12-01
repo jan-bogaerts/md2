@@ -13,7 +13,7 @@ import { MarkdownDocumentUndoRedo } from '../editor/history/markdown_document_un
 import { MarkdownFormatToolbarControls } from '../editor/toolbar/markdown_format_toolbar_controls'
 import { useActiveCard } from '../hooks/use_active_card'
 import { useCardCommits } from '../hooks/use_card_commits'
-import { useProjectState } from '../hooks/use_project_state'
+import { useProjectReference } from '../hooks/use_project_reference'
 import { CardPropertiesControl } from './card_properties_control'
 
 function ignoreUnavailableWorktreeSelection() {
@@ -36,7 +36,7 @@ export function ListEditorToolbarControls(props: ListEditorToolbarControlsProps)
     const cardInternalId = card?.header.internalId ?? null
     const historyKey = cardInternalId ?? card?.path ?? null
     const cardCommits = useCardCommits(cardInternalId)
-    const { project } = useProjectState()
+    const project = useProjectReference()
     const popupEntries = useSyncExternalStore(
         subscribeCardPopups,
         () => cardPopupService.getSnapshot(),

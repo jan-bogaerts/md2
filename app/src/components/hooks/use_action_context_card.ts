@@ -1,10 +1,12 @@
 import type { ActionContext } from '../../data/action_context'
-import { useProjectState } from './use_project_state'
+import { useActiveCards } from './use_active_cards'
+import { useBackgroundCards } from './use_background_cards'
 
 /** Resolves current card data for a leaf bound to a stable action context. */
 export function useActionContextCard(context: ActionContext) {
-    const { snapshot } = useProjectState()
-    const cards = [...(snapshot?.activeCards ?? []), ...(snapshot?.backgroundCards ?? [])]
+    const activeCards = useActiveCards()
+    const backgroundCards = useBackgroundCards()
+    const cards = [...activeCards, ...backgroundCards]
     const card = context.cardInternalId
         ? cards.find(({ header }) => header.internalId === context.cardInternalId) ?? null
         : cards.find(({ path }) => path === context.file) ?? null

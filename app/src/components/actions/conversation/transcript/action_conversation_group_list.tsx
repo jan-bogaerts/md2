@@ -8,12 +8,14 @@ import type { ActionConversationCommandOperations } from '../state/action_conver
 
 interface ActionConversationGroupListProps {
     commands: ActionConversationCommandOperations
+    /** Groups belong to the current turn and may still stream. */
+    evolving?: boolean
     groups: ActionConversationRenderGroup[]
     tracker: ActionConversationChatlogTracker
 }
 
-/** Maps stable conversation render groups to their leaf components. */
-export function ActionConversationGroupList({ commands, groups, tracker }: ActionConversationGroupListProps) {
+/** Maps conversation render groups to their leaf components. */
+export function ActionConversationGroupList({ commands, evolving = false, groups, tracker }: ActionConversationGroupListProps) {
     return groups.map((group) => {
         if (group.kind === 'terminalToolCalls') {
             return (
@@ -41,7 +43,7 @@ export function ActionConversationGroupList({ commands, groups, tracker }: Actio
 
         const { entry } = group
         if (entry.kind === 'message') {
-            return <ActionConversationMessage commands={commands} entry={entry} key={group.key} tracker={tracker} />
+            return <ActionConversationMessage commands={commands} entry={entry} evolving={evolving} key={group.key} tracker={tracker} />
         }
 
         return <ActionConversationEventRow entry={entry} grouped={false} key={group.key} />

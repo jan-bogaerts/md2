@@ -20,5 +20,5 @@ export const ActionConversationEvolvingGroups = memo(function ActionConversation
     )
     useLayoutEffect(onContentChange, [groups, onContentChange])
 
-    return <ActionConversationGroupList commands={commands} groups={groups} tracker={tracker} />
+    return <ActionConversationGroupList commands={commands} evolving groups={groups} tracker={tracker} />
 })

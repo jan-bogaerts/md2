@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ProjectConfig, ProjectReference, ProjectSnapshot } from '../../data/data_types'
-import type { DataService, DataServiceState } from '../../services/data/data_service'
+import { PROJECT_REFERENCE_CHANGED_EVENT, type DataService, type DataServiceState } from '../../services/data/data_service'
 import { useProjectReference } from './use_project_reference'
 import { useWorkingFolder } from './use_working_folder'
 
@@ -21,6 +21,7 @@ class TestDataService extends EventTarget {
     update(project: ProjectReference | null, snapshot: ProjectSnapshot | null) {
         this.project = project
         this.snapshot = snapshot
+        this.dispatchEvent(new Event(PROJECT_REFERENCE_CHANGED_EVENT))
         this.dispatchEvent(new Event('changed'))
     }
 }

@@ -1,14 +1,15 @@
 import { Box } from '@mui/material'
 import { type NodeApi, Tree, type TreeApi } from 'react-arborist'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_ARCHIVED_FOLDER, DEFAULT_RELEASES_FOLDER, type CardTypeConfig, type Card } from '../../data/data_types'
+import { DEFAULT_ARCHIVED_FOLDER, DEFAULT_RELEASES_FOLDER, type CardTypeConfig } from '../../data/data_types'
 import { buildFileTree, type TreeNode } from '../../data/file_tree'
 import { actionService } from '../../services/actions/action_service'
 import { dialogService } from '../../services/dialog_service'
 import { openFilesService } from '../../services/open_files_service'
 import { telemetryService } from '../../services/telemetry/telemetry_service'
 import { useActionFileTreeActions } from '../hooks/use_action_file_tree_actions'
-import { useProjectState } from '../hooks/use_project_state'
+import { useActiveCards } from '../hooks/use_active_cards'
+import { useBackgroundCards } from '../hooks/use_background_cards'
 import { useRepositoryFiles } from '../hooks/use_repository_files'
 import { useProjectReadOnly } from '../hooks/use_project_read_only'
 import { useAgentInstructions } from '../hooks/use_agent_instructions'
@@ -24,7 +25,6 @@ const TREE_INDENT = 16
 const TREE_ROW_HEIGHT = 28
 const TREE_VERTICAL_PADDING = 4
 const LOGS_FOLDER_NAME = 'logs'
-const EMPTY_CARDS: Card[] = []
 
 interface FileTreeViewProps {
     actionsFolder: string
@@ -115,10 +115,9 @@ export function FileTreeView(props: FileTreeViewProps) {
         statusColors,
         workingFolder,
     } = props
-    const { snapshot } = useProjectState()
     const readOnly = useProjectReadOnly()
-    const activeCards = snapshot?.activeCards ?? EMPTY_CARDS
-    const backgroundCards = snapshot?.backgroundCards ?? EMPTY_CARDS
+    const activeCards = useActiveCards()
+    const backgroundCards = useBackgroundCards()
     const repositoryFiles = useRepositoryFiles()
     const actions = useActionFileTreeActions()
     const { files: agentInstructionFiles } = useAgentInstructions()

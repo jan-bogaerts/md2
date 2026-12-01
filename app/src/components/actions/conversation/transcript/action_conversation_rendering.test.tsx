@@ -17,7 +17,7 @@ import type { PopupRunStatus } from '../../run/popup/action_popup_defaults'
 import type { ActionConversationStore } from '../state/action_conversation_store'
 import { ActionConversationTranscript } from './action_conversation_transcript'
 import { ActionConversationSearchService } from '../search/action_conversation_search_service'
-import { ActionConversationChatlogTracker } from './action_conversation_chatlog_tracker'
+import { ActionConversationChatlogTracker, type ActionConversationFrameScheduler } from './action_conversation_chatlog_tracker'
 import type { ActionConversationCommandOperations } from '../state/action_conversation_command_service'
 
 const commands: ActionConversationCommandOperations = {
@@ -161,6 +161,35 @@ class TranscriptTestRunRegistry {
     }
 }
 
+class TranscriptTestFrameScheduler implements ActionConversationFrameScheduler {
+    private readonly callbacks = new Map<number, () => void>()
+    private nextHandle = 1
+
+    cancel(handle: number) {
+        this.callbacks.delete(handle)
+    }
+
+    request(callback: () => void) {
+        const handle = this.nextHandle
+        this.nextHandle += 1
+        this.callbacks.set(handle, callback)
+
+        return handle
+    }
+
+    flush() {
+        const callbacks = [...this.callbacks.values()]
+        this.callbacks.clear()
+        for (const callback of callbacks) callback()
+    }
+}
+
+const transcriptFrames = new TranscriptTestFrameScheduler()
+
+function flushTranscriptFrames() {
+    act(() => transcriptFrames.flush())
+}
+
 type TranscriptTestConversation = AgentConversation & { change?: ActionConversationChange }
 
 interface TranscriptTestProps {
@@ -200,6 +229,7 @@ function ActionConversationChat(
                 nextBindingStore,
                 nextStore,
                 registry as unknown as ActionRunRegistry,
+                transcriptFrames,
             )
         )
 
@@ -435,46 +465,9 @@ describe('ActionConversationChat rendering', () => {
             content: '', id: 'event-1', kind: 'event' as const, providerItemId: 'tool-1', status: 'completed',
             timestamp: 'now', type: 'tool',
         }
+        const currentPrompt = {content: 'Continue', id: 'message-3', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
         const streamingMessage = {content: 'Live', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
-        const firstConversation = conversation([historicalMessage, toolEvent, streamingMessage])
-        const { rerender } = render(
-            <AppThemeProvider>
-                <ActionConversationChat conversation={{ ...firstConversation, change: { kind: 'replace' } }} status="running" />
-            </AppThemeProvider>,
-        )
-        renderProbes.markdown.mockClear()
-        renderProbes.event.mockClear()
-
-        rerender(
-            <AppThemeProvider>
-                <ActionConversationChat
-                    conversation={{
-                        ...firstConversation,
-                        change: { entryIndex: 2, kind: 'entry' },
-                        entries: [historicalMessage, toolEvent, { ...streamingMessage, content: 'Live update' }],
-                    }}
-                    status="running"
-                />
-            </AppThemeProvider>,
-        )
-
-        expect(renderProbes.markdown).toHaveBeenCalledOnce()
-        expect(renderProbes.markdown).toHaveBeenCalledWith('Live update')
-        expect(renderProbes.event).not.toHaveBeenCalled()
-    })
-
-    it('does not rerender unchanged grouped tool rows while assistant output streams', () => {
-        const historicalMessage = {content: 'Historical', id: 'message-1', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
-        const firstTool = {
-            content: '', id: 'event-1', kind: 'event' as const, providerItemId: 'tool-1', status: 'completed',
-            timestamp: 'now', type: 'webSearch',
-        }
-        const secondTool = {
-            content: '', id: 'event-2', kind: 'event' as const, providerItemId: 'tool-2', status: 'completed',
-            timestamp: 'now', type: 'mcpToolCall',
-        }
-        const streamingMessage = {content: 'Live', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
-        const firstConversation = conversation([historicalMessage, firstTool, secondTool, streamingMessage])
+        const firstConversation = conversation([historicalMessage, currentPrompt, toolEvent, streamingMessage])
         const { rerender } = render(
             <AppThemeProvider>
                 <ActionConversationChat conversation={{ ...firstConversation, change: { kind: 'replace' } }} status="running" />
@@ -489,16 +482,105 @@ describe('ActionConversationChat rendering', () => {
                     conversation={{
                         ...firstConversation,
                         change: { entryIndex: 3, kind: 'entry' },
-                        entries: [historicalMessage, firstTool, secondTool, { ...streamingMessage, content: 'Live update' }],
+                        entries: [historicalMessage, currentPrompt, toolEvent, { ...streamingMessage, content: 'Live update' }],
                     }}
                     status="running"
                 />
             </AppThemeProvider>,
         )
+        flushTranscriptFrames()
 
-        expect(renderProbes.markdown).toHaveBeenCalledOnce()
-        expect(renderProbes.markdown).toHaveBeenCalledWith('Live update')
+        expect(screen.getByText('Live update')).toBeInTheDocument()
+        expect(renderProbes.markdown).not.toHaveBeenCalled()
         expect(renderProbes.event).not.toHaveBeenCalled()
+    })
+
+    it('does not rerender unchanged grouped tool rows while assistant output streams', () => {
+        const historicalMessage = {content: 'Historical', id: 'message-1', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
+        const firstTool = {
+            content: '', id: 'event-1', kind: 'event' as const, providerItemId: 'tool-1', status: 'completed',
+            timestamp: 'now', type: 'webSearch',
+        }
+        const secondTool = {
+            content: '', id: 'event-2', kind: 'event' as const, providerItemId: 'tool-2', status: 'completed',
+            timestamp: 'now', type: 'mcpToolCall',
+        }
+        const currentPrompt = {content: 'Continue', id: 'message-3', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
+        const streamingMessage = {content: 'Live', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
+        const firstConversation = conversation([historicalMessage, currentPrompt, firstTool, secondTool, streamingMessage])
+        const { rerender } = render(
+            <AppThemeProvider>
+                <ActionConversationChat conversation={{ ...firstConversation, change: { kind: 'replace' } }} status="running" />
+            </AppThemeProvider>,
+        )
+        renderProbes.markdown.mockClear()
+        renderProbes.event.mockClear()
+
+        rerender(
+            <AppThemeProvider>
+                <ActionConversationChat
+                    conversation={{
+                        ...firstConversation,
+                        change: { entryIndex: 4, kind: 'entry' },
+                        entries: [historicalMessage, currentPrompt, firstTool, secondTool, { ...streamingMessage, content: 'Live update' }],
+                    }}
+                    status="running"
+                />
+            </AppThemeProvider>,
+        )
+        flushTranscriptFrames()
+
+        expect(screen.getByText('Live update')).toBeInTheDocument()
+        expect(renderProbes.markdown).not.toHaveBeenCalled()
+        expect(renderProbes.event).not.toHaveBeenCalled()
+    })
+
+    it('renders streaming assistant text without Markdown and as Markdown once stable', () => {
+        const prompt = {content: 'Explain', id: 'message-1', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
+        const answer = {content: '**Bold** answer', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
+        const value = conversation([prompt, answer])
+        const { rerender } = render(
+            <AppThemeProvider>
+                <ActionConversationChat conversation={{ ...value, change: { kind: 'replace' } }} status="running" />
+            </AppThemeProvider>,
+        )
+
+        expect(screen.getByText('**Bold** answer')).toBeInTheDocument()
+        expect(renderProbes.markdown).not.toHaveBeenCalledWith('**Bold** answer')
+
+        rerender(
+            <AppThemeProvider>
+                <ActionConversationChat conversation={{ ...value, change: { entryIndex: 1, kind: 'entry' } }} status="idle" />
+            </AppThemeProvider>,
+        )
+
+        expect(renderProbes.markdown).toHaveBeenCalledWith('**Bold** answer')
+    })
+
+    it('shows only the latest streamed chunk after the animation frame', () => {
+        const prompt = {content: 'Explain', id: 'message-1', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
+        const answer = {content: '', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
+        const value = conversation([prompt, answer])
+        const { rerender } = render(
+            <AppThemeProvider>
+                <ActionConversationChat conversation={{ ...value, change: { kind: 'replace' } }} status="running" />
+            </AppThemeProvider>,
+        )
+
+        for (const content of ['One', 'One two', 'One two three']) {
+            rerender(
+                <AppThemeProvider>
+                    <ActionConversationChat
+                        conversation={{ ...value, change: { entryIndex: 1, kind: 'entry' }, entries: [prompt, { ...answer, content }] }}
+                        status="running"
+                    />
+                </AppThemeProvider>,
+            )
+        }
+
+        expect(screen.queryByText('One')).not.toBeInTheDocument()
+        flushTranscriptFrames()
+        expect(screen.getByText('One two three')).toBeInTheDocument()
     })
 
     it('collapses sub-agent entries under the Agent call that spawned them', () => {
