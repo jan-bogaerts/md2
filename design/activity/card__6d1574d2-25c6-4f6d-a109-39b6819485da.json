@@ -2071,6 +2071,30 @@
       "startedAt": "2026-12-01T12:31:34.372Z",
       "status": "completed",
       "rootConversationId": "agent-f115d642-b93f-42c0-999e-2cf0042b6b51"
+    },
+    {
+      "commits": [
+        {
+          "commit": "aa587f0e7dc56474e78fb17dee5d43fb1f98e9a1",
+          "committedAt": "2026-12-01T13:51:05+01:00",
+          "deletions": 7,
+          "filePaths": [
+            "app/src/services/data/card_operations.test.ts",
+            "app/src/services/data/markdown_header_fields.node.test.ts",
+            "shared/markdown_header_fields.mjs"
+          ],
+          "filesChanged": 3,
+          "insertions": 70,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-01T13:51:05+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "6d1574d2-25c6-4f6d-a109-39b6819485da",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__6d1574d2-25c6-4f6d-a109-39b6819485da.json
 policy:
-branch: b_394_systems_keeps_assigning_a_new_id
-worktree: 2
 changedFiles:
   - app/src/services/data/card_operations.test.ts
   - app/src/services/data/markdown_header_fields.node.test.ts
