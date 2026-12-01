@@ -3,7 +3,7 @@ author:
 id: B_393
 internalId: f15847fa-e21d-461f-a3d1-03cdd9487e46
 title: cant send prompt when git fails to commit
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,12 @@ agents:
 policy:
 branch: b_393_cant_send_prompt_when_git_fails_to_commit
 worktree: 3
+changedFiles:
+  - app/src/services/actions/electron_action_runner.node.test.ts
+  - app/src/services/actions/electron_action_runner.ts
+  - app/src/services/project/project_persistence_service.node.test.ts
+  - app/src/services/project/project_persistence_service.ts
+  - design/architecture/data_saving_and_commits.md
 ---
 
 There was a problem with the git repo (merge conflict) which was blocking the commit batcher with the error:
