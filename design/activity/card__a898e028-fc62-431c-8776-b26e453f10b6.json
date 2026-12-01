@@ -2011,10 +2011,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "a898e028-fc62-431c-8776-b26e453f10b6",
       "cardPath": "design/feature_descriptions/B_395_card_title_changes_keep_getting_undone.md",
-      "completedAt": null,
+      "completedAt": "2026-12-01T14:10:30.712Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 83265
+        "usedTokens": 97395
       },
       "entries": [
         {
@@ -2645,6 +2645,435 @@
           "role": "user",
           "sequence": 46,
           "timestamp": "2026-12-01T14:07:45.655Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-47",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4bb205087d2b093079e0e3c3888",
+          "sequence": 47,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:07:54.129Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Block 1 active: implement split save-before-commit path, preserve non-writable fallback.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 48,
+          "timestamp": "2026-12-01T14:07:54.808Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\data\\card_rename_operations.ts",
+          "deletions": 17,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-49",
+          "insertions": 24,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9adc5fa9-df6d-4576-aa64-ae11af2b4252",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:08:13.912Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-50",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4d2acec87d2964dec4d2e0e0528",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:08:18.256Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'app\\\\src\\\\services\\\\data\\\\card_rename_operations.ts'; \"'$lines[75..130]'",
+          "content": "        const card = dependencies.requireCard(path)\r\n        if (getCardIdPrefix(card.header.id) === cardType.idPrefix) return markdownParsingService.serializeCard(card)\r\n\r\n        const number = getNextCardNumber(dependencies.files(), cardType.idPrefix)\r\n        const id = buildCardId(cardType.idPrefix, number, config.cardSeparator)\r\n        const targetPath = cardPathForId(path, id, card.header.title, config.cardSeparator)\r\n        this.context.requireAvailablePath(targetPath)\r\n        return this.renameCard(path, targetPath, (currentCard) => setCardHeaderFields(currentCard, { id }), saveReference)\r\n    }\r\n\r\n    /** Saves pending work, then commits it with the rename when storage supports separate working-tree writes. */\r\n    private async renameCard(\r\n        path: string,\r\n        targetPath: string,\r\n        mutation: (card: Card) => void,\r\n        saveReference?: OpenDocumentSaveReference,\r\n    ) {\r\n        const { dependencies } = this.context\r\n        const { commitBatcher, config, project, storage } = this.context.requireProject('rename a card')\r\n\r\n        if (!storage.writeFiles) await this.context.flushPendingCommits()\r\n        const resumeAutomaticFlush = storage.writeFiles ? commitBatcher.deferAutomaticFlush() : null\r\n\r\n        try {\r\n            if (storage.writeFiles) await commitBatcher.writePending()\r\n\r\n            const card = this.context.mutateCardPreservingOpenBody(path, mutation, config.workingFolder)\r\n            const cardInternalId = card.header.internalId\r\n            if (!cardInternalId) throw new Error(`Cannot rename a card without an internal ID: ${path}`)\r\n            const documentSaveReference = saveReference ?? this.context.findOpenCardDocument(path)?.createSaveReference()\r\n            commitBatcher.schedulePathChange(\r\n                project.branch,\r\n                { cardInternalId, kind: 'card', path, saveReference: documentSaveReference, targetPath },\r\n                `Rename ${path} to ${targetPath}`,\r\n                (fromPath, toPath) => this.reconcileCardPath(fromPath, toPath),\r\n            )\r\n            dependencies.dispatchChanged()\r\n            await this.context.flushPendingCommits()\r\n\r\n            return markdownParsingService.serializeCard(card)\r\n        } finally {\r\n            resumeAutomaticFlush?.()\r\n        }\r\n    }\r\n\r\n    /** Moves local state onto the committed path and lets path-keyed callers follow the card. */\r\n    private reconcileCardPath(fromPath: string, toPath: string) {\r\n        if (fromPath === toPath) return\r\n\r\n        const { dependencies } = this.context\r\n        const { config } = dependencies.requireDependencies()\r\n        dependencies.renameFile(fromPath, toPath, config.workingFolder)\r\n        for (const [sourcePath, currentPath] of this.committedPathsByPath) {\r\n            if (currentPath === fromPath) this.committedPathsByPath.set(sourcePath, toPath)\r\n        }\r\n        this.committedPathsByPath.set(fromPath, toPath)\r\n",
+          "durationMs": 93,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-51",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'app\\\\src\\\\services\\\\data\\\\card_rename_operations.ts'; \"'$lines[75..130]'",
+          "providerItemId": "exec-d396389e-fbfd-474a-99be-37c25c47e4de",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:08:20.939Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4db341487d2989438bf50cf7c83",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:08:26.241Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'app\\\\src\\\\services\\\\data\\\\card_operations.test.ts'; \"'$lines[0..30]'",
+          "content": "import { afterEach, describe, expect, it, vi } from 'vitest'\r\nimport { orderByAfter } from '../../data/card_ordering'\r\nimport type { CommitRequest, MarkdownFile, ProjectSnapshot, StorageService } from '../../data/data_types'\r\nimport { configService } from '../config/config_service'\r\nimport { projectPersistenceService } from '../project/project_persistence_service'\r\nimport { DIALOG_SERVICE_EVENT, dialogService, type DialogServiceMessage, type DialogSeverity } from '../dialog_service'\r\nimport { telemetryService } from '../telemetry/telemetry_service'\r\nimport { activeCardFile, createDataService, createDeferred, createStorage, files } from '../test_support/data_service_test_support'\r\nimport { openFilesService } from '../open_files_service'\r\nimport { actionService } from '../actions/action_service'\r\nimport {\r\n    CARD_ADDED_EVENT,\r\n    CARD_CHANGED_EVENT,\r\n    CARD_REMOVED_EVENT,\r\n    cardCollectionFieldChangedEvent,\r\n    cardFieldChangedEvent,\r\n    type CardAddedEventDetail,\r\n    type CardChangedEventDetail,\r\n    type CardRemovedEventDetail,\r\n} from './data_service'\r\nimport { markdownParsingService } from './markdown_parsing_service'\r\nimport type { SentryIssueImport } from '../sentry/sentry_types'\r\n\r\nfunction sentryIssue(id: string, title = `Issue ${id}`): SentryIssueImport {\r\n    return {\r\n        event: {\r\n            environment: 'production',\r\n            eventId: `event-${id}`,\r\n            message: `Message ${id}`,\r\n            release: '1.0.0',\r\n            stackFrames: [{ columnNumber: 4, fileName: 'app.ts', functionName: 'run', lineNumber: 12 }],\r\n",
+          "durationMs": 88,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$lines = Get-Content '\"'app\\\\src\\\\services\\\\data\\\\card_operations.test.ts'; \"'$lines[0..30]'",
+          "providerItemId": "exec-ab352b69-673a-4cce-96fa-027f1c1c7334",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:08:28.806Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4e7c4d487d2b388ee8212fa51ef",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:08:39.140Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-55",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4ed875087d2b88e84d58ec0a948",
+          "sequence": 55,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:08:44.555Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -C 4 \\\"afterEach\\\" app\\\\src\\\\services\\\\data\\\\card_operations.test.ts\"",
+          "content": "1:import { afterEach, describe, expect, it, vi } from 'vitest'\n2-import { orderByAfter } from '../../data/card_ordering'\n3-import type { CommitRequest, MarkdownFile, ProjectSnapshot, StorageService } from '../../data/data_types'\n4-import { configService } from '../config/config_service'\n5-import { projectPersistenceService } from '../project/project_persistence_service'\n--\n80-    return orderByAfter(cards).map((card) => card.header.internalId)\n81-}\n82-\n83-describe('CardOperations', () => {\n84:    afterEach(() => {\n85-        for (const document of openFilesService.getRegisteredDocuments()) openFilesService.discardDocument(document)\n86-        vi.useRealTimers()\n87-        delete window.md2Actions\n88-        configService.clear()\n",
+          "durationMs": 71,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-56",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -C 4 \\\"afterEach\\\" app\\\\src\\\\services\\\\data\\\\card_operations.test.ts\"",
+          "providerItemId": "exec-ae99293a-669b-4089-8f41-103ff95e8c31",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:08:47.437Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-57",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed4f2d38c87d2b8f6a086040a181d",
+          "sequence": 57,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:08:49.872Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 1 done. Block 2 active: add regression sequence and full-delay timer test; keep fallback test explicit.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 58,
+          "timestamp": "2026-12-01T14:08:50.507Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\data\\card_operations.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-59",
+          "insertions": 75,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-159df063-3cda-4661-97c1-4ae51ff64b85",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:09:16.606Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed50f460887d2a287b9629b7a1659",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:09:18.272Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"scheduleFileCommit\\\\(\\\" app\\\\src\\\\services\\\\data\\\\data_service.ts app\\\\src\\\\services\\\\data\\\\card_operations.test.ts | Select-Object -First 15; Get-Content -Raw 'app\\\\package.json'\"",
+          "content": "app\\src\\services\\data\\card_operations.test.ts:1186:        service.scheduleFileCommit({ content: 'other', path: 'other.md' }, 'Save other')\r\napp\\src\\services\\data\\card_operations.test.ts:1218:        if (outcome === 'fails') service.scheduleFileCommit({ content: 'other', path: 'other.md' }, 'Save other')\r\napp\\src\\services\\data\\card_operations.test.ts:1463:        service.scheduleFileCommit({ content: 'Queued later', path: 'notes.md' }, 'Update notes')\r\napp\\src\\services\\data\\data_service.ts:390:    scheduleFileCommit(file: MarkdownFile, message: string, saveReference?: OpenDocumentSaveReference) {\r\napp\\src\\services\\data\\data_service.ts:414:        this.scheduleFileCommit(file, `Record integration activity in ${path}`)\r\n{\n  \"name\": \"app\",\n  \"private\": true,\n  \"version\": \"0.12.1\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc && vite build\",\n    \"lint\": \"eslint .\",\n    \"lint-fix\": \"eslint . --fix\",\n    \"preview\": \"vite preview\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"vitest run\",\n    \"test:full\": \"vitest run\",\n    \"test:related\": \"vitest related --run\",\n    \"test:service\": \"vitest run --project service\",\n    \"test:ui\": \"vitest run --project ui\",\n    \"test:unit\": \"vitest run --project unit\",\n    \"test:watch\": \"vitest\"\n  },\n  \"devDependencies\": {\n    \"@eslint/js\": \"^9.39.4\",\n    \"@sentry/vite-plugin\": \"^11.12.0\",\n    \"@testing-library/jest-dom\": \"^6.9.1\",\n    \"@testing-library/react\": \"^16.3.2\",\n    \"@testing-library/user-event\": \"^14.6.4\",\n    \"@types/mdast\": \"^4.0.4\",\n    \"@types/prismjs\": \"^1.26.6\",\n    \"@types/qrcode\": \"^1.5.6\",\n    \"@types/react\": \"^19.2.17\",\n    \"@types/react-dom\": \"^19.2.3\",\n    \"@vitejs/plugin-react\": \"^6.0.3\",\n    \"eslint\": \"^9.39.4\",\n    \"eslint-plugin-import\": \"^2.32.0\",\n    \"eslint-plugin-react\": \"^7.37.5\",\n    \"eslint-plugin-react-hooks\": \"^7.1.1\",\n    \"eslint-plugin-react-refresh\": \"^0.5.3\",\n    \"globals\": \"^17.7.0\",\n    \"jsdom\": \"^29.1.1\",\n    \"typescript\": \"~6.0.2\",\n    \"typescript-eslint\": \"^8.62.1\",\n    \"vite\": \"^8.1.1\",\n    \"vitest\": \"^4.1.9\"\n  },\n  \"dependencies\": {\n    \"@aptabase/electron\": \"^0.3.1\",\n    \"@aptabase/web\": \"^0.5.0\",\n    \"@codemirror/commands\": \"^6.10.4\",\n    \"@codemirror/state\": \"^6.7.0\",\n    \"@codemirror/view\": \"^6.43.4\",\n    \"@dagrejs/dagre\": \"^3.1.1\",\n    \"@dnd-kit/core\": \"^6.3.1\",\n    \"@dnd-kit/sortable\": \"^10.0.0\",\n    \"@emotion/react\": \"^11.14.0\",\n    \"@emotion/styled\": \"^11.14.1\",\n    \"@lexical/history\": \"^0.48.0\",\n    \"@lexical/link\": \"^0.48.0\",\n    \"@lexical/react\": \"^0.48.0\",\n    \"@mdxeditor/editor\": \"^4.3.3\",\n    \"@mui/icons-material\": \"^9.2.0\",\n    \"@mui/material\": \"^9.2.0\",\n    \"@sentry/electron\": \"7.15.0\",\n    \"@sentry/react\": \"10.62.0\",\n    \"lexical\": \"^0.48.0\",\n    \"mdast-util-from-markdown\": \"^2.1.0\",\n    \"mdi-material-ui\": \"^8.0.0\",\n    \"prismjs\": \"^1.30.0\",\n    \"qrcode\": \"^1.5.4\",\n    \"react\": \"^19.2.7\",\n    \"react-arborist\": \"^3.13.2\",\n    \"react-diff-view\": \"^3.3.3\",\n    \"react-dom\": \"^19.2.7\",\n    \"react-markdown\": \"^10.1.0\",\n    \"react-virtuoso\": \"^4.18.19\",\n    \"remark-gfm\": \"^4.0.1\",\n    \"uuid\": \"^14.0.1\"\n  }\n}\n\r\n",
+          "durationMs": 126,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-61",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"scheduleFileCommit\\\\(\\\" app\\\\src\\\\services\\\\data\\\\data_service.ts app\\\\src\\\\services\\\\data\\\\card_operations.test.ts | Select-Object -First 15; Get-Content -Raw 'app\\\\package.json'\"",
+          "providerItemId": "exec-37534fc0-c996-4498-a770-a1a4eea9382c",
+          "sequence": 61,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:09:21.359Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-62",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed5143d3487d2bc4b7220d5972c58",
+          "sequence": 62,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:09:23.360Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 2 done. Block 3 active: run one related test file, then scoped ESLint.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 63,
+          "timestamp": "2026-12-01T14:09:24.154Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/data/card_operations.test.ts'",
+          "content": "\n> app@0.12.1 test\n> vitest run src/services/data/card_operations.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n ❯ |ui| src/services/data/card_operations.test.ts (77 tests | 1 failed) 909ms\n     × writes buffered edits before changing the title and commits them with the filename move 125ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |ui| src/services/data/card_operations.test.ts > CardOperations > writes buffered edits before changing the title and commits them with the filename move\nAssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times\n ❯ src/services/data/card_operations.test.ts:1475:24\n    1473|         expect(commit).toHaveBeenCalledOnce()\n    1474|         await vi.advanceTimersByTimeAsync(1)\n    1475|         expect(commit).toHaveBeenCalledTimes(2)\n       |                        ^\n    1476|         expect(operationOrder).toEqual(['write', 'title', 'rename comm…\n    1477|     })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 76 passed (77)\n   Start at  15:09:31\n   Duration  3.21s (transform 701ms, setup 114ms, import 1.04s, tests 909ms, environment 1.02s)\n\n",
+          "durationMs": 4136,
+          "exitCode": 1,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-64",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/data/card_operations.test.ts'",
+          "providerItemId": "exec-95169934-c834-46a5-94e5-7d665586dd30",
+          "sequence": 64,
+          "status": "failed",
+          "timestamp": "2026-12-01T14:09:34.490Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-65",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed521ab0487d2b5356eb22697220a",
+          "sequence": 65,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:09:36.714Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Regression failed only timer threshold: project load replaced test delay. Move delay override after project open; rerun same file.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 66,
+          "timestamp": "2026-12-01T14:09:37.431Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\data\\card_operations.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-67",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-1cb38ac9-52b9-41ff-b23e-23928daf759e",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:09:40.937Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/data/card_operations.test.ts'",
+          "content": "\n> app@0.12.1 test\n> vitest run src/services/data/card_operations.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  77 passed (77)\n   Start at  15:09:45\n   Duration  3.14s (transform 722ms, setup 111ms, import 1.08s, tests 875ms, environment 944ms)\n\n",
+          "durationMs": 4429,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-68",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/data/card_operations.test.ts'",
+          "providerItemId": "exec-07702b64-bead-4e10-a2fc-847f031eca45",
+          "sequence": 68,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:09:48.775Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-69",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed5313e5087d28077acf8764842ee",
+          "sequence": 69,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:09:52.231Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/services/data/card_rename_operations.ts src/services/data/card_operations.test.ts'",
+          "content": "",
+          "durationMs": 3356,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-70",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/services/data/card_rename_operations.ts src/services/data/card_operations.test.ts'",
+          "providerItemId": "exec-e2624c9c-54dd-4763-82ef-da959aabd51f",
+          "sequence": 70,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:09:58.115Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-71",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed53c33a087d29975b73c5946c3af",
+          "sequence": 71,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:10:03.227Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Related tests: 77 passed. Scoped ESLint: clean. Updating feature status now; only frontmatter value changes.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-01T14:10:03.962Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_395_card_title_changes_keep_getting_undone.md",
+          "deletions": 1,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-73",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-06a501bd-c24a-450e-bd09-3cd7acf1143c",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:10:10.280Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-74",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed546d94487d2846b7b68f42bd1be",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:10:13.830Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/services/data/card_rename_operations.ts app/src/services/data/card_operations.test.ts'",
+          "content": "diff --git a/app/src/services/data/card_operations.test.ts b/app/src/services/data/card_operations.test.ts\nindex 55261066a..e491f497a 100644\n--- a/app/src/services/data/card_operations.test.ts\n+++ b/app/src/services/data/card_operations.test.ts\n@@ -11,6 +11,7 @@ import { actionService } from '../actions/action_service'\n import {\n     CARD_ADDED_EVENT,\n     CARD_CHANGED_EVENT,\n+    CARD_PATH_CHANGED_EVENT,\n     CARD_REMOVED_EVENT,\n     cardCollectionFieldChangedEvent,\n     cardFieldChangedEvent,\n@@ -1383,7 +1384,7 @@ describe('CardOperations', () => {\n         expect(committed.files[0].content).toContain('title: root!')\n     })\n \n-    it('commits queued card edits before renaming so the move never shares a batch', async () => {\n+    it('commits queued card edits before renaming when storage cannot write without committing', async () => {\n         configService.init()\n         const storage = createStorage()\n         const service = createDataService()\n@@ -1402,6 +1403,79 @@ describe('CardOperations', () => {\n         expect(requests.indexOf(bodyCommit as CommitRequest)).toBeLessThan(requests.indexOf(renameCommit as CommitRequest))\n     })\n \n+    it('writes buffered edits before changing the title and commits them with the filename move', async () => {\n+        vi.useFakeTimers()\n+        configService.init()\n+        const pendingWrite = createDeferred<void>()\n+        const pendingRenameCommit = createDeferred<MarkdownFile[]>()\n+        const operationOrder: string[] = []\n+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => {\n+            operationOrder.push('write')\n+            await pendingWrite.promise\n+        })\n+        const commit = vi.fn<StorageService['commit']>(async (request) => {\n+            if ((request.moves ?? []).length === 0) {\n+                operationOrder.push('later commit')\n+\n+                return request.files\n+            }\n+\n+            operationOrder.push('rename commit')\n+\n+            return pendingRenameCommit.promise\n+        })\n+        const storage = createStorage({ commit, writeFiles })\n+        const service = createDataService()\n+        service.init({ storage })\n+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })\n+        configService.set('project.autoCommitDelayMs', 1000)\n+        service.addEventListener(cardFieldChangedEvent('design/F-1-root.md', 'title'), () => {\n+            operationOrder.push('title')\n+        })\n+        service.addEventListener(CARD_PATH_CHANGED_EVENT, () => {\n+            operationOrder.push('path')\n+        })\n+\n+        service.cards.updateCardBody('design/F-1-root.md', '# Root\\n\\nEdited body')\n+        const rename = service.cards.updateCardTitle('design/F-1-root.md', 'Renamed Root')\n+        await vi.waitFor(() => expect(writeFiles).toHaveBeenCalledOnce())\n+\n+        expect(service.getState().snapshot?.activeCards[0].header.title).toBe('Root')\n+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('Edited body')\n+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('title: Root')\n+        await vi.advanceTimersByTimeAsync(1000)\n+        expect(commit).not.toHaveBeenCalled()\n+\n+        pendingWrite.resolve()\n+        await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())\n+\n+        const renameRequest = commit.mock.calls[0][0]\n+        expect(operationOrder).toEqual(['write', 'title', 'rename commit'])\n+        expect(renameRequest.files).toEqual([])\n+        expect(renameRequest.moves).toEqual([expect.objectContaining({\n+            content: expect.stringContaining('Edited body'),\n+            fromPath: 'design/F-1-root.md',\n+            toPath: 'design/F-1-renamed-root.md',\n+        })])\n+        expect(renameRequest.moves?.[0].content).toContain('title: Renamed Root')\n+        expect(service.getState().snapshot?.activeCards[0].path).toBe('design/F-1-root.md')\n+\n+        service.scheduleFileCommit({ content: 'Queued later', path: 'notes.md' }, 'Update notes')\n+        await vi.advanceTimersByTimeAsync(1000)\n+        expect(\n[470 characters omitted]\n(2)\n+        expect(operationOrder).toEqual(['write', 'title', 'rename commit', 'path', 'later commit'])\n+    })\n+\n     it('keeps the card at its current path when the rename commit fails', async () => {\n         configService.init()\n         const storage = createStorage({\ndiff --git a/app/src/services/data/card_rename_operations.ts b/app/src/services/data/card_rename_operations.ts\nindex 869d001ba..bd0741f69 100644\n--- a/app/src/services/data/card_rename_operations.ts\n+++ b/app/src/services/data/card_rename_operations.ts\n@@ -8,7 +8,7 @@ import { markdownParsingService } from './markdown_parsing_service'\n \n /**\n  * Card title edits and the file renames they trigger. Renames are serialized per card and\n- * flushed on their own so a move never shares a commit batch entry with another edit.\n+ * combine pending working-tree writes with the move when storage supports separate writes.\n  */\n export class CardRenameOperations {\n     private readonly context: CardOperationContext\n@@ -83,7 +83,7 @@ export class CardRenameOperations {\n         return this.renameCard(path, targetPath, (currentCard) => setCardHeaderFields(currentCard, { id }), saveReference)\n     }\n \n-    /** Commits pending work, then commits the rename on its own so no other change shares its batch entry. */\n+    /** Saves pending work, then commits it with the rename when storage supports separate working-tree writes. */\n     private async renameCard(\n         path: string,\n         targetPath: string,\n@@ -91,24 +91,31 @@ export class CardRenameOperations {\n         saveReference?: OpenDocumentSaveReference,\n     ) {\n         const { dependencies } = this.context\n-        const { commitBatcher, config, project } = this.context.requireProject('rename a card')\n-\n-        await this.context.flushPendingCommits()\n-\n-        const card = this.context.mutateCardPreservingOpenBody(path, mutation, config.workingFolder)\n-        const cardInternalId = card.header.internalId\n-        if (!cardInternalId) throw new Error(`Cannot rename a card without an internal ID: ${path}`)\n-        const documentSaveReference = saveReference ?? this.context.findOpenCardDocument(path)?.createSaveReference()\n-        commitBatcher.schedulePathChange(\n-            project.branch,\n-            { cardInternalId, kind: 'card', path, saveReference: documentSaveReference, targetPath },\n-            `Rename ${path} to ${targetPath}`,\n-            (fromPath, toPath) => this.reconcileCardPath(fromPath, toPath),\n-        )\n-        dependencies.dispatchChanged()\n-        await this.context.flushPendingCommits()\n+        const { commitBatcher, config, project, storage } = this.context.requireProject('rename a card')\n+\n+        if (!storage.writeFiles) await this.context.flushPendingCommits()\n+        const resumeAutomaticFlush = storage.writeFiles ? commitBatcher.deferAutomaticFlush() : null\n+\n+        try {\n+            if (storage.writeFiles) await commitBatcher.writePending()\n+\n+            const card = this.context.mutateCardPreservingOpenBody(path, mutation, config.workingFolder)\n+            const cardInternalId = card.header.internalId\n+            if (!cardInternalId) throw new Error(`Cannot rename a card without an internal ID: ${path}`)\n+            const documentSaveReference = saveReference ?? this.context.findOpenCardDocument(path)?.createSaveReference()\n+            commitBatcher.schedulePathChange(\n+                project.branch,\n+                { cardInternalId, kind: 'card', path, saveReference: documentSaveReference, targetPath },\n+                `Rename ${path} to ${targetPath}`,\n+                (fromPath, toPath) => this.reconcileCardPath(fromPath, toPath),\n+            )\n+            dependencies.dispatchChanged()\n+            await this.context.flushPendingCommits()\n \n-        return markdownParsingService.serializeCard(card)\n+            return markdownParsingService.serializeCard(card)\n+        } finally {\n+            resumeAutomaticFlush?.()\n+        }\n     }\n \n     /** Moves local state onto the committed path and lets path-keyed callers follow the card. */\n",
+          "durationMs": 396,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-75",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/services/data/card_rename_operations.ts app/src/services/data/card_operations.test.ts'",
+          "providerItemId": "exec-507581f0-146d-47b3-bffc-950dacfaa3e6",
+          "sequence": 75,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:10:18.829Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_395_card_title_changes_keep_getting_undone.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_395_card_title_changes_keep_getting_undone.md:6:status: \r\nready\r\n\r\n\r\n",
+          "durationMs": 128,
+          "exitCode": 0,
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-76",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_395_card_title_changes_keep_getting_undone.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-cc9f7f97-b703-41b2-ba07-f1cdad968ada",
+          "sequence": 76,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:10:19.089Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-77",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed54e972887d2b2e61b1ed4917c0f",
+          "sequence": 77,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:10:21.596Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-event-78",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_079516ab91fddf3a016b0ed553e3c887d297f3a2cf1f346d3a",
+          "sequence": 78,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:10:26.885Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented B_395.\n\n- Writable storage now writes pending changes before title mutation, then commits rename and buffered edits together.\n- Automatic flush paused during sequence; later changes receive full delay.\n- Non-writable storage keeps old behavior.\n- Regression test verifies operation order and path reconciliation.\n- Feature status set to `ready`.\n\nChanged:\n\n- [card_rename_operations.ts](C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\data\\card_rename_operations.ts)\n- [card_operations.test.ts](C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\data\\card_operations.test.ts)\n- [B_395 feature](C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_395_card_title_changes_keep_getting_undone.md)\n\nValidation: 77 related tests passed. Scoped ESLint passed.\n\n",
+          "id": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-6",
+          "kind": "message",
+          "providerTurnId": "01a231ee-d5fa-7d90-9228-c5806701f338",
+          "role": "assistant",
+          "sequence": 79,
+          "timestamp": "2026-12-01T14:10:30.712Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -2655,50 +3084,50 @@
           "agent": "codex",
           "conversationId": "01a231e6-88ac-71d1-86b2-dba5ff496a25",
           "createdAt": "2026-12-01T13:58:43.414Z",
-          "lastUsedAt": "2026-12-01T14:07:45.799Z",
-          "synchronizedThroughMessageId": "submission-6a6bc008-c9f0-46f0-a3bf-f41ad7933d65"
+          "lastUsedAt": "2026-12-01T14:10:30.712Z",
+          "synchronizedThroughMessageId": "agent-turn-53e240d9-483d-40ab-98c4-5849d145dca2-turn-2-assistant-6"
         }
       ],
       "startedAt": "2026-12-01T13:58:41.326Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Add writable-working-tree rename flow in app/src/services/data/card_rename_operations.ts: defer automatic flush, write pending batch, mutate title/type and queue cardInternalId move, flush once, reconcile on success, resume timer in finally; retain current two-flush behavior when storage.writeFiles is absent.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Update app/src/services/data/card_operations.test.ts with regression coverage for buffered edit plus filename-changing title: assert write occurs before title mutation, move and single commit follow, path reconciles last, and automatic timer restarts with full delay; retain no-filename-change and non-writable-storage coverage.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Run only related card operations tests and scoped lint; fix task-related failures. After success, set external feature file status to ready.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-01T14:00:29.429Z"
+        "updatedAt": "2026-12-01T14:10:25.388Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 174,
-          "toolMs": 3854
+          "reasoningMs": 177,
+          "toolMs": 24489
         },
-        "elapsedMs": 111904,
-        "runningStartedAt": "2026-12-01T14:07:45.655Z"
+        "elapsedMs": 276961,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 1100544,
-        "inputTokens": 70280,
-        "outputTokens": 2252,
-        "reasoningTokens": 1189,
-        "totalTokens": 1174265
+        "cachedInputTokens": 2645632,
+        "inputTokens": 80784,
+        "outputTokens": 6360,
+        "reasoningTokens": 3456,
+        "totalTokens": 2736232
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -2732,6 +3161,33 @@
       "startedAt": "2026-12-01T12:50:10.380Z",
       "status": "completed",
       "rootConversationId": "agent-fcac27d1-440d-496e-aa5e-e741f08b9c4c"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-01T14:10:30.731Z",
+      "conversationIds": [
+        "agent-50eee6c9-ae5a-439d-b3f6-bbb1c417ef62"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-52c6e7f5-3c65-4c98-8b43-e0c9f5a908be",
+      "origin": {
+        "cardInternalId": "a898e028-fc62-431c-8776-b26e453f10b6",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-01T13:58:37.668Z",
+      "status": "completed",
+      "rootConversationId": "agent-50eee6c9-ae5a-439d-b3f6-bbb1c417ef62"
     }
   ],
   "version": 5
