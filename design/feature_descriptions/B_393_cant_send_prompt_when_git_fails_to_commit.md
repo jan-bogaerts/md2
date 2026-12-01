@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__f15847fa-e21d-461f-a3d1-03cdd9487e46.json
 policy:
-branch: b_393_cant_send_prompt_when_git_fails_to_commit
-worktree: 3
 changedFiles:
   - app/src/services/actions/electron_action_runner.node.test.ts
   - app/src/services/actions/electron_action_runner.ts
