@@ -20,16 +20,16 @@ const getNoPrompt = () => null;
 const MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversationCodeBlock, table: ActionConversationTable };
 
 interface ActionConversationMessageProps {
+    /** The current provider turn is actively producing content. */
+    assistantContentIsStreaming?: boolean
     commands: ActionConversationCommandOperations
     entry: AgentConversationMessageEntry
-    /** Message belongs to the current turn; assistant content may still stream. */
-    evolving?: boolean
     tracker: ActionConversationChatlogTracker
 }
 
 /** Renders one referentially stable transcript message. Streaming assistant text skips Markdown parsing. */
 export const ActionConversationMessage = memo(function ActionConversationMessage(
-    { commands, entry, evolving = false, tracker }: ActionConversationMessageProps,
+    { assistantContentIsStreaming = false, commands, entry, tracker }: ActionConversationMessageProps,
 ) {
     const { markdownContentSx } = useAppTheme()
     const conversation = tracker.getConversation();
@@ -43,7 +43,7 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
     const label = delivery?.state === 'transmitting' ? 'In transmission' : 'Failed to send';
     const queued = delivery?.state === 'queued' || delivery?.state === 'sending';
     const content = delivery?.content ?? entry.content;
-    const streaming = evolving && entry.role === 'assistant';
+    const streaming = assistantContentIsStreaming && entry.role === 'assistant';
 
     return (
         <Box

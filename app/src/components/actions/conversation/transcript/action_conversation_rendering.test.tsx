@@ -404,7 +404,8 @@ describe('ActionConversationChat rendering', () => {
         )
 
         for (const button of screen.getAllByRole('button', { name: 'Split conversation here' })) expect(button).toBeEnabled()
-        expect(renderProbes.markdown).not.toHaveBeenCalled()
+        expect(renderProbes.markdown).toHaveBeenCalledOnce()
+        expect(renderProbes.markdown).toHaveBeenCalledWith('Second')
         await userEvent.click(screen.getAllByRole('button', { name: 'Split conversation here' })[1])
         expect(split).toHaveBeenCalledWith(waiting, secondMessage)
     })
@@ -535,7 +536,7 @@ describe('ActionConversationChat rendering', () => {
         expect(renderProbes.event).not.toHaveBeenCalled()
     })
 
-    it('renders streaming assistant text without Markdown and as Markdown once stable', () => {
+    it('renders streaming assistant text without Markdown and as Markdown while waiting for input', () => {
         const prompt = {content: 'Explain', id: 'message-1', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
         const answer = {content: '**Bold** answer', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
         const value = conversation([prompt, answer])
@@ -550,7 +551,24 @@ describe('ActionConversationChat rendering', () => {
 
         rerender(
             <AppThemeProvider>
-                <ActionConversationChat conversation={{ ...value, change: { entryIndex: 1, kind: 'entry' } }} status="idle" />
+                <ActionConversationChat
+                    conversation={{ ...value, change: { entryIndex: 1, kind: 'entry' }, status: 'waitingForInput' }}
+                    status="waitingForInput"
+                />
+            </AppThemeProvider>,
+        )
+
+        expect(renderProbes.markdown).toHaveBeenCalledWith('**Bold** answer')
+    })
+
+    it('renders the last assistant response as Markdown when mounting a waiting conversation', () => {
+        const prompt = {content: 'Explain', id: 'message-1', kind: 'message' as const, role: 'user' as const, timestamp: 'now'}
+        const answer = {content: '**Bold** answer', id: 'message-2', kind: 'message' as const, role: 'assistant' as const, timestamp: 'now'}
+        const value = { ...conversation([prompt, answer]), status: 'waitingForInput' as const }
+
+        render(
+            <AppThemeProvider>
+                <ActionConversationChat conversation={value} status="waitingForInput" />
             </AppThemeProvider>,
         )
 

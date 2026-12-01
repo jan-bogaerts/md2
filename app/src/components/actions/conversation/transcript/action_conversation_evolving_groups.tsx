@@ -18,7 +18,19 @@ export const ActionConversationEvolvingGroups = memo(function ActionConversation
         tracker.getEvolvingGroups,
         tracker.getEvolvingGroups,
     )
+    const conversationStatus = useSyncExternalStore(
+        tracker.subscribeConversationStatus,
+        tracker.getConversationStatus,
+        tracker.getConversationStatus,
+    )
     useLayoutEffect(onContentChange, [groups, onContentChange])
 
-    return <ActionConversationGroupList commands={commands} evolving groups={groups} tracker={tracker} />
+    return (
+        <ActionConversationGroupList
+            assistantContentIsStreaming={conversationStatus === 'running'}
+            commands={commands}
+            groups={groups}
+            tracker={tracker}
+        />
+    )
 })
