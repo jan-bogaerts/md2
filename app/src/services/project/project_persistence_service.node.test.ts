@@ -35,6 +35,7 @@ class TestDataService extends EventTarget {
     readonly drainPendingStorageWrites = vi.fn(async () => {
         this.snapshot = { ...this.snapshot, isSaving: false }
     })
+    readonly writePendingFiles = vi.fn(async () => undefined)
     readonly scheduleFileCommit = vi.fn((_file: MarkdownFile, _message: string, saveReference?: OpenDocumentSaveReference) => {
         if (saveReference) this.saveReferences.push(saveReference)
         this.snapshot = { ...this.snapshot, hasPendingFileCommit: true }
@@ -155,6 +156,57 @@ describe('ProjectPersistenceService', () => {
         await service.flushPendingChanges()
 
         expect(calls).toEqual(['actions', 'card-draft', 'batch'])
+    })
+
+    it('prepares staged changes on disk without committing the pending batch', async () => {
+        const { actionService, dataService, openFilesService, service } = initService()
+        const calls: string[] = []
+        actionService.pendingDrafts = true
+        openFilesService.documents = [dirtyCardDocument(), dirtyInstructionDocument()]
+        actionService.draftStore.flushDrafts.mockImplementation(async () => {
+            calls.push('actions')
+            actionService.pendingDrafts = false
+        })
+        dataService.cards.updateCardBody.mockImplementation(() => {
+            calls.push('card')
+            dataService.snapshot = { ...dataService.snapshot, hasPendingFileCommit: true }
+        })
+        dataService.scheduleFileCommit.mockImplementation(() => {
+            calls.push('instruction')
+            dataService.snapshot = { ...dataService.snapshot, hasPendingFileCommit: true }
+        })
+        dataService.writePendingFiles.mockImplementation(async () => { calls.push('write') })
+        dataService.drainPendingStorageWrites.mockImplementation(async () => { calls.push('drain') })
+
+        await service.prepareForActionExecution()
+
+        expect(calls).toEqual(['actions', 'card', 'instruction', 'write', 'drain'])
+        expect(dataService.cards.flushPendingCommits).not.toHaveBeenCalled()
+        expect(dataService.getPersistenceSnapshot().hasPendingFileCommit).toBe(true)
+        expect(service.getSnapshot()).toEqual({ hasPendingPush: false, hasPendingSave: true, localSaveState: 'dirty' })
+    })
+
+    it('prevents action preparation when writing current files fails', async () => {
+        const failure = new Error('disk unavailable')
+        const { dataService, service } = initService()
+        dataService.snapshot = { ...dataService.snapshot, hasPendingFileCommit: true }
+        dataService.writePendingFiles.mockRejectedValue(failure)
+
+        await expect(service.prepareForActionExecution()).rejects.toBe(failure)
+
+        expect(dataService.drainPendingStorageWrites).not.toHaveBeenCalled()
+        expect(dataService.cards.flushPendingCommits).not.toHaveBeenCalled()
+        expect(dataService.getPersistenceSnapshot().hasPendingFileCommit).toBe(true)
+    })
+
+    it('prevents action preparation before writing when editor staging fails', async () => {
+        const { dataService, service } = initService()
+        const unregister = registerMarkdownEditorStage(() => false)
+
+        await expect(service.prepareForActionExecution()).rejects.toThrow('could not stage')
+
+        expect(dataService.writePendingFiles).not.toHaveBeenCalled()
+        unregister()
     })
 
     it('marks queued diagram copy and index changes dirty and flushes them through shared persistence', async () => {

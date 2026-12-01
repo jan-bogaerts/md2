@@ -55,28 +55,19 @@ export class ProjectPersistenceService extends EventTarget {
         return this.snapshot
     }
 
+    /** Writes current project data for action execution without committing the pending batch. */
+    async prepareForActionExecution() {
+        const { dataService } = this.requireDependencies()
+        await this.stageCurrentChanges()
+        await dataService.writePendingFiles()
+        await dataService.drainPendingStorageWrites()
+        this.reconcileSnapshot()
+    }
+
     async flushPendingChanges() {
-        const { actionService, dataService, openFilesService } = this.requireDependencies()
+        const { dataService } = this.requireDependencies()
         for (let pass = 0; pass < MAX_FLUSH_PASSES; pass += 1) {
-            if (!stageMarkdownEditors()) throw new Error('A Markdown editor could not stage its pending changes')
-            if (actionService.draftStore.hasPendingDrafts()) await actionService.draftStore.flushDrafts()
-            for (const document of openFilesService.getRegisteredDocuments()) {
-                if (document.kind === 'card' && document.dirty) {
-                    dataService.cards.updateCardBody(document.path, document.getDraft().content, document.createSaveReference())
-                }
-                if (document.kind === 'instruction' && document.dirty) {
-                    const file = { content: document.getDraft().content, path: document.path }
-                    dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())
-                }
-                if (document.kind === 'json' && document.dirty) {
-                    const file = { content: document.serialize(), path: document.path }
-                    if (document.persistence === 'local') {
-                        await dataService.saveLocalJsonFile(file, document.createSaveReference())
-                    } else {
-                        dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())
-                    }
-                }
-            }
+            await this.stageCurrentChanges()
             if (dataService.getPersistenceSnapshot().hasPendingFileCommit) await dataService.cards.flushPendingCommits()
             await dataService.drainPendingStorageWrites()
             this.reconcileSnapshot()
@@ -85,6 +76,29 @@ export class ProjectPersistenceService extends EventTarget {
 
         const pendingSaveBlockers = this.getPendingSaveBlockers()
         throw new Error(`Pending changes remain after flush: ${pendingSaveBlockers.join(', ')}`)
+    }
+
+    private async stageCurrentChanges() {
+        const { actionService, dataService, openFilesService } = this.requireDependencies()
+        if (!stageMarkdownEditors()) throw new Error('A Markdown editor could not stage its pending changes')
+        if (actionService.draftStore.hasPendingDrafts()) await actionService.draftStore.flushDrafts()
+        for (const document of openFilesService.getRegisteredDocuments()) {
+            if (document.kind === 'card' && document.dirty) {
+                dataService.cards.updateCardBody(document.path, document.getDraft().content, document.createSaveReference())
+            }
+            if (document.kind === 'instruction' && document.dirty) {
+                const file = { content: document.getDraft().content, path: document.path }
+                dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())
+            }
+            if (document.kind === 'json' && document.dirty) {
+                const file = { content: document.serialize(), path: document.path }
+                if (document.persistence === 'local') {
+                    await dataService.saveLocalJsonFile(file, document.createSaveReference())
+                } else {
+                    dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())
+                }
+            }
+        }
     }
 
     private readonly handleDependencyChanged = () => {

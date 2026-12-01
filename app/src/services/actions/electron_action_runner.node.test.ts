@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ActionDefinition } from '../../data/action_types'
 import type { ActionRunEvent } from '../../data/action_run_types'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge'
 import { dataService } from '../data/data_service'
 import { projectPersistenceService } from '../project/project_persistence_service'
 import { actionRunRegistry } from './action_run_registry'
-import { cancelElectronAction, runElectronAction } from './electron_action_runner'
+import { cancelElectronAction, restartElectronAction, runElectronAction } from './electron_action_runner'
 
 const action: ActionDefinition = {
     agent: null,
@@ -78,6 +78,10 @@ function createBridge(changedPaths: string[] = []): ElectronActionBridge {
 }
 
 describe('electron action runner client', () => {
+    beforeEach(() => {
+        vi.spyOn(projectPersistenceService, 'prepareForActionExecution').mockResolvedValue()
+    })
+
     afterEach(() => {
         actionRunRegistry.stop()
         setActionBridgeOverride(null)
@@ -100,18 +104,18 @@ describe('electron action runner client', () => {
         })
     })
 
-    it('flushes pending card edits before starting the action', async () => {
+    it('prepares current project files before starting the action', async () => {
         const bridge = createBridge()
         setActionBridgeOverride(bridge)
-        const snapshot = projectPersistenceService.getSnapshot()
-        vi.spyOn(projectPersistenceService, 'getSnapshot').mockReturnValue({ ...snapshot, hasPendingSave: true })
-        const flush = vi.spyOn(projectPersistenceService, 'flushPendingChanges').mockImplementation(async () => {
+        const prepare = vi.mocked(projectPersistenceService.prepareForActionExecution)
+        prepare.mockImplementation(async () => {
             expect(bridge.startAction).not.toHaveBeenCalled()
         })
 
         await runElectronAction(action, context)
 
-        expect(flush).toHaveBeenCalledTimes(1)
+        expect(prepare).toHaveBeenCalledTimes(1)
+        expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(bridge.startAction).mock.invocationCallOrder[0])
     })
 
     it('applies terminal changed paths to card owner after action completion', async () => {
@@ -140,13 +144,11 @@ describe('electron action runner client', () => {
         expect(addCardChangedFiles).not.toHaveBeenCalled()
     })
 
-    it('does not start the action when flushing pending changes fails', async () => {
+    it('does not start the action when preparing current files fails', async () => {
         const bridge = createBridge()
-        const failure = new Error('commit failed')
+        const failure = new Error('disk write failed')
         setActionBridgeOverride(bridge)
-        const snapshot = projectPersistenceService.getSnapshot()
-        vi.spyOn(projectPersistenceService, 'getSnapshot').mockReturnValue({ ...snapshot, hasPendingSave: true })
-        vi.spyOn(projectPersistenceService, 'flushPendingChanges').mockRejectedValue(failure)
+        vi.mocked(projectPersistenceService.prepareForActionExecution).mockRejectedValue(failure)
 
         await expect(runElectronAction(action, context)).rejects.toBe(failure)
 
@@ -165,9 +167,7 @@ describe('electron action runner client', () => {
         const cardContext = { cardInternalId: 'card-1', file: 'design/F-1.md', kind: 'card' as const }
         const addReference = vi.spyOn(dataService.cards, 'addAgentLogReference')
         const deferAutomaticCommit = vi.spyOn(dataService.cards, 'deferAutomaticCommit')
-        const snapshot = projectPersistenceService.getSnapshot()
-        vi.spyOn(projectPersistenceService, 'getSnapshot').mockReturnValue({ ...snapshot, hasPendingSave: true })
-        const flush = vi.spyOn(projectPersistenceService, 'flushPendingChanges').mockResolvedValue()
+        const prepare = vi.mocked(projectPersistenceService.prepareForActionExecution)
 
         await runElectronAction(agentAction, cardContext)
 
@@ -181,19 +181,44 @@ describe('electron action runner client', () => {
             runInput: {},
         })
         const reservationOrder = vi.mocked(bridge.reserveActionConversation).mock.invocationCallOrder[0]
-        expect(reservationOrder).toBeLessThan(flush.mock.invocationCallOrder[0])
-        expect(flush.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(bridge.startAction).mock.invocationCallOrder[0])
+        expect(reservationOrder).toBeLessThan(prepare.mock.invocationCallOrder[0])
+        expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(bridge.startAction).mock.invocationCallOrder[0])
     })
 
-    it('does not flush when no card edits are pending', async () => {
+    it('prepares before starting even when save state has no pending work', async () => {
         const bridge = createBridge()
         setActionBridgeOverride(bridge)
         vi.spyOn(projectPersistenceService, 'getSnapshot').mockReturnValue({ hasPendingPush: false, hasPendingSave: false, localSaveState: 'saved' })
-        const flush = vi.spyOn(projectPersistenceService, 'flushPendingChanges').mockResolvedValue()
+        const prepare = vi.mocked(projectPersistenceService.prepareForActionExecution)
 
         await runElectronAction(action, context)
 
-        expect(flush).not.toHaveBeenCalled()
+        expect(prepare).toHaveBeenCalledOnce()
+    })
+
+    it('prepares current project files before restarting the action', async () => {
+        const bridge = createBridge()
+        bridge.restartActionRun = vi.fn(async (_previousRunId, request) => bridge.startAction(request))
+        setActionBridgeOverride(bridge)
+        const prepare = vi.mocked(projectPersistenceService.prepareForActionExecution)
+
+        await restartElectronAction('action-previous', action, context, {})
+
+        expect(bridge.restartActionRun).toHaveBeenCalledWith('action-previous', { actionId: action.id, context, runInput: {} })
+        expect(prepare).toHaveBeenCalledOnce()
+        expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(bridge.restartActionRun).mock.invocationCallOrder[0])
+    })
+
+    it('does not restart the action when preparing current files fails', async () => {
+        const bridge = createBridge()
+        const failure = new Error('draft staging failed')
+        bridge.restartActionRun = vi.fn(async (_previousRunId, request) => bridge.startAction(request))
+        setActionBridgeOverride(bridge)
+        vi.mocked(projectPersistenceService.prepareForActionExecution).mockRejectedValue(failure)
+
+        await expect(restartElectronAction('action-previous', action, context, {})).rejects.toBe(failure)
+
+        expect(bridge.restartActionRun).not.toHaveBeenCalled()
     })
 
     it('cancels by Electron run ID', async () => {
