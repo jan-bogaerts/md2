@@ -6190,7 +6190,7 @@
         "costUsd": 6.995817000000004
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -6303,6 +6303,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "ca5c127b9b78a0cb3b9480218de6f79bf901bc0a",
           "committedAt": "2026-12-01T14:50:52+01:00",
           "deletions": 223,
@@ -6353,8 +6354,7 @@
             "app/src/test/mdx_editor_stub.tsx"
           ],
           "filesChanged": 44,
-          "insertions": 752,
-          "branch": "dev_main"
+          "insertions": 752
         }
       ],
       "completedAt": "2026-12-01T14:50:52+01:00",
