@@ -11,6 +11,7 @@ import { actionService } from '../actions/action_service'
 import {
     CARD_ADDED_EVENT,
     CARD_CHANGED_EVENT,
+    CARD_PATH_CHANGED_EVENT,
     CARD_REMOVED_EVENT,
     cardCollectionFieldChangedEvent,
     cardFieldChangedEvent,
@@ -1383,7 +1384,7 @@ describe('CardOperations', () => {
         expect(committed.files[0].content).toContain('title: root!')
     })
 
-    it('commits queued card edits before renaming so the move never shares a batch', async () => {
+    it('commits queued card edits before renaming when storage cannot write without committing', async () => {
         configService.init()
         const storage = createStorage()
         const service = createDataService()
@@ -1400,6 +1401,79 @@ describe('CardOperations', () => {
         expect(renameCommit?.files).toEqual([])
         expect(renameCommit?.moves?.[0].content).toContain('Edited body')
         expect(requests.indexOf(bodyCommit as CommitRequest)).toBeLessThan(requests.indexOf(renameCommit as CommitRequest))
+    })
+
+    it('writes buffered edits before changing the title and commits them with the filename move', async () => {
+        vi.useFakeTimers()
+        configService.init()
+        const pendingWrite = createDeferred<void>()
+        const pendingRenameCommit = createDeferred<MarkdownFile[]>()
+        const operationOrder: string[] = []
+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => {
+            operationOrder.push('write')
+            await pendingWrite.promise
+        })
+        const commit = vi.fn<StorageService['commit']>(async (request) => {
+            if ((request.moves ?? []).length === 0) {
+                operationOrder.push('later commit')
+
+                return request.files
+            }
+
+            operationOrder.push('rename commit')
+
+            return pendingRenameCommit.promise
+        })
+        const storage = createStorage({ commit, writeFiles })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        configService.set('project.autoCommitDelayMs', 1000)
+        service.addEventListener(cardFieldChangedEvent('design/F-1-root.md', 'title'), () => {
+            operationOrder.push('title')
+        })
+        service.addEventListener(CARD_PATH_CHANGED_EVENT, () => {
+            operationOrder.push('path')
+        })
+
+        service.cards.updateCardBody('design/F-1-root.md', '# Root\n\nEdited body')
+        const rename = service.cards.updateCardTitle('design/F-1-root.md', 'Renamed Root')
+        await vi.waitFor(() => expect(writeFiles).toHaveBeenCalledOnce())
+
+        expect(service.getState().snapshot?.activeCards[0].header.title).toBe('Root')
+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('Edited body')
+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('title: Root')
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(commit).not.toHaveBeenCalled()
+
+        pendingWrite.resolve()
+        await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
+
+        const renameRequest = commit.mock.calls[0][0]
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit'])
+        expect(renameRequest.files).toEqual([])
+        expect(renameRequest.moves).toEqual([expect.objectContaining({
+            content: expect.stringContaining('Edited body'),
+            fromPath: 'design/F-1-root.md',
+            toPath: 'design/F-1-renamed-root.md',
+        })])
+        expect(renameRequest.moves?.[0].content).toContain('title: Renamed Root')
+        expect(service.getState().snapshot?.activeCards[0].path).toBe('design/F-1-root.md')
+
+        service.scheduleFileCommit({ content: 'Queued later', path: 'notes.md' }, 'Update notes')
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(commit).toHaveBeenCalledOnce()
+
+        pendingRenameCommit.resolve([])
+        await rename
+
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit', 'path'])
+        expect(service.getState().snapshot?.activeCards[0].path).toBe('design/F-1-renamed-root.md')
+        await vi.advanceTimersByTimeAsync(999)
+        expect(commit).toHaveBeenCalledOnce()
+        await vi.advanceTimersByTimeAsync(1)
+        expect(commit).toHaveBeenCalledTimes(2)
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit', 'path', 'later commit'])
     })
 
     it('keeps the card at its current path when the rename commit fails', async () => {
