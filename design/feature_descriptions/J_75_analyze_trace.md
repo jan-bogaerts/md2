@@ -11,6 +11,8 @@ agents:
 policy:
 changedFiles:
   - trace_analyze.mjs
+branch: j_75_analyze_trace
+worktree: 1
 ---
 
 check this performance trace: [Trace-type while processing.json](file:///C:/Users/janbo/Documents/dev/Trace-type%20while%20processing.json)
