@@ -46,22 +46,28 @@ Typing and agent output compete for the renderer thread. In the inspected ten-se
 
 The agent transcript reparses the evolving message with `ReactMarkdown` and synchronously scrolls after each published group change. MDXEditor 4.3.3 also publishes a new inactive link-dialog state for ordinary selection changes, so the link dialog rerenders while typing outside a link. Project watcher updates dispatch the composite `DataService` `changed` event, and `useProjectState` consequently rerenders consumers whose selected project data did not change.
 
+The initial implementation introduced a transcript-rendering regression. `ActionConversationChatlogTracker` treats `queued`, `running`, and `waitingForInput` as active session states and keeps the current turn, beginning at the last user message, in `evolvingGroups`. `ActionConversationMessage` then used membership in `evolvingGroups` as proof that an assistant message was still streaming and rendered it as pre-wrapped text. A completed provider turn remains `waitingForInput` while the streaming session stays open, so its last assistant response continued to show raw Markdown after the action popup was reopened. Sending another prompt advanced the current-turn boundary; the previous response moved into stable history and became formatted. The persisted conversation content was correct; the fault was the rendering classification.
+
 ## Implementation details
 
 * Coalesce content-only evolving conversation changes in `ActionConversationChatlogTracker` so it publishes at most one evolving-groups update per animation frame. Identity, status, structural, and completed-message changes remain immediate.
-* Render an evolving assistant message as lightweight pre-wrapped text. Render it through `ReactMarkdown` when it moves into stable conversation history. Preserve stable group and entry references so unchanged transcript rows do not rerender.
+* Keep active-session state, current-turn grouping, and actively streaming content as separate concepts. `waitingForInput` remains active for session continuation, controls, reservations, and transcript grouping, but it does not mean that the last assistant message is still streaming.
+* Render an assistant message as lightweight pre-wrapped text only while its current turn is actively running. When the status changes to `waitingForInput` or a terminal state, render the message through `ReactMarkdown` even if it remains in `evolvingGroups`. Subscribe the evolving transcript rendering boundary to the tracker's scoped conversation-status snapshot so this transition rerenders immediately when the group references do not change. Preserve stable group and entry references so unchanged transcript rows do not rerender.
 * Do not patch `@mdxeditor/editor`. Pass a gated link dialog component through the public `linkDialogPlugin({ LinkDialog })` parameter. The gated component subscribes only to a derived boolean cell (`linkDialogState$` type is not `inactive`) and renders the stock `LinkDialog` only while that value is true. Inactive-to-inactive state publications therefore do not rerender the gated component, and the stock dialog and its window listeners are not mounted while no link is active. Preview, edit, removal, Ctrl+K, toolbar Create Link, and external-link opening keep using the stock MDXEditor link-dialog logic.
 * Memoize the Markdown editor plugin list and presentation objects. Recreate them only when their actual configuration changes.
 * Replace composite `useProjectState` subscriptions with focused snapshots and granular events. `ProjectWindowTitle` and `ProjectNameLabel` use `useProjectReference`; card collections, counts, usage summaries, search, and toolbar controls subscribe only to the stable values they render. Do not add a compatibility mode to `useProjectState`.
 * Keep Markdown draft updates synchronous. Do not debounce canonical editor content or saving.
-* Add regression tests for coalesced evolving-group publication, the transition from lightweight evolving text to stable Markdown, no gated link-dialog rerender during normal typing, complete link create/edit/remove/open behavior, and project-only consumers remaining unchanged after snapshot-only updates.
+* Add regression tests for coalesced evolving-group publication; lightweight assistant text while `running`; Markdown rendering after `running` changes to `waitingForInput`; Markdown rendering when mounting an already-waiting conversation; the previous response remaining formatted after a new prompt; no gated link-dialog rerender during normal typing; complete link create/edit/remove/open behavior; and project-only consumers remaining unchanged after snapshot-only updates.
 
 ## Acceptance criteria
 
 * Normal typing outside a link does not rerender the gated link dialog or mount the stock `LinkDialog`.
 * The toolbar Create Link action, Ctrl+K, link preview, editing, removal, external-link opening, and existing JSON-link routing continue to work.
 * Multiple content chunks received within one animation frame cause one evolving-groups publication and one transcript render.
-* Evolving assistant content remains readable while streaming and renders as full Markdown when it becomes stable.
+* Assistant content remains readable as lightweight text while its turn is `running`.
+* Changing from `running` to `waitingForInput` immediately renders the last assistant response as full Markdown without requiring another prompt.
+* Closing and reopening the action popup while a conversation is `waitingForInput` renders the last assistant response as full Markdown.
+* Sending a new prompt does not determine whether the preceding assistant response is formatted; that response is already formatted at the preceding turn boundary.
 * A card or repository snapshot update does not rerender project-reference-only components or unrelated status and toolbar consumers.
 * Markdown draft content remains current after every edit and flushes through the existing save path without delay or data loss.
 * A follow-up performance trace no longer shows repeated `LinkDialog` work for ordinary keystrokes and shows substantially less `ActionConversationEvolvingGroups` work while an agent runs.
