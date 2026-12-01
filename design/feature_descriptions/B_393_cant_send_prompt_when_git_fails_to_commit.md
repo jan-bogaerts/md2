@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__f15847fa-e21d-461f-a3d1-03cdd9487e46.json
 policy:
+branch: b_393_cant_send_prompt_when_git_fails_to_commit
+worktree: 3
 ---
 
 There was a problem with the git repo (merge conflict) which was blocking the commit batcher with the error:
