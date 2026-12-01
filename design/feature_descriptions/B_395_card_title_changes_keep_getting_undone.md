@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__a898e028-fc62-431c-8776-b26e453f10b6.json
 policy:
+branch: b_395_card_title_changes_keep_getting_undone
+worktree: 1
 ---
 
 I changed the title of a card. this should also change the filename of the card when saved. I manually press the `commit` button, which appears to save everything ok.
