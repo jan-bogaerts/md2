@@ -731,6 +731,44 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "f15847fa-e21d-461f-a3d1-03cdd9487e46",
+      "cardPath": "design/feature_descriptions/B_393_cant_send_prompt_when_git_fails_to_commit.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_393_cant_send_prompt_when_git_fails_to_commit.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_393_cant_send_prompt_when_git_fails_to_commit.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-5f15618b-8390-45ba-90b4-1aa5afe58f7f",
+          "kind": "message",
+          "providerTurnId": "01a231b7-e19e-7f43-8839-58c9b17acf20",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-01T13:07:42.305Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-ac8da5ca-538c-4581-8e1a-bc183055852c",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a231b7-dd83-73b1-a590-f64ec5926e3b",
+          "createdAt": "2026-12-01T13:07:45.803Z",
+          "lastUsedAt": "2026-12-01T13:07:45.803Z",
+          "synchronizedThroughMessageId": "submission-5f15618b-8390-45ba-90b4-1aa5afe58f7f"
+        }
+      ],
+      "startedAt": "2026-12-01T13:07:42.305Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-01T13:07:42.305Z"
+      },
+      "title": "implement",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
