@@ -682,9 +682,116 @@ describe('CommitBatcher', () => {
             expect(commit).not.toHaveBeenCalled()
             expect(batcher.hasPendingFile('design/F-1.md')).toBe(true)
             expect(batcher.hasPendingAction('review')).toBe(true)
-            expect(acknowledge).not.toHaveBeenCalled()
             expect(onPersisted).not.toHaveBeenCalled()
             expect(onPathCommitted).not.toHaveBeenCalled()
+        })
+
+        it('turns a written in-place change into a commit-only path and acknowledges its save reference', async () => {
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md', saveReference }], 'Update card')
+
+            await batcher.writePending()
+
+            expect(acknowledge).toHaveBeenCalledOnce()
+            expect(batcher.hasPendingFile('card.md')).toBe(true)
+            expect(batcher.hasPendingRepositoryPath('card.md')).toBe(true)
+            expect(batcher.describePendingChanges()).toEqual(['path card.md (Update card)'])
+        })
+
+        it('acknowledges the written card source for a converted card change', async () => {
+            const card = markdownParsingService.parseCard({
+                content: '---\nid: F-1\ninternalId: card-1\ntitle: One\n---\n\nOriginal',
+                path: 'design/F-1.md',
+            }, 'design')
+            card.content = 'Edited'
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, () => card, writeFiles)
+            batcher.schedule('main', [{ cardInternalId: 'card-1', kind: 'card', path: 'design/F-1.md' }], 'Update card')
+
+            await batcher.writePending()
+
+            const [{ files: [writtenFile] }] = writeFiles.mock.calls[0]
+            expect(markdownParsingService.hasSourceContent(card, writtenFile.content)).toBe(true)
+            expect(batcher.hasPendingRepositoryPath('design/F-1.md')).toBe(true)
+        })
+
+        it('does not rewrite an unchanged file on a later write', async () => {
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md' }], 'Update card')
+
+            await batcher.writePending()
+            await batcher.writePending()
+
+            expect(writeFiles.mock.calls[1][0].files).toEqual([])
+        })
+
+        it('writes an edit made after the first write before the next preparation', async () => {
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md' }], 'Update card')
+            await batcher.writePending()
+
+            batcher.schedule('main', [{ content: 'two', kind: 'file', path: 'card.md' }], 'Retitle card')
+            expect(batcher.hasPendingRepositoryPath('card.md')).toBe(false)
+            await batcher.writePending()
+
+            expect(writeFiles.mock.calls[1][0].files).toEqual([{ content: 'two', path: 'card.md' }])
+            expect(batcher.describePendingChanges()).toEqual(['path card.md (Update card; Retitle card)'])
+        })
+
+        it('keeps a newer edit scheduled during the write as a content change', async () => {
+            const pendingWrite = createDeferred<void>()
+            const writeFiles = vi.fn<WriteCallback>(async () => pendingWrite.promise)
+            const olderAcknowledge = vi.fn()
+            const newerAcknowledge = vi.fn()
+            const olderReference = { acknowledge: olderAcknowledge, document: {} } as never
+            const newerReference = { acknowledge: newerAcknowledge, document: {} } as never
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md', saveReference: olderReference }], 'Update card')
+            const write = batcher.writePending()
+            await vi.waitFor(() => expect(writeFiles).toHaveBeenCalledOnce())
+
+            batcher.schedule('main', [{ content: 'two', kind: 'file', path: 'card.md', saveReference: newerReference }], 'Update card')
+            pendingWrite.resolve()
+            await write
+
+            expect(olderAcknowledge).not.toHaveBeenCalled()
+            expect(newerAcknowledge).not.toHaveBeenCalled()
+            expect(batcher.hasPendingRepositoryPath('card.md')).toBe(false)
+            expect(batcher.describePendingChanges()).toEqual(['file card.md (Update card)'])
+        })
+
+        it('commits a commit-only entry through its path without content and runs its persistence callbacks', async () => {
+            const commit = vi.fn<CommitCallback>(async () => undefined)
+            const onPersisted = vi.fn()
+            const onPathCommitted = vi.fn()
+            const batcher = createBatcher(commit)
+            batcher.schedule('main', [{
+                actionId: 'review',
+                content: 'action',
+                kind: 'action',
+                onPathCommitted,
+                onPersisted,
+                path: 'actions/review.json',
+                sourcePath: 'actions/review.json',
+            }], 'Update action')
+            await batcher.writePending()
+
+            await batcher.flush()
+
+            expect(commit.mock.calls[0][0]).toEqual({
+                branch: 'main',
+                files: [],
+                message: 'Update action',
+                paths: ['actions/review.json'],
+            })
+            expect(onPersisted).toHaveBeenCalledOnce()
+            expect(onPathCommitted).toHaveBeenCalledWith('actions/review.json', 'actions/review.json')
+            expect(batcher.hasPending()).toBe(false)
         })
 
         it('does nothing when nothing is pending', async () => {
@@ -707,19 +814,23 @@ describe('CommitBatcher', () => {
             await vi.advanceTimersByTimeAsync(10000)
 
             expect(commit).toHaveBeenCalledOnce()
-            expect(commit.mock.calls[0][0]).toMatchObject({ files: [{ content: 'one', path: 'card.md' }], message: 'Update card' })
+            expect(commit.mock.calls[0][0]).toMatchObject({ files: [], message: 'Update card', paths: ['card.md'] })
             vi.useRealTimers()
         })
 
-        it('keeps the batch pending and rethrows when the write fails', async () => {
+        it('keeps a failed write as a retryable content change without acknowledging it', async () => {
             const failure = new Error('disk unavailable')
             const writeFiles = vi.fn<WriteCallback>(async () => { throw failure })
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
             const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
-            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md' }], 'Update card')
+            batcher.schedule('main', [{ content: 'one', kind: 'file', path: 'card.md', saveReference }], 'Update card')
 
             await expect(batcher.writePending()).rejects.toBe(failure)
 
-            expect(batcher.hasPendingFile('card.md')).toBe(true)
+            expect(acknowledge).not.toHaveBeenCalled()
+            expect(batcher.hasPendingRepositoryPath('card.md')).toBe(false)
+            expect(batcher.describePendingChanges()).toEqual(['file card.md (Update card)'])
         })
 
         it('waits for an in-flight commit before writing', async () => {

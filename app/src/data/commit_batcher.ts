@@ -277,8 +277,9 @@ export class CommitBatcher extends EventTarget {
         ))
     }
 
+    /** Whether a path is queued commit-only: its working-tree content is staged without a renderer write. */
     hasPendingRepositoryPath(path: string) {
-        return this.pendingChanges.has(`path:${path}`)
+        return [...this.pendingChanges.values()].some(({ change }) => change.kind === 'path' && change.path === path)
     }
 
     discardPendingFile(path: string) {
@@ -324,18 +325,41 @@ export class CommitBatcher extends EventTarget {
         }
     }
 
-    /** Writes all pending changes to disk without committing; they stay pending for the timed commit. */
+    /**
+     * Writes all pending changes to disk without committing; they stay pending for the timed commit.
+     * Successfully written in-place changes become commit-only so later preparations do not rewrite them.
+     */
     async writePending() {
         await this.settleActiveFlush()
         if (!this.hasPending()) return
 
-        const { request } = buildBatchRequest(this.pendingBranch as string, this.pendingChanges, this.cardOperations)
+        const writtenEntries = new Map(this.pendingChanges)
+        const { request, serializedChanges } = buildBatchRequest(this.pendingBranch as string, writtenEntries, this.cardOperations)
         const write = this.cardOperations.writeFiles(request)
         this.activeWrite = write
         try {
             await write
         } finally {
             if (this.activeWrite === write) this.activeWrite = null
+        }
+        this.markWrittenChangesCommitOnly(writtenEntries, serializedChanges)
+    }
+
+    /** Replaces unchanged in-place entries with commit-only path changes and acknowledges their written revision. */
+    private markWrittenChangesCommitOnly(
+        writtenEntries: Map<string, PendingChange>,
+        serializedChanges: Map<string, SerializedChange>,
+    ) {
+        for (const [key, serializedChange] of serializedChanges) {
+            const writtenEntry = writtenEntries.get(key) as PendingChange
+            const { card, file, sourcePath } = serializedChange
+            if (sourcePath !== file.path || this.pendingChanges.get(key) !== writtenEntry) continue
+
+            const { change } = writtenEntry
+            const commitOnlyChange: CommitPathChange = { kind: 'path', onPersisted: change.onPersisted, path: file.path }
+            this.pendingChanges.set(key, { ...writtenEntry, change: commitOnlyChange })
+            if (card) markdownParsingService.acknowledgeSerializedCard(card, file)
+            change.saveReference?.acknowledge()
         }
     }
 
@@ -389,6 +413,10 @@ export class CommitBatcher extends EventTarget {
 
         for (const [key, { change, onPathCommitted }] of activeBatch) {
             const serializedChange = serializedChanges.get(key)
+            if (change.kind === 'path') {
+                change.onPersisted?.()
+                onPathCommitted?.(change.path, change.path)
+            }
             if (!serializedChange) continue
 
             const { card, file, sourcePath } = serializedChange

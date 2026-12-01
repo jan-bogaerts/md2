@@ -16,6 +16,7 @@ import { openFilesService } from '../open_files_service'
 import { useCardColumnCards } from '../../components/card_view/use_card_column_cards'
 import { useCardBody, useCardMetadata, useCardTitle } from '../../components/card_view/use_project_card'
 import { mergeConflictService } from './merge_conflict_service'
+import { projectPersistenceService } from './project_persistence_service'
 import { createAgentTokenUsageSummary, serializeAgentTokenUsageSummary } from '../../../../shared/agent_token_usage_summary.mjs'
 import type { ElectronDataBridge } from '../../data/electron_data_bridge'
 import { LocalGitStorageService } from '../data/local_git_storage_service'
@@ -2471,6 +2472,103 @@ describe('ProjectLoading', () => {
         } finally {
             conflicts.stop()
         }
+    })
+
+    it('starts an action after preparation without rewriting the card or reporting its watcher echo', async () => {
+        vi.useFakeTimers()
+        configService.init()
+        let watchChange: (event: ProjectWatchEvent) => void = () => {
+            throw new Error('Watcher not registered')
+        }
+        let diskFile = files[0]
+        const writeFiles = vi.fn(async (request: { files: MarkdownFile[] }) => {
+            diskFile = request.files.find(({ path }) => path === diskFile.path) ?? diskFile
+        })
+        const commit = vi.fn<StorageService['commit']>(async () => [])
+        const storage = createStorage({
+            commit,
+            loadFile: vi.fn(async () => diskFile),
+            watchProject: vi.fn((_project, onChange) => {
+                watchChange = onChange
+
+                return vi.fn()
+            }),
+            writeFiles,
+        })
+        const service = createDataService()
+        service.init({ storage })
+        const conflicts = recordDialogMessages('error')
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const projectCard = service.getState().snapshot?.activeCards.find(({ path }) => path === 'design/F-1-root.md')
+        if (!projectCard) throw new Error('Expected loaded card')
+        const document = openFilesService.openDocument(projectCard)
+        if (document.kind !== 'card') throw new Error('Expected card document')
+        document.updateDraft({ content: '# Root\n\nPrepared edit' }, 'list-card')
+
+        try {
+            await projectPersistenceService.prepareForActionExecution()
+            watchChange({ changeKind: 'changed', path: projectCard.path })
+            await projectPersistenceService.prepareForActionExecution()
+            await vi.advanceTimersByTimeAsync(150)
+
+            const contentWrites = writeFiles.mock.calls.flatMap(([request]) => request.files)
+            expect(contentWrites).toHaveLength(1)
+            expect(contentWrites[0].content).toContain('Prepared edit')
+            expect(document.dirty).toBe(false)
+            expect(service.hasPendingFile(projectCard.path)).toBe(true)
+            expect(conflicts.messages.some((message) => message.includes('External change ignored'))).toBe(false)
+
+            await service.cards.flushPendingCommits()
+            expect(commit).toHaveBeenCalledOnce()
+            expect(commit.mock.calls[0][0]).toMatchObject({ files: [], paths: [projectCard.path] })
+        } finally {
+            conflicts.stop()
+        }
+    })
+
+    it('writes an edit made after action preparation before the conversation starts', async () => {
+        configService.init()
+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => undefined)
+        const storage = createStorage({ writeFiles })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const projectCard = service.getState().snapshot?.activeCards.find(({ path }) => path === 'design/F-1-root.md')
+        if (!projectCard) throw new Error('Expected loaded card')
+        const document = openFilesService.openDocument(projectCard)
+        if (document.kind !== 'card') throw new Error('Expected card document')
+        document.updateDraft({ content: '# Root\n\nFirst edit' }, 'list-card')
+        await projectPersistenceService.prepareForActionExecution()
+
+        document.updateDraft({ content: '# Root\n\nSecond edit' }, 'list-card')
+        expect(document.dirty).toBe(true)
+        await projectPersistenceService.prepareForActionExecution()
+
+        const contentWrites = writeFiles.mock.calls.flatMap(([request]) => request.files)
+        expect(contentWrites).toHaveLength(2)
+        expect(contentWrites[1].content).toContain('Second edit')
+        expect(document.dirty).toBe(false)
+    })
+
+    it('keeps the card dirty and retryable when action preparation cannot write it', async () => {
+        configService.init()
+        const failure = new Error('disk unavailable')
+        const writeFiles = vi.fn(async () => { throw failure })
+        const storage = createStorage({ writeFiles })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const projectCard = service.getState().snapshot?.activeCards.find(({ path }) => path === 'design/F-1-root.md')
+        if (!projectCard) throw new Error('Expected loaded card')
+        const document = openFilesService.openDocument(projectCard)
+        if (document.kind !== 'card') throw new Error('Expected card document')
+        document.updateDraft({ content: '# Root\n\nUnwritten edit' }, 'list-card')
+
+        await expect(projectPersistenceService.prepareForActionExecution()).rejects.toBe(failure)
+
+        expect(document.dirty).toBe(true)
+        expect(service.hasPendingFile(projectCard.path)).toBe(true)
+        expect(service.describePendingFileCommits()).toEqual([`card ${projectCard.path} (Update ${projectCard.path})`])
     })
 
     it('ignores an external card change while its canonical draft is dirty but not queued', async () => {
