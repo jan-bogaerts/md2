@@ -8,7 +8,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 91929
+        "usedTokens": 93459
       },
       "entries": [
         {
@@ -816,6 +816,70 @@
           "role": "user",
           "sequence": 59,
           "timestamp": "2026-12-01T14:21:15.229Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed7e6b38887d2b83f362ecec47004",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:21:25.669Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Yes. The desired fix is to avoid the second write, not catch its watcher event.\n\nWhat happens today:\n\n1. Opening/preparing the action popup calls `defaultPreparePrompt()`, which flushes action drafts and writes the pending batch to disk.\n2. Starting the conversation calls `prepareForActionExecution()`, which stages editor changes and writes the pending batch again.\n3. Neither operation commits, so the batch remains pending.\n4. The second identical write generates another filesystem event, which can be misclassified as external.\n\nThe complication is that the user can edit something between prompt preparation and pressing Start. Therefore, we cannot unconditionally remove the second call.\n\nThe clean solution is:\n\n- Use `prepareForActionExecution()` for prompt preparation too, so both paths stage all current changes consistently.\n- Record which pending content was successfully written.\n- At action start, write only if the pending content changed since prompt preparation.\n\nThus unchanged content is written once, while edits made after opening the popup are still written before the action starts. This prevents the duplicate save at its source.\n\n",
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a231fb-305f-7a90-9889-ceec44c1ff13",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-01T14:21:29.762Z"
+        },
+        {
+          "content": "this makes no sense.\n\n* we need to save pending edits, not action drafts.\n* once those pending edits have been saved, they are saved and we should not try to save them again. They should be marked as 'only commit this file'&#x20;\n* so once the conversation starts, if there are new edits, they can be saved again.",
+          "id": "submission-4832ee3c-45ba-4c85-81db-1ef22afd55c6",
+          "kind": "message",
+          "providerTurnId": "01a23200-5e56-7510-a6e5-1df114aab4b7",
+          "role": "user",
+          "sequence": 62,
+          "timestamp": "2026-12-01T14:26:54.676Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-63",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed939cfcc87d296fbdf36fc6199b9",
+          "sequence": 63,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:27:04.816Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "You are right. My previous proposal preserved the wrong state model.\n\nThe actual problem is that `writePending()` writes the content but leaves the batch entries as content-writing changes. Therefore, action startup sees them as pending saves and writes them again.\n\nAfter a successful working-tree write, the batch should transition:\n\n- A pending content change becomes a commit-only path change.\n- Its save reference is acknowledged, so the editor is no longer dirty.\n- The file remains pending for Git commit.\n- A later edit replaces the commit-only entry with a new content change.\n- Conversation startup then writes only genuinely new edits.\n\nAction drafts are separate and should not drive this behavior. The fix belongs in the pending-edit/commit-batcher lifecycle, including correct handling when a new edit arrives after the file was saved but before it was committed.\n\n",
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23200-5e56-7510-a6e5-1df114aab4b7",
+          "role": "assistant",
+          "sequence": 64,
+          "timestamp": "2026-12-01T14:27:07.793Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_396_external_change_errors.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-99b42c77-91b0-4c7c-9042-2291dbef70d3",
+          "kind": "message",
+          "providerTurnId": "01a23201-6c8f-7e42-8256-a10697624f4b",
+          "role": "user",
+          "sequence": 65,
+          "timestamp": "2026-12-01T14:28:03.854Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -826,8 +890,8 @@
           "agent": "codex",
           "conversationId": "01a231ed-4f84-79d1-85a7-4cd439e260a9",
           "createdAt": "2026-12-01T14:06:07.260Z",
-          "lastUsedAt": "2026-12-01T14:21:15.281Z",
-          "synchronizedThroughMessageId": "submission-3f496985-2f8c-4da1-8211-a78efae4a896"
+          "lastUsedAt": "2026-12-01T14:28:03.898Z",
+          "synchronizedThroughMessageId": "submission-99b42c77-91b0-4c7c-9042-2291dbef70d3"
         }
       ],
       "startedAt": "2026-12-01T14:06:05.130Z",
@@ -857,16 +921,16 @@
           "reasoningMs": 165,
           "toolMs": 8969
         },
-        "elapsedMs": 219078,
-        "runningStartedAt": "2026-12-01T14:21:15.229Z"
+        "elapsedMs": 246728,
+        "runningStartedAt": "2026-12-01T14:28:03.854Z"
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 1820032,
-        "inputTokens": 154698,
-        "outputTokens": 3733,
-        "reasoningTokens": 3122,
-        "totalTokens": 1981585
+        "cachedInputTokens": 2004352,
+        "inputTokens": 155160,
+        "outputTokens": 4125,
+        "reasoningTokens": 4127,
+        "totalTokens": 2167764
       },
       "usageSchemaVersion": 1,
       "viewed": true
