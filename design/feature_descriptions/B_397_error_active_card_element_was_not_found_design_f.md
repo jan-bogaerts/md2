@@ -3,7 +3,7 @@ author:
 id: B_397
 internalId: 22cf2539-3491-4f7d-b51f-74c2193dd8b0
 title: Error: Active card element was not found: design/f
-status: new
+status: design
 owner: 
 affects:
 agents:
@@ -12,7 +12,6 @@ sentryBaseUrl: https://sentry.io
 sentryIssueId: 165067286
 sentryOrganization: elastetic
 ---
-
 ## Sentry issue
 
 **Title:** Error: Active card element was not found: design/feature descriptions/B_57_recording_custom_fields_resolved_at_read_time.md
@@ -37,5 +36,7 @@ sentryOrganization: elastetic
 
 ### Application stack frames
 
-- `app:///desktop/renderer/assets/index-B9ciuZQ1.js:28:1487` — r
-- `app:///desktop/renderer/assets/index-B9ciuZQ1.js:2575:126549` — unknown function
+* `app:///desktop/renderer/assets/index-B9ciuZQ1.js:28:1487` — r
+* `app:///desktop/renderer/assets/index-B9ciuZQ1.js:2575:126549` — unknown function
+
+This is a very strange bug. the file is there:&#x20;
