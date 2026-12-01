@@ -128,6 +128,31 @@ describe('CardOperations', () => {
         })
     })
 
+    it('keeps a BOM-prefixed card internal ID during project loading and reloading', async () => {
+        configService.init()
+        const existingInternalId = 'c164f4d4-eb82-4332-aa5d-f88eb62ff5b2'
+        const cardFile = {
+            content: `\uFEFF---\nid: F-376\ninternalId: ${existingInternalId}\ntitle: Existing\nstatus: ready\n---\n\n# Existing`,
+            path: 'design/F-376-existing.md',
+        }
+        const loadProjectFiles = vi.fn(async () => ({ files: [cardFile], workingFolder: 'design' }))
+        const storage = createStorage({
+            listRepositoryFiles: vi.fn(async () => [cardFile.path]),
+            loadProject: loadProjectFiles,
+            loadProjectRoot: loadProjectFiles,
+        })
+        const service = createDataService()
+        service.init({ storage })
+
+        const openedSnapshot = await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const reloadedSnapshot = await service.projectLoading.reloadCurrentProjectSnapshot()
+
+        expect(openedSnapshot.activeCards[0].header.internalId).toBe(existingInternalId)
+        expect(reloadedSnapshot?.activeCards[0].header.internalId).toBe(existingInternalId)
+        const commitMessages = vi.mocked(storage.commit).mock.calls.map(([request]) => request.message)
+        expect(commitMessages).not.toContain('Add missing card internal IDs')
+    })
+
     it('generates and persists a fresh internal ID whenever storage still lacks one', async () => {
         configService.init()
         const legacyFile = {
