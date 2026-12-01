@@ -15676,3 +15676,17 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-01T15:41:44.737Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,20,0,claude-initial
 2026-12-01T15:45:44.761Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,20,0,claude-initial
 2026-12-01T16:04:07.133Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:06:07.145Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:08:25.644Z,token_usage,codex,,,,,36712,104192,707,676,142287,,,codex-initial
+2026-12-01T16:10:07.441Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:15:15.061Z,token_usage,codex,,,,,62394,1901696,5422,7015,1976527,,,codex-initial
+2026-12-01T16:18:07.494Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:20:07.505Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:22:07.610Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,20,0,claude-initial
+2026-12-01T16:26:08.110Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,21,1,claude-initial
+2026-12-01T16:28:08.789Z,token_usage,codex,,,,,242,107520,262,124,108148,,,codex-initial
+2026-12-01T16:28:08.121Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,21,0,claude-initial
+2026-12-01T16:30:03.907Z,token_usage,codex,,,,,5845,1114752,2073,461,1123131,,,codex-initial
+2026-12-01T16:30:08.134Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,21,0,claude-initial
+2026-12-01T16:32:08.147Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,21,0,claude-initial
+2026-12-01T16:34:08.225Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,22,1,claude-initial
