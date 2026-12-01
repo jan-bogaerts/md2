@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__6d1574d2-25c6-4f6d-a109-39b6819485da.json
 policy:
+branch: b_394_systems_keeps_assigning_a_new_id
+worktree: 2
 ---
 
 check this file: "C:\Users\janbo\Documents\dev\vidsy\design\feature descriptions\F_376_investigate_support_for_3d_videos.md"
