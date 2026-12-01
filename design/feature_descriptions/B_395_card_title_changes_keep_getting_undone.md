@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__a898e028-fc62-431c-8776-b26e453f10b6.json
 policy:
-branch: b_395_card_title_changes_keep_getting_undone
-worktree: 1
 changedFiles:
   - app/src/services/data/card_operations.test.ts
   - app/src/services/data/card_rename_operations.ts

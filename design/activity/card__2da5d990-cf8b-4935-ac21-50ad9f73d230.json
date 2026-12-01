@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
       "cardPath": "design/feature_descriptions/B_396_external_change_errors.md",
-      "completedAt": null,
+      "completedAt": "2026-12-01T14:28:55.839Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 93459
+        "usedTokens": 97945
       },
       "entries": [
         {
@@ -880,6 +880,134 @@
           "role": "user",
           "sequence": 65,
           "timestamp": "2026-12-01T14:28:03.854Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-66",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed9779f5487d2ad3176505c551d67",
+          "sequence": 66,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:28:06.574Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll document the corrected lifecycle: successful working-tree saves become commit-only entries, while later edits become content-writing entries again. I’ll also set the requested status and keep the scope limited to this feature description.\n\n",
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-turn-4-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23201-6c8f-7e42-8256-a10697624f4b",
+          "role": "assistant",
+          "sequence": 67,
+          "timestamp": "2026-12-01T14:28:07.699Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; Get-Content -Raw 'design/feature_descriptions/B_396_external_change_errors.md'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n---\nauthor: \nid: B_396\ninternalId: 2da5d990-cf8b-4935-ac21-50ad9f73d230\ntitle: external change errors\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__2da5d990-cf8b-4935-ac21-50ad9f73d230.json\npolicy:\n---\n\nWe broke something with the latest changes. Now when we open the action popup for a card and try to start a conversation, we get this error:\n\n> External change ignored for design/feature descriptions/F_389_inspection_data_and_time_default_values.md because the file has unsaved local edits\n\nwhat is going on?\r\n",
+          "durationMs": 38,
+          "exitCode": 0,
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-68",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; Get-Content -Raw 'design/feature_descriptions/B_396_external_change_errors.md'\"",
+          "providerItemId": "exec-01012a69-7a1e-4152-b6b7-dab2449e26fe",
+          "sequence": 68,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:28:11.265Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-69",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed986771887d2843ddf7e14191278",
+          "sequence": 69,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:28:21.430Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-70",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed98ebed487d282938d8292601715",
+          "sequence": 70,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:28:29.714Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_396_external_change_errors.md",
+          "deletions": 2,
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-71",
+          "insertions": 29,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-80afc6bc-ddce-4831-b1e0-e1cb2dee1615",
+          "sequence": 71,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:28:41.868Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-72",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed99bee4c87d291d5b5d50b6e9106",
+          "sequence": 72,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:28:42.880Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_396_external_change_errors.md'; git diff -- 'design/feature_descriptions/B_396_external_change_errors.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_396_external_change_errors.md b/design/feature_descriptions/B_396_external_change_errors.md\nindex f573ed3b3..db5a31da6 100644\n--- a/design/feature_descriptions/B_396_external_change_errors.md\n+++ b/design/feature_descriptions/B_396_external_change_errors.md\n@@ -3,7 +3,7 @@ author:\n id: B_396\n internalId: 2da5d990-cf8b-4935-ac21-50ad9f73d230\n title: external change errors\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -15,4 +15,31 @@ We broke something with the latest changes. Now when we open the action popup fo\n \n > External change ignored for design/feature descriptions/F_389_inspection_data_and_time_default_values.md because the file has unsaved local edits\n \n-what is going on?\n\\ No newline at end of file\n+what is going on?\n+\n+## Current state\n+\n+Prompt preparation writes pending card edits to the working tree through `CommitBatcher.writePending()`. The write succeeds, but the batch keeps the original content-writing change and its save reference remains dirty until the later Git commit.\n+\n+Starting the conversation stages the same dirty document and writes the same content again. The file watcher can then handle the duplicate filesystem notification as an external change because the file still appears to have an unsaved content change, producing the incorrect conflict error.\n+\n+The saved content still needs a Git commit, but it no longer needs another file write. `CommitBatcher` already supports commit-only path changes for files whose current working-tree content should be staged and committed without being rewritten.\n+\n+## Implementation details\n+\n+* After `CommitBatcher.writePending()` successfully writes an in-place content change, replace that pending change with a commit-only path change and acknowledge the written save reference. Preserve its commit messages.\n+* Do not convert a change when a newer edit for the same domain object was scheduled while the write was in progress. Acknowledging the older save reference must leave the newer document revision dirty.\n+* When a new content edit is scheduled for a path that currently has a commit-only entry, replace the commit-only entry with the new content-writing change. The next action preparation must then write the new content before execution.\n+* Leave failed writes as content-writing changes so they remain dirty and retryable. Do not mark them commit-only or acknowledge their save references.\n+* Keep Git commit behavior unchanged. A commit-only entry stages and commits the file's existing working-tree content without rewriting it.\n+* Add focused `CommitBatcher` coverage and an action-start regression test that includes the watcher echo.\n+\n+## Acceptance criteria\n+\n+* Preparing an action writes each unchanged pending card edit to the working tree once.\n+* A successfully written edit becomes clean in the editor while the file remains pending for Git commit.\n+* Starting the conversation does not rewrite an unchanged file or report its watcher notification as an external change.\n+* An edit made after the first write becomes dirty again and is written before the conversation starts.\n+* A newer edit made while a write is in progress is not replaced by the commit-only entry for the older revision.\n+* A failed working-tree write leaves the edit dirty and retryable and prevents action execution through the existing error flow.\n+* The later Git commit stages the existing file content and does not perform another content write.\n",
+          "durationMs": 108,
+          "exitCode": 0,
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-73",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_396_external_change_errors.md'; git diff -- 'design/feature_descriptions/B_396_external_change_errors.md'\"",
+          "providerItemId": "exec-00c086a1-030e-4b49-93fd-cf07a44ea61b",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-01T14:28:45.397Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-event-74",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e9ed6f52f9b0f5e016b0ed9a0002087d29c7ffebfe0309333",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-01T14:28:47.163Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_396_external_change_errors.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_396_external_change_errors.md) with:\n\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n- Status set to `ready for implementation`\n\nNo other files were changed.\n\n",
+          "id": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-turn-4-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a23201-6c8f-7e42-8256-a10697624f4b",
+          "role": "assistant",
+          "sequence": 75,
+          "timestamp": "2026-12-01T14:28:55.839Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -890,47 +1018,47 @@
           "agent": "codex",
           "conversationId": "01a231ed-4f84-79d1-85a7-4cd439e260a9",
           "createdAt": "2026-12-01T14:06:07.260Z",
-          "lastUsedAt": "2026-12-01T14:28:03.898Z",
-          "synchronizedThroughMessageId": "submission-99b42c77-91b0-4c7c-9042-2291dbef70d3"
+          "lastUsedAt": "2026-12-01T14:28:55.839Z",
+          "synchronizedThroughMessageId": "agent-turn-869de022-59f7-42c6-b086-1b1007300589-turn-4-assistant-2"
         }
       ],
       "startedAt": "2026-12-01T14:06:05.130Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and referenced architecture/style context",
+            "subject": "Confirm the relevant architecture constraints and current feature text",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace the affected implementation, call sites, and tests",
+            "subject": "Add the requested design sections and update status",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Summarize findings and propose a focused solution",
+            "subject": "Review the final diff for scope and accuracy",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-01T14:09:30.128Z"
+        "updatedAt": "2026-12-01T14:28:48.916Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 165,
-          "toolMs": 8969
+          "toolMs": 10146
         },
-        "elapsedMs": 246728,
-        "runningStartedAt": "2026-12-01T14:28:03.854Z"
+        "elapsedMs": 298713,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 2004352,
-        "inputTokens": 155160,
-        "outputTokens": 4125,
-        "reasoningTokens": 4127,
-        "totalTokens": 2167764
+        "cachedInputTokens": 2482432,
+        "inputTokens": 158321,
+        "outputTokens": 5217,
+        "reasoningTokens": 5222,
+        "totalTokens": 2651192
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -940,6 +1068,34 @@
     "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-01T14:28:55.847Z",
+      "conversationIds": [
+        "agent-1f9b91d3-0ee8-4036-8e4b-c409c218e7ec"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-14836543-d92b-4669-8a17-881440b2898f",
+      "origin": {
+        "cardInternalId": "2da5d990-cf8b-4935-ac21-50ad9f73d230",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-01T14:06:05.128Z",
+      "status": "completed",
+      "rootConversationId": "agent-1f9b91d3-0ee8-4036-8e4b-c409c218e7ec"
+    }
+  ],
   "version": 5
 }

@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__2da5d990-cf8b-4935-ac21-50ad9f73d230.json
 policy:
+branch: b_396_external_change_errors
+worktree: 1
 ---
 
 We broke something with the latest changes. Now when we open the action popup for a card and try to start a conversation, we get this error:
