@@ -7,6 +7,7 @@ status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__22cf2539-3491-4f7d-b51f-74c2193dd8b0.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 165067286
@@ -39,4 +40,6 @@ sentryOrganization: elastetic
 * `app:///desktop/renderer/assets/index-B9ciuZQ1.js:28:1487` — r
 * `app:///desktop/renderer/assets/index-B9ciuZQ1.js:2575:126549` — unknown function
 
-This is a very strange bug. the file is there:&#x20;
+This is a very strange bug. the file is there: "C:\Users\janbo\Documents\dev\vidsy\design\feature descriptions\B_57_recording_custom_fields_resolved_at_read_time.md"
+
+it seems to have a unique id: 1d51a1da-4315-43d4-b6dd-895d59364609 but it wont load in the ui. why?
