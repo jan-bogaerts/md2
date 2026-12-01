@@ -3,7 +3,7 @@ author:
 id: J_75
 internalId: 5365fb1c-5624-4014-bf7e-0e0afe71f526
 title: analyze trace
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -16,6 +16,19 @@ changedFiles:
   - app/src/components/actions/conversation/transcript/action_conversation_evolving_groups.tsx
   - app/src/components/actions/conversation/transcript/action_conversation_group_list.tsx
   - app/src/components/actions/conversation/transcript/action_conversation_rendering.test.tsx
+  - app/src/components/actions/run/trigger/card_run_button.test.tsx
+  - app/src/components/card_view/card_view.test.tsx
+  - app/src/components/editor/links/markdown_link_dialog_state_plugin.ts
+  - app/src/components/editor/markdown_editor.tsx
+  - app/src/components/editor/markdown_editor_link_dialog.real.test.tsx
+  - app/src/components/hooks/use_active_card_count.ts
+  - app/src/components/hooks/use_active_cards.ts
+  - app/src/components/hooks/use_background_card_count.ts
+  - app/src/components/hooks/use_background_cards.ts
+  - app/src/components/hooks/use_project_reference.ts
+  - app/src/components/shell/search/search_control.test.tsx
+  - app/src/services/data/data_service.service.test.ts
+  - app/src/test/mdx_editor_stub.tsx
   - trace_analyze.mjs
 branch: j_75_analyze_trace
 worktree: 1
