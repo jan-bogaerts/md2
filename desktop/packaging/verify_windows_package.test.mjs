@@ -27,14 +27,13 @@ const validEntries = [
 ];
 
 describe('Windows package verification', () => {
-    it('uses predictable versioned x64 artifact paths', () => {
+    it('verifies the electron-builder unpacked directory and versioned installer', () => {
         expect(resolveArtifactPaths('2.3.4', 'C:\\release')).toEqual({
-            asarPath: path.join('C:\\release', 'MD2-2.3.4-win-x64-unpacked', 'resources', 'app.asar'),
-            environmentPath: path.join('C:\\release', 'MD2-2.3.4-win-x64-unpacked', 'resources', '.env'),
-            executablePath: path.join('C:\\release', 'MD2-2.3.4-win-x64-unpacked', 'md2.exe'),
+            asarPath: path.join('C:\\release', 'win-unpacked', 'resources', 'app.asar'),
+            environmentPath: path.join('C:\\release', 'win-unpacked', 'resources', '.env'),
+            executablePath: path.join('C:\\release', 'win-unpacked', 'md2.exe'),
             installerPath: path.join('C:\\release', 'MD2-Setup-2.3.4-x64.exe'),
-            sourceUnpackedDirectory: path.join('C:\\release', 'win-unpacked'),
-            unpackedDirectory: path.join('C:\\release', 'MD2-2.3.4-win-x64-unpacked'),
+            unpackedDirectory: path.join('C:\\release', 'win-unpacked'),
         });
     });
 

@@ -1,7 +1,7 @@
 import { extractFile, listPackage } from '@electron/asar';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readdir, rename } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,15 +37,13 @@ function normalizeAsarEntry(entry) {
 }
 
 export function resolveArtifactPaths(version, outputDirectory = releaseRoot) {
-    const unpackedDirectoryName = `MD2-${version}-win-x64-unpacked`;
-    const unpackedDirectory = path.join(outputDirectory, unpackedDirectoryName);
+    const unpackedDirectory = path.join(outputDirectory, 'win-unpacked');
 
     return {
         asarPath: path.join(unpackedDirectory, 'resources', 'app.asar'),
         environmentPath: path.join(unpackedDirectory, 'resources', '.env'),
         executablePath: path.join(unpackedDirectory, 'md2.exe'),
         installerPath: path.join(outputDirectory, `MD2-Setup-${version}-x64.exe`),
-        sourceUnpackedDirectory: path.join(outputDirectory, 'win-unpacked'),
         unpackedDirectory,
     };
 }
@@ -119,18 +117,6 @@ export function createAuthenticodeVerificationArgs(scriptPath, artifactPath, exp
     return args;
 }
 
-async function finalizeUnpackedDirectory(paths) {
-    const { sourceUnpackedDirectory, unpackedDirectory } = paths;
-    if (!existsSync(sourceUnpackedDirectory)) {
-        if (existsSync(unpackedDirectory)) return;
-
-        throw new Error(`Missing unpacked application: ${sourceUnpackedDirectory}`);
-    }
-    if (existsSync(unpackedDirectory)) throw new Error(`Unpacked artifact already exists: ${unpackedDirectory}`);
-
-    await rename(sourceUnpackedDirectory, unpackedDirectory);
-}
-
 async function verifySignatures(paths, expectedPublisher) {
     if (!expectedPublisher) throw new Error('publisherName in signing_secrets.json is required to verify signed artifacts');
 
@@ -144,7 +130,6 @@ async function verifySignatures(paths, expectedPublisher) {
 
 export async function verifyWindowsPackage(secrets = loadSigningSecrets()) {
     const paths = resolveArtifactPaths(packageJson.version);
-    await finalizeUnpackedDirectory(paths);
 
     for (const artifactPath of [paths.asarPath, paths.environmentPath, paths.executablePath, paths.installerPath]) {
         if (!existsSync(artifactPath)) throw new Error(`Missing release artifact: ${artifactPath}`);
