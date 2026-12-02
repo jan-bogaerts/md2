@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__8f577c41-4011-4e2a-b4ee-d5cd4287e037.json
 policy:
-branch: b_407_prompts_no_longer_prepared_correctly
-worktree: 2
 changedFiles:
   - app/src/components/actions/agent/action_agent_prompt.tsx
   - app/src/components/actions/run/popup/action_popup.test.tsx
