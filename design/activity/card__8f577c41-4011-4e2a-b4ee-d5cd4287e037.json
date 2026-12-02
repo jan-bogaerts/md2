@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "8f577c41-4011-4e2a-b4ee-d5cd4287e037",
       "cardPath": "design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md",
-      "completedAt": null,
+      "completedAt": "2026-12-02T16:01:14.312Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 123934
+        "usedTokens": 132149
       },
       "entries": [
         {
@@ -1068,6 +1068,254 @@
           "role": "assistant",
           "sequence": 77,
           "timestamp": "2026-12-02T14:19:43.068Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-5aadd28c-61a8-4469-98b9-a75810a2dcbc",
+          "kind": "message",
+          "providerTurnId": "01a23736-842a-7e92-a298-08bfffd8515b",
+          "role": "user",
+          "sequence": 78,
+          "timestamp": "2026-12-02T14:44:09.383Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-79",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102ebd434487d2851d94524050bb7d",
+          "sequence": 79,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:44:11.842Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m using the technical-writer skill to keep the feature document concise and implementation-ready. I’ll add only the requested sections and status, based on the code paths already investigated.\n\n",
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23736-842a-7e92-a298-08bfffd8515b",
+          "role": "assistant",
+          "sequence": 80,
+          "timestamp": "2026-12-02T14:44:12.795Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 65,
+          "exitCode": 0,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-81",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-a04d40a7-3153-4465-8557-0322acbf63f0",
+          "sequence": 81,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:44:16.020Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-82",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102ece1ba887d2be7709618ebff2ab",
+          "sequence": 82,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:44:28.691Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-83",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102ed36b4087d29d3a4486a5f913ec",
+          "sequence": 83,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:44:33.992Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\design\\feature_descriptions\\B_407_prompts_no_longer_prepared_correctly.md",
+          "deletions": 2,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-84",
+          "insertions": 27,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-f718fc66-703c-42af-9d4e-a46e8c9e85ed",
+          "sequence": 84,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:44:45.858Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-85",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102ee06b6c87d2bd3be311e62c0b34",
+          "sequence": 85,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:44:46.981Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff --check -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\"",
+          "content": "---\nauthor: \nid: B_407\ninternalId: 8f577c41-4011-4e2a-b4ee-d5cd4287e037\ntitle: prompts no longer prepared correctly\nstatus: ready for implementation\nowner: \naffects:\nagents:\npolicy:\nbranch: b_407_prompts_no_longer_prepared_correctly\nworktree: 1\n---\n\nWhen we open the action popup and an action becomes active that has a predefined prompt that needs to be resolved (placeholders need to be replaced), no longer seems to happen correctly. the '{{ worktree-folder }}' replacement string no longer uses the worktree folder assigned to the card. this used to work.\n\nwhat broke and how to fix it ?\n\n## Current state\n\nThe desktop placeholder resolver correctly resolves `{{worktree-folder}}` from the run project selected for the supplied action context. The failure occurs in the frontend prompt-draft lifecycle.\n\nPrepared prompts are cached by action, card identity, and conversation. The cache identity does not include the effective worktree assignment, and closing the popup keeps a non-empty prepared draft. Reopening the action or changing the card assignment can therefore reuse a prompt prepared for an earlier worktree.\n\nThere is also a race when the assignment changes while prompt preparation is awaiting pending file writes or the desktop response. The existing draft revision protects user edits, but a context change does not invalidate the in-flight preparation, so its stale result can still replace the prompt. Writing pending files before preparation does not prevent this because the request retains the context captured before the await.\n\n## Implementation details\n\nTrack the preparation context or generation in `ActionPromptDraft`. When an unedited draft is requested with a different effective context, mark the previous preparation obsolete and prepare the prompt again. Accept a preparation result only when both its draft revision and preparation generation are still current.\n\nUse the latest effective action context from `ActionAgentPrompt`, including the card's current worktree branch and assignment state. Preserve locally edited prompts when the context changes. Do not change the desktop placeholder resolver or add compatibility behavior because it already resolves the supplied run project correctly.\n\nAdd focused tests for cached and in-flight preparation. Cover reopening or refreshing an unedited draft after a worktree change, rejecting an older response that finishes after the change, and preserving a locally edited prompt. Keep the existing desktop test that verifies `{{worktree-folder}}` resolves to the selected worktree path.\n\n## Acceptance criteria\n\n- An unedited predefined prompt is prepared again when the card's effective worktree assignment changes.\n- `{{worktree-folder}}` shows the folder for the card's current worktree assignment.\n- A preparation response for an earlier worktree cannot replace a prompt prepared for the current worktree.\n- Changing the worktree assignment does not overwrite a locally edited prompt.\n- Reopening the action popup does not reuse an unedited prompt prepared for an obsolete worktree.\n- The targeted prompt-draft, action-popup, and desktop placeholder tests pass.\n\r\ndiff --git a/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md b/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\nindex bc6530e26..95bc1ea3b 100644\n--- a/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\n+++ b/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\n@@ -3,7 +3,7 @@ author:\n id: B_407\n internalId: 8f577c41-4011-4e2a-b4ee-d5cd4287e037\n title: prompts no longer prepared correctly\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -14,4 +14,29 @@ worktree: 1\n \n When we open the action popup and an action becomes active that has a predefined prompt that needs to be resolved (placeholders need to be replaced), no longer seems to happen correctly. the '{{ worktree-folder }}' replacement string no longer uses the worktree folder assigned to the card. this used to work.\n \n-what broke and how to fix it ?\n\\ No newline at end of file\n+what broke and how to fix it ?\n+\n+## Current state\n+\n+The desktop placeholder resolver correctly resolves `{{worktree-folder}}` from the run project selected for the supplied action context. The failure occurs in the frontend prompt-draft lifecycle.\n+\n+Prepared prompts are cached by action, card identity, and conversation. The cache identity does not include the effective worktree assignment, and closing the popup keeps a non-empty prepared draft. Reopening the action or changing the card assignment can therefore reuse a prompt prepared for an earlier worktree.\n+\n+There is also a race when the assignment changes while prompt preparation is awaiting pending file writes or the desktop response. The existing draft revision protects user edits, but a context change does not invalidate the in-flight preparation, so its stale result can still replace the prompt. Writing pending files before preparation does not prevent this because the request retains the context captured before the await.\n+\n+## Implementation details\n+\n+Track the preparation context or generation in `ActionPromptDraft`. When an unedited draft is requested with a different effective context, mark the previous preparation obsolete and prepare the prompt again. Accept a preparation result only when both its draft revision and preparation generation are still current.\n+\n+Use the latest effective action context from `ActionAgentPrompt`, including the card's current worktree branch and assignment state. Preserve locally edited prompts when the context changes. Do not change the desktop placeholder resolver or add compatibility behavior because it already resolves the supplied run project correctly.\n+\n+Add focused tests for cached and in-flight preparation. Cover reopening or refreshing an unedited draft after a worktree change, rejecting an older response that finishes after the change, and preserving a locally edited prompt. Keep the existing desktop test that verifies `{{worktree-folder}}` resolves to the selected worktree path.\n+\n+## Acceptance criteria\n+\n+- An unedited predefined prompt is prepared again when the card's effective worktree assignment changes.\n+- `{{worktree-folder}}` shows the folder for the card's current worktree assignment.\n+- A preparation response for an earlier worktree cannot replace a prompt prepared for the current worktree.\n+- Changing the worktree assignment does not overwrite a locally edited prompt.\n+- Reopening the action popup does not reuse an unedited prompt prepared for an obsolete worktree.\n+- The targeted prompt-draft, action-popup, and desktop placeholder tests pass.\n",
+          "durationMs": 207,
+          "exitCode": 0,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-86",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff --check -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\"",
+          "providerItemId": "exec-3ea05fee-d32c-4294-8972-2eecf52696c8",
+          "sequence": 86,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:44:50.700Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-87",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102ee5251487d2ac374be318f85c7e",
+          "sequence": 87,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:44:51.718Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_407_prompts_no_longer_prepared_correctly.md](C:/Users/janbo/Documents/dev/md2_workers/dev1/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md) with:\n\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n- Status set to `ready for implementation`\n\n`git diff --check` passes.\n\n",
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a23736-842a-7e92-a298-08bfffd8515b",
+          "role": "assistant",
+          "sequence": 88,
+          "timestamp": "2026-12-02T14:44:56.041Z"
+        },
+        {
+          "content": "one more thing I noticed: when the user clears the prompt, it still remains as 'edited'. this should not be the case, if the prompt was fully cleared and a new update is evaluated, then the prompt should be regenerated.",
+          "id": "submission-7023aac3-56aa-45a9-92e2-59f4be858e9f",
+          "kind": "message",
+          "providerTurnId": "01a23737-8411-72c1-854d-eef9ea3b080e",
+          "role": "user",
+          "sequence": 89,
+          "timestamp": "2026-12-02T14:45:14.896Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-90",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102f012c8087d28012462007fa31de",
+          "sequence": 90,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:45:19.750Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll add this as a second confirmed draft-lifecycle defect. I’m using the technical-writer skill again so the regeneration rule and its tests are explicit in the implementation-ready document.\n\n",
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23737-8411-72c1-854d-eef9ea3b080e",
+          "role": "assistant",
+          "sequence": 91,
+          "timestamp": "2026-12-02T14:45:20.652Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 61,
+          "exitCode": 0,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-92",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-50ef7e87-71c1-49ea-9007-14f16bc9f54f",
+          "sequence": 92,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:45:23.578Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-93",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102f0672ec87d2a5a2cb500a3daa46",
+          "sequence": 93,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:45:25.033Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\design\\feature_descriptions\\B_407_prompts_no_longer_prepared_correctly.md",
+          "deletions": 1,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-94",
+          "insertions": 7,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9f094b8c-c5af-4f6e-aa05-4f80f7982de1",
+          "sequence": 94,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:45:38.135Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-95",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0d93b993274978c8016b102f14e3bc87d2b173456b3156f68e",
+          "sequence": 95,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T14:45:40.386Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md b/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\nindex bc6530e26..80213495b 100644\n--- a/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\n+++ b/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md\n@@ -3,7 +3,7 @@ author:\n id: B_407\n internalId: 8f577c41-4011-4e2a-b4ee-d5cd4287e037\n title: prompts no longer prepared correctly\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -14,4 +14,35 @@ worktree: 1\n \n When we open the action popup and an action becomes active that has a predefined prompt that needs to be resolved (placeholders need to be replaced), no longer seems to happen correctly. the '{{ worktree-folder }}' replacement string no longer uses the worktree folder assigned to the card. this used to work.\n \n-what broke and how to fix it ?\n\\ No newline at end of file\n+what broke and how to fix it ?\n+\n+## Current state\n+\n+The desktop placeholder resolver correctly resolves `{{worktree-folder}}` from the run project selected for the supplied action context. The failure occurs in the frontend prompt-draft lifecycle.\n+\n+Prepared prompts are cached by action, card identity, and conversation. The cache identity does not include the effective worktree assignment, and closing the popup keeps a non-empty prepared draft. Reopening the action or changing the card assignment can therefore reuse a prompt prepared for an earlier worktree.\n+\n+There is also a race when the assignment changes while prompt preparation is awaiting pending file writes or the desktop response. The existing draft revision protects user edits, but a context change does not invalidate the in-flight preparation, so its stale result can still replace the prompt. Writing pending files before preparation does not prevent this because the request retains the context captured before the await.\n+\n+Clearing the prompt currently leaves the draft marked as locally edited and disables further preparation. An exact-empty prompt should instead become eligible for preparation again when the next update is evaluated.\n+\n+## Implementation details\n+\n+Track the preparation context or generation in `ActionPromptDraft`. When an unedited draft is requested with a different effective context, mark the previous preparation obsolete and prepare the prompt again. Accept a preparation result only when both its draft revision and preparation generation are still current.\n+\n+When a local edit makes the prompt exactly empty, clear the locally edited state, mark preparation as required, and allow the next preparation evaluation to regenerate the predefined prompt. Whitespace-only input remains a user edit unless the editor's canonical value is empty.\n+\n+Use the latest effective action context from `ActionAgentPrompt`, including the card's current worktree branch and assignment state. Preserve locally edited prompts when the context changes. Do not change the desktop placeholder resolver or add compatibility behavior because it already resolves the supplied run project correctly.\n+\n+Add focused tests for cached and in-flight preparation. Cover reopening or refreshing an unedited draft after a worktree change, rejecting an older response that finishes after the change, preserving a locally edited prompt, and regenerating the predefined prompt after the user clears it. Keep the existing desktop test that verifies `{{worktree-folder}}` resolves to the selected worktree path.\n+\n+## Acceptance criteria\n+\n+- An unedited predefined prompt is prepared again when the card's effective worktree assignment changes.\n+- `{{worktree-folder}}` shows the folder for the card's current worktree assignment.\n+- A preparation response for an earlier worktree cannot replace a prompt prepared for the current worktree.\n+- Changing the worktree assignment does not overwrite a locally edited prompt.\n+- Reopening the action popup does not reuse an unedited prompt prepared for an obsolete worktree.\n+- Clearing the prompt removes its locally edited state and allows the predefined prompt to be regenerated on the next preparation evaluation.\n+- Whitespace-only prompt content remains an intentional local edit and is not regenerated automatically.\n+- The targeted prompt-draft, action-popup, and desktop placeholder tests pass.\n",
+          "durationMs": 778,
+          "exitCode": 0,
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-event-96",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\ngit diff -- 'design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md'\"",
+          "providerItemId": "exec-610bd1a5-034c-4a1b-a6e9-b9b69c7730e2",
+          "sequence": 96,
+          "status": "completed",
+          "timestamp": "2026-12-02T14:45:43.664Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated the feature document to include the cleared-prompt behavior in:\n\n- Current state\n- Implementation details\n- Acceptance criteria\n- Required regression tests\n\nAn exactly empty prompt now specifies regeneration; whitespace-only content remains an intentional edit. `git diff --check` passes.\n\n",
+          "id": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-3-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a23737-8411-72c1-854d-eef9ea3b080e",
+          "role": "assistant",
+          "sequence": 97,
+          "timestamp": "2026-12-02T15:58:41.698Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1078,47 +1326,47 @@
           "agent": "codex",
           "conversationId": "01a2371c-8c5b-7ce2-a4a6-48cac7099679",
           "createdAt": "2026-12-02T14:15:49.355Z",
-          "lastUsedAt": "2026-12-02T14:19:43.068Z",
-          "synchronizedThroughMessageId": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-02T14:45:45.786Z",
+          "synchronizedThroughMessageId": "agent-turn-fbbe7166-7b46-439a-846d-3b7f1aacd1e2-turn-3-assistant-2"
         }
       ],
       "startedAt": "2026-12-02T14:15:46.715Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature report and identify referenced behavior",
+            "subject": "Draft the requested implementation-ready sections from the investigation",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace prompt preparation, callers, and tests",
+            "subject": "Update the feature document and status",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report findings and propose a solution",
+            "subject": "Verify the final document",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-02T14:19:28.766Z"
+        "updatedAt": "2026-12-02T14:44:53.486Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 120,
-          "toolMs": 19907
+          "reasoningMs": 121,
+          "toolMs": 25390
         },
-        "elapsedMs": 236353,
+        "elapsedMs": 313901,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 2715392,
-        "inputTokens": 109421,
-        "outputTokens": 4609,
-        "reasoningTokens": 2416,
-        "totalTokens": 2831838
+        "cachedInputTokens": 3990272,
+        "inputTokens": 116456,
+        "outputTokens": 6591,
+        "reasoningTokens": 3463,
+        "totalTokens": 4116782
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -1128,6 +1376,34 @@
     "cardInternalId": "8f577c41-4011-4e2a-b4ee-d5cd4287e037",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-02T15:58:41.714Z",
+      "conversationIds": [
+        "agent-c018f87f-905e-4f9a-b3b4-ba04e03cc3e3"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-7742cd66-dae0-4955-9aae-fa11079d343b",
+      "origin": {
+        "cardInternalId": "8f577c41-4011-4e2a-b4ee-d5cd4287e037",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-02T14:15:43.382Z",
+      "status": "cancelled",
+      "rootConversationId": "agent-c018f87f-905e-4f9a-b3b4-ba04e03cc3e3"
+    }
+  ],
   "version": 5
 }
