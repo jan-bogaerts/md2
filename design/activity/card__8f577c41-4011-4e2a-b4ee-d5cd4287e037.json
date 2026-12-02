@@ -1375,10 +1375,10 @@
       "actionId": "5c6ec911-a3e8-46d3-8500-46875d67b78d",
       "cardInternalId": "8f577c41-4011-4e2a-b4ee-d5cd4287e037",
       "cardPath": "design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md",
-      "completedAt": null,
+      "completedAt": "2026-12-02T16:22:34.427Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 107126
+        "usedTokens": 116064
       },
       "entries": [
         {
@@ -2194,6 +2194,570 @@
           "role": "user",
           "sequence": 59,
           "timestamp": "2026-12-02T16:18:35.343Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1044e0e8f487d292a3555cb082a2c3",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:18:41.327Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Implementing prompt lifecycle fix first, then regression tests and targeted checks.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-02T16:18:41.960Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-62",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1044e6ed5087d2b861f98fe4421afc",
+          "sequence": 62,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:18:47.310Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\agent\\action_agent_prompt.tsx",
+          "deletions": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-63",
+          "insertions": 8,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-c0a7e9d5-3442-48b1-8429-7ab07b65a4fd",
+          "sequence": 63,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:18:52.649Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-64",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1044ed599c87d296d18238a082b955",
+          "sequence": 64,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:18:53.727Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.tsx' | Select-Object -Skip 115 -First 45\"",
+          "content": "        runValidationError,\r\n        settings,\r\n        settingsStore,\r\n    }\r\n    const newConversationDraft = action.type === 'agent'\r\n        && boundRunId === null\r\n        && !sessionActive\r\n        && runStatus !== 'completed'\r\n        && selectedConversation === null\r\n    const prepare = newConversationDraft && !conversationLoading\r\n    const commandInitialValue = sessionActive && activeActionType === 'agent' ? '' : undefined\r\n    const promptDraft = currentActionPromptDraft(\r\n        action, context, bindingStore, conversationStore, newConversationDraft, commandInitialValue,\r\n    )\r\n    const itemPromptDraft = currentActionItemPromptDraft(action, context, bindingStore, conversationStore)\r\n    const preparationContextRef = useRef({ context, promptDraft })\r\n    useLayoutEffect(() => {\r\n        const previous = preparationContextRef.current\r\n        preparationContextRef.current = { context, promptDraft }\r\n        if (previous.promptDraft !== promptDraft || previous.context === context || promptDraft.hasLocalEdits()) return\r\n\r\n        promptDraft.clear()\r\n    }, [context, promptDraft])\r\n    const promptEmpty = useSyncExternalStore(promptDraft.subscribe, promptDraft.getEmptySnapshot, promptDraft.getEmptySnapshot);\r\n    const itemPromptEmpty = useSyncExternalStore(\r\n        itemPromptDraft.subscribe,\r\n        itemPromptDraft.getEmptySnapshot,\r\n        itemPromptDraft.getEmptySnapshot,\r\n    );\r\n    const getPreparationStatus = useCallback(() => promptDraft.getEditorSnapshot().preparationStatus, [promptDraft])\r\n    const preparationStatus = useSyncExternalStore(promptDraft.subscribeEditor, getPreparationStatus, getPreparationStatus)\r\n    const promptSplitLayout = useSyncExternalStore(\r\n        promptSplitLayoutStore.subscribe,\r\n        promptSplitLayoutStore.getSnapshot,\r\n        promptSplitLayoutStore.getSnapshot,\r\n    )\r\n\r\n    const hasQuestions = questionsEnabled && !!(question || restoredQuestionList)\r\n    const questionIdentity = questionsEnabled\r\n        ? question?.requestId ?? restoredQuestionList ?? null\r\n        : null\r\n    useLayoutEffect(() => {\r\n        layoutStore.setInput(promptEmpty && (!splitPrompt || itemPromptEmpty), questionIdentity);\r\n    }, [itemPromptEmpty, layoutStore, promptEmpty, questionIdentity, splitPrompt]);\r\n\r\n",
+          "durationMs": 79,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-65",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\agent\\\\action_agent_prompt.tsx' | Select-Object -Skip 115 -First 45\"",
+          "providerItemId": "exec-eb6e6a25-d8f5-4457-82ba-7f434ead2180",
+          "sequence": 65,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:18:56.221Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-66",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1044f2406c87d2ba723c68ae76e523",
+          "sequence": 66,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:18:58.636Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"beforeEach\\\\(|function renderPopup|mockReturnValue\\\\(\\\\{.*snapshot\\\" app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx\"",
+          "content": "301:function renderPopup(contextOverride: ActionContext = context, onClose = vi.fn(), stackPosition?: number) {\n335:    beforeEach(async () => {\n4534:            vi.spyOn(dataService, 'getState').mockReturnValue({ project, runningAgents: [], snapshot })\n",
+          "durationMs": 11,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-67",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"beforeEach\\\\(|function renderPopup|mockReturnValue\\\\(\\\\{.*snapshot\\\" app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx\"",
+          "providerItemId": "exec-4e2ccb72-b789-4dfe-99f2-9fa6520afb03",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:19:00.872Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx' | Select-Object -Skip 285 -First 125\"",
+          "content": "        onchange: null,\r\n        removeEventListener: vi.fn(),\r\n        removeListener: vi.fn(),\r\n    })) as unknown as typeof window.matchMedia\r\n}\r\n\r\nfunction worktreeStorage(): StorageService {\r\n    return {\r\n        onWorktreesChanged: vi.fn((callback) => {\r\n            callback({ error: null, primaryStatus: null, project, records: [validWorktree] })\r\n            return vi.fn()\r\n        }),\r\n    } as unknown as StorageService\r\n}\r\n\r\nfunction renderPopup(contextOverride: ActionContext = context, onClose = vi.fn(), stackPosition?: number) {\r\n    function ActionPopupRenderProbe() {\r\n        renderProbes.popup()\r\n\r\n        return <ActionPopup anchorElement={document.body} context={contextOverride} onClose={onClose} stackPosition={stackPosition} />\r\n    }\r\n\r\n    render(\r\n        <AppThemeProvider>\r\n            <ActionPopupRenderProbe />\r\n        </AppThemeProvider>,\r\n    )\r\n\r\n    return { onClose }\r\n}\r\n\r\nfunction setProjectStates(states: StateConfig[]) {\r\n    configService.loadProjectConfig({ states })\r\n    vi.spyOn(dataService, 'getConfig').mockImplementation(() => configService.getProjectConfig())\r\n}\r\n\r\nfunction emitActionRunEvent(listener: ((event: ActionRunEvent) => void) | null, event: ActionRunEvent) {\r\n    if (!listener) throw new Error('Action run listener is not registered')\r\n\r\n    listener(event)\r\n}\r\n\r\nfunction selectPromptText(textbox: HTMLTextAreaElement, start: number, end: number) {\r\n    textbox.focus()\r\n    textbox.setSelectionRange(start, end)\r\n    fireEvent.select(textbox)\r\n}\r\n\r\ndescribe('ActionPopup', () => {\r\n    beforeEach(async () => {\r\n        vi.spyOn(agentCapabilitiesService, 'getCatalogSnapshot').mockImplementation(snapshotCatalogFixture);\r\n        projectPersistenceService.init({ actionService, dataService, openFilesService })\r\n        vi.spyOn(dataService, 'writePendingFiles').mockResolvedValue()\r\n        remoteConnectionService.disconnect()\r\n        configService.init({\r\n            desktopConfig: {\r\n                agentProfiles: BUILTIN_AGENT_PROFILES,\r\n                agentSelection: { activeAgent: 'codex', permissionMode: 'ask-for-approval', settingsByAgent: { codex: { model: 'gpt-5.5', thinkingLevel: 'none' } } },\r\n            },\r\n        })\r\n        setMobileBreakpoint(false)\r\n        Object.values(renderProbes).forEach((probe) => probe.mockClear())\r\n        window.md2Actions = {\r\n            onActionRun: vi.fn(() => vi.fn()),\r\n            prepareActionPrompt: vi.fn(async () => ({ prompt: '' })),\r\n        } as unknown as typeof window.md2Actions\r\n        actionService.loadFromFiles([\r\n            file(commandDefinition('first', { label: 'First action' })),\r\n            file(commandDefinition('second', { label: 'Second action' })),\r\n        ])\r\n        const storage = worktreeStorage()\r\n        worktreeService.init({\r\n            assignCardWorktree: vi.fn(),\r\n            cardSeparatorProvider: () => '-',\r\n            clearCardBranch: vi.fn(),\r\n            flushPendingChanges: vi.fn(async () => undefined),\r\n            projectFolderProvider: () => 'design',\r\n            projectProvider: () => project,\r\n            queueIntegratedActivity: vi.fn(async () => undefined),\r\n            snapshotProvider: () => null,\r\n            storageProvider: () => storage,\r\n            unassignCardWorktree: vi.fn(),\r\n        })\r\n    })\r\n\r\n    afterEach(() => {\r\n        remoteConnectionService.disconnect()\r\n        actionRunRegistry.stop()\r\n        actionRunSettingsService.clear()\r\n        delete window.md2Actions\r\n        configService.clear()\r\n        actionService.clear()\r\n        worktreeService.clear()\r\n        window.localStorage.clear()\r\n        window.matchMedia = originalMatchMedia\r\n        cleanup()\r\n        vi.restoreAllMocks()\r\n    })\r\n\r\n    it('opens the universal selector popup with the first applicable action selected', () => {\r\n        renderPopup()\r\n\r\n        const dialog = within(screen.getByRole('dialog', { name: 'Run actions' }))\r\n        const actionGroup = within(dialog.getByRole('group', { name: 'Actions' }))\r\n        const scrollBody = dialog.getByTestId('action-popup-scroll-body')\r\n        const bottomRow = dialog.getByTestId('action-popup-bottom-row')\r\n        expect(actionGroup.getByRole('button', { name: 'First action' })).toHaveAttribute('aria-pressed', 'true')\r\n        expect(actionGroup.getByRole('button', { name: 'Second action' })).toHaveAttribute('aria-pressed', 'false')\r\n        expect(dialog.getByRole('button', { name: 'Run' })).toBeInTheDocument()\r\n        expect(bottomRow).toHaveAttribute('data-embedded', 'true')\r\n        expect(scrollBody.contains(bottomRow)).toBe(true)\r\n    })\r\n\r\n    it('keeps disabled conversation search in the fixed header when no transcript is mounted', () => {\r\n        renderPopup()\r\n\r\n        const header = screen.getByTestId('action-popup-fixed-header')\r\n        const searchButton = within(header).getByRole('button', { name: 'Find in conversation' })\r\n        expect(searchButton).toBeDisabled()\r\n        expect(screen.getByTestId('action-popup-scroll-body').contains(searchButton)).toBe(false)\r\n    })\r\n\r\n    it('handles prompt Ctrl+F through conversation-only search in the fixed header', async () => {\r\n        const conversation = agentConversation({\r\n            actionId: 'respond',\r\n",
+          "durationMs": 67,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-68",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx' | Select-Object -Skip 285 -First 125\"",
+          "providerItemId": "exec-b6fd1223-5f2a-4daa-815d-783d5228bf74",
+          "sequence": 68,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:19:04.502Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-69",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1044ff1e2087d28520aea410a7d674",
+          "sequence": 69,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:19:11.510Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\run\\popup\\action_popup.test.tsx",
+          "deletions": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-70",
+          "insertions": 69,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-ae52da08-0729-48ab-864b-e4bc4f2cad7e",
+          "sequence": 70,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:19:34.561Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-71",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045177ee887d2ad37c81bb1c3e91f",
+          "sequence": 71,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:19:35.858Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Fix added. Assignment context change now invalidates only untouched prepared text; user edits survive. Running popup regression file next.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-02T16:19:40.208Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/actions/run/popup/action_popup.test.tsx'",
+          "content": "\n> app@0.12.2 test\n> vitest run src/components/actions/run/popup/action_popup.test.tsx\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\n\n\n Test Files  1 passed (1)\n      Tests  156 passed (156)\n   Start at  17:19:43\n   Duration  43.39s (transform 2.60s, setup 192ms, import 6.09s, tests 35.30s, environment 1.66s)\n\n",
+          "durationMs": 44502,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-73",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/actions/run/popup/action_popup.test.tsx'",
+          "providerItemId": "exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:20:26.536Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-74",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104528bd7487d2baa7c247c67c872f",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:19:53.109Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354)\nitem/commandExecution/terminalInteraction: unknown (exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354)",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-75",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354:1",
+          "sequence": 75,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:19:59.132Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-76",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104538a86c87d2a92e3768aea6e18f",
+          "sequence": 76,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:20:09.061Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354)",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-77",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354:3",
+          "sequence": 77,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:20:14.808Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-78",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104540b69087d2bf2342979afb9c86",
+          "sequence": 78,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:20:17.091Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354)",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-79",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-5f6eaa85-9b5f-4c7e-9b44-e7cd37a5b354:4",
+          "sequence": 79,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:20:23.038Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-80",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b10454b59a887d2b0d75b0a34978ca4",
+          "sequence": 80,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:20:27.736Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Popup regression passed: 156 tests. Running mandated app linter; then status update.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 81,
+          "timestamp": "2026-12-02T16:20:28.333Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@0.12.2 lint\n> eslint .\n\n\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\run\\popup\\action_popup.test.tsx\n  2335:111  error  Unexpected line break after this opening brace   object-curly-newline\n  2337:9    error  Unexpected line break before this closing brace  object-curly-newline\n\n✖ 2 problems (2 errors, 0 warnings)\n  2 errors and 0 warnings potentially fixable with the `--fix` option.\n\n",
+          "durationMs": 41968,
+          "exitCode": 1,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-82",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a",
+          "sequence": 82,
+          "status": "failed",
+          "timestamp": "2026-12-02T16:21:11.534Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-83",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104558357c87d28fe270271094cfe8",
+          "sequence": 83,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:20:40.586Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a)\nitem/commandExecution/terminalInteraction: unknown (exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a)\nitem/commandExecution/terminalInteraction: unknown (exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a)\nitem/commandExecution/terminalInteraction: unknown (exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a)",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-84",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-da456b7f-3812-4594-a0c7-cc1d36dcdf9a:5",
+          "sequence": 84,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:20:46.480Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-85",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104579e9fc87d29abd668815f8bd29",
+          "sequence": 85,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:21:14.280Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx' | Select-Object -Skip 2325 -First 20\"",
+          "content": "        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([validWorktree, otherWorktree])\r\n        const assignedCard = {\r\n            path: context.file,\r\n            header: { id: 'F-010', internalId: 'card-1', title: 'Card', worktreeValue: '1', branch: 'feature', worktreeError: null },\r\n        } as Card\r\n        vi.spyOn(dataService, 'getState').mockReturnValue({\r\n            project, runningAgents: [],\r\n            snapshot: { activeCards: [assignedCard], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' },\r\n        })\r\n        const prepareActionPrompt = vi.fn(async ({ context: requestContext }: { context: ActionContext }) => ({\r\n            prompt: `Prompt for ${requestContext.worktreeBranch}`,\r\n        }))\r\n        window.md2Actions = {\r\n            onActionRun: vi.fn(() => vi.fn()),\r\n            prepareActionPrompt,\r\n        } as unknown as typeof window.md2Actions\r\n        actionService.loadFromFiles([file(agentDefinition('review', { label: 'Review' }))])\r\n        renderPopup({ ...context, cardInternalId: 'card-1', worktree: '1', worktreeBranch: 'feature' })\r\n        const prompt = within(screen.getByLabelText('Prompt')).getByRole('textbox')\r\n        await waitFor(() => expect(prompt).toHaveValue('Prompt for feature'))\r\n",
+          "durationMs": 77,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-86",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_popup.test.tsx' | Select-Object -Skip 2325 -First 20\"",
+          "providerItemId": "exec-eed47511-2971-4e84-8847-2fd7a334823d",
+          "sequence": 86,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:21:16.651Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-87",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b10457ecd7c87d2ae077a4d20efa7b1",
+          "sequence": 87,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:21:19.246Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\run\\popup\\action_popup.test.tsx",
+          "deletions": 3,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-88",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a22de958-3f3f-4788-9193-b5b165c83330",
+          "sequence": 88,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:21:22.461Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-89",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b104583926c87d28ae854a4742fccb7",
+          "sequence": 89,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:21:23.937Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Linter found two formatting errors in new test only. Fixed formatting; rerunning linter.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 90,
+          "timestamp": "2026-12-02T16:21:24.654Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@0.12.2 lint\n> eslint .\n\n",
+          "durationMs": 31775,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-91",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-e282bd08-109c-4b42-8795-475c983ffe75",
+          "sequence": 91,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:21:57.650Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-e282bd08-109c-4b42-8795-475c983ffe75)\nitem/commandExecution/terminalInteraction: unknown (exec-e282bd08-109c-4b42-8795-475c983ffe75)\nitem/commandExecution/terminalInteraction: unknown (exec-e282bd08-109c-4b42-8795-475c983ffe75)",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-92",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-e282bd08-109c-4b42-8795-475c983ffe75:9",
+          "sequence": 92,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:21:42.771Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-93",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045aa5c5c87d2902cfc5aff5ea19c",
+          "sequence": 93,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:22:02.753Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Tests and lint clean. Updating only external feature `status` field now.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 94,
+          "timestamp": "2026-12-02T16:22:06.970Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_407_prompts_no_longer_prepared_correctly.md",
+          "deletions": 2,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-95",
+          "insertions": 2,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-4596c9f4-a95d-41e7-957b-514680ee3fea",
+          "sequence": 95,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:22:12.020Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-96",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045b7e50887d2a36d1a81fdfa36da",
+          "sequence": 96,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:22:16.274Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- app/src/components/actions/agent/action_agent_prompt.tsx app/src/components/actions/run/popup/action_popup.test.tsx'",
+          "content": "",
+          "durationMs": 70,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-97",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- app/src/components/actions/agent/action_agent_prompt.tsx app/src/components/actions/run/popup/action_popup.test.tsx'",
+          "providerItemId": "exec-da100163-ac46-4f88-8f73-d806dfbfd6f7",
+          "sequence": 97,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:22:20.490Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_407_prompts_no_longer_prepared_correctly.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_407_prompts_no_longer_prepared_correctly.md:6:status: \r\nready\r\n\r\n\r\n",
+          "durationMs": 102,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-98",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_407_prompts_no_longer_prepared_correctly.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-cd3e60c6-6687-42c9-be59-51725429c7ef",
+          "sequence": 98,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:22:20.780Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-99",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045bdf73887d2bbee4202f8aecd6e",
+          "sequence": 99,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:22:22.318Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$line = (Get-Content '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_407_prompts_no_longer_prepared_correctly.md')[5]; Write-Output \\\"<\"'$line>\"'",
+          "content": "<status: ready>\r\n",
+          "durationMs": 107,
+          "exitCode": 0,
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-100",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$line = (Get-Content '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_407_prompts_no_longer_prepared_correctly.md')[5]; Write-Output \\\"<\"'$line>\"'",
+          "providerItemId": "exec-d9c01d66-136c-402d-96bf-6a989dd08ee7",
+          "sequence": 100,
+          "status": "completed",
+          "timestamp": "2026-12-02T16:22:25.124Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-101",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045c1f44487d28da8aeb3eaa8619a",
+          "sequence": 101,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:22:26.318Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-event-102",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_05e970fb295d372e016b1045c7fc2887d2be5bba12d1a118e5",
+          "sequence": 102,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-02T16:22:32.385Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Fixed B_407.\n\n- Cause: cached prepared prompt survived worktree assignment changes.\n- Fix: untouched prompts now clear and prepare again with current context. User-edited prompts remain unchanged.\n- Added two regression tests.\n- Popup tests: 156 passed.\n- App lint: passed.\n- Feature [status](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_407_prompts_no_longer_prepared_correctly.md:6) set to `ready`.\n\n",
+          "id": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-6",
+          "kind": "message",
+          "providerTurnId": "01a2378c-f8d0-77f1-9eda-0a72f6db1c7a",
+          "role": "assistant",
+          "sequence": 103,
+          "timestamp": "2026-12-02T16:22:34.427Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -2204,50 +2768,50 @@
           "agent": "codex",
           "conversationId": "01a2377e-577f-7433-b14f-37ae13b7cfe3",
           "createdAt": "2026-12-02T16:02:37.926Z",
-          "lastUsedAt": "2026-12-02T16:18:35.388Z",
-          "synchronizedThroughMessageId": "submission-68c1358c-0115-43a1-8dfe-162ca48c000a"
+          "lastUsedAt": "2026-12-02T16:22:34.427Z",
+          "synchronizedThroughMessageId": "agent-turn-ebf19d09-79fa-4e3b-8042-fad6c6a8c8bc-turn-2-assistant-6"
         }
       ],
       "startedAt": "2026-12-02T16:02:36.232Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Refresh unedited prepared prompt when selected action context changes; keep locally edited draft and conversation state unchanged.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Add popup regression tests for card worktree reassignment: prompt prepares again with new assignment; user-edited prompt remains intact. Run only related test file plus app linter.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — After checks pass, change external B_407 feature status to `ready`.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-02T16:05:43.198Z"
+        "updatedAt": "2026-12-02T16:22:28.959Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 187,
-          "toolMs": 4077
+          "reasoningMs": 222,
+          "toolMs": 128349
         },
-        "elapsedMs": 191066,
-        "runningStartedAt": "2026-12-02T16:18:35.343Z"
+        "elapsedMs": 430150,
+        "runningStartedAt": null
       },
       "title": "fix bug",
       "usage": {
-        "cachedInputTokens": 1275008,
-        "inputTokens": 102510,
-        "outputTokens": 3296,
-        "reasoningTokens": 4714,
-        "totalTokens": 1385528
+        "cachedInputTokens": 4866432,
+        "inputTokens": 111441,
+        "outputTokens": 7414,
+        "reasoningTokens": 5975,
+        "totalTokens": 4991262
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -2281,6 +2845,33 @@
       "startedAt": "2026-12-02T14:15:43.382Z",
       "status": "cancelled",
       "rootConversationId": "agent-c018f87f-905e-4f9a-b3b4-ba04e03cc3e3"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-02T16:22:34.445Z",
+      "conversationIds": [
+        "agent-a2b5b9fd-68c2-4a8e-8520-e8576d09ac23"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-e3f23006-0ea6-4531-98ab-5ede2c715645",
+      "origin": {
+        "cardInternalId": "8f577c41-4011-4e2a-b4ee-d5cd4287e037",
+        "kind": "card"
+      },
+      "rootActionId": "5c6ec911-a3e8-46d3-8500-46875d67b78d",
+      "rootActionLabel": "fix bug",
+      "startedAt": "2026-12-02T16:02:35.490Z",
+      "status": "completed",
+      "rootConversationId": "agent-a2b5b9fd-68c2-4a8e-8520-e8576d09ac23"
     }
   ],
   "version": 5
