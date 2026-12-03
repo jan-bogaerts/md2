@@ -4,6 +4,7 @@ import {
     type CodexRateLimitSnapshot,
     type ElectronCodexRuntimeBridge,
 } from '../../data/electron_codex_runtime_bridge'
+import { DialogService } from '../dialog_service'
 import { CodexRateLimitService, codexRateLimitsChangedEvent } from './codex_rate_limit_service'
 
 const ACCOUNT_ID = 'codex-initial'
@@ -37,6 +38,7 @@ function bridge(initialSnapshot: CodexRateLimitSnapshot | null = null) {
     let rateLimitListener: ((value: CodexRateLimitSnapshot) => void) | null = null
     let connectionListener: ((connected: boolean) => void) | null = null
     const value: ElectronCodexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
         getCodexRateLimits: vi.fn(async () => initialSnapshot),
         onCodexRateLimits: vi.fn((listener) => {
             rateLimitListener = listener
@@ -78,7 +80,12 @@ describe('CodexRateLimitService', () => {
         const updated = snapshot(2, 40)
         source.emitSnapshot(updated)
 
-        expect(service.getState(ACCOUNT_ID)).toEqual({ receivedAt: expect.any(Number), snapshot: updated, stale: false })
+        expect(service.getState(ACCOUNT_ID)).toEqual({
+            receivedAt: expect.any(Number),
+            redemption: { activeCreditId: null, outcome: null, redeeming: false },
+            snapshot: updated,
+            stale: false,
+        })
         expect(source.value.onCodexRateLimits).toHaveBeenCalledOnce()
         service.stop()
     })
@@ -226,7 +233,71 @@ describe('CodexRateLimitService', () => {
 
         source.emitSnapshot({ ...snapshot(1), accountId: '' })
 
-        expect(service.getState('')).toEqual({ receivedAt: null, snapshot: null, stale: false })
+        expect(service.getState('')).toEqual({
+            receivedAt: null,
+            redemption: { activeCreditId: null, outcome: null, redeeming: false },
+            snapshot: null,
+            stale: false,
+        })
+        service.stop()
+    })
+
+    it('reuses one idempotency key when a failed logical attempt is retried', async () => {
+        const source = bridge(snapshot(1))
+        vi.mocked(source.value.consumeCodexRateLimitResetCredit)
+            .mockRejectedValueOnce(new Error('process failed'))
+            .mockResolvedValueOnce({ outcome: 'noCredit' })
+        const dialogs = new DialogService()
+        const error = vi.spyOn(dialogs, 'error')
+        const displayError = vi.spyOn(dialogs, 'displayError')
+        const service = new CodexRateLimitService({ createIdempotencyKey: () => 'attempt-1', dialogs })
+        setCodexRuntimeBridgeOverride(source.value)
+        service.start()
+
+        await service.redeemResetCredit(ACCOUNT_ID, 'credit-1')
+        await service.redeemResetCredit(ACCOUNT_ID, 'credit-1')
+
+        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenNthCalledWith(1, ACCOUNT_ID, 'credit-1', 'attempt-1')
+        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenNthCalledWith(2, ACCOUNT_ID, 'credit-1', 'attempt-1')
+        expect(error).toHaveBeenCalledOnce()
+        expect(displayError).toHaveBeenCalledWith(
+            'This Codex account has no banked reset credit available.',
+            { title: 'No reset credit' },
+        )
+        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'noCredit', redeeming: false })
+        service.stop()
+    })
+
+    it('blocks duplicate submissions while preserving redemption state per account', async () => {
+        const source = bridge(snapshot(1))
+        let resolvePending!: (value: { outcome: 'reset' }) => void
+        const pending = new Promise<{ outcome: 'reset' }>((resolve) => {
+            resolvePending = resolve
+        })
+        vi.mocked(source.value.consumeCodexRateLimitResetCredit).mockImplementation(async (accountId) => {
+            if (accountId === ACCOUNT_ID) return pending
+
+            return { outcome: 'nothingToReset' }
+        })
+        let nextAttemptId = 1
+        const service = new CodexRateLimitService({
+            createIdempotencyKey: () => `attempt-${nextAttemptId++}`,
+            dialogs: new DialogService(),
+        })
+        setCodexRuntimeBridgeOverride(source.value)
+        service.start()
+
+        const first = service.redeemResetCredit(ACCOUNT_ID, 'credit-1')
+        const duplicate = service.redeemResetCredit(ACCOUNT_ID, 'credit-1')
+        await service.redeemResetCredit(WORK_ACCOUNT_ID, 'credit-2')
+
+        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenCalledTimes(2)
+        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: 'credit-1', outcome: null, redeeming: true })
+        expect(service.getState(WORK_ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'nothingToReset', redeeming: false })
+        resolvePending({ outcome: 'reset' })
+        await first
+        await duplicate
+        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'reset', redeeming: false })
         service.stop()
     })
 })

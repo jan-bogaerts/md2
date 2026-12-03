@@ -54,12 +54,19 @@ export interface CodexRateLimitSnapshot {
     rateLimitResetCredits: CodexRateLimitResetCreditsSummary | null
 }
 
+export type CodexResetCreditOutcome = 'reset' | 'nothingToReset' | 'noCredit' | 'alreadyRedeemed'
+
+export interface CodexResetCreditResult {
+    outcome: CodexResetCreditOutcome
+}
+
 export interface CodexUpdateRequired {
     cacheVersion: string
     runningVersion: string
 }
 
 export interface ElectronCodexRuntimeBridge {
+    consumeCodexRateLimitResetCredit(accountId: string, creditId: string, idempotencyKey: string): Promise<CodexResetCreditResult>
     getCodexRateLimits(accountId: string): Promise<CodexRateLimitSnapshot | null>
     onConnectionChanged?(callback: (connected: boolean) => void): () => void
     onCodexRateLimits(callback: (snapshot: CodexRateLimitSnapshot) => void): () => void

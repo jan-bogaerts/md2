@@ -2,6 +2,7 @@ const { AgentExecutableResolver } = require('./agent_executable_availability');
 const { createAgentAccountEnvironment } = require('./agent_account_environment');
 const { ClaudeUsagePoller } = require('./claude_usage_poller');
 const { CodexUsagePoller } = require('./codex_usage_poller');
+const { CodexResetCreditRedeemer } = require('./codex_reset_credit_redeemer');
 const { AgentUsagePollContext } = require('./agent_usage_poll_context');
 const { publishClaudeRuntimeEvent, publishCodexRuntimeEvent } = require('./agent_runtime_usage');
 const { terminateProcessTree } = require('../process_tree');
@@ -46,7 +47,10 @@ class AgentUsagePollService {
             ?? ((onRuntimeEvent) => new ClaudeUsagePoller({ onRuntimeEvent }));
         this.createCodexUsagePoller = dependencies.createCodexUsagePoller
             ?? ((onRuntimeEvent) => new CodexUsagePoller({ onRuntimeEvent, terminateProcessTree: terminate }));
+        this.createCodexResetCreditRedeemer = dependencies.createCodexResetCreditRedeemer
+            ?? (() => new CodexResetCreditRedeemer({ terminateProcessTree: terminate }));
         this.publishRuntimeEvent = this.publishRuntimeEvent.bind(this);
+        this.activeCodexRedemptions = new Map();
         this.contexts = new Map();
         this.cwd = null;
         this.stopped = false;
@@ -96,6 +100,38 @@ class AgentUsagePollService {
     /** Refreshes the usage of the account a run used, once that run starts or closes. */
     requestRunPoll(agent, accountId, request) {
         this.contexts.get(contextKey(agent, accountId))?.requestRunPoll(request);
+    }
+
+    /** Consumes one banked reset for the requested Codex account and publishes refreshed limits. */
+    consumeCodexResetCredit(accountId, creditId, idempotencyKey) {
+        const activeRedemption = this.activeCodexRedemptions.get(accountId);
+        if (activeRedemption) return activeRedemption;
+        const context = this.contexts.get(contextKey('codex', accountId));
+        if (!context) throw new Error('Codex account is not active');
+        const launchRequest = context.codexRuntimeRequest();
+        const redeemer = this.createCodexResetCreditRedeemer();
+        const redemption = this.redeemCodexResetCredit(redeemer, accountId, creditId, idempotencyKey, launchRequest);
+        this.activeCodexRedemptions.set(accountId, redemption);
+        void redemption.finally(() => {
+            if (this.activeCodexRedemptions.get(accountId) === redemption) this.activeCodexRedemptions.delete(accountId);
+        }).catch(() => undefined);
+
+        return redemption;
+    }
+
+    async redeemCodexResetCredit(redeemer, accountId, creditId, idempotencyKey, launchRequest) {
+        const result = await redeemer.redeem({ ...launchRequest, creditId, idempotencyKey });
+        if (result.rateLimits) {
+            const published = this.runtimeServices.codexRuntimeService?.publishRateLimits(
+                accountId,
+                result.rateLimits,
+                result.observedAt,
+                false,
+            );
+            if (!published) throw new Error('Codex returned invalid refreshed limits after reset');
+        }
+
+        return { outcome: result.outcome };
     }
 
     async stop() {

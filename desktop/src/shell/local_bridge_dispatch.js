@@ -885,6 +885,11 @@ function createLocalBridgeDispatch(dependencies) {
     };
 
     const codexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: (accountId, creditId, idempotencyKey) => {
+            if (!agentUsagePollService) throw new Error('Agent usage poll service is not available');
+
+            return agentUsagePollService.consumeCodexResetCredit(accountId, creditId, idempotencyKey);
+        },
         getCodexRateLimits: (accountId) => codexRuntimeService?.getSnapshot(accountId) ?? null,
         onCodexRateLimits: (callback) => {
             if (!codexRuntimeService) throw new Error('Codex runtime service is not available');

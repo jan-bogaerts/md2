@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography } from '@mui/material'
+import { Box, Divider, Link, Stack, Typography } from '@mui/material'
 import type {
     ClaudeRateLimitSnapshot,
     ClaudeRateLimitWindow,
@@ -65,6 +65,12 @@ export function ClaudeRateLimitDetails(props: ClaudeRateLimitDetailsProps) {
                     )
                 })}
             </Stack>
+            <Divider />
+            <Box sx={{ p: 2 }}>
+                <Link href="https://claude.ai/settings/usage" rel="noreferrer" target="_blank" variant="body2">
+                    Manage limits in Claude
+                </Link>
+            </Box>
         </Box>
     )
 }

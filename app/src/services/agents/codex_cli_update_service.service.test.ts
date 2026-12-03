@@ -6,6 +6,7 @@ import { CodexCliUpdateService } from './codex_cli_update_service'
 function bridge() {
     let updateListener: ((update: { cacheVersion: string, runningVersion: string }) => void) | null = null
     const value: ElectronCodexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
         getCodexRateLimits: vi.fn(async () => null),
         onCodexRateLimits: vi.fn(() => vi.fn()),
         onCodexUpdateRequired: vi.fn((listener) => {

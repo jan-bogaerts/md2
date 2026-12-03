@@ -73,6 +73,54 @@ describe('AgentUsagePollService', () => {
         expect(pollerEnvironment(workCodex).CODEX_HOME).toBe(path.resolve('/accounts/codex-work'));
     });
 
+    it('redeems through the selected Codex account environment and publishes its refreshed snapshot', async () => {
+        const rateLimits = { rateLimits: { limitId: 'codex' } };
+        const redeemer = { redeem: vi.fn(async () => ({ observedAt: 20, outcome: 'reset', rateLimits })) };
+        const codexRuntimeService = { publishRateLimits: vi.fn(() => true) };
+        const { pollers, service } = pollServiceFixture({
+            codexRuntimeService,
+            createCodexResetCreditRedeemer: vi.fn(() => redeemer),
+        });
+        service.startProject({ rootPath: '/project' }, PROFILES, [INITIAL_CODEX, WORK_CODEX]);
+        await vi.waitFor(() => expect(pollers).toHaveLength(2));
+        await vi.waitFor(() => expect(pollers.every(({ requestPoll }) => requestPoll.mock.calls.length === 1)).toBe(true));
+
+        await expect(service.consumeCodexResetCredit(WORK_CODEX.id, 'credit-1', 'attempt-1')).resolves.toEqual({ outcome: 'reset' });
+
+        expect(redeemer.redeem).toHaveBeenCalledWith({
+            argumentsList: ['--configured'],
+            creditId: 'credit-1',
+            cwd: '/project',
+            env: expect.objectContaining({ CODEX_HOME: path.resolve('/accounts/codex-work') }),
+            executable: '/tools/codex.cmd',
+            idempotencyKey: 'attempt-1',
+        });
+        expect(codexRuntimeService.publishRateLimits).toHaveBeenCalledWith(WORK_CODEX.id, rateLimits, 20, false);
+    });
+
+    it('isolates active redemptions by account and deduplicates one account while active', async () => {
+        const firstResult = Promise.withResolvers();
+        const secondResult = Promise.withResolvers();
+        const redeemers = [
+            { redeem: vi.fn(() => firstResult.promise) },
+            { redeem: vi.fn(() => secondResult.promise) },
+        ];
+        const { pollers, service } = pollServiceFixture({ createCodexResetCreditRedeemer: vi.fn(() => redeemers.shift()) });
+        service.startProject({ rootPath: '/project' }, PROFILES, [INITIAL_CODEX, WORK_CODEX]);
+        await vi.waitFor(() => expect(pollers.every(({ requestPoll }) => requestPoll.mock.calls.length === 1)).toBe(true));
+
+        const first = service.consumeCodexResetCredit(INITIAL_CODEX.id, 'credit-1', 'attempt-1');
+        const duplicate = service.consumeCodexResetCredit(INITIAL_CODEX.id, 'credit-1', 'attempt-2');
+        const second = service.consumeCodexResetCredit(WORK_CODEX.id, 'credit-2', 'attempt-3');
+
+        expect(duplicate).toBe(first);
+        expect(second).not.toBe(first);
+        firstResult.resolve({ outcome: 'nothingToReset', rateLimits: null });
+        secondResult.resolve({ outcome: 'noCredit', rateLimits: null });
+        await expect(first).resolves.toEqual({ outcome: 'nothingToReset' });
+        await expect(second).resolves.toEqual({ outcome: 'noCredit' });
+    });
+
     it('skips accounts of providers without a configured profile and starts nothing before a project', () => {
         const { pollers, service } = pollServiceFixture();
 

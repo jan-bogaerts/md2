@@ -14,13 +14,21 @@ describe('getElectronCodexRuntimeBridge', () => {
 
     it('rejects with the carried error when the main process resolves a bridge error envelope', async () => {
         const envelope = bridgeErrorEnvelope<CodexRateLimitSnapshot>('Codex runtime is not available')
-        window.md2CodexRuntime = { getCodexRateLimits: vi.fn(async () => envelope), onCodexRateLimits: vi.fn(() => () => {}) }
+        window.md2CodexRuntime = {
+            consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
+            getCodexRateLimits: vi.fn(async () => envelope),
+            onCodexRateLimits: vi.fn(() => () => {}),
+        }
 
         await expect(getElectronCodexRuntimeBridge()?.getCodexRateLimits('codex-initial')).rejects.toThrow('Codex runtime is not available')
     })
 
     it('keeps one stable bridge identity across lookups', () => {
-        window.md2CodexRuntime = { getCodexRateLimits: vi.fn(async () => null), onCodexRateLimits: vi.fn(() => () => {}) }
+        window.md2CodexRuntime = {
+            consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
+            getCodexRateLimits: vi.fn(async () => null),
+            onCodexRateLimits: vi.fn(() => () => {}),
+        }
 
         expect(getElectronCodexRuntimeBridge()).toBe(getElectronCodexRuntimeBridge())
     })

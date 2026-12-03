@@ -217,7 +217,11 @@ function createDispatch(options = {}) {
         renameAccount: vi.fn((id, name) => ({ id, agent: 'codex', kind: 'initial', name })),
         reselectDirectory: vi.fn(async () => null),
     };
-    const agentUsagePollService = { reconcileAccounts: vi.fn(), startProject: vi.fn() };
+    const agentUsagePollService = {
+        consumeCodexResetCredit: vi.fn(async () => ({ outcome: 'reset' })),
+        reconcileAccounts: vi.fn(),
+        startProject: vi.fn(),
+    };
     const dispatch = createLocalBridgeDispatch({
         agentAccountService,
         agentModelCatalogService,
@@ -484,7 +488,7 @@ describe('createLocalBridgeDispatch', () => {
     });
 
     it('exposes the Codex runtime state of the requested account without execution context', async () => {
-        const { codexRuntimeService, dispatch, updateCodexCli } = createDispatch();
+        const { agentUsagePollService, codexRuntimeService, dispatch, updateCodexCli } = createDispatch();
         const callback = vi.fn();
         const updateCallback = vi.fn();
 
@@ -501,6 +505,10 @@ describe('createLocalBridgeDispatch', () => {
         expect(codexRuntimeService.subscribeUpdateRequired).toHaveBeenCalledWith(updateCallback);
         await dispatch.codexRuntimeBridge.updateCodexCli();
         expect(updateCodexCli).toHaveBeenCalledOnce();
+        await expect(dispatch.codexRuntimeBridge.consumeCodexRateLimitResetCredit('codex-initial', 'credit-1', 'attempt-1'))
+            .resolves.toEqual({ outcome: 'reset' });
+        expect(agentUsagePollService.consumeCodexResetCredit)
+            .toHaveBeenCalledWith('codex-initial', 'credit-1', 'attempt-1');
     });
 
     it('exposes the Claude runtime state of the requested account without execution context', () => {

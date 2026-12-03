@@ -25,7 +25,12 @@ function provider(overrides: Partial<AgentCapabilitiesProvider> = {}): AgentCapa
 function codexRuntimeBridge() {
     const updateCodexCli = vi.fn(async (): Promise<void> => undefined);
     const getCodexRateLimits = vi.fn(async () => null);
-    const runtime: ElectronCodexRuntimeBridge = { getCodexRateLimits, onCodexRateLimits: vi.fn(() => vi.fn()), updateCodexCli };
+    const runtime: ElectronCodexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
+        getCodexRateLimits,
+        onCodexRateLimits: vi.fn(() => vi.fn()),
+        updateCodexCli,
+    };
 
     return { runtime, updateCodexCli };
 }

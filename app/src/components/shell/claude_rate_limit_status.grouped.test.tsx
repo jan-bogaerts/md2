@@ -139,6 +139,11 @@ describe('ClaudeRateLimitStatus', () => {
         expect(screen.getByRole('dialog', { name: 'Claude account limits' })).toBeInTheDocument()
         expect(screen.getByRole('progressbar', { name: 'Claude Session usage' })).toHaveAttribute('aria-valuenow', '20')
         expect(screen.getByRole('progressbar', { name: 'Claude Weekly usage' })).toHaveAttribute('aria-valuenow', '10')
+        expect(screen.getByRole('link', { name: 'Manage limits in Claude' })).toHaveAttribute(
+            'href',
+            'https://claude.ai/settings/usage',
+        )
+        expect(screen.queryByText(/reset available/iu)).not.toBeInTheDocument()
     })
 
     it('renders independently beside Codex usage', async () => {
@@ -160,6 +165,7 @@ describe('ClaudeRateLimitStatus', () => {
             rateLimitResetCredits: null,
         }
         const codexBridge: ElectronCodexRuntimeBridge = {
+            consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
             getCodexRateLimits: vi.fn(async () => codexSnapshot),
             onCodexRateLimits: vi.fn(() => vi.fn()),
         }

@@ -23,6 +23,7 @@ describe('action schedule options', () => {
             codexAccount,
             {
                 receivedAt: 1,
+                redemption: { activeCreditId: null, outcome: null, redeeming: false },
                 stale: false,
                 snapshot: {
                     accountId: 'codex-initial',
@@ -62,7 +63,12 @@ describe('action schedule options', () => {
             claudeAccount,
             { receivedAt: null, snapshot: null, stale: false },
             codexAccount,
-            { receivedAt: 1, snapshot: null, stale: true },
+            {
+                receivedAt: 1,
+                redemption: { activeCreditId: null, outcome: null, redeeming: false },
+                snapshot: null,
+                stale: true,
+            },
         )).toEqual([])
     })
 })

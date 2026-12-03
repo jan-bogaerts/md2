@@ -1,6 +1,8 @@
 import { Box, Divider, Stack, Typography } from '@mui/material'
 import type { CodexRateLimitBucket, CodexRateLimitSnapshot, CodexRateLimitWindow } from '../../data/electron_codex_runtime_bridge'
+import type { CodexResetCreditState } from '../../services/agents/codex_rate_limit_service'
 import { AccountUsageProgressBar } from './account_usage_progress_bar'
+import { CodexResetCreditSection } from './codex_reset_credit_section'
 import { codexBucketWindows } from './codex_rate_limit_status_data'
 
 const POPOVER_WIDTH = 360
@@ -55,16 +57,18 @@ function windowDetail(label: string, window: CodexRateLimitWindow, observedAt: n
 }
 
 interface CodexRateLimitDetailsProps {
+    accountId: string
     currentTime: number
     reached: boolean
     receivedAt: number
+    redemption: CodexResetCreditState
     snapshot: CodexRateLimitSnapshot
     visibleBuckets: CodexRateLimitBucket[]
 }
 
 /** Shared Codex limit detail content for desktop and mobile surfaces. */
 export function CodexRateLimitDetails(props: CodexRateLimitDetailsProps) {
-    const { currentTime, reached, receivedAt, snapshot, visibleBuckets } = props
+    const { accountId, currentTime, reached, receivedAt, redemption, snapshot, visibleBuckets } = props
 
     return (
         <Box sx={{ maxHeight: 'calc(100vh - 16px)', maxWidth: 'calc(100vw - 16px)', overflow: 'auto', width: POPOVER_WIDTH }}>
@@ -99,6 +103,9 @@ export function CodexRateLimitDetails(props: CodexRateLimitDetailsProps) {
                     )
                 })}
             </Stack>
+            {snapshot.rateLimitResetCredits?.availableCount
+                ? <CodexResetCreditSection accountId={accountId} redemption={redemption} summary={snapshot.rateLimitResetCredits} />
+                : null}
         </Box>
     )
 }
