@@ -3,7 +3,7 @@ author:
 id: F_490
 internalId: 81945bc3-4379-47cc-aba7-01dc2a40d9fb
 title: include horizontal progress bars in acount usage popup
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,14 @@ agents:
 policy:
 branch: f_490_include_horizontal_progress_bars_in_acount_usage_popup
 worktree: 2
+changedFiles:
+  - app/src/components/shell/account_usage_details.test.tsx
+  - app/src/components/shell/account_usage_progress_bar.test.tsx
+  - app/src/components/shell/account_usage_progress_bar.tsx
+  - app/src/components/shell/claude_rate_limit_details.tsx
+  - app/src/components/shell/claude_rate_limit_status.grouped.test.tsx
+  - app/src/components/shell/codex_rate_limit_details.tsx
+  - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx
 ---
 
 We have the account usage popup for each agent. This shows the % used per account type. this works ok.
