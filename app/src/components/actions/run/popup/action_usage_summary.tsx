@@ -9,7 +9,6 @@ import type { ActionUsageValues } from './action_usage_summary_data'
 import type { ActionUsageValuesSnapshot } from './action_usage_values_service'
 
 const NUMBER_FORMAT = new Intl.NumberFormat('en-US')
-const ZERO_CHANGES: AgentFileChangeUsage = { deletions: 0, insertions: 0 }
 const USAGE_CONTROL_SX: SxProps<Theme> = {
     borderBottom: '1px dotted',
     borderColor: 'custom.borderHover',
@@ -75,12 +74,16 @@ function tokenValue(usage: AgentTokenUsage) {
     return `${NUMBER_FORMAT.format(usage.totalTokens)} tokens`
 }
 
-function changeValue(usage: AgentFileChangeUsage) {
-    return `+${NUMBER_FORMAT.format(usage.insertions)} / -${NUMBER_FORMAT.format(usage.deletions)}`
-}
-
 interface ResolvedChanges extends AgentFileChangeUsage {
     fromCommits: boolean
+    partial: boolean
+}
+
+function changeValue(usage: ResolvedChanges | null) {
+    if (!usage) return '+0 / -0'
+    const value = `+${NUMBER_FORMAT.format(usage.insertions)} / -${NUMBER_FORMAT.format(usage.deletions)}`
+
+    return usage.partial ? `${value} (partial)` : value
 }
 
 /**
@@ -88,11 +91,32 @@ interface ResolvedChanges extends AgentFileChangeUsage {
  * reported one, otherwise the captured Git commit totals. `null` means neither source has data.
  */
 function resolveChanges(usage: ActionUsageValues): ResolvedChanges | null {
-    if (usage.changes) return { ...usage.changes, fromCommits: false }
+    if (usage.changes?.complete) return { ...usage.changes, fromCommits: false, partial: false }
     const { deletions, insertions } = usage.lines
+    if (usage.changes && !usage.changes.complete) {
+        if (usage.lines.commits.length > 0) {
+            return { complete: true, deletions, fromCommits: true, insertions, partial: false }
+        }
+
+        return { ...usage.changes, fromCommits: false, partial: true }
+    }
     if (insertions + deletions === 0) return null
 
-    return { deletions, fromCommits: true, insertions }
+    return { complete: true, deletions, fromCommits: true, insertions, partial: false }
+}
+
+function changeDefinition(usage: ActionUsageValues, changes: ResolvedChanges) {
+    if (changes.fromCommits && usage.changes?.complete === false) {
+        return 'Changes are additions plus deletions in captured Git commit diffs because the provider file-change total is partial.'
+    }
+    if (changes.fromCommits) {
+        return 'Changes are additions plus deletions in captured Git commit diffs; the conversation reported no file changes.'
+    }
+    if (changes.partial) {
+        return 'Changes are known additions and deletions across completed provider file changes. The provider total is partial because at least one completed file change had no counts.'
+    }
+
+    return 'Changes are additions and deletions across completed provider file-change patches.'
 }
 
 /** Usage controls for one agent action in card or project scope. */
@@ -152,11 +176,9 @@ export function ActionUsageSummary(props: ActionUsageSummaryProps) {
             </Tooltip>
             {activeChanges ? (
                 <Tooltip describeChild title={scopeTooltip(
-                    activeChanges.fromCommits
-                        ? 'Changes are additions plus deletions in captured Git commit diffs; the conversation reported no file changes.'
-                        : 'Changes are additions and deletions across completed provider file-change patches.',
-                    snapshot.conversation ? changeValue(conversationChanges ?? ZERO_CHANGES) : null,
-                    changeValue(actionCardChanges ?? ZERO_CHANGES),
+                    changeDefinition(activeUsage, activeChanges),
+                    snapshot.conversation ? changeValue(conversationChanges) : null,
+                    changeValue(actionCardChanges),
                     activeScope,
                     snapshot.actionScopeLabel,
                     activeChanges.fromCommits ? commitDetails : undefined,
@@ -180,6 +202,7 @@ export function ActionUsageSummary(props: ActionUsageSummaryProps) {
                         <Box component="span" sx={{ color: 'error.main' }}>
                             -{NUMBER_FORMAT.format(activeChanges.deletions)}
                         </Box>
+                        {activeChanges.partial ? ' (partial)' : null}
                     </ButtonBase>
                 </Tooltip>
             ) : null}

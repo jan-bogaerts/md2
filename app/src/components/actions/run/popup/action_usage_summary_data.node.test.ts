@@ -115,8 +115,8 @@ describe('scopedActionUsage', () => {
             'card-1',
         )
 
-        expect(result.actionCard.changes).toEqual({ deletions: 2, insertions: 3 })
-        expect(result.conversation?.changes).toEqual({ deletions: 2, insertions: 3 })
+        expect(result.actionCard.changes).toEqual({ complete: true, deletions: 2, insertions: 3 })
+        expect(result.conversation?.changes).toEqual({ complete: true, deletions: 2, insertions: 3 })
         expect(result.actionCard.tokens.totalTokens).toBe(0)
     })
 
@@ -153,8 +153,8 @@ describe('scopedActionUsage', () => {
             'card-1',
         )
 
-        expect(result.conversation?.changes).toEqual({ deletions: 24, insertions: 35 })
-        expect(result.actionCard.changes).toEqual({ deletions: 24, insertions: 35 })
+        expect(result.conversation?.changes).toEqual({ complete: true, deletions: 24, insertions: 35 })
+        expect(result.actionCard.changes).toEqual({ complete: true, deletions: 24, insertions: 35 })
     })
 
     it('reports a present zero-total file-change count instead of absence', () => {
@@ -166,8 +166,29 @@ describe('scopedActionUsage', () => {
 
         const result = scopedActionUsage([displayedConversation], null, displayedConversation, [], 'implement', 'card-1')
 
-        expect(result.conversation?.changes).toEqual({ deletions: 0, insertions: 0 })
-        expect(result.actionCard.changes).toEqual({ deletions: 0, insertions: 0 })
+        expect(result.conversation?.changes).toEqual({ complete: true, deletions: 0, insertions: 0 })
+        expect(result.actionCard.changes).toEqual({ complete: true, deletions: 0, insertions: 0 })
+    })
+
+    it('preserves known counts while marking scopes with an uncounted completed change incomplete', () => {
+        const displayedConversation = conversation('conversation-1')
+        displayedConversation.entries = [
+            {
+                content: 'counted', deletions: 2, id: 'file-1', insertions: 3, kind: 'event',
+                providerItemId: 'file-1', status: 'completed', timestamp: 'now', type: 'fileChange',
+            },
+            {
+                content: 'uncounted', id: 'file-2', kind: 'event', providerItemId: 'file-2',
+                status: 'completed', timestamp: 'later', type: 'fileChange',
+            },
+        ]
+
+        const result = scopedActionUsage(
+            [displayedConversation], null, displayedConversation, [], 'implement', 'card-1',
+        )
+
+        expect(result.conversation?.changes).toEqual({ complete: false, deletions: 2, insertions: 3 })
+        expect(result.actionCard.changes).toEqual({ complete: false, deletions: 2, insertions: 3 })
     })
 
     it('returns null changes when no conversation in scope reported a file change', () => {

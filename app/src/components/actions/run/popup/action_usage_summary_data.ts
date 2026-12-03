@@ -48,9 +48,13 @@ function fileChangeUsage(conversations: AgentConversation[]) {
     return conversations.reduce<AgentFileChangeUsage | null>((total, conversation) => {
         const usage = conversationFileChangeUsage(conversation)
         if (!usage) return total
-        if (!total) return { deletions: usage.deletions, insertions: usage.insertions }
+        if (!total) return { ...usage }
 
-        return { deletions: total.deletions + usage.deletions, insertions: total.insertions + usage.insertions }
+        return {
+            complete: total.complete && usage.complete,
+            deletions: total.deletions + usage.deletions,
+            insertions: total.insertions + usage.insertions,
+        }
     }, null)
 }
 

@@ -1,11 +1,11 @@
 const { sumAgentTokenUsage, validateAgentTokenUsage } = require('../../../../shared/agent_usage_math.mjs');
 const { boundedAgentResult } = require('../../../../shared/agent_conversations.mjs');
 const { normalizeChangedPaths, normalizedContent } = require('./agent_event_utils');
-const { countLineChanges, countPatchLines } = require('./agent_file_change');
+const { countFileContentLines, countLineChanges, countPatchLines } = require('./agent_file_change');
 const { isClaudeTaskToolName } = require('./claude_task_list_decoder');
 
 const CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);
-const CLAUDE_PATCH_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'Write']);
+const CLAUDE_PATCH_FILE_TOOLS = new Set(['Edit', 'MultiEdit']);
 
 function claudeFilePath(block) {
     if (!block || !CLAUDE_FILE_TOOLS.has(block.name)) return null;
@@ -51,9 +51,25 @@ function countNotebookEdit(result) {
     return null;
 }
 
+function countWrite(result) {
+    if (result.type === 'create') {
+        const insertions = countFileContentLines(result.content);
+
+        return insertions === null ? null : { deletions: 0, insertions };
+    }
+    if (result.type !== 'update') return null;
+    const completeContentUsage = countLineChanges(result.originalFile, result.content);
+    if (completeContentUsage) return completeContentUsage;
+    if (!Array.isArray(result.structuredPatch) || result.structuredPatch.length === 0) return null;
+
+    return countStructuredPatch(result.structuredPatch);
+}
+
 function claudeFileResultUsage(toolName, result) {
     if (!result || typeof result !== 'object' || Array.isArray(result)) return null;
+    if (result.staged === true) return { deletions: 0, insertions: 0 };
     if (CLAUDE_PATCH_FILE_TOOLS.has(toolName)) return countStructuredPatch(result.structuredPatch);
+    if (toolName === 'Write') return countWrite(result);
     if (toolName === 'NotebookEdit') return countNotebookEdit(result);
 
     return null;
@@ -107,6 +123,7 @@ class ClaudeFileResultDecoder {
         if (output !== null) fileEvent.output = boundedAgentResult(output);
         if (status !== 'completed') return fileEvent;
         const usage = claudeFileResultUsage(tool.name, appliedResult);
+        if (appliedResult?.staged === true) fileEvent.paths = [];
 
         return usage ? { ...fileEvent, ...usage } : fileEvent;
     }

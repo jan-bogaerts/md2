@@ -58,7 +58,7 @@ function card(path: string, usages: Array<AgentTokenUsage | undefined>): Card {
 }
 
 describe('agent usage aggregation', () => {
-    it('sums completed normalized add and mixed patches in one conversation', () => {
+    it('sums known completed patches and marks a conversation with uncounted changes incomplete', () => {
         const conversation = card('design/F-1.md', [undefined]).agentConversations[0]
         conversation.status = 'failed'
         conversation.entries = [
@@ -80,7 +80,7 @@ describe('agent usage aggregation', () => {
             },
         ]
 
-        expect(conversationFileChangeUsage(conversation)).toEqual({ deletions: 0, insertions: 344 })
+        expect(conversationFileChangeUsage(conversation)).toEqual({ complete: false, deletions: 0, insertions: 344 })
         expect(conversationFileChangeUsage({ ...conversation, entries: [] })).toBeNull()
         expect(conversationFileChangeUsage(null)).toBeNull()
     })

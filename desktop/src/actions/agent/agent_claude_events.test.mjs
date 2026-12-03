@@ -114,7 +114,7 @@ describe('claude event decoders', () => {
         expect(claudeUsage({ type: 'result', usage: { input_tokens: 5, output_tokens: 7 } })).toBeNull();
     });
 
-    it.each(['Edit', 'MultiEdit', 'Write'])('counts %s structured patch lines', (toolName) => {
+    it.each(['Edit', 'MultiEdit'])('counts %s structured patch lines', (toolName) => {
         const result = {
             structuredPatch: [
                 { lines: [' context', '-old', '+new', '+++plus content', '\\ No newline at end of file'] },
@@ -124,6 +124,22 @@ describe('claude event decoders', () => {
 
         expect(claudeFileResultUsage(toolName, result)).toEqual({ deletions: 2, insertions: 2 });
         expect(claudeFileResultUsage(toolName, { structuredPatch: [] })).toEqual({ deletions: 0, insertions: 0 });
+    });
+
+    it('counts created and updated Write results from complete contents', () => {
+        const createResult = { content: 'first\nsecond\n', originalFile: null, structuredPatch: [], type: 'create' };
+        const updateResult = { content: 'kept\nnew\n', originalFile: 'kept\nold\nremoved\n', structuredPatch: [], type: 'update' };
+
+        expect(claudeFileResultUsage('Write', createResult)).toEqual({ deletions: 0, insertions: 2 });
+        expect(claudeFileResultUsage('Write', updateResult)).toEqual({ deletions: 2, insertions: 1 });
+    });
+
+    it('uses only a non-empty valid patch when updated Write contents are unavailable', () => {
+        const patchResult = { content: 'new', originalFile: null, structuredPatch: [{ lines: ['-old', '+new'] }], type: 'update' };
+        const emptyPatchResult = { content: 'new', originalFile: null, structuredPatch: [], type: 'update' };
+
+        expect(claudeFileResultUsage('Write', patchResult)).toEqual({ deletions: 1, insertions: 1 });
+        expect(claudeFileResultUsage('Write', emptyPatchResult)).toBeNull();
     });
 
     it('counts NotebookEdit replace, insert, and delete modes by whole lines', () => {
@@ -146,7 +162,9 @@ describe('claude event decoders', () => {
 
     it('rejects malformed patch and notebook result shapes', () => {
         expect(claudeFileResultUsage('Edit', {})).toBeNull();
-        expect(claudeFileResultUsage('Write', { structuredPatch: [{ lines: ['missing prefix'] }] })).toBeNull();
+        const malformedWrite = { content: 'new', originalFile: null, structuredPatch: [{ lines: ['missing prefix'] }], type: 'update' };
+        expect(claudeFileResultUsage('Write', malformedWrite)).toBeNull();
+        expect(claudeFileResultUsage('Write', { content: 'new', structuredPatch: [], type: 'unknown' })).toBeNull();
         expect(claudeFileResultUsage('MultiEdit', { structuredPatch: [{ lines: '+not an array' }] })).toBeNull();
         expect(claudeFileResultUsage('NotebookEdit', { edit_mode: 'replace', new_source: 'new' })).toBeNull();
         expect(claudeFileResultUsage('NotebookEdit', { edit_mode: 'unknown', new_source: '', old_source: '' })).toBeNull();
@@ -230,6 +248,23 @@ describe('claude event decoders', () => {
         });
 
         expect(completed).toMatchObject({ deletions: 0, insertions: 0, status: 'completed' });
+    });
+
+    it('counts staged results as unapplied and excludes their changed path', () => {
+        const decoder = new ClaudeFileResultDecoder(ROOT_PATH);
+        decoder.decode(assistant([
+            { id: 'write-staged', input: { file_path: 'staged.md' }, name: 'Write', type: 'tool_use' },
+        ]));
+        const [completed] = decoder.decode({
+            message: { content: [{ content: 'Staged', tool_use_id: 'write-staged', type: 'tool_result' }] },
+            tool_use_result: {
+                content: 'new', originalFile: null, staged: true,
+                structuredPatch: [{ lines: ['+new'] }], type: 'create',
+            },
+            type: 'user',
+        });
+
+        expect(completed).toMatchObject({ deletions: 0, insertions: 0, paths: [], status: 'completed' });
     });
 
     it('ignores unsupported tools, incomplete results, and ambiguous multiple result payloads', () => {

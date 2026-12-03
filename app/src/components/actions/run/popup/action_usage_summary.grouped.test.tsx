@@ -43,6 +43,16 @@ function zeroChangeConversation(id: string, totalTokens: number): AgentConversat
     return built
 }
 
+function partialChangeConversation(id: string, totalTokens: number): AgentConversation {
+    const built = conversation(id, totalTokens, 2, 1)
+    built.entries.push({
+        content: 'uncounted', id: `${id}-uncounted`, kind: 'event', providerItemId: `${id}-uncounted`,
+        status: 'completed', timestamp: 'later', type: 'fileChange',
+    })
+
+    return built
+}
+
 function commit(commitHash: string, insertions: number, deletions: number): CommitReference {
     return {
         actionId: 'implement',
@@ -183,6 +193,35 @@ describe('ActionUsageSummary', () => {
         })
 
         expect(screen.getByRole('button', { name: 'Changes, Action/card scope' })).toHaveTextContent('changes: +14 / -10')
+    })
+
+    it('falls back to captured commit totals when the provider total is partial', async () => {
+        const displayedConversation = partialChangeConversation('conversation-1', 12)
+        renderSummary({
+            conversation: displayedConversation,
+            history: [historyEntry(displayedConversation.id, [commit('abc1234', 6, 3)])],
+        })
+
+        const changes = screen.getByRole('button', { name: 'Changes, Action/card scope' })
+        expect(changes).toHaveTextContent('changes: +6 / -3')
+        expect(changes).not.toHaveTextContent('partial')
+        fireEvent.mouseOver(changes)
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(
+            'captured Git commit diffs because the provider file-change total is partial',
+        )
+    })
+
+    it('labels known provider counts partial when no captured commit total exists', async () => {
+        const displayedConversation = partialChangeConversation('conversation-1', 12)
+        renderSummary({ conversation: displayedConversation })
+
+        const changes = screen.getByRole('button', { name: 'Changes, Action/card scope' })
+        expect(changes).toHaveTextContent('changes: +2 / -1 (partial)')
+        fireEvent.mouseOver(changes)
+        const tooltip = await screen.findByRole('tooltip')
+        expect(tooltip).toHaveTextContent('provider total is partial because at least one completed file change had no counts')
+        expect(tooltip).toHaveTextContent('Conversation: +2 / -1 (partial)')
+        expect(tooltip).toHaveTextContent('Action/card (active): +2 / -1 (partial)')
     })
 
     it('renders a zero-total conversation count instead of falling back to commits', () => {
