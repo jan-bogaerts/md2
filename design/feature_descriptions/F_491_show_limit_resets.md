@@ -3,7 +3,7 @@ author:
 id: F_491
 internalId: d9bb1934-d988-4967-a890-6c7a10ae5bf5
 title: show limit resets
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,32 @@ agents:
 policy:
 branch: f_491_show_limit_resets
 worktree: 3
+changedFiles:
+  - app/src/components/actions/run/schedule/action_schedule_options.node.test.ts
+  - app/src/components/actions/run/schedule/action_schedule_owner.test.tsx
+  - app/src/components/shell/claude_rate_limit_details.tsx
+  - app/src/components/shell/claude_rate_limit_status.grouped.test.tsx
+  - app/src/components/shell/codex_rate_limit_details.tsx
+  - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx
+  - app/src/components/shell/codex_rate_limit_status.tsx
+  - app/src/components/shell/codex_reset_credit_section.tsx
+  - app/src/data/electron_codex_runtime_bridge.ts
+  - app/src/data/electron_runtime_bridges.node.test.ts
+  - app/src/services/agents/agent_capabilities_service.service.test.ts
+  - app/src/services/agents/codex_cli_update_service.service.test.ts
+  - app/src/services/agents/codex_rate_limit_service.service.test.ts
+  - app/src/services/agents/codex_rate_limit_service.ts
+  - app/src/services/data/remote_control_codex_runtime_bridge.node.test.ts
+  - app/src/services/data/remote_control_codex_runtime_bridge.ts
+  - desktop/src/actions/agent/agent_usage_poll_context.js
+  - desktop/src/actions/agent/agent_usage_poll_service.js
+  - desktop/src/actions/agent/agent_usage_poll_service.test.mjs
+  - desktop/src/actions/agent/codex_reset_credit_redeemer.js
+  - desktop/src/actions/agent/codex_reset_credit_redeemer.test.mjs
+  - desktop/src/shell/local_bridge_dispatch.js
+  - desktop/src/shell/local_bridge_dispatch.test.mjs
+  - desktop/src/shell/preload.js
+  - desktop/src/shell/preload.test.mjs
 ---
 
 Claude and codex sometimes offer limit resets that a user can apply.&#x20;
