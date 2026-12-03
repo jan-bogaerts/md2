@@ -15,7 +15,7 @@ ex: instruction is to split up feature descriptions, nothing is mentioned about 
 
 ## domain identity
 
-* Use `Card.header.internalId` / `cardInternalId` as canonical card identity and `AgentConversation.id` as canonical conversation identity.
+* Use `Card.header.internalId` / `cardInternalId` as the card identity and `AgentConversation.id` as the conversation identity.
 * Paths identify persistence locations. Use them for loading, saving, selection references, and continuation inputs, never as domain identity.
 
 ## system info
@@ -121,7 +121,7 @@ addBackend(category, observation, keypointData)).
 ## State ownership and data flow
 
 * Services own model data and view data. Components only subscribe and render.
-* Model data is canonical. View data derives from it and must not become another source of truth.
+* Model data is the source of truth. View data derives from it and must not become another source of truth.
 * Apply external updates in services before notifying subscribers.
 * Never create or mutate application state during React rendering.
 * Treat “stable” as an update-frequency expectation, not an immutability guarantee.
