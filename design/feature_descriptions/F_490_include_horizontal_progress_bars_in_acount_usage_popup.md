@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__81945bc3-4379-47cc-aba7-01dc2a40d9fb.json
 policy:
+branch: f_490_include_horizontal_progress_bars_in_acount_usage_popup
+worktree: 2
 ---
 
 We have the account usage popup for each agent. This shows the % used per account type. this works ok.

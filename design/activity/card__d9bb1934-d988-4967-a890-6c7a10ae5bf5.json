@@ -884,6 +884,15 @@
           "role": "assistant",
           "sequence": 65,
           "timestamp": "2026-12-03T14:54:47.379Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/F_491_show_limit_resets.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-3443e8af-5b91-4740-b94f-335f5a0d0b01",
+          "kind": "message",
+          "providerTurnId": "01a23c77-a8e8-7942-a2a1-73f97b3faf79",
+          "role": "user",
+          "sequence": 66,
+          "timestamp": "2026-12-03T15:13:24.711Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -894,12 +903,12 @@
           "agent": "codex",
           "conversationId": "01a23c63-befa-7bc2-8c33-d1ed50c5f785",
           "createdAt": "2026-12-03T14:51:40.216Z",
-          "lastUsedAt": "2026-12-03T14:54:47.379Z",
-          "synchronizedThroughMessageId": "agent-turn-b8efc057-58c2-4626-84b8-f8873607c9a1-turn-1-assistant-4"
+          "lastUsedAt": "2026-12-03T15:13:24.785Z",
+          "synchronizedThroughMessageId": "submission-3443e8af-5b91-4740-b94f-335f5a0d0b01"
         }
       ],
       "startedAt": "2026-12-03T14:51:39.480Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -926,7 +935,7 @@
           "toolMs": 14980
         },
         "elapsedMs": 187899,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-03T15:13:24.711Z"
       },
       "title": "investigate",
       "usage": {
