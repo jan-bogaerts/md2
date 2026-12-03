@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__1c4867f1-54ea-411c-b87d-39d8dfba5d49.json
 policy:
-branch: b_408_ui_looses_worktree_assignment
-worktree: 1
 changedFiles:
   - app/src/services/data/card_archive_operations.ts
   - app/src/services/data/card_operation_context.ts
