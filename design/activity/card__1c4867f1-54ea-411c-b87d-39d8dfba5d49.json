@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "1c4867f1-54ea-411c-b87d-39d8dfba5d49",
       "cardPath": "design/feature_descriptions/B_408_ui_looses_worktree_assignment.md",
-      "completedAt": null,
+      "completedAt": "2026-12-03T13:59:24.642Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 149104
+        "usedTokens": 158469
       },
       "entries": [
         {
@@ -1006,6 +1006,198 @@
           "role": "user",
           "sequence": 76,
           "timestamp": "2026-12-03T13:58:10.758Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-77",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b117577f90c87d2a7a84da878e5ad53",
+          "sequence": 77,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:14.581Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m using the technical-writer skill because this is a focused feature-design update. I’ll document the verified ownership problem and constrain the implementation so internal file-cache updates never reparse unaffected cards.\n\n",
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-turn-5-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23c32-c847-7d41-834f-7bd9b0322321",
+          "role": "assistant",
+          "sequence": 78,
+          "timestamp": "2026-12-03T13:58:15.606Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 24,
+          "exitCode": 0,
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-79",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-6d55026b-a5bd-4404-9873-755adee980d2",
+          "sequence": 79,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:58:17.622Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-80",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b11757d895c87d2a2fcdc2dd40a02e8",
+          "sequence": 80,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:20.122Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; Get-Content -Raw 'design/architecture/data_saving_and_commits.md'; Get-Content -Raw 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'; Get-ChildItem 'design/feature_descriptions' -Filter '*.md' | Select-Object -First 8 -ExpandProperty FullName\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity refer\n[9903 characters omitted]\nthe connected desktop host, which applies local missing-source behavior. |\n\nRenderer persistence tracking registers outcomes before watcher-producing storage calls. Writes expect exact target content; moves expect an absent\nsource and exact target content; file and known folder descendants expect absence after deletion. Latest outcome owns each normalized repository path.\nOperation settlement does not consume outcomes and does not wait for watcher delivery.\n\nWatcher callbacks defer a tracked path while any local operation affecting it remains unresolved, then inspect current persisted state. Exact matches\nare local echoes: repository-path bookkeeping may update, but action and Markdown domain state do not reload. Contradictions use existing external\nreload and conflict handling. Project/branch replacement discards old-scope outcomes; watcher restoration verifies retained outcomes during full\nresynchronization. Local Electron and remote-control storage share this renderer behavior. GitHub storage has no watcher and bypasses tracking.\n\n## Main implementation files\n\n| File | Responsibility |\n| --- | --- |\n| `app/src/data/commit_batcher.ts` | Coalescing, delay, serialized flushes, retries, and path-change rebasing. |\n| `app/src/services/data/data_service.ts` | Batch lifecycle, action persistence gateway, save state, and flushing. |\n| `app/src/services/data/card_operations.ts` | File scheduling, storage commits, direct state reconciliation, and automatic push. |\n| `app/src/services/project/expected_persistence_outcomes.ts` | Project-scoped expected outcomes, unresolved operations, matching, bounds, and reset. |\n| `app/src/services/project/expected_persistence_storage.ts` | Central outcome derivation around watcher-producing storage mutations. |\n| `app/src/services/project/project_loading.ts` | Watcher classification, external reload routing, and restoration verification. |\n| `app/src/services/actions/action_service.ts` | Action drafts, validation, filename selection, and post-commit path reconciliation. |\n| `app/src/services/project/save_state_service.ts` | Queued and active save tracking. |\n| `app/src/data/data_types.ts` | `CommitRequest`, file, move, and storage contracts. |\n| `app/src/services/github/github_storage_writer.ts` | GitHub blob, tree, and commit persistence. |\n| `desktop/src/project/project_files.js` | Local writes, Git moves, staging, and commits. |\n\r\n---\nauthor: \nid: B_408\ninternalId: 1c4867f1-54ea-411c-b87d-39d8dfba5d49\ntitle: ui looses worktree assignment\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__1c4867f1-54ea-411c-b87d-39d8dfba5d49.json\npolicy:\n---\n\nI think we an issue with stale data. here's what's happening:\n\n* I assign a card to a worktree. the UI updates ok\n* do something else, run an agent task for instance\n* go back to the card and it no longer seems to be assigned to a worktree.\n* close the app,\n* open it again\n* card is assigned to worktree again.\n\nso the UI somehow reverts back to an older version of those card objects I think.\n\nThis did not happen in the past, so I think we did an optimization recently that destroyed something.\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_287_error_remote_method_prepareworktree_failed_linke.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_288_error_requested_project_is_not_the_active_worktre.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_292_error_conversation_entry_index_out_of_range_152.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_293_error_resolved_local_repository_has_no_root_path.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_295_error_git_command_timed_out_command_git_statu.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_368_error_minified_lexical_error_66_visit_https_l.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_369_error_markdown_insertion_requires_a_mounted_edito.md\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_370_error_unsupported_project_asset_type_json.md\r\n",
+          "durationMs": 79,
+          "exitCode": 0,
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-81",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'; Get-Content -Raw 'design/architecture/data_saving_and_commits.md'; Get-Content -Raw 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'; Get-ChildItem 'design/feature_descriptions' -Filter '*.md' | Select-Object -First 8 -ExpandProperty FullName\"",
+          "providerItemId": "exec-dbbb2455-1b43-490b-824d-ffe41d0049c1",
+          "sequence": 81,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:58:26.648Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-82",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b11759054c887d2bb942b352f8b0b3c",
+          "sequence": 82,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:38.938Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-83",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b117599a7f887d29877f9435263ca6d",
+          "sequence": 83,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:48.254Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-84",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b11759a526087d29aeea3c489f3cb54",
+          "sequence": 84,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:49.047Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The architecture decision already states that owned `Card` objects must not be replaced by complete-card merges and that external files are applied deliberately. I’ll make the feature require targeted cache/model updates for internal saves, commits, and deletions, while retaining full parsing only for project load/reload.\n\n",
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-turn-5-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a23c32-c847-7d41-834f-7bd9b0322321",
+          "role": "assistant",
+          "sequence": 85,
+          "timestamp": "2026-12-03T13:58:50.404Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-86",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b1175a11e4c87d298dd3a93df7893ca",
+          "sequence": 86,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:58:55.706Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_408_ui_looses_worktree_assignment.md",
+          "deletions": 2,
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-87",
+          "insertions": 33,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-e35185b8-e00d-419e-8da8-382363898e59",
+          "sequence": 87,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:59:11.437Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-88",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b1175b3309087d2b2de01ffc2330229",
+          "sequence": 88,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:59:14.105Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'; git diff -- 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_408_ui_looses_worktree_assignment.md b/design/feature_descriptions/B_408_ui_looses_worktree_assignment.md\nindex 4b6e9be09..e62c060c4 100644\n--- a/design/feature_descriptions/B_408_ui_looses_worktree_assignment.md\n+++ b/design/feature_descriptions/B_408_ui_looses_worktree_assignment.md\n@@ -3,7 +3,7 @@ author:\n id: B_408\n internalId: 1c4867f1-54ea-411c-b87d-39d8dfba5d49\n title: ui looses worktree assignment\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -22,4 +22,35 @@ I think we an issue with stale data. here's what's happening:\n \n so the UI somehow reverts back to an older version of those card objects I think.\n \n-This did not happen in the past, so I think we did an optimization recently that destroyed something.\n\\ No newline at end of file\n+This did not happen in the past, so I think we did an optimization recently that destroyed something.\n+\n+## Current state\n+\n+`ProjectState` owns parsed `Card` objects in `currentCardsByPath` and keeps the loaded Markdown in `currentFiles`. Card operations mutate the owned `Card` and serialize it at a persistence boundary.\n+\n+Internal persistence still uses full file reconciliation in several places. `mergeCommittedFiles`, `replaceFiles`, and `deleteFile` can pass the complete `currentFiles` collection through `replaceProjectFiles` and `reconcileCards`. Any cached Markdown that differs from the parser's acknowledged source is parsed into a new `Card`, including files unrelated to the operation.\n+\n+Action preparation exposes the failure. `CommitBatcher.writePending` writes the assigned card and acknowledges its new serialized source, but the corresponding `currentFiles` entry remains old. A later internal reconciliation interprets that old cache entry as a file change and replaces the owned card with a stale parsed card. The persisted file remains correct, so reopening the project restores the assignment.\n+\n+Full parsing is valid when opening or explicitly reloading a project. Filesystem watcher changes must continue to parse only the externally changed paths. Internal writes, commits, moves, and deletions must update the file cache and the directly affected model entries without reconciling unrelated cards.\n+\n+## Implementation details\n+\n+* Add targeted `ProjectState` operations for merging internally written or committed files, applying moves, and removing files. These operations must update `currentFiles`, content hashes, repository paths, and persistence metadata without calling `replaceProjectFiles` or `reconcileCards` for the complete collection.\n+* After `CommitBatcher.writePending` successfully writes serialized in-place files, merge those exact files into `currentFiles`. Keep the existing owned `Card` objects and acknowledge the serialized card source only after the cache contains the same content.\n+* Change `mergeCommittedFiles` to merge returned content and SHA values into the cache. For an existing card, update persistence metadata on that same object; do not parse or replace it.\n+* Change internal file updates to update only their target. A Markdown document without a card internal ID may be parsed when that document itself changes, but unrelated cards must remain untouched.\n+* Change internal deletion and move handling to remove or relocate only the targeted cache, repository, and model entries. Do not rebuild the remaining card collection.\n+* Keep `replaceProjectFiles` and full reconciliation for initial project loading and explicit full project reloads. Keep watcher handling targeted to the paths reported as externally changed.\n+* Add regression coverage for pending action preparation followed by an internal save or commit, committed-file merging, and deletion. Assert both field values and object identity for unaffected cards.\n+\n+## Acceptance criteria\n+\n+* Assigning a card to a worktree, starting an agent action, and performing later saves or commits does not remove the assignment from the UI.\n+* After a successful pending write, the card's `currentFiles` entry contains the same serialized content acknowledged by the parser.\n+* Automatic and manual commit completion do not parse or replace unaffected `Card` objects.\n+* Saving one internal Markdown file does not parse or replace other cards.\n+* Deleting or moving one file does not parse or replace unaffected cards.\n+* Initial project loading and explicit full reloads still parse the complete loaded Markdown set.\n+* External watcher changes update only the reported paths and preserve unrelated local card state.\n+* Restarting the application shows the same worktree assignment and card data that were visible before shutdown.\n",
+          "durationMs": 66,
+          "exitCode": 0,
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-89",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'; git diff -- 'design/feature_descriptions/B_408_ui_looses_worktree_assignment.md'\"",
+          "providerItemId": "exec-ac47b3f0-a4af-42bf-b55a-66bf01f8799f",
+          "sequence": 89,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:59:16.264Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-event-90",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04ee26435fe497d6016b1175b9798487d2b58eee9b71260ecd",
+          "sequence": 90,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:59:20.082Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_408_ui_looses_worktree_assignment.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_408_ui_looses_worktree_assignment.md).\n\nAdded:\n\n- Current state and confirmed root cause.\n- Targeted implementation details.\n- Acceptance criteria covering saves, commits, deletions, moves, reloads, and watcher updates.\n- Status changed to `ready for implementation`.\n\n`git diff --check` passes. No code or tests were changed.\n\n",
+          "id": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-turn-5-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a23c32-c847-7d41-834f-7bd9b0322321",
+          "role": "assistant",
+          "sequence": 91,
+          "timestamp": "2026-12-03T13:59:24.642Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1016,50 +1208,50 @@
           "agent": "codex",
           "conversationId": "01a23c1f-9cc2-7d60-b395-cfdb39e19f43",
           "createdAt": "2026-12-03T13:37:15.353Z",
-          "lastUsedAt": "2026-12-03T13:58:10.801Z",
-          "synchronizedThroughMessageId": "submission-c576895d-0ca3-4fc4-ab21-ff8d314545b6"
+          "lastUsedAt": "2026-12-03T13:59:24.642Z",
+          "synchronizedThroughMessageId": "agent-turn-28cf7262-ec46-40f9-87f3-44b94c426e35-turn-5-assistant-3"
         }
       ],
       "startedAt": "2026-12-03T13:37:14.309Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Find all saveFile and replaceFiles call sites",
+            "subject": "Review applicable architecture guidance and existing feature format",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Classify paths as internal persistence or external reload",
+            "subject": "Draft current state, implementation details, and acceptance criteria",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Explain the original design and architectural problem",
+            "subject": "Update the feature status and verify the document diff",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-03T13:52:29.442Z"
+        "updatedAt": "2026-12-03T13:59:21.531Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 438,
-          "toolMs": 4661
+          "reasoningMs": 440,
+          "toolMs": 5229
         },
-        "elapsedMs": 264994,
-        "runningStartedAt": "2026-12-03T13:58:10.758Z"
+        "elapsedMs": 338878,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 3910016,
-        "inputTokens": 133810,
-        "outputTokens": 5938,
-        "reasoningTokens": 3462,
-        "totalTokens": 4053226
+        "cachedInputTokens": 5137920,
+        "inputTokens": 141690,
+        "outputTokens": 7593,
+        "reasoningTokens": 4741,
+        "totalTokens": 5291944
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1092,6 +1284,33 @@
       "rootActionLabel": "investigate",
       "startedAt": "2026-12-03T13:37:14.307Z",
       "status": "cancelled",
+      "rootConversationId": "agent-54ca89db-c7ab-48d8-8e14-ddd46e9bf1a2"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-03T13:59:24.649Z",
+      "conversationIds": [
+        "agent-54ca89db-c7ab-48d8-8e14-ddd46e9bf1a2"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-88ed2892-8ac3-43ad-a009-f06959479f4f",
+      "origin": {
+        "cardInternalId": "1c4867f1-54ea-411c-b87d-39d8dfba5d49",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-03T13:45:08.180Z",
+      "status": "completed",
       "rootConversationId": "agent-54ca89db-c7ab-48d8-8e14-ddd46e9bf1a2"
     }
   ],

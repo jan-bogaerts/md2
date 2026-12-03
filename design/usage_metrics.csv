@@ -15818,3 +15818,6 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-03T13:49:22.726Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,6,1,codex-initial
 2026-12-03T13:49:22.750Z,token_usage,codex,,,,,256,135168,241,0,135665,,,codex-initial
 2026-12-03T13:52:40.669Z,token_usage,codex,,,,,12375,1119872,1422,938,1134607,,,codex-initial
+2026-12-03T13:59:16.279Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:22.000Z,,,,,,6,0,codex-initial
+2026-12-03T13:59:24.560Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,6,0,codex-initial
+2026-12-03T13:59:24.578Z,token_usage,codex,,,,,7880,1227904,1655,1279,1238718,,,codex-initial
