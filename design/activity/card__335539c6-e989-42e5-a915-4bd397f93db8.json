@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "335539c6-e989-42e5-a915-4bd397f93db8",
+      "cardPath": "design/feature_descriptions/J_76_check_claude_edit_file_instruction.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/J_76_check_claude_edit_file_instruction.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-b168cea2-61e3-4cae-a8a5-15133543a38f",
+          "kind": "message",
+          "providerTurnId": "01a23b81-2cea-71a2-a2c1-0b02bbaea9d4",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-03T10:44:10.401Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-9da8fddb-141c-4abb-aa36-849f1ffb95d6",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a23b81-2aa2-75d2-bc78-d1809123d1a4",
+          "createdAt": "2026-12-03T10:44:11.285Z",
+          "lastUsedAt": "2026-12-03T10:44:11.285Z",
+          "synchronizedThroughMessageId": "submission-b168cea2-61e3-4cae-a8a5-15133543a38f"
+        }
+      ],
+      "startedAt": "2026-12-03T10:44:10.401Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-03T10:44:10.401Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "335539c6-e989-42e5-a915-4bd397f93db8",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
