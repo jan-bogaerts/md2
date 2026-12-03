@@ -3,7 +3,7 @@ author:
 id: J_76
 internalId: 335539c6-e989-42e5-a915-4bd397f93db8
 title: check claude edit file instruction
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,16 @@ agents:
 policy:
 branch: j_76_check_claude_edit_file_instruction
 worktree: 1
+changedFiles:
+  - app/src/components/actions/run/popup/action_usage_summary.grouped.test.tsx
+  - app/src/components/actions/run/popup/action_usage_summary.tsx
+  - app/src/components/actions/run/popup/action_usage_summary_data.node.test.ts
+  - app/src/components/actions/run/popup/action_usage_summary_data.ts
+  - app/src/components/actions/run/popup/action_usage_values_service.ts
+  - app/src/services/agents/agent_usage.node.test.ts
+  - app/src/services/agents/agent_usage.ts
+  - desktop/src/actions/agent/agent_claude_events.js
+  - desktop/src/actions/agent/agent_claude_events.test.mjs
 ---
 
 I have the impression that the total file changes reported by claude are on the low side.
