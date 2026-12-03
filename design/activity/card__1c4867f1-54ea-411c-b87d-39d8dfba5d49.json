@@ -5,7 +5,7 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "1c4867f1-54ea-411c-b87d-39d8dfba5d49",
       "cardPath": "design/feature_descriptions/B_408_ui_looses_worktree_assignment.md",
-      "completedAt": null,
+      "completedAt": "2026-12-03T13:44:14.230Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 127558
@@ -749,6 +749,15 @@
           "role": "assistant",
           "sequence": 54,
           "timestamp": "2026-12-03T13:40:11.916Z"
+        },
+        {
+          "content": "> Assigning a worktree updates the canonical Card, but ProjectState.currentFiles still contains the old Markdown.",
+          "id": "submission-9fa7df5c-ab1e-4480-81fe-744016fc5ddc",
+          "kind": "message",
+          "providerTurnId": "01a23c25-fb8b-7831-b0a3-05d312983cd7",
+          "role": "user",
+          "sequence": 55,
+          "timestamp": "2026-12-03T13:44:11.914Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -759,12 +768,12 @@
           "agent": "codex",
           "conversationId": "01a23c1f-9cc2-7d60-b395-cfdb39e19f43",
           "createdAt": "2026-12-03T13:37:15.353Z",
-          "lastUsedAt": "2026-12-03T13:40:11.916Z",
-          "synchronizedThroughMessageId": "agent-turn-f9ae19ad-9c0c-4903-a2ce-c3777e7c501c-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-03T13:44:11.962Z",
+          "synchronizedThroughMessageId": "submission-9fa7df5c-ab1e-4480-81fe-744016fc5ddc"
         }
       ],
       "startedAt": "2026-12-03T13:37:14.309Z",
-      "status": "waitingForInput",
+      "status": "cancelled",
       "taskList": {
         "tasks": [
           {
@@ -790,7 +799,7 @@
           "reasoningMs": 404,
           "toolMs": 3782
         },
-        "elapsedMs": 177607,
+        "elapsedMs": 179748,
         "runningStartedAt": null
       },
       "title": "investigate",
@@ -809,6 +818,34 @@
     "cardInternalId": "1c4867f1-54ea-411c-b87d-39d8dfba5d49",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-03T13:44:14.238Z",
+      "conversationIds": [
+        "agent-54ca89db-c7ab-48d8-8e14-ddd46e9bf1a2"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-5f7dcc6c-b971-4788-9d8f-e8183a63f92e",
+      "origin": {
+        "cardInternalId": "1c4867f1-54ea-411c-b87d-39d8dfba5d49",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-54ca89db-c7ab-48d8-8e14-ddd46e9bf1a2",
+      "startedAt": "2026-12-03T13:37:14.307Z",
+      "status": "cancelled"
+    }
+  ],
   "version": 5
 }

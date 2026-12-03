@@ -4741,6 +4741,78 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 21697
+      },
+      "entries": [
+        {
+          "content": "I keep seeing you use the word `canonical` why? it is such a strange word",
+          "id": "submission-5689ddfb-b73e-49a2-8b8a-558830e1113c",
+          "kind": "message",
+          "providerTurnId": "01a23c24-e638-78c1-b757-d2e72f812e9d",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-03T13:43:00.285Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Because your project instructions explicitly use it: “Use `Card.header.internalId` … as canonical card identity.”\n\nHere, `canonical` just means “the single official version we treat as authoritative.” I sometimes reuse project terminology too broadly, which makes ordinary explanations sound unnatural. I’ll prefer plain words like “official,” “authoritative,” or “the identity to use” unless the precise domain distinction matters.\n\n",
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23c24-e638-78c1-b757-d2e72f812e9d",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-03T13:43:07.073Z"
+        },
+        {
+          "content": "replace that word with something more approriate",
+          "id": "submission-544d370a-8a24-41e2-b335-660829e80016",
+          "kind": "message",
+          "providerTurnId": "01a23c25-6834-71c3-96ef-87953c05678c",
+          "role": "user",
+          "sequence": 3,
+          "timestamp": "2026-12-03T13:43:34.194Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-ef87b7a0-d12a-4dbc-b8d3-06b4f7d921f7",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a23c24-e473-79a2-a33e-6dbfaeaf6e02",
+          "createdAt": "2026-12-03T13:43:01.092Z",
+          "lastUsedAt": "2026-12-03T13:43:34.251Z",
+          "synchronizedThroughMessageId": "submission-544d370a-8a24-41e2-b335-660829e80016"
+        }
+      ],
+      "startedAt": "2026-12-03T13:43:00.285Z",
+      "status": "running",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 0
+        },
+        "elapsedMs": 6788,
+        "runningStartedAt": "2026-12-03T13:43:34.194Z"
+      },
+      "title": "+",
+      "usage": {
+        "cachedInputTokens": 12928,
+        "inputTokens": 8684,
+        "outputTokens": 85,
+        "reasoningTokens": 0,
+        "totalTokens": 21697
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
