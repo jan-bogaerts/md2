@@ -2038,6 +2038,34 @@
       "startedAt": "2026-12-03T15:13:46.666Z",
       "status": "completed",
       "rootConversationId": "agent-fc9ce612-05b4-4b74-a50b-9778d88a5449"
+    },
+    {
+      "commits": [
+        {
+          "commit": "09e17c61cf3eb08ef875ce60ade0e315a471ff76",
+          "committedAt": "2026-12-03T18:52:42+01:00",
+          "deletions": 16,
+          "filePaths": [
+            "app/src/components/shell/account_usage_details.test.tsx",
+            "app/src/components/shell/account_usage_progress_bar.test.tsx",
+            "app/src/components/shell/account_usage_progress_bar.tsx",
+            "app/src/components/shell/claude_rate_limit_details.tsx",
+            "app/src/components/shell/claude_rate_limit_status.grouped.test.tsx",
+            "app/src/components/shell/codex_rate_limit_details.tsx",
+            "app/src/components/shell/codex_rate_limit_status.grouped.test.tsx"
+          ],
+          "filesChanged": 7,
+          "insertions": 241,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-03T18:52:42+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "81945bc3-4379-47cc-aba7-01dc2a40d9fb",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
