@@ -107,6 +107,41 @@ describe('CardOperations', () => {
         expect(serializedCard.content).not.toContain('worktree:')
     })
 
+    it('keeps a worktree assignment after pending preparation and a later internal save', async () => {
+        configService.init()
+        const cardFile = activeCardFile('a')
+        const noteFile = { content: '# Original note', path: 'design/note.md' }
+        const loadedFiles = [cardFile, noteFile]
+        const commit = vi.fn<StorageService['commit']>(async (request) => request.files)
+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => undefined)
+        const loadProjectFiles = vi.fn(async () => ({ files: loadedFiles, workingFolder: 'design' }))
+        const storage = createStorage({
+            commit,
+            listRepositoryFiles: vi.fn(async () => loadedFiles.map(({ path }) => path)),
+            loadProject: loadProjectFiles,
+            loadProjectRoot: loadProjectFiles,
+            writeFiles,
+        })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const assignedCard = service.getState().snapshot?.activeCards[0]
+        if (!assignedCard) throw new Error('Expected loaded card')
+
+        service.cards.updateCardWorktree(cardFile.path, 2)
+        await service.writePendingFiles()
+        await service.cards.saveProjectFile({ ...noteFile, content: '# Updated note' }, 'Update note')
+        await service.cards.flushPendingCommits()
+
+        const currentCard = service.getState().snapshot?.activeCards[0]
+        expect(writeFiles).toHaveBeenCalledWith({
+            branch: 'main',
+            files: [expect.objectContaining({ content: expect.stringContaining('worktree: 2'), path: cardFile.path })],
+        })
+        expect(currentCard).toBe(assignedCard)
+        expect(currentCard?.header.worktree).toBe(2)
+    })
+
     it('adds and persists a missing card internal ID during project load', async () => {
         configService.init()
         const legacyFile = {
@@ -1019,6 +1054,10 @@ describe('CardOperations', () => {
         service.init({ storage })
 
         await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const cardsBeforeArchive = service.getState().snapshot?.activeCards ?? []
+        const firstCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'a')
+        const archivedCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'b')
+        const repairedCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'c')
         await service.cards.moveCard('design/active/B-1-b.md', 'archived', 0)
 
         expect(storage.commit).toHaveBeenCalledWith({
@@ -1056,6 +1095,9 @@ describe('CardOperations', () => {
             'design/active/C-1-c.md',
         ])
         expect(service.getState().snapshot?.backgroundCards.map(({ path }) => path)).toContain('design/vault/archived/B-1-b.md')
+        expect(service.getState().snapshot?.activeCards[0]).toBe(firstCard)
+        expect(service.getState().snapshot?.activeCards[1]).toBe(repairedCard)
+        expect(service.getState().snapshot?.backgroundCards[0]).toBe(archivedCard)
         expect(storage.loadProject).toHaveBeenCalledOnce()
         expect(storage.listRepositoryFiles).toHaveBeenCalledTimes(3)
     })

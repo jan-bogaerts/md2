@@ -26,6 +26,7 @@ export interface CardOperationsDeps {
     dispatchPersistenceChanged(): void
     files(): MarkdownFile[]
     mergeCommittedFiles(files: MarkdownFile[], workingFolder: string): void
+    mergeWrittenFiles(files: MarkdownFile[], workingFolder: string): void
     mutateCard(path: string, mutation: (card: Card) => void, workingFolder: string): Card
     project(): ProjectReference | null
     recordCurrentContent(files: MarkdownFile[]): void
@@ -39,7 +40,6 @@ export interface CardOperationsDeps {
     requireCard(path: string): Card
     requireCardByInternalId(internalId: string): Card
     requireFile(path: string): MarkdownFile
-    replaceFiles(files: MarkdownFile[], workingFolder: string): void
     snapshot(): ProjectSnapshot | null
     updateFiles(updatedFiles: MarkdownFile[], removedPaths: string[], workingFolder: string): void
 }
@@ -105,7 +105,7 @@ export class CardOperationContext {
 
     replaceUpdatedFiles(updatedFiles: MarkdownFile[]) {
         const { config } = this.dependencies.requireDependencies()
-        this.dependencies.replaceFiles(this.mergeUpdatedFiles(updatedFiles), config.workingFolder)
+        this.dependencies.updateFiles(updatedFiles, [], config.workingFolder)
     }
 
     /** Applies a focused card mutation while carrying any unsaved editor body into owned state. */
@@ -145,14 +145,14 @@ export class CardOperationContext {
 
     /** Writes files to disk without committing; storage records expected persistence outcomes. */
     async writeTrackingPaths(request: WriteFilesRequest) {
-        const { storage } = this.dependencies.requireDependencies()
+        const { config, storage } = this.dependencies.requireDependencies()
         if (!storage.writeFiles) throw new Error('Current storage cannot write files without committing')
 
         await storage.writeFiles(request)
-        this.dependencies.recordCurrentContent([
-            ...request.files,
-            ...(request.moves ?? []).map(({ content, toPath }) => ({ content, path: toPath })),
-        ])
+        this.dependencies.mergeWrittenFiles(request.files, config.workingFolder)
+        this.dependencies.recordCurrentContent(
+            (request.moves ?? []).map(({ content, toPath }) => ({ content, path: toPath })),
+        )
     }
 
     /** Whether a repository path lies in a project folder kept out of Git, so it is written but never committed. */

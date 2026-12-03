@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MarkdownFile, Card, ProjectReference } from '../../data/data_types'
+import { markdownParsingService } from '../data/markdown_parsing_service'
 import { ProjectState } from './project_state'
 
 const WORKING_FOLDER = 'design'
@@ -86,11 +87,34 @@ describe('ProjectState', () => {
 
         state.replaceProject(project)
         state.replaceProjectFiles([originalFile], WORKING_FOLDER, [])
+        const originalCard = state.snapshot?.activeCards[0]
         state.mergeCommittedFiles([updatedFile, newFile], WORKING_FOLDER)
 
         expect(state.files.map((file) => file.path)).toEqual(['design/F-1-first.md', 'design/F-2-second.md'])
         expect(state.files[0]).toEqual(updatedFile)
         expect(state.snapshot?.activeCards.map((card) => card.path)).toEqual(['design/F-1-first.md', 'design/F-2-second.md'])
+        expect(state.snapshot?.activeCards[0]).toBe(originalCard)
+        expect(state.snapshot?.repositoryFiles).toEqual([originalFile.path, newFile.path])
+    })
+
+    it('merges a pending serialized write into the cache before acknowledging its card source', () => {
+        const state = createState()
+        const firstFile = createIdentifiedFile('design/F-1-first.md', 'First', 'card-1')
+        const secondFile = createIdentifiedFile('design/F-2-second.md', 'Second', 'card-2')
+        state.replaceProjectFiles([firstFile, secondFile], WORKING_FOLDER, [firstFile.path, secondFile.path])
+        const firstCard = state.snapshot?.activeCards[0]
+        const secondCard = state.snapshot?.activeCards[1]
+        if (!firstCard) throw new Error('Expected first card')
+        firstCard.header.worktree = 2
+        const writtenFile = markdownParsingService.serializeCard(firstCard)
+
+        state.mergeWrittenFiles([writtenFile], WORKING_FOLDER)
+
+        expect(state.files.find(({ path }) => path === firstFile.path)).toEqual(writtenFile)
+        expect(state.snapshot?.activeCards[0]).toBe(firstCard)
+        expect(state.snapshot?.activeCards[1]).toBe(secondCard)
+        expect(firstCard.header.worktree).toBe(2)
+        expect(markdownParsingService.hasSourceContent(firstCard, writtenFile.content)).toBe(true)
     })
 
     it('tracks the latest loaded content after an external replacement', () => {
@@ -112,10 +136,12 @@ describe('ProjectState', () => {
         const updatedSecondFile = { ...secondFile, content: secondFile.content.replace('Body', 'Updated'), sha: 'updated-sha' }
 
         state.replaceProjectFiles([firstFile, secondFile], WORKING_FOLDER, [firstFile.path, secondFile.path])
+        const secondCard = state.snapshot?.activeCards[1]
         state.deleteFile(firstFile.path, [updatedSecondFile], WORKING_FOLDER)
 
         expect(state.files).toEqual([updatedSecondFile])
         expect(state.snapshot?.activeCards.map((card) => card.path)).toEqual([secondFile.path])
+        expect(state.snapshot?.activeCards[0]).toBe(secondCard)
         expect(state.snapshot?.repositoryFiles).toEqual([secondFile.path])
     })
 
@@ -159,6 +185,7 @@ describe('ProjectState', () => {
         const firstFile = createFile('design/F-1-first.md', 'First')
         const secondFile = createFile('design/notes/F-2-second.md', 'Second')
         state.replaceProjectFiles([firstFile, secondFile], WORKING_FOLDER, [firstFile.path, secondFile.path])
+        const firstCard = state.snapshot?.activeCards[0]
 
         state.applyMoves([{ ...firstFile, fromPath: firstFile.path, toPath: 'design/releases/v1/F-1-first.md' }], WORKING_FOLDER)
         state.removeFolder('design/notes', WORKING_FOLDER)
@@ -166,6 +193,7 @@ describe('ProjectState', () => {
         expect(state.files.map(({ path }) => path)).toEqual(['design/releases/v1/F-1-first.md'])
         expect(state.snapshot?.activeCards).toEqual([])
         expect(state.snapshot?.backgroundCards.map(({ path }) => path)).toEqual(['design/releases/v1/F-1-first.md'])
+        expect(state.snapshot?.backgroundCards[0]).toBe(firstCard)
         expect(state.snapshot?.repositoryFiles).toEqual(['design/releases/v1/F-1-first.md'])
     })
 

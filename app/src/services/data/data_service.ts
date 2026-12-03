@@ -484,6 +484,7 @@ export class DataService extends EventTarget {
             ),
             files: () => this.projectState.files,
             mergeCommittedFiles: (files, workingFolder) => this.projectState.mergeCommittedFiles(files, workingFolder),
+            mergeWrittenFiles: (files, workingFolder) => this.projectState.mergeWrittenFiles(files, workingFolder),
             mutateCard: (path, mutation, workingFolder) => this.projectState.mutateCard(path, mutation, workingFolder),
             project: () => this.projectState.project,
             recordCurrentContent: (files) => this.projectState.recordCurrentContent(files),
@@ -497,7 +498,6 @@ export class DataService extends EventTarget {
             requireCard: (path) => this.projectState.requireCard(path),
             requireCardByInternalId: (internalId) => this.projectState.requireCardByInternalId(internalId),
             requireFile: (path) => this.projectState.requireFile(path),
-            replaceFiles: (files, workingFolder) => this.projectState.replaceFiles(files, workingFolder),
             snapshot: () => this.projectState.snapshot,
             updateFiles: (updatedFiles, removedPaths, workingFolder) => (
                 this.projectState.updateFiles(updatedFiles, removedPaths, workingFolder)

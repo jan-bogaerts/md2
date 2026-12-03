@@ -42,12 +42,18 @@ export class CardArchiveOperations {
         )
         const orderingFiles = updatedFiles.filter((file) => file.path !== cardPath)
 
-        await this.context.commitTrackingPaths({
+        const committedFiles = await this.context.commitTrackingPaths({
             branch: project.branch,
             files: orderingFiles,
             message: `Archive ${cardPath}`,
             moves,
         })
+        const orderingPathSet = new Set(orderingFiles.map(({ path }) => path))
+        const committedOrderingFiles = committedFiles.filter(({ path }) => orderingPathSet.has(path))
+        dependencies.mergeCommittedFiles(
+            committedOrderingFiles.length > 0 ? committedOrderingFiles : orderingFiles,
+            config.workingFolder,
+        )
 
         this.triggerStateActions(cardPath, 'archived')
         if (config.pushMode === 'auto') await storage.push(project)
