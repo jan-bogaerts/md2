@@ -5939,6 +5939,24 @@
       "startedAt": "2026-12-03T17:52:55.399Z",
       "status": "completed",
       "rootConversationId": "agent-39f66046-ff6f-4bd3-bf59-f93d49cc33dd"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-03T17:58:17.168Z",
+      "conversationIds": [],
+      "details": {
+        "command": "npm run build:windows",
+        "output": "",
+        "type": "command"
+      },
+      "runId": "action-aa5b188d-f5bb-4e59-954f-107fc1addab2",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
+      "rootActionLabel": "build",
+      "startedAt": "2026-12-03T17:57:51.271Z",
+      "status": "failed"
     }
   ],
   "version": 5
