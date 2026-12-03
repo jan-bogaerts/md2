@@ -15830,3 +15830,9 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-03T14:50:17.881Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:22.000Z,,,,,,6,0,codex-initial
 2026-12-03T14:50:27.272Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,6,0,codex-initial
 2026-12-03T14:51:25.569Z,token_usage,codex,,,,,62252,330624,1313,685,394874,,,codex-initial
+2026-12-03T14:52:44.462Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:22.000Z,,,,,,6,0,codex-initial
+2026-12-03T14:52:48.932Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,6,0,codex-initial
+2026-12-03T14:53:38.366Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,7,1,codex-initial
+2026-12-03T14:53:45.543Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:22.000Z,,,,,,7,0,codex-initial
+2026-12-03T14:53:45.560Z,token_usage,codex,,,,,17674,596096,1515,1359,616644,,,codex-initial
+2026-12-03T14:53:46.622Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,7,0,codex-initial
