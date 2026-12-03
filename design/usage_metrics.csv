@@ -15829,3 +15829,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-03T14:22:25.187Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,37,0,claude-initial
 2026-12-03T14:50:17.881Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:22.000Z,,,,,,6,0,codex-initial
 2026-12-03T14:50:27.272Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,6,0,codex-initial
+2026-12-03T14:51:25.569Z,token_usage,codex,,,,,62252,330624,1313,685,394874,,,codex-initial
