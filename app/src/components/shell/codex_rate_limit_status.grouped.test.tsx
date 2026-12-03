@@ -127,6 +127,10 @@ describe('CodexRateLimitStatus', () => {
         expect(screen.getByText('Fast model')).toBeInTheDocument()
         expect(screen.getByText('General model')).toBeInTheDocument()
         expect(screen.getByText(/Secondary: 65% used · 7 days/u)).toBeInTheDocument()
+        expect(screen.getByRole('progressbar', { name: 'Fast model primary usage' })).toHaveAttribute('aria-valuenow', '25')
+        expect(screen.getByRole('progressbar', { name: 'General model primary usage' })).toHaveAttribute('aria-valuenow', '55')
+        expect(screen.getByRole('progressbar', { name: 'General model secondary usage' })).toHaveAttribute('aria-valuenow', '65')
+        expect(screen.getAllByRole('progressbar')).toHaveLength(3)
     })
 
     it('announces warning and reached states accessibly', async () => {
@@ -159,6 +163,7 @@ describe('CodexRateLimitStatus', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Codex usage 20% used' }))
 
         expect(screen.getByRole('dialog', { name: 'Codex account limits' })).toBeInTheDocument()
+        expect(screen.getByRole('progressbar', { name: 'Codex primary usage' })).toHaveAttribute('aria-valuenow', '20')
     })
 
     it('uses receipt time when formatting a reset reported by a skewed remote clock', async () => {

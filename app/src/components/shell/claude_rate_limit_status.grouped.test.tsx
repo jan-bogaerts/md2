@@ -94,6 +94,9 @@ describe('ClaudeRateLimitStatus', () => {
         expect(screen.getByText('Claude 55% used')).toBeInTheDocument()
         expect(screen.getByText(new RegExp(`Session: 42% used · Resets ${sessionReset}`, 'u'))).toBeInTheDocument()
         expect(screen.getByText(/Weekly: 55% used · Resets/u)).toBeInTheDocument()
+        expect(screen.getByRole('progressbar', { name: 'Claude Session usage' })).toHaveAttribute('aria-valuenow', '42')
+        expect(screen.getByRole('progressbar', { name: 'Claude Weekly usage' })).toHaveAttribute('aria-valuenow', '55')
+        expect(screen.getAllByRole('progressbar')).toHaveLength(2)
     })
 
     it('says the reset is unknown for a window Claude reported without one', async () => {
@@ -134,6 +137,8 @@ describe('ClaudeRateLimitStatus', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Claude usage 20% used' }))
 
         expect(screen.getByRole('dialog', { name: 'Claude account limits' })).toBeInTheDocument()
+        expect(screen.getByRole('progressbar', { name: 'Claude Session usage' })).toHaveAttribute('aria-valuenow', '20')
+        expect(screen.getByRole('progressbar', { name: 'Claude Weekly usage' })).toHaveAttribute('aria-valuenow', '10')
     })
 
     it('renders independently beside Codex usage', async () => {

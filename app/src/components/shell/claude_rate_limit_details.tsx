@@ -4,6 +4,7 @@ import type {
     ClaudeRateLimitWindow,
     ClaudeRateLimitWindowId,
 } from '../../data/electron_claude_runtime_bridge'
+import { AccountUsageProgressBar } from './account_usage_progress_bar'
 
 const POPOVER_WIDTH = 360
 const WINDOW_LABELS: Record<ClaudeRateLimitWindowId, string> = { five_hour: 'Session', weekly: 'Weekly' }
@@ -48,11 +49,21 @@ export function ClaudeRateLimitDetails(props: ClaudeRateLimitDetailsProps) {
             </Box>
             <Divider />
             <Stack divider={<Divider flexItem />}>
-                {snapshot.windows.map((window) => (
-                    <Typography color="text.secondary" key={window.id} sx={{ p: 2 }} variant="caption">
-                        {windowDetail(window, snapshot.observedAt, receivedAt, currentTime)}
-                    </Typography>
-                ))}
+                {snapshot.windows.map((window) => {
+                    const windowLabel = WINDOW_LABELS[window.id]
+
+                    return (
+                        <Stack key={window.id} spacing={1} sx={{ p: 2 }}>
+                            <Typography color="text.secondary" variant="caption">
+                                {windowDetail(window, snapshot.observedAt, receivedAt, currentTime)}
+                            </Typography>
+                            <AccountUsageProgressBar
+                                accessibleName={`Claude ${windowLabel} usage`}
+                                usedPercent={window.usedPercent}
+                            />
+                        </Stack>
+                    )
+                })}
             </Stack>
         </Box>
     )
