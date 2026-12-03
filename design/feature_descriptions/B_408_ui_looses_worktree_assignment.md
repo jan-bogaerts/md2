@@ -3,7 +3,7 @@ author:
 id: B_408
 internalId: 1c4867f1-54ea-411c-b87d-39d8dfba5d49
 title: ui looses worktree assignment
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,13 @@ agents:
 policy:
 branch: b_408_ui_looses_worktree_assignment
 worktree: 1
+changedFiles:
+  - app/src/services/data/card_archive_operations.ts
+  - app/src/services/data/card_operation_context.ts
+  - app/src/services/data/card_operations.test.ts
+  - app/src/services/data/data_service.ts
+  - app/src/services/project/project_state.node.test.ts
+  - app/src/services/project/project_state.ts
 ---
 
 I think we an issue with stale data. here's what's happening:
