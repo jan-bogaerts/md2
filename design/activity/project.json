@@ -4746,10 +4746,10 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": null,
       "cardPath": null,
-      "completedAt": null,
+      "completedAt": "2026-12-03T13:58:20.563Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 21697
+        "usedTokens": 33137
       },
       "entries": [
         {
@@ -4779,6 +4779,264 @@
           "role": "user",
           "sequence": 3,
           "timestamp": "2026-12-03T13:43:34.194Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-4",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b1172095bcc87d293ddbb6e47d1d931",
+          "sequence": 4,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:43:36.013Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll find the project-instruction uses of `canonical` and replace only those with clearer wording, without changing the meaning.\n\n",
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a23c25-6834-71c3-96ef-87953c05678c",
+          "role": "assistant",
+          "sequence": 5,
+          "timestamp": "2026-12-03T13:43:36.787Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"canonical\" AGENTS.md .agents .codex 2>$null'",
+          "content": "AGENTS.md:18:* Use `Card.header.internalId` / `cardInternalId` as canonical card identity and `AgentConversation.id` as canonical conversation identity.\nAGENTS.md:124:* Model data is canonical. View data derives from it and must not become another source of truth.\n.agents\\skills\\ubiquitous-language\\SKILL.md:3:description: Extract a DDD-style ubiquitous language glossary from the current conversation, flagging ambiguities and proposing canonical terms. Saves to UBIQUITOUS_LANGUAGE.md. Use when user wants to define domain terms, build a glossary, harden terminology, create a ubiquitous language, or mentions \"domain model\" or \"DDD\".\n.agents\\skills\\ubiquitous-language\\SKILL.md:18:3. **Propose a canonical glossary** with opinionated term choices\n.agents\\skills\\grill-with-docs\\SKILL.md:62:When the user uses vague or overloaded terms, propose a precise canonical term. \"You're saying 'account' — do you mean the Customer or the User? Those are different things.\"\r\n",
+          "durationMs": 42,
+          "exitCode": 1,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"canonical\" AGENTS.md .agents .codex 2>$null'",
+          "providerItemId": "exec-44af32e8-578f-4b05-bdd1-0e593c164438",
+          "sequence": 6,
+          "status": "failed",
+          "timestamp": "2026-12-03T13:43:38.752Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-7",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b117210bfe487d2b2dd132ac94111b9",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:43:43.430Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The word appears twice in `AGENTS.md` and three times in local skill instructions. Because this includes updating skills, I’m using the skill-creator guidance before making the wording changes.\n\n",
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a23c25-6834-71c3-96ef-87953c05678c",
+          "role": "assistant",
+          "sequence": 8,
+          "timestamp": "2026-12-03T13:43:44.420Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\SKILL.md'\"",
+          "content": "---\r\nname: skill-creator\r\ndescription: Create or update a Codex skill with appropriately scoped instructions and any needed supporting resources.\r\nmetadata:\r\n  short-description: Create or update a skill\r\n---\r\n\r\n# Skill Creator\r\n\r\nCreate skills that give Codex useful, non-obvious guidance without constraining unrelated work.\r\n\r\n## Core Principles\r\n\r\n**Assume Codex is already capable.** Include only information that changes its decisions or improves its work. Remove generic advice, repeated instructions, speculative edge cases, and examples that do not materially clarify the task.\r\n\r\n**Preserve user intent and scope.** A skill should support the requested task, not replace the user's chosen product, expand the assignment, modify unrelated configuration, or imply permission for additional external actions. Do not turn a particular example, past failure, or personal preference into a universal requirement.\r\n\r\nApproval to complete a task does not expand its scope or execution permissions. For retrying or externally mutating workflows, define a stopping condition proportional to the risk.\r\n\r\n**Match specificity to the risk.** Give the model room to choose an appropriate approach when multiple approaches are reasonable. Use detailed steps, deterministic scripts, or absolute language only when correctness, safety, permissions, or a genuinely fragile workflow requires them.\r\n\r\nFor open-ended work, describe the outcome and relevant decision criteria. For workflows with a preferred shape, offer useful examples or configurable scripts. Reserve fixed sequences and narrow parameters for operations where deviation would cause a concrete problem. Preserve non-obvious operational invariants, distinguish actual requirements from optional recommendations or local conventions, and avoid restating policies already enforced elsewhere.\r\n\r\n**Keep discovery cheap and precise.** Skill names and descriptions are available before a skill is loaded. Describe the actual capability and when it applies, adding exclusions only when they prevent likely misrouting. Avoid exhaustive capability lists and catchalls that attract unrelated requests.\r\n\r\nKeep skills self-contained; refer to another skill or tool only when the requested workflow genuinely requires it and it is available in the target environment. Specialized review, hardening, or audit workflows should apply when requested or genuinely needed, not merely because ordinary work touches the same subject.\r\n\r\n**Disclose detail progressively.** Keep shared purpose, essential constraints, and useful routing in `SKILL.md`. Put substantial mode-specific guidance, schemas, examples, or procedures in supporting references and read only the references relevant to the current task. A simple self-contained skill does not need a router or extra files.\r\n\r\n## Anatomy of a Skill\r\n\r\nEvery skill is a folder containing a required `SKILL.md` file and any optional resources its actual workflow needs:\r\n\r\n```text\r\nskill-name/\r\n|-- SKILL.md                 Required skill instructions\r\n|   |-- YAML frontmatter     Required name and description\r\n|   `-- Markdown body        Instructions loaded when the skill is used\r\n|-- agents/                  Optional UI metadata and invocation policy\r\n|   `-- openai.yaml\r\n|-- scripts/                 Optional executable helpers\r\n|-- references/              Optional documentation loaded as needed\r\n`-- assets/                  Optional files used in generated output\r\n```\r\n\r\nChoose the structure that fits the actual task. Some skills are short and self-contained; others route among operating modes or delegate complex mechanics to scripts. Avoid creating directories, placeholders, examples, or ancillary documentation without a clear use.\r\n\r\n### SKILL.md\r\n\r\nThe YAML frontmatter identifies the skill and determines when it should be considered. Include the required `name` and `description`, and preserve supported optional fields such as existing `metadata` when appropriate.\r\n\r\nThe Markdown body is loaded only when the skill is used. Put the purpose, essential workflow, real cons\n[7377 characters omitted]\nned the task clearly, proceed without requesting additional examples.\r\n\r\n### Naming\r\n\r\n- Use lowercase letters, digits, and hyphens.\r\n- Keep names under 64 characters and prefer short action-oriented names.\r\n- Namespace by tool or domain when doing so improves discovery.\r\n- Name the skill folder after the skill.\r\n\r\n### Initialize a New Skill\r\n\r\nFor a new skill, use the bundled initializer when it helps create the required files consistently:\r\n\r\n```bash\r\nscripts/init_skill.py <skill-name> --path <output-directory> [--resources scripts,references,assets] [--examples]\r\n```\r\n\r\nFor example:\r\n\r\n```bash\r\nscripts/init_skill.py my-skill --path \"${CODEX_HOME:-$HOME/.codex}/skills\"\r\nscripts/init_skill.py my-skill --path \"${CODEX_HOME:-$HOME/.codex}/skills\" --resources references\r\n```\r\n\r\nRequest only the resource directories the skill needs. Use `--examples` only when concrete placeholders would help, and replace or remove them before finishing. Do not initialize an existing skill again.\r\n\r\nThe initializer creates the skill directory, a concise `SKILL.md` starter, and `agents/openai.yaml`. It creates resource directories and example files only when requested. Pass generated UI values as `--interface key=value` when needed.\r\n\r\n### Write the Instructions\r\n\r\nThe frontmatter `description` should briefly explain what the skill does and when it applies. Include a meaningful boundary when similar requests should not activate the skill.\r\n\r\nFor example:\r\n\r\n```yaml\r\ndescription: Create or edit Word documents when formatting, tracked changes, or comments require document-specific handling.\r\n```\r\n\r\nPut detailed workflows, tool choices, examples, and operating modes in the body or relevant references rather than listing them all in the description. Preserve supported optional frontmatter, such as existing `metadata`, when appropriate.\r\n\r\nWrite only the instructions needed for another Codex instance to perform the task well. State the desired outcome, non-obvious context, real constraints, and relevant references or tools. Preserve the user's explicit choices and existing authorization boundaries. Avoid prescribing a fixed structure, process, or number of steps when the task does not require one.\r\n\r\n### Validate and Iterate\r\n\r\nValidate the completed skill with:\r\n\r\n```bash\r\nscripts/quick_validate.py <path/to/skill-folder>\r\n```\r\n\r\nThe validator checks frontmatter, naming, and unfinished scaffold placeholders; it does not prove that the skill makes good decisions. Also check that descriptions remain discriminating, instructions preserve user intent, references are discoverable, and any added scripts actually work.\r\n\r\nWhen testing is warranted, verify observable behavior or meaningful invariants. Avoid tests that merely match generated wording, headings, or regex patterns.\r\n\r\nImprove the skill based on real usage or demonstrated failures. Prefer a narrow correction to accumulating universal rules for every observed example.\r\n\r\n## Independent Forward-Testing\r\n\r\nUse an independent subagent pass when a skill is sufficiently complex or risky that realistic behavioral validation would add meaningful confidence, and when delegation is available and authorized. Ordinary creation or small edits do not automatically require subagents.\r\n\r\nGive the evaluating agent a realistic user request, the skill, and the minimum raw artifacts needed to perform the task. Do not provide the intended answer, suspected bug, proposed fix, or prior conclusions unless the evaluation genuinely requires them.\r\n\r\nFor example:\r\n\r\n```text\r\nUse $skill-name at /path/to/skill-name to complete this realistic request.\r\n```\r\n\r\nKeep the evaluation scoped to permitted resources and side effects. Use an isolated temporary workspace for generated artifacts so they do not enter the working tree or contaminate later evaluations. Ask for approval when the proposed evaluation would require additional authorization, affect a live production system, or impose substantial time or cost. Review the actual outcome and artifacts, then make only changes supported by the observed behavior.\r\n\r\n",
+          "durationMs": 38,
+          "exitCode": 0,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\SKILL.md'\"",
+          "providerItemId": "exec-6ae7bfb5-3130-499e-a5fc-619c58a69f01",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:43:46.383Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-10",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b11721693e087d2859156f43612bbdf",
+          "sequence": 10,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:43:49.203Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\ubiquitous-language\\\\SKILL.md'; Get-Content -Raw '.agents\\\\skills\\\\grill-with-docs\\\\SKILL.md'\"",
+          "content": "---\nname: ubiquitous-language\ndescription: Extract a DDD-style ubiquitous language glossary from the current conversation, flagging ambiguities and proposing canonical terms. Saves to UBIQUITOUS_LANGUAGE.md. Use when user wants to define domain terms, build a glossary, harden terminology, create a ubiquitous language, or mentions \"domain model\" or \"DDD\".\ndisable-model-invocation: true\n---\n\n# Ubiquitous Language\n\nExtract and formalize domain terminology from the current conversation into a consistent glossary, saved to a local file.\n\n## Process\n\n1. **Scan the conversation** for domain-relevant nouns, verbs, and concepts\n2. **Identify problems**:\n   - Same word used for different concepts (ambiguity)\n   - Different words used for the same concept (synonyms)\n   - Vague or overloaded terms\n3. **Propose a canonical glossary** with opinionated term choices\n4. **Write to `UBIQUITOUS_LANGUAGE.md`** in the working directory using the format below\n5. **Output a summary** inline in the conversation\n\n## Output Format\n\nWrite a `UBIQUITOUS_LANGUAGE.md` file with this structure:\n\n```md\n# Ubiquitous Language\n\n## Order lifecycle\n\n| Term        | Definition                                              | Aliases to avoid      |\n| ----------- | ------------------------------------------------------- | --------------------- |\n| **Order**   | A customer's request to purchase one or more items      | Purchase, transaction |\n| **Invoice** | A request for payment sent to a customer after delivery | Bill, payment request |\n\n## People\n\n| Term         | Definition                                  | Aliases to avoid       |\n| ------------ | ------------------------------------------- | ---------------------- |\n| **Customer** | A person or organization that places orders | Client, buyer, account |\n| **User**     | An authentication identity in the system    | Login, account         |\n\n## Relationships\n\n- An **Invoice** belongs to exactly one **Customer**\n- An **Order** produces one or more **Invoices**\n\n## Example dialogue\n\n> **Dev:** \"When a **Customer** places an **Order**, do we create the **Invoice** immediately?\"\n> **Domain expert:** \"No â€” an **Invoice** is only generated once a **Fulfillment** is confirmed. A single **Order** can produce multiple **Invoices** if items ship in separate **Shipments**.\"\n> **Dev:** \"So if a **Shipment** is cancelled before dispatch, no **Invoice** exists for it?\"\n> **Domain expert:** \"Exactly. The **Invoice** lifecycle is tied to the **Fulfillment**, not the **Order**.\"\n\n## Flagged ambiguities\n\n- \"account\" was used to mean both **Customer** and **User** â€” these are distinct concepts: a **Customer** places orders, while a **User** is an authentication identity that may or may not represent a **Customer**.\n```\n\n## Rules\n\n- **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others as aliases to avoid.\n- **Flag conflicts explicitly.** If a term is used ambiguously in the conversation, call it out in the \"Flagged ambiguities\" section with a clear recommendation.\n- **Only include terms relevant for domain experts.** Skip the names of modules or classes unless they have meaning in the domain language.\n- **Keep definitions tight.** One sentence max. Define what it IS, not what it does.\n- **Show relationships.** Use bold term names and express cardinality where obvious.\n- **Only include domain terms.** Skip generic programming concepts (array, function, endpoint) unless they have domain-specific meaning.\n- **Group terms into multiple tables** when natural clusters emerge (e.g. by subdomain, lifecycle, or actor). Each group gets its own heading and table. If all terms belong to a single cohesive domain, one table is fine â€” don't force groupings.\n- **Write an example dialogue.** A short conversation (3-5 exchanges) between a dev and a domain expert that demonstrates how the terms interact naturally. The dialogue should clarify boundaries between related concepts and show terms being used precisely.\n\n<example>\n\n## Example dialogue\n\n> **Dev:** \"How do I test the\n[847 characters omitted]\nn: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md, ADRs) inline as decisions crystallise. Use when user wants to stress-test a plan against their project's language and documented decisions.\r\n---\r\n\r\n<what-to-do>\r\n\r\nInterview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.\r\n\r\nAsk the questions one at a time, waiting for feedback on each question before continuing.\r\n\r\nIf a question can be answered by exploring the codebase, explore the codebase instead.\r\n\r\n</what-to-do>\r\n\r\n<supporting-info>\r\n\r\n## Domain awareness\r\n\r\nDuring codebase exploration, also look for existing documentation:\r\n\r\n### File structure\r\n\r\nMost repos have a single context:\r\n\r\n```\r\n/\r\nâ”œâ”€â”€ CONTEXT.md\r\nâ”œâ”€â”€ design/\r\nâ”‚   â””â”€â”€ adr/\r\nâ”‚       â”œâ”€â”€ 0001-event-sourced-orders.md\r\nâ”‚       â””â”€â”€ 0002-postgres-for-write-model.md\r\nâ””â”€â”€ src/\r\n```\r\n\r\nIf a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:\r\n\r\n```\r\n/\r\nâ”œâ”€â”€ CONTEXT-MAP.md\r\nâ”œâ”€â”€ design/\r\nâ”‚   â””â”€â”€ adr/                          â† system-wide decisions\r\nâ”œâ”€â”€ src/\r\nâ”‚   â”œâ”€â”€ ordering/\r\nâ”‚   â”‚   â”œâ”€â”€ CONTEXT.md\r\nâ”‚   â”‚   â””â”€â”€ design/adr/                 â† context-specific decisions\r\nâ”‚   â””â”€â”€ billing/\r\nâ”‚       â”œâ”€â”€ CONTEXT.md\r\nâ”‚       â””â”€â”€ design/adr/\r\n```\r\n\r\nCreate files lazily â€” only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `design/adr/` exists, create it when the first ADR is needed.\r\n\r\n## During the session\r\n\r\n### Challenge against the glossary\r\n\r\nWhen the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. \"Your glossary defines 'cancellation' as X, but you seem to mean Y â€” which is it?\"\r\n\r\n### Sharpen fuzzy language\r\n\r\nWhen the user uses vague or overloaded terms, propose a precise canonical term. \"You're saying 'account' â€” do you mean the Customer or the User? Those are different things.\"\r\n\r\n### Discuss concrete scenarios\r\n\r\nWhen domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.\r\n\r\n### Cross-reference with code\r\n\r\nWhen the user states how something works, check whether the code agrees. If you find a contradiction, surface it: \"Your code cancels entire Orders, but you just said partial cancellation is possible â€” which is right?\"\r\n\r\n### Update CONTEXT.md inline\r\n\r\nWhen a term is resolved, update `CONTEXT.md` right there. Don't batch these up â€” capture them as they happen. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md).\r\n\r\n`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.\r\n\r\n### Keep test cases in sync â€” no questions needed\r\n\r\nWhen a design decision changes (interface shape, algorithm, naming, metrics), immediately update the test cases in the spec to match. Tests are supporters of the design, not a separate concern. Never ask whether tests need updating â€” just update them. A test case that references a superseded detail is wrong by definition.\r\n\r\n### Offer ADRs sparingly\r\n\r\nOnly offer to create an ADR when all three are true:\r\n\r\n1. **Hard to reverse** â€” the cost of changing your mind later is meaningful\r\n2. **Surprising without context** â€” a future reader will wonder \"why did they do it this way?\"\r\n3. **The result of a real trade-off** â€” there were genuine alternatives and you picked one for specific reasons\r\n\r\nIf any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).\r\n\r\n</supporting-info>\r\n",
+          "durationMs": 46,
+          "exitCode": 0,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\ubiquitous-language\\\\SKILL.md'; Get-Content -Raw '.agents\\\\skills\\\\grill-with-docs\\\\SKILL.md'\"",
+          "providerItemId": "exec-0e4e5257-f7ad-4835-aa0a-4a3ac35ad8fe",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:43:51.679Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-12",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b11721a646087d2976a30b1789eba25",
+          "sequence": 12,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:43:53.054Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-13",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b11722525d087d2b472fcb8f9e696e1",
+          "sequence": 13,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:44:03.787Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\.agents\\skills\\ubiquitous-language\\SKILL.md\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2\\AGENTS.md",
+          "deletions": 5,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-14",
+          "insertions": 5,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-994b69c9-1cbc-468e-aafd-aa792e8b5fcc",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:44:19.569Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-15",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b117236de5487d2a633162947d03438",
+          "sequence": 15,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:44:21.533Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\.agents\\skills\\grill-with-docs\\SKILL.md",
+          "deletions": 2,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-16",
+          "insertions": 2,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-635121a8-bf38-4bd0-aee7-4282190f21c3",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:44:26.868Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-17",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b11723e286087d298a51c97484adb80",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:44:28.803Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The wording is now context-specific: identities are simply “the … identity,” model data is “the source of truth,” and glossary guidance uses “preferred” or “consistent.” I’m checking that no project-instruction occurrence remains and that both edited skills still validate.\n\n",
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a23c25-6834-71c3-96ef-87953c05678c",
+          "role": "assistant",
+          "sequence": 18,
+          "timestamp": "2026-12-03T13:44:30.103Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"canonical\" AGENTS.md .agents .codex 2>$null; python '\"'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\scripts\\\\quick_validate.py' '.agents\\\\skills\\\\ubiquitous-language'; python 'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\scripts\\\\quick_validate.py' '.agents\\\\skills\\\\grill-with-docs'; git diff --check -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md; git diff -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md\"",
+          "content": "Unexpected key(s) in SKILL.md frontmatter: disable-model-invocation. Allowed properties are: allowed-tools, description, license, metadata, name\r\nTraceback (most recent call last):\r\n  File \"C:\\Users\\janbo\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py\", line 125, in <module>\r\n    valid, message = validate_skill(sys.argv[1])\r\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^\r\n  File \"C:\\Users\\janbo\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py\", line 23, in validate_skill\r\n    content = skill_md.read_text()\r\n  File \"C:\\Users\\janbo\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\r\n    return PathBase.read_text(self, encoding, errors, newline)\r\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\janbo\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 633, in read_text\r\n    return f.read()\r\n           ~~~~~~^^\r\n  File \"C:\\Users\\janbo\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\cp1252.py\", line 23, in decode\r\n    return codecs.charmap_decode(input,self.errors,decoding_table)[0]\r\n           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nUnicodeDecodeError: 'charmap' codec can't decode byte 0x90 in position 1380: character maps to <undefined>\r\ndiff --git a/.agents/skills/grill-with-docs/SKILL.md b/.agents/skills/grill-with-docs/SKILL.md\nindex 12c669ae6..822f57106 100644\n--- a/.agents/skills/grill-with-docs/SKILL.md\n+++ b/.agents/skills/grill-with-docs/SKILL.md\n@@ -59,7 +59,7 @@ When the user uses a term that conflicts with the existing language in `CONTEXT.\n \r\n ### Sharpen fuzzy language\r\n \r\n-When the user uses vague or overloaded terms, propose a precise canonical term. \"You're saying 'account' — do you mean the Customer or the User? Those are different things.\"\r\n+When the user uses vague or overloaded terms, propose a precise preferred term. \"You're saying 'account' — do you mean the Customer or the User? Those are different things.\"\n \r\n ### Discuss concrete scenarios\r\n \r\n@@ -89,4 +89,4 @@ Only offer to create an ADR when all three are true:\n \r\n If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).\r\n \r\n-</supporting-info>\n\\ No newline at end of file\n+</supporting-info>\ndiff --git a/.agents/skills/ubiquitous-language/SKILL.md b/.agents/skills/ubiquitous-language/SKILL.md\nindex 35b649ddc..266b2ad09 100644\n--- a/.agents/skills/ubiquitous-language/SKILL.md\n+++ b/.agents/skills/ubiquitous-language/SKILL.md\n@@ -1,6 +1,6 @@\n ---\n name: ubiquitous-language\n-description: Extract a DDD-style ubiquitous language glossary from the current conversation, flagging ambiguities and proposing canonical terms. Saves to UBIQUITOUS_LANGUAGE.md. Use when user wants to define domain terms, build a glossary, harden terminology, create a ubiquitous language, or mentions \"domain model\" or \"DDD\".\n+description: Extract a DDD-style ubiquitous language glossary from the current conversation, flagging ambiguities and proposing preferred terms. Saves to UBIQUITOUS_LANGUAGE.md. Use when user wants to define domain terms, build a glossary, harden terminology, create a ubiquitous language, or mentions \"domain model\" or \"DDD\".\n disable-model-invocation: true\n ---\n \n@@ -15,7 +15,7 @@ Extract and formalize domain terminology from the current conversation into a co\n    - Same word used for different concepts (ambiguity)\n    - Different words used for the same concept (synonyms)\n    - Vague or overloaded terms\n-3. **Propose a canonical glossary** with opinionated term choices\n+3. **Propose a consistent glossary** with opinionated term choices\n 4. **Write to `UBIQUITOUS_LANGUAGE.md`** in the working directory using the format below\n 5. **Output a summary** inline in the conversation\n \n",
+          "durationMs": 313,
+          "exitCode": 0,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-19",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"canonical\" AGENTS.md .agents .codex 2>$null; python '\"'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\scripts\\\\quick_validate.py' '.agents\\\\skills\\\\ubiquitous-language'; python 'C:\\\\Users\\\\janbo\\\\.codex\\\\skills\\\\.system\\\\skill-creator\\\\scripts\\\\quick_validate.py' '.agents\\\\skills\\\\grill-with-docs'; git diff --check -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md; git diff -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md\"",
+          "providerItemId": "exec-69e0dfd4-cee9-4b76-81b7-8ab1b8c8e10c",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:44:34.798Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-20",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b117248935c87d2ae075d34a0ec53f7",
+          "sequence": 20,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:44:39.220Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'AGENTS.md' -Pattern 'card identity|source of truth'; rg -n -i \\\"canonical\\\" AGENTS.md .agents .codex 2>\"'$null; git diff --check -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md'",
+          "content": "\r\nAGENTS.md:18:* Use `Card.header.internalId` / `cardInternalId` as the card identity and `AgentConversation.id` as the \r\nconversation identity.\r\nAGENTS.md:124:* Model data is the source of truth. View data derives from it and must not become another source of \r\ntruth.\r\nAGENTS.md:198:* Treat tests as signals, not automatic source of truth.\r\n\r\n\r\n",
+          "durationMs": 175,
+          "exitCode": 0,
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-21",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'AGENTS.md' -Pattern 'card identity|source of truth'; rg -n -i \\\"canonical\\\" AGENTS.md .agents .codex 2>\"'$null; git diff --check -- AGENTS.md .agents/skills/ubiquitous-language/SKILL.md .agents/skills/grill-with-docs/SKILL.md'",
+          "providerItemId": "exec-476c5bb8-23e6-4e73-9e72-237f0db5e5e9",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-03T13:44:42.532Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-event-22",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_006ad0997d8fbb90016b11724e957887d288406cedb6d113b4",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-03T13:44:45.310Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Replaced all project-instruction uses of `canonical` with clearer wording:\n\n- “the card/conversation identity”\n- “the source of truth”\n- “preferred term”\n- “consistent glossary”\n\nUpdated [AGENTS.md](C:\\Users\\janbo\\Documents\\dev\\md2\\AGENTS.md) and the two relevant local skills. No occurrences remain.\n\n",
+          "id": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a23c25-6834-71c3-96ef-87953c05678c",
+          "role": "assistant",
+          "sequence": 23,
+          "timestamp": "2026-12-03T13:58:20.563Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -4789,27 +5047,27 @@
           "agent": "codex",
           "conversationId": "01a23c24-e473-79a2-a33e-6dbfaeaf6e02",
           "createdAt": "2026-12-03T13:43:01.092Z",
-          "lastUsedAt": "2026-12-03T13:43:34.251Z",
-          "synchronizedThroughMessageId": "submission-544d370a-8a24-41e2-b335-660829e80016"
+          "lastUsedAt": "2026-12-03T13:58:20.563Z",
+          "synchronizedThroughMessageId": "agent-turn-fb872b59-b11f-455f-ab0f-ab97027f67a6-turn-2-assistant-4"
         }
       ],
       "startedAt": "2026-12-03T13:43:00.285Z",
-      "status": "running",
+      "status": "completed",
       "timer": {
         "breakdown": {
-          "reasoningMs": 0,
-          "toolMs": 0
+          "reasoningMs": 93,
+          "toolMs": 12226
         },
-        "elapsedMs": 6788,
-        "runningStartedAt": "2026-12-03T13:43:34.194Z"
+        "elapsedMs": 79349,
+        "runningStartedAt": null
       },
       "title": "+",
       "usage": {
-        "cachedInputTokens": 12928,
-        "inputTokens": 8684,
-        "outputTokens": 85,
-        "reasoningTokens": 0,
-        "totalTokens": 21697
+        "cachedInputTokens": 267520,
+        "inputTokens": 19342,
+        "outputTokens": 1926,
+        "reasoningTokens": 593,
+        "totalTokens": 289381
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -5073,6 +5331,32 @@
       "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
       "rootActionLabel": "build",
       "startedAt": "2026-12-01T16:37:26.894Z",
+      "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-03T13:58:20.578Z",
+      "conversationIds": [
+        "agent-ef87b7a0-d12a-4dbc-b8d3-06b4f7d921f7"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-3fb2a005-79ce-438a-9847-489d80de9c9c",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-ef87b7a0-d12a-4dbc-b8d3-06b4f7d921f7",
+      "startedAt": "2026-12-03T13:43:00.282Z",
       "status": "completed"
     }
   ],
