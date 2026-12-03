@@ -15870,3 +15870,7 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-03T15:30:25.647Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,39,1,claude-initial
 2026-12-03T15:30:42.024Z,account_usage,codex,codex,primary,10080,2026-12-10T09:27:21.000Z,,,,,,8,1,codex-initial
 2026-12-03T15:30:49.744Z,token_usage,codex,,,,,10537,1753728,7878,2789,1774932,,,codex-initial
+2026-12-03T15:40:25.711Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,40,1,claude-initial
+2026-12-03T15:42:25.725Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,40,0,claude-initial
+2026-12-03T15:58:25.834Z,account_usage,claude,default,weekly,10080,2026-12-06T16:59:00.000Z,,,,,,40,0,claude-initial
+2026-12-03T16:02:25.855Z,account_usage,claude,default,weekly,10080,2026-12-06T17:00:00.000Z,,,,,,40,0,claude-initial
