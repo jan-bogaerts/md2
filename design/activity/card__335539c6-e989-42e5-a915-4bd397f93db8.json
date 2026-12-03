@@ -2725,6 +2725,36 @@
       "startedAt": "2026-12-03T11:04:21.265Z",
       "status": "completed",
       "rootConversationId": "agent-a0457b6a-2d6f-41c6-808c-b883b927adf7"
+    },
+    {
+      "commits": [
+        {
+          "commit": "43e352d59da66523c30b76f608c55cf9864ae9db",
+          "committedAt": "2026-12-03T14:38:39+01:00",
+          "deletions": 32,
+          "filePaths": [
+            "app/src/components/actions/run/popup/action_usage_summary.grouped.test.tsx",
+            "app/src/components/actions/run/popup/action_usage_summary.tsx",
+            "app/src/components/actions/run/popup/action_usage_summary_data.node.test.ts",
+            "app/src/components/actions/run/popup/action_usage_summary_data.ts",
+            "app/src/components/actions/run/popup/action_usage_values_service.ts",
+            "app/src/services/agents/agent_usage.node.test.ts",
+            "app/src/services/agents/agent_usage.ts",
+            "desktop/src/actions/agent/agent_claude_events.js",
+            "desktop/src/actions/agent/agent_claude_events.test.mjs"
+          ],
+          "filesChanged": 9,
+          "insertions": 179,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-03T14:38:39+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "335539c6-e989-42e5-a915-4bd397f93db8",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

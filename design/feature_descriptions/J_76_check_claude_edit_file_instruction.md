@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__335539c6-e989-42e5-a915-4bd397f93db8.json
 policy:
-branch: j_76_check_claude_edit_file_instruction
-worktree: 1
 changedFiles:
   - app/src/components/actions/run/popup/action_usage_summary.grouped.test.tsx
   - app/src/components/actions/run/popup/action_usage_summary.tsx
