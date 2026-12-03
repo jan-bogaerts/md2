@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__d9bb1934-d988-4967-a890-6c7a10ae5bf5.json
 policy:
-branch: f_491_show_limit_resets
-worktree: 3
 changedFiles:
   - app/src/components/actions/run/schedule/action_schedule_options.node.test.ts
   - app/src/components/actions/run/schedule/action_schedule_owner.test.tsx
