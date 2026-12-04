@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__83eb979f-f438-46dd-bbfa-8c4924643ae5.json
 policy:
+branch: f_492_restructure_and_improve_readme
+worktree: 1
 ---
 
 check this github page: [https://github.com/awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator)
