@@ -17,6 +17,7 @@ changedFiles:
   - app/src/components/shell/claude_rate_limit_status.grouped.test.tsx
   - app/src/components/shell/codex_rate_limit_details.tsx
   - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx
+after: 5c0dc6f7-bb95-4a76-a91e-d5015deb3ce5
 ---
 
 We have the account usage popup for each agent. This shows the % used per account type. this works ok.

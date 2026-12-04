@@ -1709,14 +1709,14 @@
         "agent-d86331b8-d5ea-46fb-b6c0-b9d2d542543a"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-2457a985-def1-42e7-a69b-83c6ebc44dba",
       "origin": {
@@ -1725,9 +1725,33 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-d86331b8-d5ea-46fb-b6c0-b9d2d542543a",
       "startedAt": "2026-12-04T15:12:09.112Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-d86331b8-d5ea-46fb-b6c0-b9d2d542543a"
+    },
+    {
+      "commits": [
+        {
+          "commit": "1d39b8488b33a37b57479bd42cc12fa069b0caf7",
+          "committedAt": "2026-12-04T16:23:45+01:00",
+          "deletions": 186,
+          "filePaths": [
+            "README.md",
+            "docs/getting-started/first-project.md",
+            "docs/guide/remote-control.md"
+          ],
+          "filesChanged": 3,
+          "insertions": 48,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-04T16:23:45+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "83eb979f-f438-46dd-bbfa-8c4924643ae5",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

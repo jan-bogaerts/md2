@@ -3,14 +3,12 @@ author:
 id: F_492
 internalId: 83eb979f-f438-46dd-bbfa-8c4924643ae5
 title: restructure and improve readme
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__83eb979f-f438-46dd-bbfa-8c4924643ae5.json
 policy:
-branch: f_492_restructure_and_improve_readme
-worktree: 1
 changedFiles:
   - README.md
   - docs/getting-started/first-project.md

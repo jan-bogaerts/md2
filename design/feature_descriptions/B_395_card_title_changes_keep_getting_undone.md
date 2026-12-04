@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - app/src/services/data/card_operations.test.ts
   - app/src/services/data/card_rename_operations.ts
+after: 6d1574d2-25c6-4f6d-a109-39b6819485da
 ---
 
 I changed the title of a card. this should also change the filename of the card when saved. I manually press the `commit` button, which appears to save everything ok.

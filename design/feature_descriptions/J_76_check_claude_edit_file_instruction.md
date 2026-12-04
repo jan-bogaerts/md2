@@ -19,6 +19,7 @@ changedFiles:
   - app/src/services/agents/agent_usage.ts
   - desktop/src/actions/agent/agent_claude_events.js
   - desktop/src/actions/agent/agent_claude_events.test.mjs
+after: 5365fb1c-5624-4014-bf7e-0e0afe71f526
 ---
 
 I have the impression that the total file changes reported by claude are on the low side.

@@ -15,6 +15,7 @@ changedFiles:
   - app/src/services/project/project_persistence_service.node.test.ts
   - app/src/services/project/project_persistence_service.ts
   - design/architecture/data_saving_and_commits.md
+after: a76971d0-2237-4bc9-a971-f0502c4a157b
 ---
 
 There was a problem with the git repo (merge conflict) which was blocking the commit batcher with the error:

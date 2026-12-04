@@ -14,6 +14,7 @@ changedFiles:
   - app/src/data/commit_batcher.ts
   - app/src/services/project/project_loading.test.ts
   - app/src/services/project/zz_b396_repro.test.ts
+after: a898e028-fc62-431c-8776-b26e453f10b6
 ---
 
 We broke something with the latest changes. Now when we open the action popup for a card and try to start a conversation, we get this error:

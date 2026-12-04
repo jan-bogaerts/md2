@@ -18,6 +18,7 @@ changedFiles:
   - app/src/services/actions/action_prompt_draft_service.ts
   - app/src/services/actions/action_run_registry.node.test.ts
   - app/src/services/actions/action_service.node.test.ts
+after: 2da5d990-cf8b-4935-ac21-50ad9f73d230
 ---
 
 When we open the action popup and an action becomes active that has a predefined prompt that needs to be resolved (placeholders need to be replaced), no longer seems to happen correctly. the '{{ worktree-folder }}' replacement string no longer uses the worktree folder assigned to the card. this used to work.

@@ -35,6 +35,7 @@ changedFiles:
   - desktop/src/shell/local_bridge_dispatch.test.mjs
   - desktop/src/shell/preload.js
   - desktop/src/shell/preload.test.mjs
+after: 81945bc3-4379-47cc-aba7-01dc2a40d9fb
 ---
 
 Claude and codex sometimes offer limit resets that a user can apply.&#x20;
