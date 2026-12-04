@@ -1,0 +1,81 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "252b7bb9-de5a-47f0-83d2-f656e50e4cd5",
+      "cardPath": "design/feature_descriptions/F_494_rewrite_getting_started.md",
+      "completedAt": "2026-12-04T17:50:25.645Z",
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/F_494_rewrite_getting_started.md. rewrite the doc",
+          "id": "submission-d7b42911-90e9-4b89-b4f9-ff6becdedea1",
+          "kind": "message",
+          "providerTurnId": "01a2422d-bb15-7be0-a6ec-0916ca08cf98",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-04T17:50:22.023Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2422d-b7e6-7662-814b-dd65fdf3cbee",
+          "createdAt": "2026-12-04T17:50:23.165Z",
+          "lastUsedAt": "2026-12-04T17:50:23.165Z",
+          "synchronizedThroughMessageId": "submission-d7b42911-90e9-4b89-b4f9-ff6becdedea1"
+        }
+      ],
+      "startedAt": "2026-12-04T17:50:22.023Z",
+      "status": "cancelled",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 0
+        },
+        "elapsedMs": 3410,
+        "runningStartedAt": null
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "252b7bb9-de5a-47f0-83d2-f656e50e4cd5",
+    "kind": "card"
+  },
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-04T17:50:25.650Z",
+      "conversationIds": [
+        "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-efb121f7-7ce7-4453-a662-d94bd5f14dd5",
+      "origin": {
+        "cardInternalId": "252b7bb9-de5a-47f0-83d2-f656e50e4cd5",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad",
+      "startedAt": "2026-12-04T17:50:22.021Z",
+      "status": "cancelled"
+    }
+  ],
+  "version": 5
+}
