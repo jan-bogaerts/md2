@@ -2811,7 +2811,7 @@
         "totalTokens": 4991262
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2876,6 +2876,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "8929d22c8753c767ad22927ce56702b1519792dd",
           "committedAt": "2026-12-02T17:33:12+01:00",
           "deletions": 0,
@@ -2884,8 +2885,7 @@
             "app/src/components/actions/run/popup/action_popup.test.tsx"
           ],
           "filesChanged": 2,
-          "insertions": 75,
-          "branch": "dev_main"
+          "insertions": 75
         }
       ],
       "completedAt": "2026-12-02T17:33:12+01:00",
