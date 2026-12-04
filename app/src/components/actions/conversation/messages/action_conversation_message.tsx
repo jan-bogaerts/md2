@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { memo, useSyncExternalStore } from 'react'
 import ReactMarkdown from 'react-markdown'
+import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm'
 import type { AgentConversationMessageEntry } from '../../../../data/data_types'
 import { useAppTheme } from '../../../../theme/use_app_theme'
@@ -13,11 +14,13 @@ import { ActionConversationMessageCommands } from './action_conversation_message
 import { ActionConversationCodeBlock } from './action_conversation_code_block';
 import { ActionConversationTable } from './action_conversation_table';
 import { ActionQueuedPromptRow } from '../transcript/action_queued_prompt';
+import { remarkCodexFileCitations } from './remark_codex_file_citations';
 
 const subscribeNoPrompt = () => () => undefined;
 const getNoPrompt = () => null;
 
 const MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversationCodeBlock, table: ActionConversationTable };
+const MARKDOWN_PLUGINS = [remarkGfm, remarkDirective, remarkCodexFileCitations];
 
 interface ActionConversationMessageProps {
     /** The current provider turn is actively producing content. */
@@ -83,7 +86,7 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
                             ) : (
                                 <ReactMarkdown
                                     components={MARKDOWN_COMPONENTS}
-                                    remarkPlugins={[remarkGfm]}
+                                    remarkPlugins={MARKDOWN_PLUGINS}
                                     urlTransform={actionConversationUrlTransform}
                                 >
                                     {content}

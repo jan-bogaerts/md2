@@ -28,13 +28,14 @@ function reportLinkOpenFailure(error: unknown, href: string) {
 
 /** Markdown anchor that routes local repository files without browser navigation. */
 export function ActionConversationLink(props: ActionConversationLinkProps) {
-    const { href, onClick, rel, target, ...anchorProps } = props
+    const { href, onClick, rel, target, title, ...anchorProps } = props
     const opensOutsideRenderer = !!href && isExternalWebLink(href)
     const cardInternalId = useContext(ActionConversationLinkContext)
-    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')
+    const [tooltipTitle, setTooltipTitle] = useState(title ?? href ?? '')
 
     const handleTooltipOpen = () => {
-        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))
+        if (title) setTooltipTitle(title)
+        else if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))
     }
 
     const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
