@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__c256d775-8ff7-4185-a402-12e72a360cb3.json
 policy:
+branch: f_493_add_codex_file_citations_support
+worktree: 1
 ---
 
 sometimes, codex produces these strings: `:codex-file-citation{path="xxx", artifact_kind: "xx", purpose="xx"}` in the output.
