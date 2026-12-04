@@ -2756,7 +2756,7 @@
         "totalTokens": 3028661
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2848,6 +2848,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "35129ea57485e43fa2df46d996dc424caf4db958",
           "committedAt": "2026-12-03T18:52:34+01:00",
           "deletions": 30,
@@ -2860,8 +2861,7 @@
             "app/src/services/project/project_state.ts"
           ],
           "filesChanged": 6,
-          "insertions": 166,
-          "branch": "dev_main"
+          "insertions": 166
         }
       ],
       "completedAt": "2026-12-03T18:52:34+01:00",
