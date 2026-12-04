@@ -1717,7 +1717,7 @@ describe('ActionRunRegistry prompt drafts', () => {
     it.each(endings)('keeps an untouched prepared default after %s', async (_name, endingEvent) => {
         const { emit } = startAgentRun()
         const draft = actionPromptDraftService.getDraft('build', context, null, { prepare: true })
-        await draft.prepare(async () => ({ prompt: 'Prepared default' }))
+        await draft.prepare(context, async () => ({ prompt: 'Prepared default' }))
 
         emit(endingEvent)
 

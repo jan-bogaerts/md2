@@ -92,9 +92,11 @@ describe('account usage details', () => {
                     onClose={vi.fn()}
                 >
                     <CodexRateLimitDetails
+                        accountId={snapshot.accountId}
                         currentTime={observedAt}
                         reached
                         receivedAt={observedAt}
+                        redemption={{ activeCreditId: null, outcome: null, redeeming: false }}
                         snapshot={snapshot}
                         visibleBuckets={snapshot.buckets}
                     />

@@ -128,14 +128,6 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         action, context, bindingStore, conversationStore, newConversationDraft, commandInitialValue,
     )
     const itemPromptDraft = currentActionItemPromptDraft(action, context, bindingStore, conversationStore)
-    const preparationContextRef = useRef({ context, promptDraft })
-    useLayoutEffect(() => {
-        const previous = preparationContextRef.current
-        preparationContextRef.current = { context, promptDraft }
-        if (previous.promptDraft !== promptDraft || previous.context === context || promptDraft.hasLocalEdits()) return
-
-        promptDraft.clear()
-    }, [context, promptDraft])
     const promptEmpty = useSyncExternalStore(promptDraft.subscribe, promptDraft.getEmptySnapshot, promptDraft.getEmptySnapshot);
     const itemPromptEmpty = useSyncExternalStore(
         itemPromptDraft.subscribe,
@@ -169,7 +161,7 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         // An invalid worktree assignment is already displayed; the desktop would reject preparation.
         if (runValidationError) return
 
-        void promptDraft.prepare(() => defaultPreparePrompt(action, context)).catch((error: unknown) => {
+        void promptDraft.prepare(context, () => defaultPreparePrompt(action, context)).catch((error: unknown) => {
             reportActionError(error, { fallbackMessage: 'Could not prepare action prompt' })
         })
     }, [action, context, prepare, promptDraft, remoteStatus, runValidationError])

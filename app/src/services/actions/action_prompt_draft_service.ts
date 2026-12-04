@@ -28,6 +28,14 @@ function promptDraftKey(actionId: string, context: ActionContext, conversationId
     return suffix ? `${key}${DRAFT_KEY_SEPARATOR}${suffix}` : key
 }
 
+function promptPreparationContextIdentity(context: ActionContext) {
+    const fields = Object.entries(context)
+        .filter((entry): entry is [string, string] => entry[1] !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+
+    return JSON.stringify(fields)
+}
+
 /** Stable prompt state shared by editor and prompt-dependent leaf controls. */
 export class ActionPromptDraft {
     private applyingExternalValue = false
@@ -36,6 +44,7 @@ export class ActionPromptDraft {
     private editorSnapshot: ActionPromptDraftEditorSnapshot
     private locallyEdited = false
     readonly markdownDraft: MarkdownDraft
+    private preparationContextIdentity: string | null = null
     private preparationRequired: boolean
     private preparationStarted = false
     private revision = 0
@@ -99,6 +108,7 @@ export class ActionPromptDraft {
 
     clear() {
         this.diagramPath = null
+        this.preparationContextIdentity = null
         if (this.getSnapshot().length === 0 && this.editorSnapshot.preparationStatus === 'ready') {
             this.locallyEdited = false
             this.preparationRequired = true
@@ -119,10 +129,17 @@ export class ActionPromptDraft {
         this.preparationRequired = false
     }
 
-    async prepare(load: () => Promise<PreparedActionPrompt>) {
+    async prepare(context: ActionContext, load: () => Promise<PreparedActionPrompt>) {
+        const contextIdentity = promptPreparationContextIdentity(context)
+        if (
+            this.preparationContextIdentity !== null
+            && this.preparationContextIdentity !== contextIdentity
+            && !this.locallyEdited
+        ) this.clear()
         if (!this.preparationRequired || this.preparationStarted) return
 
         this.preparationStarted = true
+        this.preparationContextIdentity = contextIdentity
         this.setPreparationStatus('loading')
         const preparationRevision = this.revision
         try {
