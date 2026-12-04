@@ -13,6 +13,7 @@ changedFiles:
   - README.md
   - docs/getting-started/first-project.md
   - docs/guide/remote-control.md
+after: 252b7bb9-de5a-47f0-83d2-f656e50e4cd5
 ---
 
 check this github page: [https://github.com/awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator)

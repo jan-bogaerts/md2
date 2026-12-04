@@ -3,14 +3,12 @@ author:
 id: F_494
 internalId: 252b7bb9-de5a-47f0-83d2-f656e50e4cd5
 title: rewrite getting started
-status: design
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__252b7bb9-de5a-47f0-83d2-f656e50e4cd5.json
 policy:
-branch: f_494_rewrite_getting_started
-worktree: 2
 ---
 
 ## Problem

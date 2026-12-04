@@ -558,14 +558,14 @@
         "agent-cfa3e3bc-7d57-490a-995f-eb1171c3ebb0"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-3d6073b8-ca49-4019-bf1c-3ddbd02822da",
       "origin": {
@@ -574,9 +574,31 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-cfa3e3bc-7d57-490a-995f-eb1171c3ebb0",
       "startedAt": "2026-12-04T17:50:53.743Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-cfa3e3bc-7d57-490a-995f-eb1171c3ebb0"
+    },
+    {
+      "commits": [
+        {
+          "commit": "8f0fa32f7fd430df79db791a2992a22c1c0f63c1",
+          "committedAt": "2026-12-04T18:53:59+01:00",
+          "deletions": 4,
+          "filePaths": [
+            "design/feature_descriptions/F_494_rewrite_getting_started.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 73,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-04T18:53:59+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "252b7bb9-de5a-47f0-83d2-f656e50e4cd5",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

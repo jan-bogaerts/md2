@@ -16,6 +16,7 @@ changedFiles:
   - app/src/components/actions/conversation/messages/action_conversation_message.test.tsx
   - app/src/components/actions/conversation/messages/action_conversation_message.tsx
   - app/src/components/actions/conversation/messages/remark_codex_file_citations.ts
+after: 335539c6-e989-42e5-a915-4bd397f93db8
 ---
 
 sometimes, codex produces these strings: `:codex-file-citation{path="xxx", artifact_kind: "xx", purpose="xx"}` in the output.
