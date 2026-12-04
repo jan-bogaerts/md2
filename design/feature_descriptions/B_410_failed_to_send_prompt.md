@@ -3,7 +3,7 @@ author:
 id: B_410
 internalId: 8dd2b550-248d-4983-8f72-432aa6461b9d
 title: failed to send prompt
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,11 @@ agents:
 policy:
 branch: b_410_failed_to_send_prompt
 worktree: 3
+changedFiles:
+  - desktop/src/actions/activity/card_activity_reference.js
+  - desktop/src/actions/activity/card_activity_reference.test.mjs
+  - desktop/src/actions/agent/agent_conversation_persistence.js
+  - desktop/src/actions/agent/agent_conversation_persistence.test.mjs
 ---
 
 from the action popup of a card, we tried to send a prompt, but we got this error:

@@ -1141,10 +1141,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "8dd2b550-248d-4983-8f72-432aa6461b9d",
       "cardPath": "design/feature_descriptions/B_410_failed_to_send_prompt.md",
-      "completedAt": null,
+      "completedAt": "2026-12-04T18:02:14.218Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 47370
+        "usedTokens": 58532
       },
       "entries": [
         {
@@ -1634,6 +1634,460 @@
           "role": "user",
           "sequence": 37,
           "timestamp": "2026-12-04T17:58:50.458Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ff67ed7487d2819fbc9c56c67ba7",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T17:59:01.945Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Approved. Starting Block 1: narrow normalization plus reference tests. No renderer changes.\n\n",
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a24235-795c-71c0-a3f9-e1b61a297ce5",
+          "role": "assistant",
+          "sequence": 39,
+          "timestamp": "2026-12-04T17:59:02.619Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-40",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ff745a3487d2a9ede7a2883798db",
+          "sequence": 40,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T17:59:14.359Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.test.mjs",
+          "deletions": 1,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-41",
+          "insertions": 20,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9379449c-4fb5-4112-bd4e-a74a3158375b",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-04T17:59:31.223Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ff86708487d2a5c82f020a5b811f",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T17:59:32.448Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"agentsValue|normalizes an inline\" desktop/src/actions/activity/card_activity_reference.js desktop/src/actions/activity/card_activity_reference.test.mjs'",
+          "content": "desktop/src/actions/activity/card_activity_reference.test.mjs:31:    it('normalizes an inline empty agents list and preserves unrelated bytes', () => {\ndesktop/src/actions/activity/card_activity_reference.js:46:        const agentsValue = lines[agentsIndex].slice('agents:'.length).trim();\ndesktop/src/actions/activity/card_activity_reference.js:47:        if (agentsValue.length > 0 && agentsValue !== '[]') {\ndesktop/src/actions/activity/card_activity_reference.js:60:        const agentsValueOffset = agentsLineOffset + 'agents:'.length;\ndesktop/src/actions/activity/card_activity_reference.js:63:        return `${content.slice(0, agentsValueOffset)}${content.slice(agentsLineEndOffset, insertionOffset)}`\n",
+          "durationMs": 74,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"agentsValue|normalizes an inline\" desktop/src/actions/activity/card_activity_reference.js desktop/src/actions/activity/card_activity_reference.test.mjs'",
+          "providerItemId": "exec-2e770fa0-6d49-4968-9efb-c1802ed10e4f",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-04T17:59:34.754Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ff92de8c87d29ff99f5615722e63",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T17:59:44.918Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-45",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ff9c316887d2bb3229da0052f88b",
+          "sequence": 45,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T17:59:54.251Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffa2224c87d287f64b10e9661b29",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:00:00.146Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 1 complete in code/tests. Starting Block 2. Preflight will reuse `appendReferenceToContent()` validation, but discard transformed content; final link still rereads latest card after activity write.\n\n",
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a24235-795c-71c0-a3f9-e1b61a297ce5",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-04T18:00:01.134Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-48",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffa9504c87d28eda36b963b332b6",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:00:07.317Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\agent\\agent_conversation_persistence.js",
+          "deletions": 11,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-49",
+          "insertions": 39,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-422e54df-055d-44c0-ae4d-1a538d971a3b",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:00:28.364Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-50",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffc3535c87d2948e0271da41f8e2",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:00:33.328Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.test.mjs\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\agent\\agent_conversation_persistence.test.mjs",
+          "deletions": 1,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-51",
+          "insertions": 43,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-55f1f1d8-f652-41e6-aa89-6ede680330c8",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:00:51.048Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffd632a487d281f2d78fc8973fb8",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:00:52.481Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'desktop\\\\src\\\\actions\\\\agent\\\\agent_conversation_persistence.test.mjs' | Select-Object -Skip 35 -First 125\"",
+          "content": "            projectFolder: 'design',\r\n        };\r\n\r\n        expect(conversationReference(request, 'conversation-1'))\r\n            .toBe('design/activity/card__card-1.json#conversation=conversation-1');\r\n    });\r\n\r\n    it('rejects persistence before terminal activity ownership is supplied', async () => {\r\n        await expect(persistTerminalConversation({ conversation: {}, request: {} }))\r\n            .rejects.toThrow('Missing agent activityProject');\r\n    });\r\n\r\n    it('writes initial activity before linking and queues both backend-owned files', async () => {\r\n        const rootPath = await mkdtemp(join(tmpdir(), 'md2-agent-persistence-'));\r\n        const appendCardActivityReference = vi.fn(async (_project, _cardPath, _cardInternalId, activityPath) => {\r\n            const activity = JSON.parse(await readFile(join(rootPath, activityPath), 'utf8'));\r\n            expect(activity.conversations).toHaveLength(1);\r\n        });\r\n        const mark = vi.spyOn(uncommittedProjectWrites, 'mark');\r\n        try {\r\n            await persistInitialCardConversation(initialRun(rootPath), {\r\n                appendCardActivityReference,\r\n                assertGitRoot: vi.fn(async () => undefined),\r\n                validateCardActivityReference: vi.fn(async () => undefined),\r\n            });\r\n\r\n            expect(appendCardActivityReference).toHaveBeenCalledWith(\r\n                { rootPath },\r\n                'design/F-1.md',\r\n                'card-1',\r\n                'design/activity/card__card-1.json',\r\n            );\r\n            expect(mark).toHaveBeenCalledWith(rootPath, ['design/F-1.md']);\r\n            expect(mark).toHaveBeenCalledWith(rootPath, [join(rootPath, 'design', 'activity', 'card__card-1.json')]);\r\n            expect(appendCardActivityReference.mock.invocationCallOrder[0])\r\n                .toBeLessThan(mark.mock.invocationCallOrder[0]);\r\n        } finally {\r\n            mark.mockRestore();\r\n            await rm(rootPath, { force: true, recursive: true });\r\n        }\r\n    });\r\n\r\n    it('does not queue a start-ready operation when card linking fails', async () => {\r\n        const rootPath = await mkdtemp(join(tmpdir(), 'md2-agent-persistence-'));\r\n        const failure = new Error('Card identity mismatch');\r\n        const mark = vi.spyOn(uncommittedProjectWrites, 'mark');\r\n        try {\r\n            await expect(persistInitialCardConversation(initialRun(rootPath), {\r\n                appendCardActivityReference: vi.fn(async () => { throw failure; }),\r\n                assertGitRoot: vi.fn(async () => undefined),\r\n                validateCardActivityReference: vi.fn(async () => undefined),\r\n            })).rejects.toBe(failure);\r\n\r\n            expect(mark).not.toHaveBeenCalled();\r\n            const activity = JSON.parse(await readFile(join(rootPath, 'design/activity/card__card-1.json'), 'utf8'));\r\n            expect(activity.conversations).toHaveLength(1);\r\n        } finally {\r\n            mark.mockRestore();\r\n            await rm(rootPath, { force: true, recursive: true });\r\n        }\r\n    });\r\n\r\n    it('defers queueing initial for-each conversation files', async () => {\r\n        const rootPath = await mkdtemp(join(tmpdir(), 'md2-agent-persistence-'));\r\n        const run = initialRun(rootPath);\r\n        run.request.deferProjectWriteQueue = true;\r\n        const mark = vi.spyOn(uncommittedProjectWrites, 'mark');\r\n        try {\r\n            await persistInitialCardConversation(run, {\r\n                appendCardActivityReference: vi.fn(async () => undefined),\r\n                assertGitRoot: vi.fn(async () => undefined),\r\n                validateCardActivityReference: vi.fn(async () => undefined),\r\n            });\r\n\r\n            expect(mark).not.toHaveBeenCalled();\r\n        } finally {\r\n            mark.mockRestore();\r\n            await rm(rootPath, { force: true, recursive: true });\r\n        }\r\n    });\r\n\r\n    it('does not write an initial conversation when card preflight fails', async () => {\r\n        const rootPath = await mkdtemp(join(tmpdir(), 'md2-agent-persistence-'));\r\n        const failure = new Error('Card agents field must be a list: design/F-1.md');\r\n        const appendCardActivityReference = vi.fn(async () => undefined);\r\n        const mark = vi.spyOn(uncommittedProjectWrites, 'mark');\r\n        try {\r\n            await expect(persistInitialCardConversation(initialRun(rootPath), {\r\n                appendCardActivityReference,\r\n                assertGitRoot: vi.fn(async () => undefined),\r\n                validateCardActivityReference: vi.fn(async () => { throw failure; }),\r\n            })).rejects.toBe(failure);\r\n\r\n            expect(appendCardActivityReference).not.toHaveBeenCalled();\r\n            expect(mark).not.toHaveBeenCalled();\r\n            await expect(readFile(join(rootPath, 'design/activity/card__card-1.json'), 'utf8'))\r\n                .rejects.toMatchObject({ code: 'ENOENT' });\r\n        } finally {\r\n            mark.mockRestore();\r\n            await rm(rootPath, { force: true, recursive: true });\r\n        }\r\n    });\r\n\r\n    it('uses combined linking only for new card conversations', async () => {\r\n        const persistInitialCardConversation = vi.fn(async () => undefined);\r\n        const upsertActivityConversation = vi.fn(async () => undefined);\r\n        const run = initialRun('C:/repo');\r\n\r\n        await persistConversationCheckpoint(run, { persistInitialCardConversation, upsertActivityConversation });\r\n        await persistConversationCheckpoint({\r\n            ...run,\r\n            request: { ...run.request, conversation: run.conversation },\r\n        }, { persistInitialCardConversation, upsertActivityConversation });\r\n        await persistConversationCheckpoint({\r\n            ...run,\r\n            request: { ...run.request, activityOrigin: { kind: 'project' } },\r\n        }, { persistInitialCardConversation, upsertActivityConversation });\r\n\r\n        expect(persistInitialCardConversation).toHaveBeenCalledOnce();\r\n        expect(upsertActivityConversation).toHaveBeenCalledTimes(2);\r\n    });\r\n\r\n    it('defers queueing continued for-each conversation checkpoints', async () => {\r\n        const persistInitialCardConversation = vi.fn(async () => undefined);\r\n        const upsertActivityConversation = vi.fn(async () => undefined);\r\n",
+          "durationMs": 126,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'desktop\\\\src\\\\actions\\\\agent\\\\agent_conversation_persistence.test.mjs' | Select-Object -Skip 35 -First 125\"",
+          "providerItemId": "exec-7be87c24-d519-4543-823f-c2018319ab66",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:00:54.714Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffdc734487d2bb3fda71e383553d",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:00:58.444Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 2 complete. Invalid preflight now stops before activity load/write; existing runner path already awaits checkpoint before spawn. Running only related reference, persistence, and startup-order tests; then targeted lint.\n\n",
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a24235-795c-71c0-a3f9-e1b61a297ce5",
+          "role": "assistant",
+          "sequence": 55,
+          "timestamp": "2026-12-04T18:00:59.449Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-56",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffe2c0d087d2b577ac88fce4a2c3",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:01:04.752Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm test -- src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs'",
+          "content": "\n> desktop@0.12.3 test\n> vitest run src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev3/desktop\n\n\n Test Files  3 passed (3)\n      Tests  118 passed (118)\n   Start at  19:01:07\n   Duration  986ms (transform 171ms, setup 0ms, import 381ms, tests 688ms, environment 0ms)\n\n",
+          "durationMs": 1742,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-57",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm test -- src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs'",
+          "providerItemId": "exec-d0458ede-9755-449a-967a-7d88c71dcb1b",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:08.844Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-58",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12ffe93eac87d2bbe59b791740e5f0",
+          "sequence": 58,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:01:11.233Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/actions/activity/card_activity_reference.js src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.js src/actions/agent/agent_conversation_persistence.test.mjs'",
+          "content": "\n> desktop@0.12.3 lint\n> eslint . src/actions/activity/card_activity_reference.js src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.js src/actions/agent/agent_conversation_persistence.test.mjs\n\n",
+          "durationMs": 6111,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-59",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/actions/activity/card_activity_reference.js src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.js src/actions/agent/agent_conversation_persistence.test.mjs'",
+          "providerItemId": "exec-f2ed6625-b37c-454e-98de-dc8fc7d35380",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:19.782Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b12fffb07dc87d2b5154c03fa59b40d",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:01:29.026Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.js",
+          "deletions": 2,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-61",
+          "insertions": 2,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-26c312bf-97dc-46d5-a710-20f491e14dcd",
+          "sequence": 61,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:35.051Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-62",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b130003047487d29ae14f6f1b1716c8",
+          "sequence": 62,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:01:37.082Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm test -- src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs'",
+          "content": "\n> desktop@0.12.3 test\n> vitest run src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev3/desktop\n\n\n Test Files  3 passed (3)\n      Tests  118 passed (118)\n   Start at  19:01:39\n   Duration  1.02s (transform 159ms, setup 0ms, import 392ms, tests 712ms, environment 0ms)\n\n",
+          "durationMs": 1620,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-63",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm test -- src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.test.mjs src/actions/agent/agent_runner_state.test.mjs'",
+          "providerItemId": "exec-3ed9abfd-9f1c-4731-a082-9e9711c5d95f",
+          "sequence": 63,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:40.924Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/actions/activity/card_activity_reference.js src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.js src/actions/agent/agent_conversation_persistence.test.mjs'",
+          "content": "",
+          "durationMs": 1159,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-64",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx eslint src/actions/activity/card_activity_reference.js src/actions/activity/card_activity_reference.test.mjs src/actions/agent/agent_conversation_persistence.js src/actions/agent/agent_conversation_persistence.test.mjs'",
+          "providerItemId": "exec-ca121ad3-3e4a-4c63-80a5-1b768405d718",
+          "sequence": 64,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:45.793Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-65",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b13000e360c87d2b65324f8637b118e",
+          "sequence": 65,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:01:48.237Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Related tests pass: 118/118. Targeted ESLint passes. Starting final block: change source feature status only, after verified implementation.\n\n",
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a24235-795c-71c0-a3f9-e1b61a297ce5",
+          "role": "assistant",
+          "sequence": 66,
+          "timestamp": "2026-12-04T18:01:49.087Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_410_failed_to_send_prompt.md",
+          "deletions": 1,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-67",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-854a2c3b-8d0b-4887-90dc-7303f04f0a0e",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:01:58.517Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-68",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b13001b774887d2ba065f8e8d95e3e4",
+          "sequence": 68,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:02:01.460Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"''^status:\" '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_410_failed_to_send_prompt.md'\"",
+          "content": "6:status: ready\n",
+          "durationMs": 67,
+          "exitCode": 0,
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-69",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"''^status:\" '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_410_failed_to_send_prompt.md'\"",
+          "providerItemId": "exec-7818e2a9-4e4b-42d4-9b46-e8efe8a13e7a",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-12-04T18:02:03.858Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-70",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b13001ebe8087d29011c32469e28b2f",
+          "sequence": 70,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:02:04.735Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-event-71",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0517b344aec9d2be016b130024c5ec87d2a632a713f039122c",
+          "sequence": 71,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-04T18:02:10.762Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented B_410.\n\n- `agents: []` now normalizes to canonical block list.\n- Other scalar values remain rejected.\n- Card validation now occurs before initial activity write.\n- Activity still writes before final card link.\n- Added normalization, byte-preservation, idempotence, scalar-validation, and preflight-failure tests.\n- Related tests: 118 passed.\n- Targeted ESLint: passed.\n- Source feature status changed to `ready`.\n\nChanged: [card_activity_reference.js](C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\activity\\card_activity_reference.js), [agent_conversation_persistence.js](C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\desktop\\src\\actions\\agent\\agent_conversation_persistence.js), plus focused tests.\n\n",
+          "id": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a24235-795c-71c0-a3f9-e1b61a297ce5",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-04T18:02:14.218Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1644,52 +2098,52 @@
           "agent": "codex",
           "conversationId": "01a2422f-0b7a-7a41-a4c2-317f4efdd99f",
           "createdAt": "2026-12-04T17:51:49.920Z",
-          "lastUsedAt": "2026-12-04T17:58:50.527Z",
-          "synchronizedThroughMessageId": "submission-b988c1f6-fc91-4b57-96e4-7c4bfceecfc6"
+          "lastUsedAt": "2026-12-04T18:02:14.218Z",
+          "synchronizedThroughMessageId": "agent-turn-b2574180-318f-4adb-961e-52d169f9efbb-turn-3-assistant-5"
         }
       ],
       "startedAt": "2026-12-04T17:51:48.918Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Normalize exactly `agents: []` in card_activity_reference.js; preserve bytes, line endings, existing list entries, and idempotence; keep other scalar values invalid; add focused reference tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Add read-only card-reference preflight using same parser/validation; call it before initial activity write; keep final activity-write-before-card-link order; add persistence tests proving invalid cards write no activity",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Run only related Vitest files and targeted desktop ESLint; fix related failures only",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 4 — After implementation and verification, change source feature frontmatter status to `ready`",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-04T17:57:33.175Z"
+        "updatedAt": "2026-12-04T18:02:08.367Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 92,
-          "toolMs": 967
+          "reasoningMs": 124,
+          "toolMs": 19622
         },
-        "elapsedMs": 84661,
-        "runningStartedAt": "2026-12-04T17:58:50.458Z"
+        "elapsedMs": 288421,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 617344,
-        "inputTokens": 23464,
-        "outputTokens": 1829,
-        "reasoningTokens": 753,
-        "totalTokens": 643390
+        "cachedInputTokens": 1588864,
+        "inputTokens": 29315,
+        "outputTokens": 7047,
+        "reasoningTokens": 4395,
+        "totalTokens": 1629621
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -1726,6 +2180,33 @@
       "startedAt": "2026-12-04T15:34:35.201Z",
       "status": "completed",
       "rootConversationId": "agent-4a511059-07b7-43ea-b6d6-431888677df6"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-04T18:02:14.228Z",
+      "conversationIds": [
+        "agent-0891174d-60d8-45e7-a692-6827cc68c2ff"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-c2d7f9f4-3688-4477-9426-4773533178b2",
+      "origin": {
+        "cardInternalId": "8dd2b550-248d-4983-8f72-432aa6461b9d",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-04T17:51:47.894Z",
+      "status": "completed",
+      "rootConversationId": "agent-0891174d-60d8-45e7-a692-6827cc68c2ff"
     }
   ],
   "version": 5
