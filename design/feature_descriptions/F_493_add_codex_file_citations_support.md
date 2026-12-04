@@ -3,7 +3,7 @@ author:
 id: F_493
 internalId: c256d775-8ff7-4185-a402-12e72a360cb3
 title: add codex file citations support
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,13 @@ agents:
 policy:
 branch: f_493_add_codex_file_citations_support
 worktree: 1
+changedFiles:
+  - app/package-lock.json
+  - app/package.json
+  - app/src/components/actions/conversation/messages/action_conversation_link.tsx
+  - app/src/components/actions/conversation/messages/action_conversation_message.test.tsx
+  - app/src/components/actions/conversation/messages/action_conversation_message.tsx
+  - app/src/components/actions/conversation/messages/remark_codex_file_citations.ts
 ---
 
 sometimes, codex produces these strings: `:codex-file-citation{path="xxx", artifact_kind: "xx", purpose="xx"}` in the output.
