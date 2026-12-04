@@ -42,6 +42,44 @@
       "title": "+",
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "252b7bb9-de5a-47f0-83d2-f656e50e4cd5",
+      "cardPath": "design/feature_descriptions/F_494_rewrite_getting_started.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/F_494_rewrite_getting_started.md. rewrite the doc",
+          "id": "submission-61d6ec4e-6238-4cd6-910d-af8d1870d90e",
+          "kind": "message",
+          "providerTurnId": "01a2422e-3af8-7c41-b8b1-e62362ece789",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-04T17:50:54.715Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-cfa3e3bc-7d57-490a-995f-eb1171c3ebb0",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2422e-37dc-74b3-871f-899126129f96",
+          "createdAt": "2026-12-04T17:50:55.995Z",
+          "lastUsedAt": "2026-12-04T17:50:55.995Z",
+          "synchronizedThroughMessageId": "submission-61d6ec4e-6238-4cd6-910d-af8d1870d90e"
+        }
+      ],
+      "startedAt": "2026-12-04T17:50:54.715Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-04T17:50:54.715Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -56,14 +94,14 @@
         "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-efb121f7-7ce7-4453-a662-d94bd5f14dd5",
       "origin": {
@@ -72,9 +110,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad",
       "startedAt": "2026-12-04T17:50:22.021Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-0ca276ef-1624-4f6b-b7c4-c9205b8cdfad"
     }
   ],
   "version": 5

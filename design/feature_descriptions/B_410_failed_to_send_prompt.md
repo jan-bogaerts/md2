@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__8dd2b550-248d-4983-8f72-432aa6461b9d.json
 policy:
+branch: b_410_failed_to_send_prompt
+worktree: 3
 ---
 
 from the action popup of a card, we tried to send a prompt, but we got this error:
