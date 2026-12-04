@@ -2779,14 +2779,14 @@
         "agent-b5533cb8-07c6-4fdb-96e7-b9dc39bf8bf7"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-2587bbf9-be00-4f55-a1f7-0ba0f1a35319",
       "origin": {
@@ -2795,9 +2795,36 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-b5533cb8-07c6-4fdb-96e7-b9dc39bf8bf7",
       "startedAt": "2026-12-04T15:35:08.448Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-b5533cb8-07c6-4fdb-96e7-b9dc39bf8bf7"
+    },
+    {
+      "commits": [
+        {
+          "commit": "fe5858233ca7199069ef394b02e1707d1fedebc5",
+          "committedAt": "2026-12-04T18:52:52+01:00",
+          "deletions": 6,
+          "filePaths": [
+            "app/package-lock.json",
+            "app/package.json",
+            "app/src/components/actions/conversation/messages/action_conversation_link.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_message.test.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_message.tsx",
+            "app/src/components/actions/conversation/messages/remark_codex_file_citations.ts"
+          ],
+          "filesChanged": 6,
+          "insertions": 203,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-04T18:52:52+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "c256d775-8ff7-4185-a402-12e72a360cb3",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

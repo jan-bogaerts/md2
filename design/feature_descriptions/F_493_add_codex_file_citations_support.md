@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__c256d775-8ff7-4185-a402-12e72a360cb3.json
 policy:
-branch: f_493_add_codex_file_citations_support
-worktree: 1
 changedFiles:
   - app/package-lock.json
   - app/package.json
