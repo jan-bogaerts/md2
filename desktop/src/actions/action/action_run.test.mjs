@@ -69,7 +69,7 @@ function createRun(rootAction, overrides = {}) {
             return { relativePath: 'design/activity/card__card-1.json' };
         }),
         appendActionRunHistory,
-        updateActivityConversationForEachProgress: vi.fn(async () => undefined),
+        updateActivityConversationForEachCheckpoint: vi.fn(async () => undefined),
         ...overrides.localGitService,
     };
     const commandRunner = overrides.commandRunner ?? vi.fn(async (_project, command, _signal, onOutput) => {
@@ -132,30 +132,36 @@ describe('ActionRun', () => {
     ])('finishes ordered streaming for-each records in %s mode', async (mode, expectedCalls) => {
         let turn = 0;
         const activeTurns = new Map();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 turn += 1;
                 const conversationId = input.runInput.conversationId ?? 'conversation-1';
-                if (!input.compactOnly) {
-                    const runId = `agent-run-${turn}`;
-                    const completion = deferred();
-                    activeTurns.set(runId, completion);
-                    input.onActiveRunChange(runId);
+                const runId = `agent-run-${turn}`;
+                const completion = deferred();
+                activeTurns.set(runId, completion);
+                input.onActiveRunChange(runId);
+                if (input.compactOnly) {
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalled());
+                    const compactRequest = agentRunnerService.compact.mock.calls.at(-1)[1];
+                    input.onEvent({ requestId: compactRequest.requestId, type: 'compactSettled' });
+                } else {
                     input.onEvent({ error: null, status: 'running', type: 'turnCompleted' });
-                    await completion.promise;
-                    input.onActiveRunChange(null);
                 }
+                await completion.promise;
+                input.onActiveRunChange(null);
                 return {
                     agent: 'codex', changedPaths: [`file-${turn}.ts`], conversationId,
                     exitCode: 0, model: 'gpt', prompt: 'run', reference: `run-${turn}.json`, stderr: '', stdout: '',
                     thinkingLevel: 'none',
                 };
             }),
-        };
-        const agentRunnerService = {
-            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
-            hasPendingInteraction: vi.fn(() => false),
-            stop: vi.fn(),
         };
         const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: '{{data name}}', streaming: true, type: 'agent'});
         const { events, localGitService, run } = createRun(rootAction, {
@@ -179,7 +185,7 @@ describe('ActionRun', () => {
             .toBeLessThan(localGitService.appendActionActivity.mock.invocationCallOrder[0]);
         const recordCalls = agentExecutor.execute.mock.calls.filter(([input]) => !input.compactOnly);
         expect(recordCalls.map(([input]) => input.forEachRecord.name)).toEqual(['first', 'second', 'third']);
-        expect(agentRunnerService.finish).toHaveBeenCalledTimes(3);
+        expect(agentRunnerService.finish).toHaveBeenCalledTimes(expectedCalls);
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([0, 1, 2, 3]);
         if (mode === 'newConversation') {
@@ -189,6 +195,69 @@ describe('ActionRun', () => {
             expect(recordCalls[1][0].runInput.continueFrom).toBe('run-1.json');
             expect(recordCalls.slice(1).map(([input]) => input.runInput.conversationId)).toEqual(['conversation-1', 'conversation-1']);
         }
+    });
+
+    it.each([
+        ['addPrompt', 1],
+        ['compact', 1],
+        ['newConversation', 1],
+        ['newConversation', 2],
+    ])('passes the submission ID only to the first record in %s mode with batches of %i', async (mode, recordsPerBatch) => {
+        let turn = 0;
+        const activeTurns = new Map();
+        const messageIds = [];
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn((runId) => activeTurns.get(runId).resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                turn += 1;
+                const runId = `agent-run-${turn}`;
+                const completion = deferred();
+                activeTurns.set(runId, completion);
+                input.onActiveRunChange(runId);
+                if (input.compactOnly) {
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalled());
+                    const compactRequest = agentRunnerService.compact.mock.calls.at(-1)[1];
+                    input.onEvent({ requestId: compactRequest.requestId, type: 'compactSettled' });
+                } else {
+                    messageIds.push(input.runInput.submissionId ?? `${runId}-user`);
+                    input.onEvent({ error: null, status: 'running', type: 'turnCompleted' });
+                }
+                await completion.promise;
+                input.onActiveRunChange(null);
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1',
+                    exitCode: 0, model: 'gpt', prompt: 'run', reference: `run-${turn}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: '{{data name}}', streaming: true, type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode, recordsPerBatch,
+                    value: [{ name: 'first' }, { name: 'second' }, { name: 'third' }, { name: 'fourth' }],
+                },
+                prompt: '{{data name}}',
+                submissionId: 'submission-1',
+            },
+        });
+
+        await run.completion;
+
+        const recordCalls = agentExecutor.execute.mock.calls.filter(([input]) => !input.compactOnly);
+        expect(recordCalls.map(([input]) => input.runInput.submissionId))
+            .toEqual(['submission-1', undefined, undefined, undefined]);
+        expect(messageIds).toHaveLength(4);
+        expect(new Set(messageIds).size).toBe(messageIds.length);
     });
 
     it('pauses a step-by-step record, keeps Send on that record, and advances only through Next', async () => {
@@ -298,24 +367,149 @@ describe('ActionRun', () => {
         await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
     });
 
+    it.each(['addPrompt', 'compact'])('uses the start prompt once for a fresh %s run with a non-zero start index', async (mode) => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode, recordsPerBatch: 10,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Start {{data}}', 'Item {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the start prompt for every new-conversation batch', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three', 'four'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Start {{data}}', 'Item {{data}}', 'Start {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the item prompt when resuming, then the start prompt for a later new conversation', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                continueFrom: 'existing.json',
+                conversationId: 'conversation-existing',
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three', 'four'],
+                },
+                prompt: 'Item {{data}}',
+                startPrompt: 'Start {{data}}',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Item {{data}}', 'Item {{data}}', 'Start {{data}}', 'Item {{data}}']);
+    });
+
+    it('uses the item prompt for every record when the start prompt is empty', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                model: 'gpt', prompt: input.runInput.prompt, reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', { agent: 'codex', model: 'gpt', prompt: 'item', type: 'agent' });
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                forEach: { failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', value: ['one', 'two'] },
+                prompt: 'Item {{data}}',
+                startPrompt: '',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.runInput.prompt))
+            .toEqual(['Item {{data}}', 'Item {{data}}']);
+    });
+
     it('compacts after each full batch when another processed record remains', async () => {
+        const compactProcessCompletion = deferred();
+        let compactSessionReady = false;
+        let compactProcessClosed = false;
+        const agentRunnerService = {
+            canCompact: vi.fn(() => compactSessionReady),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    expect(agentRunnerService.compact).not.toHaveBeenCalled();
+                    compactSessionReady = true;
+                    input.onEvent({ type: 'sessionReady' });
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ explanation: 'Context compacted', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    compactProcessClosed = true;
+                    input.onActiveRunChange(null);
                     return {
                         agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
                         model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: '', stdout: '', thinkingLevel: 'none',
                     };
                 }
+                if (input.forEachRecord === 'four') expect(compactProcessClosed).toBe(true);
                 return {
                     agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId ?? 'conversation-1', exitCode: 0,
                     model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '', thinkingLevel: 'none',
                 };
             }),
         };
-        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
         const { events, run } = createRun(rootAction, {
             agentExecutor,
+            agentRunnerService,
             runInput: {
                 forEach: {
                     failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 3,
@@ -333,6 +527,16 @@ describe('ActionRun', () => {
         expect(recordCalls.map(([input]) => input.forEachRecord)).toEqual(['one', 'two', 'three', 'four', 'five']);
         expect(compactCalls).toHaveLength(1);
         expect(compactCalls[0][0].runInput.continueFrom).toBe('record-three.json');
+        expect(agentRunnerService.compact).toHaveBeenCalledWith(
+            'compact-agent-run',
+            expect.objectContaining({
+                actionId: 'main', context, conversationId: 'conversation-1', provider: 'codex',
+                reference: 'record-three.json', state: 'queued',
+            }),
+        );
+        expect(agentRunnerService.finish).toHaveBeenCalledWith('compact-agent-run');
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'completed']);
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([2, 3, 4, 5, 6, 7]);
     });
@@ -370,6 +574,39 @@ describe('ActionRun', () => {
         ]);
     });
 
+    it('continues the supplied conversation from the start index before starting later batches', async () => {
+        const agentExecutor = {
+            execute: vi.fn(async (input) => ({
+                agent: 'codex', changedPaths: [], conversationId: input.runInput.conversationId, exitCode: 0,
+                model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '', thinkingLevel: 'none',
+            })),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            runInput: {
+                continueFrom: 'existing.json',
+                conversationId: 'conversation-existing',
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'newConversation', recordsPerBatch: 2,
+                    startIndex: 1, value: ['skip', 'one', 'two', 'three', 'four'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        const recordInputs = agentExecutor.execute.mock.calls.map(([input]) => input);
+        expect(recordInputs.map(({ forEachRecord }) => forEachRecord)).toEqual(['one', 'two', 'three', 'four']);
+        expect(recordInputs.map(({ runInput }) => runInput.continueFrom)).toEqual([
+            'existing.json', 'record-one.json', undefined, 'record-three.json',
+        ]);
+        const conversationIds = recordInputs.map(({ runInput }) => runInput.conversationId);
+        expect(conversationIds.slice(0, 2)).toEqual(['conversation-existing', 'conversation-existing']);
+        expect(conversationIds[2]).not.toBe('conversation-existing');
+        expect(conversationIds[3]).toBe(conversationIds[2]);
+    });
+
     it('does not compact a failed boundary record', async () => {
         const appendActivityConversationEvent = vi.fn(async () => undefined);
         const agentExecutor = {
@@ -400,13 +637,27 @@ describe('ActionRun', () => {
     });
 
     it('logs a failed batch compaction and continues with the next record', async () => {
+        const compactProcessCompletion = deferred();
         const appendActivityConversationEvent = vi.fn(async () => undefined);
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
         const agentExecutor = {
             execute: vi.fn(async (input) => {
                 if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ error: 'compact failed', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
                     return {
-                        agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 1,
-                        model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: 'compact failed', stdout: '', thinkingLevel: 'none',
+                        agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                        model: 'gpt', prompt: '', reference: input.runInput.continueFrom, stderr: '', stdout: '', thinkingLevel: 'none',
                     };
                 }
                 return {
@@ -415,9 +666,10 @@ describe('ActionRun', () => {
                 };
             }),
         };
-        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'});
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
         const { run } = createRun(rootAction, {
             agentExecutor,
+            agentRunnerService,
             localGitService: { appendActivityConversationEvent },
             runInput: {
                 forEach: {
@@ -433,6 +685,143 @@ describe('ActionRun', () => {
         expect(appendActivityConversationEvent).toHaveBeenCalledWith(
             project, 'record-two.json', expect.objectContaining({ content: 'For-each record 2 failed: compact failed' }),
         );
+    });
+
+    it('stops after a failed batch compaction when configured', async () => {
+        const compactProcessCompletion = deferred();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(() => compactProcessCompletion.resolve()),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    const compactRequest = agentRunnerService.compact.mock.calls[0][1];
+                    input.onEvent({ error: 'compact failed', requestId: compactRequest.requestId, type: 'compactSettled' });
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'stopOnFirstFailure', fileName: 'records.json', mode: 'compact', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ failure: 'compact failed', status: 'failed' });
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord ?? 'compact')).toEqual(['one', 'two', 'compact']);
+    });
+
+    it('treats a compact process closing without confirmation as a loop failure', async () => {
+        const appendActivityConversationEvent = vi.fn(async () => undefined);
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { events, run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            localGitService: { appendActivityConversationEvent },
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 2,
+                    value: ['one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(appendActivityConversationEvent).toHaveBeenCalledWith(
+            project,
+            'record-two.json',
+            expect.objectContaining({ content: 'For-each record 2 failed: Compact session ended before compaction was confirmed' }),
+        );
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'failed']);
+    });
+
+    it('cancels automatic compaction, closes its provider process, and starts no later record', async () => {
+        const compactProcessCompletion = deferred();
+        const agentRunnerService = {
+            canCompact: vi.fn(() => true),
+            compact: vi.fn(async () => undefined),
+            finish: vi.fn(),
+            hasPendingInteraction: vi.fn(() => false),
+            stop: vi.fn(() => compactProcessCompletion.resolve()),
+        };
+        const agentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (input.compactOnly) {
+                    input.onActiveRunChange('compact-agent-run');
+                    await compactProcessCompletion.promise;
+                    input.onActiveRunChange(null);
+                }
+                return {
+                    agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+                    model: 'gpt', prompt: 'run', reference: `record-${input.forEachRecord}.json`, stderr: '', stdout: '',
+                    thinkingLevel: 'none',
+                };
+            }),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { events, run } = createRun(rootAction, {
+            agentExecutor,
+            agentRunnerService,
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'compact', recordsPerBatch: 1,
+                    value: ['one', 'two'],
+                },
+                prompt: 'run',
+            },
+        });
+        await vi.waitFor(() => expect(agentRunnerService.compact).toHaveBeenCalledOnce());
+
+        run.cancel();
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'cancelled' });
+        expect(agentRunnerService.stop).toHaveBeenCalledWith('compact-agent-run');
+        expect(agentRunnerService.finish).not.toHaveBeenCalled();
+        expect(agentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord ?? 'compact')).toEqual(['one', 'compact']);
+        expect(events.filter(({ update }) => update?.kind === 'agentCompact').map(({ update }) => update.request.state))
+            .toEqual(['queued', 'running', 'failed']);
     });
 
     it.each(['question', 'approval'])('keeps a streaming for-each record active for a pending %s', async (interaction) => {
@@ -768,9 +1157,13 @@ describe('ActionRun', () => {
         expect(agentRunnerService.finish).not.toHaveBeenCalled();
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([0]);
-        expect(localGitService.updateActivityConversationForEachProgress)
-            .toHaveBeenCalledWith(project, 'run.json', { processedCount: 0, totalCount: 2 });
-        expect(localGitService.updateActivityConversationForEachProgress.mock.invocationCallOrder[0])
+        expect(localGitService.updateActivityConversationForEachCheckpoint).toHaveBeenCalledWith(
+            project,
+            'run.json',
+            { processedCount: 0, totalCount: 2 },
+            expect.objectContaining({ startIndex: 0, value: [1, 2] }),
+        );
+        expect(localGitService.updateActivityConversationForEachCheckpoint.mock.invocationCallOrder[0])
             .toBeLessThan(localGitService.appendActionActivity.mock.invocationCallOrder[0]);
     });
 
@@ -828,8 +1221,83 @@ describe('ActionRun', () => {
         expect(completed.status).toBe('cancelled');
         expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
             .toEqual([1, 2]);
-        expect(localGitService.updateActivityConversationForEachProgress)
-            .toHaveBeenCalledWith(project, 'run.json', { processedCount: 2, totalCount: 3 });
+        expect(localGitService.updateActivityConversationForEachCheckpoint).toHaveBeenCalledWith(
+            project,
+            'run.json',
+            { processedCount: 2, totalCount: 3 },
+            expect.objectContaining({ startIndex: 2, value: ['zero', 'one', 'two'] }),
+        );
+    });
+
+    it('continues from the persisted checkpoint and retries the interrupted record', async () => {
+        const interruptedTurn = deferred();
+        const interruptedTurnStarted = deferred();
+        let checkpointForEach;
+        const firstResult = {
+            agent: 'codex', changedPaths: [], conversationId: 'conversation-1', exitCode: 0,
+            model: 'gpt', prompt: 'run', reference: 'run.json', stderr: '', stdout: '', thinkingLevel: 'none',
+        };
+        const firstAgentExecutor = {
+            execute: vi.fn(async (input) => {
+                if (firstAgentExecutor.execute.mock.calls.length === 1) return firstResult;
+                input.onActiveRunChange('agent-run');
+                interruptedTurnStarted.resolve();
+                const result = await interruptedTurn.promise;
+                input.onActiveRunChange(null);
+
+                return result;
+            }),
+        };
+        const firstAgentRunnerService = {
+            finish: vi.fn(),
+            hasPendingInteraction: () => false,
+            stop: vi.fn(() => interruptedTurn.resolve(firstResult)),
+        };
+        const rootAction = action('main', {agent: 'codex', model: 'gpt', prompt: 'run', streaming: true, type: 'agent'});
+        const { run: firstRun } = createRun(rootAction, {
+            agentExecutor: firstAgentExecutor,
+            agentRunnerService: firstAgentRunnerService,
+            localGitService: {
+                updateActivityConversationForEachCheckpoint: vi.fn(async (_project, _reference, _progress, forEach) => {
+                    checkpointForEach = forEach;
+                }),
+            },
+            runInput: {
+                forEach: {
+                    failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', startIndex: 1,
+                    stepByStep: true, value: ['zero', 'one', 'two', 'three'],
+                },
+                prompt: 'run',
+            },
+        });
+        await interruptedTurnStarted.promise;
+        firstRun.cancel();
+        await expect(firstRun.completion).resolves.toMatchObject({ status: 'cancelled' });
+
+        expect(checkpointForEach).toMatchObject({ startIndex: 2 });
+        const continuedAgentExecutor = {
+            execute: vi.fn(async (input) => ({
+                ...firstResult,
+                reference: `record-${input.forEachRecord}.json`,
+            })),
+        };
+        const { events, run: continuedRun } = createRun(
+            action('main', {agent: 'codex', model: 'gpt', prompt: 'run', type: 'agent'}),
+            {
+                agentExecutor: continuedAgentExecutor,
+                runInput: {
+                    continueFrom: 'run.json',
+                    conversationId: 'conversation-1',
+                    forEach: checkpointForEach,
+                    prompt: 'run',
+                },
+            },
+        );
+
+        await expect(continuedRun.completion).resolves.toMatchObject({ status: 'completed' });
+        expect(continuedAgentExecutor.execute.mock.calls.map(([input]) => input.forEachRecord)).toEqual(['two', 'three']);
+        expect(events.filter(({ update }) => update?.kind === 'forEachProgress').map(({ update }) => update.processedCount))
+            .toEqual([2, 3, 4]);
     });
 
     it('records two same-card runs independently while release waits for both', async () => {

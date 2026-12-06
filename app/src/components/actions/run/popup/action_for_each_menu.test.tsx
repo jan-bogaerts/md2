@@ -38,8 +38,9 @@ describe('ActionForEachMenu', () => {
 
     it('keeps View and Remove working', async () => {
         const { onRemove, onView, user } = await openMenu();
-        await user.click(screen.getByRole('menuitem', { name: 'View' }));
-        expect(onView).toHaveBeenCalledOnce();
+        const viewItem = screen.getByRole('menuitem', { name: 'View' });
+        await user.click(viewItem);
+        expect(onView).toHaveBeenCalledExactlyOnceWith(viewItem);
 
         await user.click(screen.getByRole('button', { name: 'For each: records.json' }));
         await user.click(await screen.findByRole('menuitem', { name: 'Remove' }));
@@ -51,6 +52,7 @@ describe('ActionForEachMenu', () => {
 
         expect(screen.getByRole('menuitem', { name: 'Setup' })).toHaveAttribute('aria-disabled', 'true');
         expect(screen.getByRole('menuitem', { name: 'Remove' })).toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByRole('menuitem', { name: 'View' })).not.toHaveAttribute('aria-disabled');
     });
 
     it('reports saved setup and closes the dialog', async () => {

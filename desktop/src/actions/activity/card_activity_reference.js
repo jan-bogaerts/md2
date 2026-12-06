@@ -38,12 +38,13 @@ function appendReferenceToContent(content, cardPath, cardInternalId, activityPat
     }
 
     const agentsIndex = findTopLevelField(lines, 'agents');
+    const agentsValue = agentsIndex < 0 ? null : lines[agentsIndex].slice('agents:'.length).trim();
     let insertionIndex = lines.length;
     let insertedContent = `${LIST_ITEM_PREFIX}${activityPath}${lineEnding}`;
     if (agentsIndex < 0) {
         insertedContent = `agents:${lineEnding}${insertedContent}`;
     } else {
-        if (lines[agentsIndex].slice('agents:'.length).trim().length > 0) {
+        if (agentsValue.length > 0 && agentsValue !== '[]') {
             throw new Error(`Card agents field must be a list: ${cardPath}`);
         }
         insertionIndex = agentsIndex + 1;
@@ -54,6 +55,14 @@ function appendReferenceToContent(content, cardPath, cardInternalId, activityPat
     }
 
     const insertionOffset = headerStart + headerLines.slice(0, insertionIndex).join('').length;
+    if (agentsValue === '[]') {
+        const agentsLineOffset = headerStart + headerLines.slice(0, agentsIndex).join('').length;
+        const agentsValueOffset = agentsLineOffset + 'agents:'.length;
+        const agentsLineEndOffset = agentsLineOffset + lines[agentsIndex].length;
+
+        return `${content.slice(0, agentsValueOffset)}${content.slice(agentsLineEndOffset, insertionOffset)}`
+            + `${insertedContent}${content.slice(insertionOffset)}`;
+    }
 
     return `${content.slice(0, insertionOffset)}${insertedContent}${content.slice(insertionOffset)}`;
 }
@@ -68,19 +77,14 @@ async function replaceFile(filePath, content, dependencies) {
     }
 }
 
-/** Appends one card activity path while preserving all unrelated Markdown bytes. */
-async function appendCardActivityReference(project, cardPath, cardInternalId, activityPath, dependencyOverrides = {}) {
+function requireReferenceInputs(cardPath, cardInternalId, activityPath) {
     if (typeof cardPath !== 'string' || cardPath.length === 0) throw new Error('Missing card activity cardPath');
     if (typeof cardInternalId !== 'string' || cardInternalId.length === 0) throw new Error('Missing card activity cardInternalId');
     if (typeof activityPath !== 'string' || activityPath.length === 0) throw new Error('Missing card activity path');
+}
+
+async function loadCardContent(project, cardPath, dependencies) {
     const rootPath = requireRootPath(project);
-    const dependencies = {
-        assertGitRoot: dependencyOverrides.assertGitRoot ?? assertGitRoot,
-        readFile: dependencyOverrides.readFile ?? fs.promises.readFile,
-        rename: dependencyOverrides.rename ?? fs.promises.rename,
-        rm: dependencyOverrides.rm ?? fs.promises.rm,
-        writeFile: dependencyOverrides.writeFile ?? fs.promises.writeFile,
-    };
     await dependencies.assertGitRoot(rootPath);
     const filePath = ensureInsideRoot(rootPath, path.join(rootPath, cardPath));
     let content;
@@ -90,6 +94,32 @@ async function appendCardActivityReference(project, cardPath, cardInternalId, ac
         if (error?.code === 'ENOENT') throw new Error(`Card file not found: ${cardPath}`, { cause: error });
         throw error;
     }
+
+    return { content, filePath };
+}
+
+/** Validates that one card activity path can be linked without writing the card. */
+async function validateCardActivityReference(project, cardPath, cardInternalId, activityPath, dependencyOverrides = {}) {
+    requireReferenceInputs(cardPath, cardInternalId, activityPath);
+    const dependencies = {
+        assertGitRoot: dependencyOverrides.assertGitRoot ?? assertGitRoot,
+        readFile: dependencyOverrides.readFile ?? fs.promises.readFile,
+    };
+    const { content } = await loadCardContent(project, cardPath, dependencies);
+    appendReferenceToContent(content, cardPath, cardInternalId, activityPath);
+}
+
+/** Appends one card activity path while preserving all unrelated Markdown bytes. */
+async function appendCardActivityReference(project, cardPath, cardInternalId, activityPath, dependencyOverrides = {}) {
+    requireReferenceInputs(cardPath, cardInternalId, activityPath);
+    const dependencies = {
+        assertGitRoot: dependencyOverrides.assertGitRoot ?? assertGitRoot,
+        readFile: dependencyOverrides.readFile ?? fs.promises.readFile,
+        rename: dependencyOverrides.rename ?? fs.promises.rename,
+        rm: dependencyOverrides.rm ?? fs.promises.rm,
+        writeFile: dependencyOverrides.writeFile ?? fs.promises.writeFile,
+    };
+    const { content, filePath } = await loadCardContent(project, cardPath, dependencies);
     const updatedContent = appendReferenceToContent(content, cardPath, cardInternalId, activityPath);
     if (updatedContent === content) return false;
 
@@ -98,4 +128,4 @@ async function appendCardActivityReference(project, cardPath, cardInternalId, ac
     return true;
 }
 
-module.exports = { appendCardActivityReference, appendReferenceToContent };
+module.exports = { appendCardActivityReference, appendReferenceToContent, validateCardActivityReference };

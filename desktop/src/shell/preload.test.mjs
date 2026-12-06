@@ -142,6 +142,7 @@ describe('preload desktop agent bridge', () => {
         expect(exposed.md2Actions.updateCardActionSettings).toEqual(expect.any(Function));
         expect(exposed.md2Actions.finishActionRun).toEqual(expect.any(Function));
         expect(exposed.md2Actions.generateWorktreeFileDiff).toEqual(expect.any(Function));
+        expect(exposed.md2Actions.listCommitChanges).toEqual(expect.any(Function));
         expect(exposed.md2Actions.listWorktreeChanges).toEqual(expect.any(Function));
         expect(exposed.md2Actions.generateWorktreeDiff).toBeUndefined();
         expect(exposed.md2Actions.restartActionRun).toEqual(expect.any(Function));
@@ -152,6 +153,7 @@ describe('preload desktop agent bridge', () => {
         expect(exposed.md2RemoteControl.onStatusChange).toEqual(expect.any(Function));
         expect(exposed.md2ClaudeRuntime.getClaudeRateLimits).toEqual(expect.any(Function));
         expect(exposed.md2ClaudeRuntime.onClaudeRateLimits).toEqual(expect.any(Function));
+        expect(exposed.md2CodexRuntime.consumeCodexRateLimitResetCredit).toEqual(expect.any(Function));
         expect(exposed.md2CodexRuntime.getCodexRateLimits).toEqual(expect.any(Function));
         expect(exposed.md2CodexRuntime.onCodexRateLimits).toEqual(expect.any(Function));
         expect(exposed.md2CodexRuntime.onCodexUpdateRequired).toEqual(expect.any(Function));
@@ -296,6 +298,20 @@ describe('preload desktop agent bridge', () => {
         expect(subscriptionRequest).toEqual(expect.objectContaining({ method: 'onCodexRateLimits', params: [] }));
         expect(callback).toHaveBeenCalledWith(snapshot);
         expect(electron.ipcRenderer.send).toHaveBeenCalledWith('md2-local-bridge:unsubscribe', subscriptionRequest.subscriptionId);
+    });
+
+    it('invokes Codex reset redemption through local IPC', async () => {
+        const { electron, exposed } = createPreloadHarness();
+        electron.ipcRenderer.invoke.mockResolvedValueOnce({ outcome: 'reset' });
+
+        await expect(exposed.md2CodexRuntime.consumeCodexRateLimitResetCredit('codex-initial', 'credit-1', 'attempt-1'))
+            .resolves.toEqual({ outcome: 'reset' });
+
+        expect(electron.ipcRenderer.invoke).toHaveBeenCalledWith('md2-local-bridge:invoke', {
+            eventId: null,
+            method: 'consumeCodexRateLimitResetCredit',
+            params: ['codex-initial', 'credit-1', 'attempt-1'],
+        });
     });
 
     it('subscribes to account-wide Claude runtime updates through local IPC', () => {

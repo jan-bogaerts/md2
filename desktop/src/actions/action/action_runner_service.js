@@ -1,5 +1,8 @@
 const crypto = require('node:crypto');
 const { ActionAgentExecutor } = require('./action_agent_executor');
+const { providerSessionAccountId } = require('../agent/agent_conversation');
+const { resolveAgentExecution } = require('../agent/agent_execution');
+const { normalizeConversationContext } = require('../agent/agent_transcript');
 const { runCommand, runCommandInWindow } = require('./action_command_executor');
 const { ActionDefinitionCache } = require('./action_definition_cache');
 const { resolveActionDefinition } = require('./action_definition_resolver');
@@ -23,6 +26,14 @@ function allocateActionRunId() {
 /** Allocates an agent conversation ID up front, so a scheduler can persist it before the run starts. */
 function allocateConversationId() {
     return `agent-${crypto.randomUUID()}`;
+}
+
+function conversationMessageIndex(conversation, messageId) {
+    return conversation.entries.findIndex((entry) => entry.kind === 'message' && entry.id === messageId);
+}
+
+function synchronizedMessageIndex(conversation, providerSession) {
+    return conversationMessageIndex(conversation, providerSession.synchronizedThroughMessageId);
 }
 
 const TERMINAL_RECOVERY_RETENTION_MS = 5 * 60 * 1000;
@@ -122,6 +133,67 @@ class ActionRunnerService {
         this.compactConversationCancellations = new Map();
         // Predecessor run ID -> prompts submitted while that run was finalizing, continued by one successor run.
         this.promptContinuations = new Map();
+        // Submission ID -> one conversation-targeted prompt operation. Scheduled trigger retries reuse its result.
+        this.conversationPromptSubmissions = new Map();
+    }
+
+    /** Forks provider sessions before activity persistence creates the split md2 conversation. */
+    async splitConversation(reference, messageId) {
+        if (!this.project) throw new Error('Action runner is not configured');
+        const sourceConversation = await this.localGitService.loadAgentConversation(this.project, reference);
+        if (sourceConversation.status === 'running') throw new Error(`Cannot split a running agent conversation: ${reference}`);
+        const messageIndex = conversationMessageIndex(sourceConversation, messageId);
+        if (messageIndex < 0) throw new Error(`Agent conversation message not found: ${messageId}`);
+        const truncatedConversation = {
+            ...sourceConversation,
+            entries: sourceConversation.entries.slice(0, messageIndex + 1),
+        };
+        const config = this.agentConfigProvider();
+        const eligibleSessions = sourceConversation.providerSessions.filter((providerSession) => (
+            (providerSession.agent === 'codex' || providerSession.agent === 'claude')
+            && synchronizedMessageIndex(sourceConversation, providerSession) >= messageIndex
+        ));
+        const providerSessions = [];
+        for (const providerSession of eligibleSessions) {
+            const accountId = providerSessionAccountId(providerSession);
+            const resolvedAgent = resolveAgentExecution(config, {
+                ...(accountId ? { accountId } : {}),
+                agent: providerSession.agent,
+            }, true);
+            const nativeFork = providerSession.agent === 'claude'
+                && providerSession.synchronizedThroughMessageId === messageId;
+            const selectedMessage = sourceConversation.entries[messageIndex];
+            const providerTurnId = providerSession.agent === 'codex' ? selectedMessage.providerTurnId : null;
+            if (providerSession.agent === 'codex' && !providerTurnId) {
+                throw new Error(`Missing Codex provider turn for split message: ${messageId}`);
+            }
+            const forkRequest = {
+                ...(resolvedAgent.account ? { account: resolvedAgent.account } : {}),
+                agent: providerSession.agent,
+                command: resolvedAgent.command,
+                ...(nativeFork ? {} : { contextInput: normalizeConversationContext(truncatedConversation) }),
+                nativeFork,
+                ...(providerTurnId ? { providerTurnId } : {}),
+                sourceConversationId: providerSession.conversationId,
+            };
+            const conversationId = await this.agentRunnerService.forkProviderSession(this.project, forkRequest);
+            const timestamp = new Date().toISOString();
+            providerSessions.push({
+                ...(providerSession.accountId ? { accountId: providerSession.accountId } : {}),
+                agent: providerSession.agent,
+                conversationId,
+                createdAt: timestamp,
+                lastUsedAt: timestamp,
+                synchronizedThroughMessageId: messageId,
+            });
+        }
+
+        return this.localGitService.splitActivityConversation(
+            this.project,
+            reference,
+            messageId,
+            providerSessions,
+        );
     }
 
     // Paths arrive already resolved and validated from resolveProjectPaths, and states from the same
@@ -183,6 +255,7 @@ class ActionRunnerService {
         this.releasesFolder = null;
         this.configuredStates = [];
         this.conversationReservations.clear();
+        this.conversationPromptSubmissions.clear();
         this.actionDefinitionCache?.stop();
     }
 
@@ -408,6 +481,80 @@ class ActionRunnerService {
         }
     }
 
+    /** Submits one idempotent prompt to the active root run for a conversation. */
+    async submitConversationPrompt(request) {
+        if (!request || typeof request !== 'object') throw new Error('Missing conversation prompt submission');
+        for (const field of ['actionId', 'conversationId', 'submissionId']) {
+            if (typeof request[field] !== 'string' || request[field].length === 0) {
+                throw new Error(`Missing conversation prompt ${field}`);
+            }
+        }
+        const cardInternalId = request.cardInternalId ?? null;
+        if (cardInternalId !== null && (typeof cardInternalId !== 'string' || cardInternalId.length === 0)) {
+            throw new Error('Invalid conversation prompt cardInternalId');
+        }
+        const stored = this.conversationPromptSubmissions.get(request.submissionId);
+        if (stored) {
+            if (
+                stored.actionId !== request.actionId
+                || stored.cardInternalId !== cardInternalId
+                || stored.content !== request.content
+                || stored.conversationId !== request.conversationId
+            ) throw new Error(`Conversation prompt submission ${request.submissionId} belongs to another request`);
+
+            return stored.operation;
+        }
+        const target = this.findConversationPromptTarget(request.conversationId);
+        if (!target) return null;
+        if (typeof request.content !== 'string' || request.content.trim().length === 0) {
+            throw new Error('Missing conversation prompt content');
+        }
+        if (target.run.rootAction.id !== request.actionId) {
+            throw new Error(`conversation ${request.conversationId} belongs to action ${target.run.rootAction.id}, not ${request.actionId}`);
+        }
+        const targetCardInternalId = target.run.context.cardInternalId ?? null;
+        if (targetCardInternalId !== cardInternalId) {
+            throw new Error(`conversation ${request.conversationId} belongs to card ${targetCardInternalId ?? 'project'}, not ${cardInternalId ?? 'project'}`);
+        }
+        const operation = this.submitPromptToConversationTarget(target.runId, request.content, request.submissionId);
+        this.conversationPromptSubmissions.set(request.submissionId, {
+            actionId: request.actionId,
+            cardInternalId,
+            content: request.content,
+            conversationId: request.conversationId,
+            operation,
+        });
+
+        return operation;
+    }
+
+    findConversationPromptTarget(conversationId) {
+        const run = [...this.runs.values()].find((candidate) => (
+            candidate.rootAgentConversationId === conversationId
+            && candidate.activeConversationId === conversationId
+        ));
+        if (run) return { run, runId: run.runId };
+        for (const [runId, continuation] of this.promptContinuations) {
+            if (continuation.conversationId === conversationId) return { run: continuation.predecessor, runId };
+        }
+
+        return null;
+    }
+
+    async submitPromptToConversationTarget(runId, content, submissionId) {
+        const entry = await this.enqueueAgentPrompt(runId, content, submissionId);
+        if (entry.dispatchState !== 'deferred') return { entry, processingRunId: Promise.resolve(runId) };
+        const continuation = this.promptContinuations.get(runId);
+        if (!continuation) throw new Error(`Missing deferred prompt continuation for action run: ${runId}`);
+        const processingRunId = continuation.processingRun.then((outcome) => {
+            if (outcome.error) throw outcome.error;
+
+            return outcome.runId;
+        });
+
+        return { entry, processingRunId };
+    }
+
     /** Routes a prompt for an already finalized run to its successor, or keeps it until the successor starts. */
     routeToContinuation(continuation, content, submissionId) {
         if (continuation.successorRunId) return this.enqueueAgentPrompt(continuation.successorRunId, content, submissionId);
@@ -432,7 +579,15 @@ class ActionRunnerService {
             || run.runInput.forEach
         ) throw closedError;
         const existing = this.promptContinuations.get(run.runId);
-        const continuation = existing ?? { conversationId, entries: [], predecessor: run, successorRunId: null };
+        const processingRun = existing ? null : Promise.withResolvers();
+        const continuation = existing ?? {
+            conversationId,
+            entries: [],
+            predecessor: run,
+            processingRun: processingRun.promise,
+            resolveProcessingRun: processingRun.resolve,
+            successorRunId: null,
+        };
         const entry = createDeferredPrompt(content, submissionId);
         continuation.entries.push(entry);
         if (!existing) {
@@ -455,14 +610,16 @@ class ActionRunnerService {
             const successorRunId = await this.start(request, { continuationPrompt });
             continuation.entries.shift();
             const successor = this.requireRun(successorRunId);
+            continuation.successorRunId = successorRunId;
+            continuation.resolveProcessingRun({ runId: successorRunId });
             // Queue operations are chained synchronously, so forwarded prompts keep their submission order.
             const forwards = continuation.entries.map((entry) => (
                 this.settleForwardedPrompt(successor, entry, successor.enqueueAgentPrompt(entry.content, entry.id))
             ));
             continuation.entries = [];
-            continuation.successorRunId = successorRunId;
             await Promise.all(forwards);
         } catch (error) {
+            continuation.resolveProcessingRun({ error });
             this.promptContinuations.delete(predecessor.runId);
             const entries = continuation.entries;
             continuation.entries = [];

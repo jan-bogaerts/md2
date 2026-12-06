@@ -1,8 +1,8 @@
 import { loadCardBodyDiff, type CardCommit } from '../../../services/actions/card_commit_history';
-import { generateFileDiff } from '../../../services/data/diff_service';
+import { generateFileDiff, listCommitChanges } from '../../../services/data/diff_service';
 import type { DiffWorkspaceEntry, DiffWorkspaceFileContent, DiffWorkspaceSource } from './diff_workspace_types';
 
-/** Commit diff source: `CardCommit.filePaths` is the manifest and each file is loaded through a path-limited Git diff. */
+/** Commit diff source: name-status metadata is the manifest and each file is loaded through a path-limited Git diff. */
 export class CommitDiffWorkspaceSource implements DiffWorkspaceSource {
     readonly key: string;
     private readonly cardPath: string;
@@ -15,7 +15,7 @@ export class CommitDiffWorkspaceSource implements DiffWorkspaceSource {
     }
 
     async loadManifest(): Promise<DiffWorkspaceEntry[]> {
-        return this.commit.filePaths.map((path) => ({ path }));
+        return listCommitChanges(this.commit.commit);
     }
 
     async loadFile(entry: DiffWorkspaceEntry): Promise<DiffWorkspaceFileContent> {

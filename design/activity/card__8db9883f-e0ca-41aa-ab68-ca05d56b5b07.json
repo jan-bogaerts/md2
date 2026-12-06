@@ -1,0 +1,1114 @@
+{
+  "actionSettings": {
+    "5b88355d-f964-459a-bc67-6618650866ba": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    },
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
+  "conversations": [
+    {
+      "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+      "cardPath": "design/feature_descriptions/F_488_add_tooltips_to_links.md",
+      "completedAt": "2026-11-26T15:41:18.188Z",
+      "contextWindowUsage": {
+        "capacityTokens": 1000000,
+        "usedTokens": 64947
+      },
+      "entries": [
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/F_488_add_tooltips_to_links.md`.&#x20;\nupdate the field `status` in the markdown feature description file to `ready for implementation`.\n\nRead all referenced files before you begin except files listed under 'agents' in the header. it is possible that the file is not yet written. &#x20;\nAsk any question if something is ambiguous or not yet clear.\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill.\n\nDo not stage or commit changes. You have no need for get at this time.",
+          "id": "submission-4a23c886-c7eb-4ccc-a9bf-b58bdba2d63e",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T15:21:56.813Z"
+        },
+        {
+          "content": "{\"skill\":\"caveman:caveman\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-2",
+          "kind": "event",
+          "label": "Skill",
+          "output": "Launching skill: caveman:caveman",
+          "providerItemId": "toolu_01J3WQcmYxT5g9JgzBFjmCDN",
+          "sequence": 2,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:01.766Z",
+          "type": "tool.Skill"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_488_add_tooltips_to_links.md\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-3",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_488\n4\tinternalId: 8db9883f-e0ca-41aa-ab68-ca05d56b5b07\n5\ttitle: add tooltips to links\n6\tstatus: design\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__8db9883f-e0ca-41aa-ab68-ca05d56b5b07.json\n11\tpolicy:\n12\t---\n13\t\n14\tIn the conversation log of an action-popup, we show links as underlined text. this is ok. We should also add a tooltip that shows the full path of the link.",
+          "providerItemId": "toolu_017Eus6CanLANx4X6A1smTKp",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:02.284Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-4",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmVcKqA2AqGbvwKYwuT:thinking:0",
+          "sequence": 4,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:22:05.184Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"underline\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\",\"-i\":true}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-5",
+          "kind": "event",
+          "label": "Grep",
+          "output": "Found 16 files\napp\\src\\components\\editor\\markdown_editor_reliability.real.test.tsx\napp\\src\\components\\json_data_editor\\json_array_editor.tsx\napp\\src\\components\\json_data_editor\\json_object_editor.tsx\napp\\src\\test\\mdx_editor_stub.tsx\napp\\src\\services\\diagrams\\diagram_data.node.test.ts\napp\\src\\components\\diagram_view\\rendering\\diagram_edge.tsx\napp\\src\\components\\diagram_view\\formatting\\diagram_connection_formatting_popover.tsx\napp\\src\\components\\diagram_view\\formatting\\diagram_formatting_popover.tsx\napp\\src\\components\\diagram_view\\formatting\\diagram_formatting_popover.test.tsx\napp\\src\\components\\editor\\markdown_editor.grouped.test.tsx\napp\\src\\components\\editor\\toolbar\\markdown_format_toolbar_controls.tsx\napp\\src\\theme\\theme_config.ts\napp\\src\\components\\diagram_view\\formatting\\diagram_font_style.ts\napp\\src\\components\\diagram_view\\formatting\\diagram_connection_formatting_popover.test.tsx\napp\\src\\components\\config\\markdown_section_editor.tsx\napp\\src\\components\\editor\\markdown_style_sx.ts",
+          "providerItemId": "toolu_01RgUkUpVYBaSodndZ2FPSkp",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:06.376Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"conversation_log|ConversationLog\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-6",
+          "kind": "event",
+          "label": "Grep",
+          "output": "Found 4 files\napp\\src\\components\\actions\\run\\popup\\action_visibility.ts\napp\\src\\components\\actions\\run\\popup\\action_popup.tsx\napp\\src\\services\\agents\\agent_conversation_service.node.test.ts\napp\\src\\services\\agents\\agent_conversation_service.ts",
+          "providerItemId": "toolu_019ZdmzHKnrvY4b3cxia8yGi",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:10.238Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"underline\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\theme\\\\theme_config.ts\",\"output_mode\":\"content\",\"-C\":8}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-7",
+          "kind": "event",
+          "label": "Grep",
+          "output": "30-    | 'inlineCode'\n31-    | 'codeBlock'\n32-    | 'table'\n33-\n34-/** Font formatting flags for a markdown section. */\n35-export interface MarkdownSectionFormatting {\n36-    bold: boolean\n37-    italic: boolean\n38:    underline: boolean\n39-}\n40-\n41-/** Style applied to one markdown section. */\n42-export interface MarkdownSectionStyle {\n43-    color: string\n44-    fontFamily: string\n45-    fontSize: string\n46-    formatting: MarkdownSectionFormatting\n--\n112-/** Returns font presets, plus a saved custom family when needed by a select. */\n113-export function fontFamilyOptions(fontFamily: string) {\n114-    const isPredefined = MARKDOWN_FONT_FAMILIES.some((option) => option.value === fontFamily)\n115-    if (isPredefined || fontFamily === '') return MARKDOWN_FONT_FAMILIES\n116-\n117-    return [...MARKDOWN_FONT_FAMILIES, { label: fontFamily, value: fontFamily }]\n118-}\n119-\n120:function createFormatting(bold: boolean, italic: boolean, underline: boolean): MarkdownSectionFormatting {\n121:    return { bold, italic, underline }\n122-}\n123-\n124-function createSectionStyle(\n125-    fontFamily: string,\n126-    fontSize: string,\n127-    lineHeight: string,\n128-    marginTop: string,\n129-    marginBottom: string,\n--\n170-}\n171-\n172-function isMarkdownSectionFormatting(value: unknown): value is MarkdownSectionFormatting {\n173-    if (typeof value !== 'object' || value === null) return false\n174-    const candidate = value as Record<string, unknown>\n175-\n176-    return typeof candidate.bold === 'boolean'\n177-        && typeof candidate.italic === 'boolean'\n178:        && typeof candidate.underline === 'boolean'\n179-}\n180-\n181-function isNonEmptyString(value: unknown): value is string {\n182-    return typeof value === 'string' && value.trim().length > 0\n183-}\n184-\n185-function isMarkdownSectionStyle(value: unknown): value is MarkdownSectionStyle {\n186-    if (typeof value !== 'object' || value === null) return false",
+          "providerItemId": "toolu_01H8gBiYKj1H3nkTLxnoZkHg",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:11.111Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"app/src/components/actions/run/popup/**\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-8",
+          "kind": "event",
+          "label": "Glob",
+          "output": "app\\src\\components\\actions\\run\\popup\\action_commit_dropdown.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_finish_button.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_initial_action.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_initial_action.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_run_disabled.ts\napp\\src\\components\\actions\\run\\popup\\action_run_disabled_message.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_run_disabled_message.tsx\napp\\src\\components\\actions\\run\\popup\\action_selector_styles.ts\napp\\src\\components\\actions\\run\\popup\\action_usage_scope_store.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_usage_scope_store.ts\napp\\src\\components\\actions\\run\\popup\\action_usage_summary.grouped.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_usage_summary.tsx\napp\\src\\components\\actions\\run\\popup\\action_usage_summary_data.ts\napp\\src\\components\\actions\\run\\popup\\action_usage_summary_owner.grouped.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_usage_summary_owner.tsx\napp\\src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx\napp\\src\\components\\actions\\run\\popup\\card_action_popup_host.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_runtime.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_agent_interaction.tsx\napp\\src\\components\\actions\\run\\popup\\action_input_layout_store.test.ts\napp\\src\\components\\actions\\run\\popup\\action_input_layout_store.ts\napp\\src\\components\\actions\\run\\popup\\action_layout_surface.tsx\napp\\src\\components\\actions\\run\\popup\\action_usage_values_service.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_session.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_session_service.ts\napp\\src\\components\\actions\\run\\popup\\action_input_splitter.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_input_splitter.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_focus_request.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_focus_request.ts\napp\\src\\components\\actions\\run\\popup\\action_worktree_selector_owner.tsx\napp\\src\\components\\actions\\run\\popup\\action_usage_summary_data.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_defaults.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_session_service.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_target_badge.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_title.tsx\napp\\src\\components\\actions\\run\\popup\\agent_action.tsx\napp\\src\\components\\actions\\run\\popup\\card_action_popup_host_entry.test.tsx\napp\\src\\components\\actions\\run\\popup\\card_action_popup_host_entry.tsx\napp\\src\\components\\actions\\run\\popup\\command_action.tsx\napp\\src\\components\\actions\\run\\popup\\use_popup_target.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_bottom_row.grouped.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_bottom_row.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_content.tsx\napp\\src\\components\\actions\\run\\popup\\action_selector_button.tsx\napp\\src\\components\\actions\\run\\popup\\action_for_each_setup_dialog.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_for_each_setup_dialog.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_run_controls.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_defaults.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_runtime.ts\napp\\src\\components\\actions\\run\\popup\\action_popup.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_empty_state.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_frame.tsx\napp\\src\\components\\actions\\run\\popup\\action_popup_types.ts\napp\\src\\components\\actions\\run\\popup\\action_selector.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_selector.tsx\napp\\src\\components\\actions\\run\\popup\\action_visibility.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_visibility.ts\napp\\src\\components\\actions\\run\\popup\\action_visibility_mode_store.test.ts\napp\\src\\components\\actions\\run\\popup\\action_visibility_mode_store.ts\napp\\src\\components\\actions\\run\\popup\\historical_card_actions.node.test.ts\napp\\src\\components\\actions\\run\\popup\\historical_card_actions.ts\napp\\src\\components\\actions\\run\\popup\\use_historical_activity_key.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_operations.node.test.ts\napp\\src\\components\\actions\\run\\popup\\action_popup_operations.ts\napp\\src\\components\\actions\\run\\popup\\action_for_each_menu.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_for_each_menu.tsx\napp\\src\\components\\actions\\run\\popup\\action_prompt_menu.test.tsx\napp\\src\\components\\actions\\run\\popup\\action_prompt_menu.tsx",
+          "providerItemId": "toolu_01Kn8SaH7evSSH1ymrWAyvR1",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:14.127Z",
+          "type": "tool.Glob"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\action_agent_interaction.tsx\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-9",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport type { ActionContext } from '../../../../data/action_context';\n2\timport type { ActionDefinition } from '../../../../data/action_types';\n3\timport { AgentAction } from './agent_action';\n4\timport type { ActionPopupRuntime } from './action_popup_types';\n5\t\n6\tinterface ActionAgentInteractionProps {\n7\t    action: ActionDefinition;\n8\t    assignmentContext: ActionContext;\n9\t    baseContext: ActionContext;\n10\t    runtime: ActionPopupRuntime;\n11\t}\n12\t\n13\t/** Command-started agent children reuse the complete agent conversation/input layout. */\n14\texport function ActionAgentInteraction(props: ActionAgentInteractionProps) {\n15\t    return <AgentAction {...props} readOnlyMessage={null} />;\n16\t}\n17\t",
+          "providerItemId": "toolu_01J9qFdUCLabSLuJMBFZWPGg",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:17.742Z",
+          "type": "tool.Read"
+        },
+        {
+          "agent": "claude",
+          "content": "Reading popup code to find where conversation-log links render.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-11-26T15:22:20.423Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\run\\\\popup\\\\agent_action.tsx\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-11",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { Box, Stack, Typography } from '@mui/material'\n2\timport type { ActionContext } from '../../../../data/action_context'\n3\timport type { ActionDefinition } from '../../../../data/action_types'\n4\timport { ActionConversationChat } from '../../conversation/action_conversation_chat'\n5\timport { ActionRunHistoryOwner } from '../state/action_run_history_owner'\n6\timport { ActionAgentPrompt } from '../../agent/action_agent_prompt';\n7\timport { ActionAgentApprovals } from '../../agent/action_agent_approvals';\n8\timport { ActionLogErrorOwner } from '../../conversation/errors/action_log_error_owner';\n9\timport { ActionRunStatusOwner } from '../state/action_run_status_owner';\n10\timport { ActionInputSplitter } from './action_input_splitter';\n11\timport { ActionLayoutSurface } from './action_layout_surface';\n12\timport { ActionRunDisabledMessage } from './action_run_disabled_message'\n13\timport type { ActionPopupRuntime } from './action_popup_types'\n14\t\n15\tinterface AgentActionProps {\n16\t    action: ActionDefinition\n17\t    assignmentContext: ActionContext\n18\t    baseContext: ActionContext\n19\t    popupEntryId?: string\n20\t    popupVisible?: boolean\n21\t    readOnlyMessage: string | null\n22\t    runtime: ActionPopupRuntime\n23\t    showHistoricalHistory?: boolean\n24\t}\n25\t\n26\t/** Agent conversation, prompt, interaction, and scheduling content. */\n27\texport function AgentAction(props: AgentActionProps) {\n28\t    const { action, assignmentContext, baseContext, popupEntryId, popupVisible, readOnlyMessage, runtime, showHistoricalHistory } = props\n29\t    const {\n30\t        agentLayoutStore, bindingStore, conversationSearchService, conversationStore, historyStore, resultStore,\n31\t        runValidationError, settingsStore, usageValuesService,\n32\t    } = runtime;\n33\t\n34\t    if (readOnlyMessage) {\n35\t        return (\n36\t            <Stack data-testid=\"action-popup-scroll-body\" spacing={2} sx={{ flex: 1, minHeight: 0, overflow: 'auto', px: 1.5, py: 1 }}>\n37\t                <ActionConversationChat\n38\t                    actionId={action.id}\n39\t                    bindingStore={bindingStore}\n40\t                    context={assignmentContext}\n41\t                    popupEntryId={popupEntryId}\n42\t                    popupVisible={popupVisible}\n43\t                    searchService={conversationSearchService}\n44\t                    store={conversationStore}\n45\t                />\n46\t                {showHistoricalHistory ? <ActionRunHistoryOwner store={historyStore} /> : null}\n47\t                <Typography color=\"text.secondary\" role=\"note\" variant=\"caption\">{readOnlyMessage}</Typography>\n48\t            </Stack>\n49\t        )\n50\t    }\n51\t\n52\t    return (\n53\t        <Stack data-testid=\"action-popup-scroll-body\" spacing={2} sx={{ flex: 1, minHeight: 0, overflow: 'auto', px: 1.5, py: 1 }}>\n54\t            {action.type === 'command' ? <ActionRunStatusOwner bindingStore={bindingStore} resultStore={resultStore} /> : null}\n55\t            <ActionRunDisabledMessage action={action} settingsStore={settingsStore} />\n56\t            {runValidationError ? (\n57\t                <Typography color=\"error.main\" role=\"alert\" variant=\"caption\">\n58\t                    {runValidationError}\n59\t                </Typography>\n60\t            ) : null}\n61\t            <ActionLayoutSurface store={agentLayoutStore}>\n62\t                <Box data-layout-adjacent sx={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, overflowY: 'auto' }}>\n63\t                    <ActionLogErrorOwner bindingStore={bindingStore} resultStore={resultStore} />\n64\t                    <ActionConversationChat\n65\t                        actionId={action.id}\n66\t                        bindingStore={bindingStore}\n67\t                        context={assignmentContext}\n68\t                        popupEntryId={popupEntryId}\n69\t                        popupVisible={popupVisible}\n70\t                        searchService={conversationSearchService}\n71\t                        store={conversationStore}\n72\t                        usageValuesService={action.type === 'agent'\n73\t                            && (assignmentContext.kind === 'project'\n74\t                                || (assignmentContext.kind === 'card' && !!assignmentContext.file && !!assignmentContext.cardInternalId))\n75\t                            ? usageValuesService : undefined}\n76\t                    />\n77\t                </Box>\n78\t                <ActionInputSplitter store={agentLayoutStore} />\n79\t                <ActionAgentPrompt\n80\t                    action={action}\n81\t                    assignmentContext={assignmentContext}\n82\t                    questionsEnabled\n83\t                    runtime={runtime}\n84\t                    scheduleContext={baseContext}\n85\t                />\n86\t            </ActionLayoutSurface>\n87\t            <ActionAgentApprovals bindingStore={bindingStore} />\n88\t            {showHistoricalHistory || action.type === 'command' ? (\n89\t                <Box sx={{ flexShrink: 1, minHeight: 0, overflowY: 'auto' }}><ActionRunHistoryOwner store={historyStore} /></Box>\n90\t            ) : null}\n91\t        </Stack>\n92\t    )\n93\t}\n94\t",
+          "providerItemId": "toolu_01U5asjRBuJutRjMVtACn5zt",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:20.918Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"pattern\":\"link|Link|href\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\",\"output_mode\":\"files_with_matches\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-12",
+          "kind": "event",
+          "label": "Grep",
+          "output": "Found 10 files\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_message.test.tsx\napp\\src\\components\\actions\\conversation\\action_conversation_chat.grouped.test.tsx\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_message.tsx\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_url_transform.ts\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_context.ts\napp\\src\\components\\actions\\conversation\\errors\\action_list_error.grouped.test.tsx",
+          "providerItemId": "toolu_017HM3iXGvLN9MrgZxWtmkMy",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:24.129Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link.tsx\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-13",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { useContext, type ComponentProps, type MouseEvent } from 'react'\n2\timport { dialogService } from '../../../../services/dialog_service'\n3\timport {\n4\t    isLocalFileLink,\n5\t    openActionConversationLink,\n6\t    routeActionConversationJsonLink,\n7\t} from './action_conversation_link_navigation'\n8\timport { ActionConversationLinkContext } from './action_conversation_link_context'\n9\timport { INVALID_LOCAL_FILE_LINK_ERROR, isLocalFileLinkError } from '../../../../../../shared/local_file_link_errors.mjs'\n10\t\n11\ttype ActionConversationLinkProps = ComponentProps<'a'>\n12\t\n13\tfunction isExternalWebLink(href: string) {\n14\t    return /^https?:\\/\\//iu.test(href) || href.startsWith('//')\n15\t}\n16\t\n17\t/** Show expected link validation failures without telemetry; report everything else. */\n18\tfunction reportLinkOpenFailure(error: unknown, href: string) {\n19\t    if (isLocalFileLinkError(error, INVALID_LOCAL_FILE_LINK_ERROR)) {\n20\t        dialogService.displayError(error.message)\n21\t        return\n22\t    }\n23\t\n24\t    dialogService.error(error, { fallbackMessage: `Local file link could not be opened: ${href}` })\n25\t}\n26\t\n27\t/** Markdown anchor that routes local repository files without browser navigation. */\n28\texport function ActionConversationLink(props: ActionConversationLinkProps) {\n29\t    const { href, onClick, rel, target, ...anchorProps } = props\n30\t    const opensOutsideRenderer = !!href && isExternalWebLink(href)\n31\t    const cardInternalId = useContext(ActionConversationLinkContext)\n32\t\n33\t    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {\n34\t        onClick?.(event)\n35\t        if (event.defaultPrevented || !href || !isLocalFileLink(href)) return\n36\t\n37\t        event.preventDefault()\n38\t        event.stopPropagation()\n39\t        try {\n40\t            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return\n41\t        } catch (error) {\n42\t            reportLinkOpenFailure(error, href)\n43\t            return\n44\t        }\n45\t\n46\t        void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))\n47\t    }\n48\t\n49\t    return (\n50\t        <a\n51\t            {...anchorProps}\n52\t            href={href}\n53\t            onClick={handleClick}\n54\t            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n55\t            target={opensOutsideRenderer ? '_blank' : target}\n56\t        />\n57\t    )\n58\t}\n59\t",
+          "providerItemId": "toolu_015xnFbGvRd9BXtNvWHxEqD6",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:28.364Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link_navigation.ts\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-14",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { getElectronActionBridge } from '../../../../data/electron_action_bridge'\n2\timport { actionService } from '../../../../services/actions/action_service'\n3\timport { dataService } from '../../../../services/data/data_service'\n4\timport { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\n5\timport { workspaceViewService } from '../../../../services/project/workspace_view_service'\n6\timport { worktreeService } from '../../../../services/project/worktree_service'\n7\timport { routeResolvedJsonLink } from '../../../../services/json/json_link_navigation'\n8\timport { isJsonLink, resolveJsonLinkFromRepositoryRoot } from '../../../../services/json/json_link_path'\n9\timport type { ProjectSnapshot, WorktreeRecord } from '../../../../data/data_types'\n10\timport { resolveWorktreeAssignment } from '../../../../../../shared/worktree_assignment.mjs';\n11\timport {\n12\t    INVALID_LOCAL_FILE_LINK_ERROR,\n13\t    LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR,\n14\t    isLocalFileLinkError,\n15\t    localFileLinkError,\n16\t} from '../../../../../../shared/local_file_link_errors.mjs'\n17\t\n18\tconst ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:\\//iu\n19\tconst ENCODED_ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:(?:%2f|%5c)/iu\n20\tconst FILE_URL_PATTERN = /^file:\\/+/iu\n21\tconst URL_SCHEME_PATTERN = /^[a-z][a-z\\d+.-]*:/iu\n22\t\n23\tfunction stripWindowsDriveLeadingSlash(path: string) {\n24\t    return path.startsWith('/') && ABSOLUTE_WINDOWS_PATH_PATTERN.test(path.slice(1)) ? path.slice(1) : path\n25\t}\n26\t\n27\tfunction decodeLinkPath(href: string) {\n28\t    try {\n29\t        return decodeURIComponent(href)\n30\t    } catch {\n31\t        throw localFileLinkError(INVALID_LOCAL_FILE_LINK_ERROR, `Invalid local file link: ${href}`)\n32\t    }\n33\t}\n34\t\n35\tfunction normalizePathSegments(path: string, allowDrive: boolean) {\n36\t    const normalizedPath = path.replace(/\\\\/gu, '/')\n37\t    const drive = allowDrive && ABSOLUTE_WINDOWS_PATH_PATTERN.test(normalizedPath)\n38\t        ? normalizedPath.slice(0, 2)\n39\t        : ''\n40\t    const pathWithoutDrive = drive ? normalizedPath.slice(2) : normalizedPath\n41\t    const segments: string[] = []\n42\t    for (const segment of pathWithoutDrive.split('/')) {\n43\t        if (!segment || segment === '.') continue\n44\t        if (segment === '..') {\n45\t            if (segments.length === 0) throw new Error('Local file link points outside the active repository')\n46\t            segments.pop()\n47\t            continue\n48\t        }\n49\t        segments.push(segment)\n50\t    }\n51\t\n52\t    return drive ? `${drive}/${segments.join('/')}` : segments.join('/')\n53\t}\n54\t\n55\tfunction fileUrlPath(href: string) {\n56\t    if (!FILE_URL_PATTERN.test(href)) return stripWindowsDriveLeadingSlash(href)\n57\t\n58\t    const path = href.replace(FILE_URL_PATTERN, '')\n59\t\n60\t    return stripWindowsDriveLeadingSlash(path)\n61\t}\n62\t\n63\tfunction isPathInsideFolder(path: string, folder: string) {\n64\t    if (!folder) return true\n65\t\n66\t    return path.toLowerCase().startsWith(`${folder.toLowerCase()}/`)\n67\t}\n68\t\n69\tfunction stripNumericLineSuffix(path: string) {\n70\t    const match = /:(\\d+)$/u.exec(path)\n71\t    if (!match || Number(match[1]) < 1) return path\n72\t\n73\t    return path.slice(0, -match[0].length)\n74\t}\n75\t\n76\t/** Select current repository folder for a conversation when its link is clicked. */\n77\texport function resolveConversationRepositoryRoot(\n78\t    cardInternalId: string | null,\n79\t    primaryRepositoryRoot: string,\n80\t    snapshot: ProjectSnapshot,\n81\t    worktrees: readonly WorktreeRecord[],\n82\t) {\n83\t    if (!primaryRepositoryRoot) throw new Error('Cannot open a local file link without an active repository path')\n84\t    if (!cardInternalId) return primaryRepositoryRoot\n85\t\n86\t    const cards = [...snapshot.activeCards, ...snapshot.backgroundCards]\n87\t    const card = cards.find(({ header }) => header.internalId === cardInternalId)\n88\t    if (!card) return primaryRepositoryRoot;\n89\t    const worktree = card.header.worktree;\n90\t    if (worktree === null || worktree === undefined) return primaryRepositoryRoot\n91\t    if (!Number.isIn\n[1403 characters omitted]\nt) return null\n117\t\n118\t    const decodedPath = stripNumericLineSuffix(fileUrlPath(decodeLinkPath(href.trim()))).replace(/\\\\/gu, '/')\n119\t    let normalizedRoot: string\n120\t    let normalizedTarget: string\n121\t    try {\n122\t        normalizedRoot = normalizePathSegments(repositoryRoot, true).replace(/\\/+$/u, '')\n123\t        normalizedTarget = normalizePathSegments(decodedPath, true)\n124\t    } catch {\n125\t        return null\n126\t    }\n127\t    let relativePath = normalizedTarget\n128\t    if (ABSOLUTE_WINDOWS_PATH_PATTERN.test(normalizedTarget)) {\n129\t        const normalizedRootLower = normalizedRoot.toLowerCase()\n130\t        const normalizedTargetLower = normalizedTarget.toLowerCase()\n131\t        if (!normalizedTargetLower.startsWith(`${normalizedRootLower}/`)) return null\n132\t        relativePath = normalizedTarget.slice(normalizedRoot.length + 1)\n133\t    }\n134\t    const canonicalPath = repositoryFiles.find((candidate) => (\n135\t        normalizePathSegments(candidate, false).toLowerCase() === relativePath.toLowerCase()\n136\t    ))\n137\t    if (!canonicalPath) return null\n138\t\n139\t    return canonicalPath.replace(/\\\\/gu, '/')\n140\t}\n141\t\n142\t/** Route eligible conversation JSON through the managed JSON editor. */\n143\texport function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {\n144\t    if (!isJsonLink(href)) return false\n145\t\n146\t    const { project, snapshot } = dataService.getState()\n147\t    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n148\t\n149\t    const repositoryRoot = resolveConversationRepositoryRoot(\n150\t        cardInternalId,\n151\t        project.rootPath ?? '',\n152\t        snapshot,\n153\t        worktreeService.getRecords(),\n154\t    )\n155\t    const target = resolveJsonLinkFromRepositoryRoot(repositoryRoot, href, project.rootPath ?? null, snapshot.repositoryFiles)\n156\t    if (!target) return false\n157\t\n158\t    return routeResolvedJsonLink(target, anchorElement)\n159\t}\n160\t\n161\t/** Open local chat link in internal project editor, configured external editor, or the operating system for outside files. */\n162\texport async function openActionConversationLink(href: string, cardInternalId: string | null) {\n163\t    const { project, snapshot } = dataService.getState()\n164\t    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n165\t\n166\t    const repositoryRoot = resolveConversationRepositoryRoot(\n167\t        cardInternalId,\n168\t        project.rootPath ?? '',\n169\t        snapshot,\n170\t        worktreeService.getRecords(),\n171\t    )\n172\t    const repositoryPath = resolveActionConversationLinkPath(href, repositoryRoot, snapshot.repositoryFiles)\n173\t    const projectFolder = normalizePathSegments(dataService.getConfig()?.projectFolder ?? '', false)\n174\t    const isProjectMarkdown = repositoryPath !== null\n175\t        && isPathInsideFolder(repositoryPath, projectFolder)\n176\t        && repositoryPath.toLowerCase().endsWith('.md')\n177\t    const isLoadedProjectAction = repositoryPath !== null\n178\t        && isPathInsideFolder(repositoryPath, projectFolder)\n179\t        && actionService.getActionByPath(repositoryPath) !== null\n180\t    if (isProjectMarkdown || isLoadedProjectAction) {\n181\t        workspaceViewService.setViewMode('text')\n182\t        workspaceNavigationService.open(repositoryPath)\n183\t        return\n184\t    }\n185\t\n186\t    const bridge = getElectronActionBridge()\n187\t    if (!bridge) throw new Error('Opening local project files requires Electron local mode')\n188\t\n189\t    const request = { path: stripWindowsDriveLeadingSlash(href), repositoryRoot }\n190\t    try {\n191\t        await bridge.openInEditor(request)\n192\t    } catch (error) {\n193\t        if (!isLocalFileLinkError(error, LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR)) throw error\n194\t        if (!bridge.openLocalFileWithSystem) throw new Error('Opening files outside the repository requires Electron local mode')\n195\t\n196\t        await bridge.openLocalFileWithSystem(request)\n197\t    }\n198\t}\n199\t",
+          "providerItemId": "toolu_01XNrRd7RCztoM91ZB571qRH",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:28.916Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_url_transform.ts\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-15",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { defaultUrlTransform } from 'react-markdown'\n2\timport { isLocalFileLink } from './action_conversation_link_navigation'\n3\t\n4\t/** Preserve local repository hrefs while retaining React Markdown's normal URL safety transform. */\n5\texport function actionConversationUrlTransform(url: string) {\n6\t    return isLocalFileLink(url) ? url : defaultUrlTransform(url)\n7\t}\n8\t",
+          "providerItemId": "toolu_01LskXH49FbGCreYG29SxET1",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:29.232Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link_context.ts\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-16",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { createContext } from 'react'\n2\t\n3\texport const ActionConversationLinkContext = createContext<string | null>(null)\n4\t",
+          "providerItemId": "toolu_018FohYjPVjgbUxBELu5dUKn",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:29.676Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-17",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmXcQqZiXuVW3ciYGEH:thinking:0",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:22:33.294Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_message.tsx\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-18",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { Box, Typography } from '@mui/material'\n2\timport { memo, useSyncExternalStore } from 'react'\n3\timport ReactMarkdown from 'react-markdown'\n4\timport remarkGfm from 'remark-gfm'\n5\timport type { AgentConversationMessageEntry } from '../../../../data/data_types'\n6\timport { useAppTheme } from '../../../../theme/use_app_theme'\n7\timport { ActionConversationLink } from './action_conversation_link'\n8\timport { ActionConversationLinkContext } from './action_conversation_link_context'\n9\timport { actionConversationUrlTransform } from './action_conversation_url_transform'\n10\timport type { ActionConversationChatlogTracker } from '../transcript/action_conversation_chatlog_tracker'\n11\timport type { ActionConversationCommandOperations } from '../state/action_conversation_command_service'\n12\timport { ActionConversationMessageCommands } from './action_conversation_message_commands'\n13\timport { ActionConversationCodeBlock } from './action_conversation_code_block';\n14\timport { ActionConversationTable } from './action_conversation_table';\n15\timport { ActionQueuedPromptRow } from '../transcript/action_queued_prompt';\n16\t\n17\tconst subscribeNoPrompt = () => () => undefined;\n18\tconst getNoPrompt = () => null;\n19\t\n20\tconst MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversationCodeBlock, table: ActionConversationTable };\n21\t\n22\tinterface ActionConversationMessageProps {\n23\t    commands: ActionConversationCommandOperations\n24\t    entry: AgentConversationMessageEntry\n25\t    tracker: ActionConversationChatlogTracker\n26\t}\n27\t\n28\t/** Renders one referentially stable transcript message. */\n29\texport const ActionConversationMessage = memo(function ActionConversationMessage(\n30\t    { commands, entry, tracker }: ActionConversationMessageProps,\n31\t) {\n32\t    const { markdownContentSx } = useAppTheme()\n33\t    const conversation = tracker.getConversation();\n34\t    const prompt = tracker.getPrompt(entry.id);\n35\t    const delivery = useSyncExternalStore(\n36\t        prompt?.subscribe ?? subscribeNoPrompt,\n37\t        prompt?.getSnapshot ?? getNoPrompt,\n38\t        prompt?.getSnapshot ?? getNoPrompt,\n39\t    );\n40\t    const sent = !delivery || delivery.state === 'sent';\n41\t    const label = delivery?.state === 'transmitting' ? 'In transmission' : 'Failed to send';\n42\t    const queued = delivery?.state === 'queued' || delivery?.state === 'sending';\n43\t\n44\t    return (\n45\t        <Box\n46\t            aria-label={sent ? undefined : queued ? 'Queued prompt' : 'Pending prompt'}\n47\t            className=\"conversation-message\"\n48\t            sx={{\n49\t                alignSelf: entry.role === 'user' ? 'flex-end' : 'flex-start',\n50\t                display: 'flex',\n51\t                flexDirection: 'column',\n52\t                flexShrink: 0,\n53\t                gap: 0.5,\n54\t                maxWidth: '88%',\n55\t                minWidth: 0,\n56\t            }}\n57\t        >\n58\t            {queued && delivery.prompt && delivery.runId ? (\n59\t                <ActionQueuedPromptRow entry={delivery.prompt} runId={delivery.runId} />\n60\t            ) : (\n61\t                <Box\n62\t                    sx={{\n63\t                        bgcolor: entry.role === 'user' ? 'custom.primaryBg' : 'custom.track',\n64\t                        borderRadius: 1,\n65\t                        minWidth: 0,\n66\t                        overflowWrap: 'anywhere',\n67\t                        px: 1.25,\n68\t                        py: 1,\n69\t                        ...markdownContentSx,\n70\t\n71\t                    }}\n72\t                >\n73\t                    {!sent ? <Typography color=\"text.secondary\" component=\"div\" variant=\"caption\">{label}</Typography> : null}\n74\t                    {delivery?.error ? <Typography color=\"error\" component=\"div\" variant=\"caption\">{delivery.error}</Typography> : null}\n75\t                    <ActionConversationLinkContext value={conversation?.cardInternalId ?? null}>\n76\t                        <Box className=\"mdxeditor-content\">\n77\t                            <ReactMarkdown\n78\t                                components={MARKDOWN_COMPONENTS}\n79\t                                remarkPlugins={[remarkGfm]}\n80\t                                urlTransform={actionConversationUrlTransform}\n81\t                            >\n82\t                                {delivery?.content ?? entry.content}\n83\t                            </ReactMarkdown>\n84\t                        </Box>\n85\t                    </ActionConversationLinkContext>\n86\t                </Box>\n87\t            )}\n88\t            {sent && conversation ? <ActionConversationMessageCommands commands={commands} message={entry} tracker={tracker} /> : null}\n89\t        </Box>\n90\t    )\n91\t})\n92\t",
+          "providerItemId": "toolu_017XMJxWCuq7KqB3PxwqFxd5",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:33.432Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\components\\\\actions\\\\conversation\\\\messages\\\\action_conversation_link.test.tsx\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-19",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport { cleanup, fireEvent, render, screen } from '@testing-library/react'\n2\timport { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'\n3\timport { ActionConversationLinkContext } from './action_conversation_link_context'\n4\t\n5\tconst mocks = vi.hoisted(() => ({\n6\t    openActionConversationLink: vi.fn(async () => undefined),\n7\t    routeActionConversationJsonLink: vi.fn(),\n8\t}))\n9\t\n10\tvi.mock('./action_conversation_link_navigation', () => ({\n11\t    isLocalFileLink: (href: string) => !href.startsWith('http') && !href.startsWith('#'),\n12\t    openActionConversationLink: mocks.openActionConversationLink,\n13\t    routeActionConversationJsonLink: mocks.routeActionConversationJsonLink,\n14\t}))\n15\t\n16\timport { ActionConversationLink } from './action_conversation_link'\n17\t\n18\tdescribe('ActionConversationLink', () => {\n19\t    afterEach(() => cleanup())\n20\t\n21\t    beforeEach(() => {\n22\t        mocks.openActionConversationLink.mockClear()\n23\t        mocks.routeActionConversationJsonLink.mockReset()\n24\t    })\n25\t\n26\t    it('routes accepted JSON with card identity and clicked anchor', () => {\n27\t        mocks.routeActionConversationJsonLink.mockReturnValue(true)\n28\t        render(\n29\t            <ActionConversationLinkContext value=\"card-1\">\n30\t                <ActionConversationLink href=\"design/actions/review.JSON\">Review</ActionConversationLink>\n31\t            </ActionConversationLinkContext>,\n32\t        )\n33\t        const link = screen.getByRole('link', { name: 'Review' })\n34\t\n35\t        expect(fireEvent.click(link)).toBe(false)\n36\t        expect(mocks.routeActionConversationJsonLink).toHaveBeenCalledWith('design/actions/review.JSON', 'card-1', link)\n37\t        expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n38\t    })\n39\t\n40\t    it.each([\n41\t        'design/data.json?raw=true',\n42\t        'design/data.json#section',\n43\t        'design/note.md',\n44\t    ])('keeps generic local navigation when JSON routing declines %s', (href) => {\n45\t        mocks.routeActionConversationJsonLink.mockReturnValue(false)\n46\t        render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n47\t\n48\t        expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(false)\n49\t        expect(mocks.openActionConversationLink).toHaveBeenCalledWith(href, null)\n50\t    })\n51\t\n52\t    it.each(['https://example.com/data.json', '#section'])(\n53\t        'keeps browser navigation for %s',\n54\t        (href) => {\n55\t            render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n56\t\n57\t            expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(true)\n58\t            expect(mocks.routeActionConversationJsonLink).not.toHaveBeenCalled()\n59\t            expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n60\t        },\n61\t    )\n62\t})\n63\t",
+          "providerItemId": "toolu_01USwKfioYDuVHGTcpfs8215",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:33.933Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-20",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmXvgSqPCW9rALVfrZw:thinking:0",
+          "sequence": 20,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:22:38.394Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"(?i)tooltip\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\STYLE_GUIDE.md\",\"output_mode\":\"content\",\"-C\":3}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-21",
+          "kind": "event",
+          "label": "Grep",
+          "output": "106-- **List/tree row:** hover `bgcolor: track`; selected `bgcolor: custom.primaryBg` + title `text.primary`.\n107-- **Row-level actions** (delete, ⋮): hidden at rest, shown on `:hover`/`:focus-within` via **opacity** (keep in DOM so width doesn't jump).\n108-- **Active tab/menu item:** 2px `primary.main` bottom border + `primary.main` text.\n109:- Every icon-only control gets a `Tooltip` (theme sets `arrow: true`) **and** an `aria-label`.\n110-\n111----\n112-\n113-## 8. Component conventions (MUI primitives)\n114-\n115:- **Buttons:** `Button variant=\"contained\"` = the single CTA per surface; `variant=\"outlined\"` = secondary; `variant=\"text\"` = tertiary. Icon-only → `IconButton` in a `Tooltip`. Don't use `Link` or text `Button` where an action button belongs (that reproduces the old text-link look).\n116-- **Icons:** `@mui/icons-material` **Outlined** variants; `fontSize: 18` in 34px buttons, `16` in dense, `13–15` inline. Don't hand-draw SVG.\n117-- **ID chip:** monospace, accent text on `custom.primaryBg`/status tint, `radius 5, flexShrink: 0`.\n118-- **Count chip:** `background.paper` bg, 1px `divider`, radius 9–10, `custom.text3`.\n119-- **State dot:** 7–8px circle + `text-3` label; green (`success.main`) = active/saved/online.\n120-- **Search:** pill `TextField` (`borderRadius: 99`, `bgcolor: background.default`), search start-adornment, `⌘K` keycap end-adornment.\n121:- **Select:** `size=\"small\"`, optional dot+name via `renderValue`; 42px / radius-9 frame. When a select has a tooltip, keep the tooltip available while the select is closed and explicitly hide it for the entire time the select menu is open so it cannot cover the first option.\n122-- **Menu / context menu:** all `Menu` / `MenuItem` dropdowns and right-click context menus are dense by default through the theme. Call sites must not set density; `Select` option lists inherit the same density.\n123-- **Segmented control** (view switch, formatting toolbar): `ToggleButtonGroup` on a `custom.track` background; selected segment `background.paper` + `0 1px 2px` shadow + `primary` text.\n124-[Omitted long context line]\n--\n131-1. Zero hardcoded hex / raw px colors — every value comes from `theme.palette` / `theme.shape` / `theme.spacing` / `theme.typography`.\n132-2. Correct role→slot mapping (§2); at most one `primary` CTA on the surface.\n133-3. Borders at rest, shadow only when floating (§5); bands split by a single hairline.\n134:4. Hover **and** focus states on every interactive element (§7); icon buttons have tooltip + `aria-label`.\n135-5. Body scrolls, header/footer pinned; `minWidth: 0` on flex children that hold long text.\n136-6. Toggle to dark mode and confirm nothing breaks — if it does, you hardcoded a color somewhere (§1).\n137-",
+          "providerItemId": "toolu_01F4h3igTZNtRJQJ1S3zwq1B",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:39.091Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"status: ready for implementation\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\",\"head_limit\":3}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-22",
+          "kind": "event",
+          "label": "Grep",
+          "output": "Found 3 files limit: 3\ndesign\\activity\\card__9cf5692d-8b72-48a8-ae86-2c26fa04cfd1.json\ndesign\\feature_descriptions\\B_387_for_each_does_not_remember_position.md\ndesign\\activity\\card__05742478-deae-4616-af34-52d507cc8b8c.json",
+          "providerItemId": "toolu_01Em5XT9J8wFTRMuTvzAX8tF",
+          "sequence": 22,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:39.916Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"resolveConversationRepositoryRoot|ActionConversationLink\\\\b\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\",\"output_mode\":\"content\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-23",
+          "kind": "event",
+          "label": "Grep",
+          "output": "app\\src\\components\\actions\\conversation\\messages\\action_conversation_message.tsx:7:import { ActionConversationLink } from './action_conversation_link'\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_message.tsx:20:const MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversationCodeBlock, table: ActionConversationTable };\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:77:export function resolveConversationRepositoryRoot(\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:149:    const repositoryRoot = resolveConversationRepositoryRoot(\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:162:export async function openActionConversationLink(href: string, cardInternalId: string | null) {\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts:166:    const repositoryRoot = resolveConversationRepositoryRoot(\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:13:    openActionConversationLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:15:    resolveConversationRepositoryRoot,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:121:        await openActionConversationLink('C:\\\\repo\\\\design\\\\F_89_links.md:12', null)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:170:        await openActionConversationLink('app/src/app.tsx', null)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:180:        await openActionConversationLink('/C:/repo/app/src/app.tsx:33', null)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:193:        await openActionConversationLink('../notes/todo.txt:4', null)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:207:        await expect(openActionConversationLink('missing.md', null)).rejects.toBe(failure)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:216:        await expect(openActionConversationLink('design/%E0%A4%A.md', null)).rejects.toMatchObject({ code: INVALID_LOCAL_FILE_LINK_ERROR })\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:236:        await openActionConversationLink('src/only.js:12', 'card-1')\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:239:        await openActionConversationLink('src/only.js:12', 'card-1')\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:241:        await openActionConversationLink('src/only.js:12', 'card-1')\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:252:        expect(() => resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, worktrees as never))\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:259:        expect(resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [selected] as never)).toBe(selected.path);\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts:260:        expect(() => resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [{ ...selected, branch: 'other' }] as never)).toThrow(/unavailable/u);\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:5:    openActionConversationLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:28:export function ActionConversationLink(props: ActionConversationLinkProps) {\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:46:        void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:6:    openActionConversationLink: vi.fn(async () => undefined),\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:12:    openActionConversationLink: mocks.openActionConversationLink,\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:16:import { ActionConversationLink } from './action_conversation_link'\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:18:describe('ActionConversationLink', () => {\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:22:        mocks.openActionConversationLink.mockClear()\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:30:                <ActionConversationLink href=\"design/actions/review.JSON\">Review</ActionConversationLink>\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:37:        expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:46:        render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:49:        expect(mocks.openActionConversationLink).toHaveBeenCalledWith(href, null)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:55:            render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\napp\\src\\components\\actions\\conversation\\messages\\action_conversation_link.test.tsx:59:            expect(mocks.openActionConversationLink).not.toHaveBeenCalled()",
+          "providerItemId": "toolu_011CuRnoZyetKWpfWW9ufRUv",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:41.215Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-24",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmYTuQbtXrUZeCLDkxM:thinking:0",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:22:45.476Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_387_for_each_does_not_remember_position.md\"}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-25",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: B_387\n4\tinternalId: 9cf5692d-8b72-48a8-ae86-2c26fa04cfd1\n5\ttitle: for-each does not remember position\n6\tstatus: ready for implementation\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__9cf5692d-8b72-48a8-ae86-2c26fa04cfd1.json\n11\tpolicy:\n12\tbranch: b_387_for_each_does_not_remember_position\n13\tworktree: 3\n14\t---\n15\tWhen a for-each is stopped, we still want to keep it's position within the list. The progress bar should continue to show the position even after it has been stopped. This is ok after reloading the conversation, but not after just stopping it. so it is stored, but the UI is not updated correctly?\n16\t\n17\t## Current state\n18\t\n19\tThe action runner publishes the completed-record count while the for-each is running and persists the latest count on cancellation. The run registry also retains cancelled progress, but the persistence result is ignored and the in-memory conversation is not updated. When the UI changes from live run state to conversation state, it can therefore read a stale conversation without `forEachProgress`. Reloading works because it reads the updated conversation from disk.\n20\t\n21\tThe current progress-indicator test covers cancellation while the transient run remains bound. It does not cover the real Stop flow and the handoff to persisted conversation state.\n22\t\n23\t## Implementation details\n24\t\n25\t- Apply the retained `forEachProgress` to the cancelled run's in-memory conversation after persistence succeeds and before publishing the terminal run state.\n26\t- Update the matching conversation in the popup conversation store so the persisted conversation becomes the canonical source after the run ends.\n27\t- Keep the interrupted record excluded. `processedCount` remains the number of completed records and therefore the start index for resuming.\n28\t- Continue clearing progress after successful completion and non-cancellation failures.\n29\t- Add a focused test that follows the Stop flow through persistence, terminal run handling, and conversation rendering.\n30\t\n31\t## Acceptance criteria\n32\t\n33\t- Stopping a non-empty for-each keeps the progress bar visible at the last completed-record count without requiring a reload.\n34\t- The interrupted record is not counted as processed.\n35\t- The displayed position remains correct after closing and reopening the conversation or reloading the project.\n36\t- A non-zero configured start index is preserved.\n37\t- Successful completion and non-cancellation failure do not leave historical progress visible.\n38\t- Progress never appears on a different conversation or run.\n39\t",
+          "providerItemId": "toolu_01TTTFioHcxefXqEA4LPSd2L",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:22:46.080Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-26",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRmYoStUGE1gZ1ab8MuY:thinking:0",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:22:50.469Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nCode analyzed. Two points unclear before writing doc.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-11-26T15:22:50.470Z"
+        },
+        {
+          "content": "{\"questions\":[{\"question\":\"F_488 tooltip on action-popup conversation links: what is 'full path'? Agents often write relative hrefs like `app/src/app.tsx:12`. Option A shows href as written. Option B resolves to absolute path using card's repository root (worktree folder when card has worktree, else project root), e.g. `C:/repo/app/src/app.tsx:12`.\",\"header\":\"Path shown\",\"multiSelect\":false,\"options\":[{\"label\":\"Resolved absolute (Recommended)\",\"description\":\"Join relative href with conversation repository root (worktree aware); absolute hrefs shown normalized. Matches what click opens.\"},{\"label\":\"Raw href\",\"description\":\"Show href exactly as agent wrote it, decoded. Simplest; relative stays relative.\"}]},{\"question\":\"F_488: which conversation links get tooltip? Local file links (repo/absolute paths) vs web links (https://...).\",\"header\":\"Link scope\",\"multiSelect\":false,\"options\":[{\"label\":\"All links (Recommended)\",\"description\":\"Local file links show path; web links show full URL.\"},{\"label\":\"Local file links only\",\"description\":\"Web links and #anchors get no tooltip.\"}]}]}",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-28",
+          "kind": "event",
+          "label": "AskUserQuestion",
+          "output": "The user answered: \"F_488 tooltip on action-popup conversation links: what is 'full path'? Agents often write relative hrefs like `app/src/app.tsx:12`. Option A shows href as written. Option B resolves to absolute path using card's repository root (worktree folder when card has worktree, else project root), e.g. `C:/repo/app/src/app.tsx:12`.\"=\"Resolved absolute (Recommended)\", \"F_488: which conversation links get tooltip? Local file links (repo/absolute paths) vs web links (https://...).\"=\"All links (Recommended)\". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.",
+          "providerItemId": "toolu_01NC2HrmgG6nXQgcBBKJCdTw",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:40:46.936Z",
+          "type": "tool.AskUserQuestion"
+        },
+        {
+          "content": "",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-question-28",
+          "kind": "event",
+          "questions": [
+            {
+              "header": "Path shown",
+              "id": "claude-question-0",
+              "options": [
+                {
+                  "description": "Join relative href with conversation repository root (worktree aware); absolute hrefs shown normalized. Matches what click opens.",
+                  "label": "Resolved absolute (Recommended)"
+                },
+                {
+                  "description": "Show href exactly as agent wrote it, decoded. Simplest; relative stays relative.",
+                  "label": "Raw href"
+                }
+              ],
+              "question": "F_488 tooltip on action-popup conversation links: what is 'full path'? Agents often write relative hrefs like `app/src/app.tsx:12`. Option A shows href as written. Option B resolves to absolute path using card's repository root (worktree folder when card has worktree, else project root), e.g. `C:/repo/app/src/app.tsx:12`."
+            },
+            {
+              "header": "Link scope",
+              "id": "claude-question-1",
+              "options": [
+                {
+                  "description": "Local file links show path; web links show full URL.",
+                  "label": "All links (Recommended)"
+                },
+                {
+                  "description": "Web links and #anchors get no tooltip.",
+                  "label": "Local file links only"
+                }
+              ],
+              "question": "F_488: which conversation links get tooltip? Local file links (repo/absolute paths) vs web links (https://...)."
+            }
+          ],
+          "sequence": 29,
+          "timestamp": "2026-11-26T15:22:54.305Z",
+          "type": "agentQuestion"
+        },
+        {
+          "content": "claude-question-0: Resolved absolute (Recommended)\nclaude-question-1: All links (Recommended)",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-answer-29",
+          "kind": "message",
+          "role": "user",
+          "sequence": 30,
+          "timestamp": "2026-11-26T15:40:46.899Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-31",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRnvVHjJUyoT5DoTWCVW:thinking:0",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:40:58.011Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAnswers clear. Writing doc now.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-11-26T15:40:58.013Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-33",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01VD6csBGx7y1tQwGxFoAGSd",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:09.895Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-event-34",
+          "insertions": 32,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01PTwPXLXDNhmHsRL8rLh33w",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:41:09.917Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nI added `Current state`, `Implementation details` and `Acceptance criteria` to `design/feature_descriptions/F_488_add_tooltips_to_links.md`, and set `status` to `ready for implementation`. Nothing staged or committed.\n\n**What doc says:**\n- **What it shows:** your two answers. Every link gets tooltip. Local file links show absolute path that click would open, `:line` suffix kept. Relative link joins card's repository root: worktree folder when card has one, else project root. Web links show full URL; `#` anchors show href.\n- **Where it goes:** new function `resolveActionConversationLinkTooltip` in `action_conversation_link_navigation.ts`. `ActionConversationLink` wraps its link in MUI `Tooltip`.\n- **When title is computed:** when tooltip opens, not when message renders. Two reasons: worktree assignment can change after message renders, and path lookup can throw (no project loaded, bad worktree assignment). AGENTS.md forbids throwing during render.\n- **If path can't be resolved:** tooltip shows link as written, no dialog on hover. Click still reports error through `dialogService` like today.\n- **Tests:** new cases for path resolution and for showing tooltip on hover.\n\n**Decision in doc, not asked:** tooltip shows paths with forward slashes (`C:/repo/...`), same as existing path code. Windows-style backslashes would need one extra conversion step. Say if you want that.\n\nFollowing AGENTS.md, title is kept in link component's local state. I judged it short-lived display text, not application state that belongs in service.",
+          "id": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 35,
+          "timestamp": "2026-11-26T15:41:18.188Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "cc9ec84f-ac92-4400-a043-c336cfc342a3",
+          "createdAt": "2026-11-26T15:22:01.406Z",
+          "lastUsedAt": "2026-11-26T15:41:18.188Z",
+          "synchronizedThroughMessageId": "agent-turn-291e3d63-3dc1-481f-b1bf-e87e5e58cbf5-turn-1-assistant-4",
+          "usageBaseline": {
+            "costUsd": 0.6189278,
+            "resultId": "8bb202b6-db62-4449-b527-9c6cfdd33274",
+            "tokens": {
+              "cachedInputTokens": 704901,
+              "inputTokens": 27,
+              "outputTokens": 5491,
+              "reasoningTokens": 0,
+              "totalTokens": 710419
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-11-26T15:21:56.813Z",
+      "status": "completed",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 11733,
+          "toolMs": 28965
+        },
+        "elapsedMs": 88781,
+        "runningStartedAt": null
+      },
+      "title": "complete",
+      "usage": {
+        "cachedInputTokens": 704901,
+        "inputTokens": 27,
+        "outputTokens": 5491,
+        "reasoningTokens": 0,
+        "totalTokens": 710419,
+        "costUsd": 0.6189278
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+      "cardPath": "design/feature_descriptions/F_488_add_tooltips_to_links.md",
+      "completedAt": "2026-11-26T16:03:22.737Z",
+      "contextWindowUsage": {
+        "capacityTokens": 1000000,
+        "usedTokens": 62612
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-5a7e3c21-0f58-4672-8bf4-ce7dac165ccc",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-11-26T15:59:11.652Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design/feature_descriptions/F_488_add_tooltips_to_links.md\"}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-2",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_488\n4\tinternalId: 8db9883f-e0ca-41aa-ab68-ca05d56b5b07\n5\ttitle: add tooltips to links\n6\tstatus: ready for implementation\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__8db9883f-e0ca-41aa-ab68-ca05d56b5b07.json\n11\tpolicy:\n12\tbranch: f_488_add_tooltips_to_links\n13\tworktree: 2\n14\t---\n15\t\n16\tIn the conversation log of an action-popup, we show links as underlined text. this is ok. We should also add a tooltip that shows the full path of the link.\n17\t\n18\t## Current state\n19\t\n20\t`ActionConversationMessage` renders message markdown with `ReactMarkdown` and maps every anchor to `ActionConversationLink` (`app/src/components/actions/conversation/messages/action_conversation_link.tsx`). The link is a plain `<a>` without `title` or tooltip. `ActionConversationLinkContext` supplies the conversation's `cardInternalId`.\n21\t\n22\tLocal file links (as decided by `isLocalFileLink`) are often relative to the repository, e.g. `app/src/app.tsx:12`. On click, `openActionConversationLink` resolves them against the conversation repository root from `resolveConversationRepositoryRoot`. That root is the assigned worktree folder when the card has a worktree, otherwise the project root. Resolution can throw (no project loaded, invalid worktree assignment). Today errors only surface on click through `dialogService`. Web links (`http(s)://`, `//`) open in a new window; `#` anchors use browser navigation.\n23\t\n24\t## Implementation details\n25\t\n26\t- Add `resolveActionConversationLinkTooltip(href, cardInternalId)` to `action_conversation_link_navigation.ts`:\n27\t  - Non-local link (`isLocalFileLink` false): return `href` unchanged (full URL or anchor).\n28\t  - Local link: decode, strip `file://` prefix and the leading slash before a drive letter, convert `\\` to `/`. Relative path: join with `resolveConversationRepositoryRoot(...)` from the current `dataService` state and `worktreeService.getRecords()`. Normalize `.` and `..` segments. Keep a numeric `:line` suffix.\n29\t  - Absolute Windows path: normalize only, no root join.\n30\t  - Resolution failure (no project/snapshot, invalid worktree, invalid encoding): return raw `href`. Do not show a dialog on hover. The same error still reaches `dialogService` on click, as today.\n31\t- `ActionConversationLink`: wrap the `<a>` in MUI `Tooltip` (theme default `arrow: true`). Compute the title when the tooltip opens (`onOpen` handler constant), not during render. Reason: resolution reads service state and may throw, and the worktree assignment can change after the message renders. Hold the title in local component state. It is transient display data, not application state.\n32\t- No tooltip when `href` is empty.\n33\t- Click, `rel`, and `target` behavior stays unchanged.\n34\t- No change to `ActionConversationMessage`, `actionConversationUrlTransform`, or the existing navigation functions.\n35\t\n36\t### Tests\n37\t\n38\t- `action_conversation_link_navigation.node.test.ts`: relative link with project root; relative link with card worktree root; absolute Windows path; `file:///C:/...` URL; `../` segment; `:line` suffix kept; web URL and `#anchor` returned unchanged; resolution failure returns raw href.\n39\t- `action_conversation_link.test.tsx`: hovering a link shows a tooltip with the resolved text (mock the new function); clicking still routes as before.\n40\t\n41\t## Acceptance criteria\n42\t\n43\t- Hovering any link in an action-popup conversation message shows a tooltip.\n44\t- A local file link tooltip shows the absolute path that a click would open, including the `:line` suffix. Relative links resolve against the card's worktree folder when assigned, else the project root.\n45\t- A web link tooltip shows the full URL. An anchor link tooltip shows the href.\n46\t- When the path cannot be resolved, the tooltip shows the raw href and no error dialog appears on hover.\n47\t- Links remain underlined and click behavior is unchanged.",
+          "providerItemId": "toolu_01F7iG1fv6KSt6rKHzdbqUuu",
+          "sequence": 2,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:17.910Z",
+          "type": "tool.Read"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages; ls; cat action_conversation_link.tsx action_conversation_link_navigation.ts; ls *.test.* 2>/dev/null",
+          "content": "action_conversation_code_block.test.tsx\naction_conversation_code_block.tsx\naction_conversation_copy_button.tsx\naction_conversation_item_commands.test.tsx\naction_conversation_link.test.tsx\naction_conversation_link.tsx\naction_conversation_link_context.ts\naction_conversation_link_navigation.node.test.ts\naction_conversation_link_navigation.ts\naction_conversation_message.test.tsx\naction_conversation_message.tsx\naction_conversation_message_commands.tsx\naction_conversation_table.test.tsx\naction_conversation_table.tsx\naction_conversation_url_transform.ts\nimport { useContext, type ComponentProps, type MouseEvent } from 'react'\nimport { dialogService } from '../../../../services/dialog_service'\nimport {\n    isLocalFileLink,\n    openActionConversationLink,\n    routeActionConversationJsonLink,\n} from './action_conversation_link_navigation'\nimport { ActionConversationLinkContext } from './action_conversation_link_context'\nimport { INVALID_LOCAL_FILE_LINK_ERROR, isLocalFileLinkError } from '../../../../../../shared/local_file_link_errors.mjs'\n\ntype ActionConversationLinkProps = ComponentProps<'a'>\n\nfunction isExternalWebLink(href: string) {\n    return /^https?:\\/\\//iu.test(href) || href.startsWith('//')\n}\n\n/** Show expected link validation failures without telemetry; report everything else. */\nfunction reportLinkOpenFailure(error: unknown, href: string) {\n    if (isLocalFileLinkError(error, INVALID_LOCAL_FILE_LINK_ERROR)) {\n        dialogService.displayError(error.message)\n        return\n    }\n\n    dialogService.error(error, { fallbackMessage: `Local file link could not be opened: ${href}` })\n}\n\n/** Markdown anchor that routes local repository files without browser navigation. */\nexport function ActionConversationLink(props: ActionConversationLinkProps) {\n    const { href, onClick, rel, target, ...anchorProps } = props\n    const opensOutsideRenderer = !!href && isExternalWebLink(href)\n    const cardInternalId = useContext(ActionConversationLinkContext)\n\n    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {\n        onClick?.(event)\n        if (event.defaultPrevented || !href || !isLocalFileLink(href)) return\n\n        event.preventDefault()\n        event.stopPropagation()\n        try {\n            if (routeActionConversationJsonLink(href, cardInternalId, event.currentTarget)) return\n        } catch (error) {\n            reportLinkOpenFailure(error, href)\n            return\n        }\n\n        void openActionConversationLink(href, cardInternalId).catch((error: unknown) => reportLinkOpenFailure(error, href))\n    }\n\n    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n}\nimport { getElectronActionBridge } from '../../../../data/electron_action_bridge'\nimport { actionService } from '../../../../services/actions/action_service'\nimport { dataService } from '../../../../services/data/data_service'\nimport { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\nimport { workspaceViewService } from '../../../../services/project/workspace_view_service'\nimport { worktreeService } from '../../../../services/project/worktree_service'\nimport { routeResolvedJsonLink } from '../../../../services/json/json_link_navigation'\nimport { isJsonLink, resolveJsonLinkFromRepositoryRoot } from '../../../../services/json/json_link_path'\nimport type { ProjectSnapshot, WorktreeRecord } from '../../../../data/data_types'\nimport { resolveWorktreeAssignment } from '../../../../../../shared/worktree_assignment.mjs';\nimport {\n    INVALID_LOCAL_FILE_LINK_ERROR,\n    LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR,\n    isLocalFileLinkError,\n    localFileLinkError,\n} from '../../../../../../shared/local_file_link_errors.mjs'\n\nconst ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:\\//iu\nconst ENCODED_ABSOLUTE_WINDOWS_PATH_PATTERN = /^[a-z]:(?:%2f|%5c)/iu\nconst FILE_URL_PATTERN = /^file:\\/+/iu\nconst URL_SCHEME_PATTERN = /^[a-z]\n[3769 characters omitted]\nf: string, repositoryRoot: string, repositoryFiles: readonly string[]) {\n    if (!repositoryRoot) return null\n\n    const decodedPath = stripNumericLineSuffix(fileUrlPath(decodeLinkPath(href.trim()))).replace(/\\\\/gu, '/')\n    let normalizedRoot: string\n    let normalizedTarget: string\n    try {\n        normalizedRoot = normalizePathSegments(repositoryRoot, true).replace(/\\/+$/u, '')\n        normalizedTarget = normalizePathSegments(decodedPath, true)\n    } catch {\n        return null\n    }\n    let relativePath = normalizedTarget\n    if (ABSOLUTE_WINDOWS_PATH_PATTERN.test(normalizedTarget)) {\n        const normalizedRootLower = normalizedRoot.toLowerCase()\n        const normalizedTargetLower = normalizedTarget.toLowerCase()\n        if (!normalizedTargetLower.startsWith(`${normalizedRootLower}/`)) return null\n        relativePath = normalizedTarget.slice(normalizedRoot.length + 1)\n    }\n    const canonicalPath = repositoryFiles.find((candidate) => (\n        normalizePathSegments(candidate, false).toLowerCase() === relativePath.toLowerCase()\n    ))\n    if (!canonicalPath) return null\n\n    return canonicalPath.replace(/\\\\/gu, '/')\n}\n\n/** Route eligible conversation JSON through the managed JSON editor. */\nexport function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {\n    if (!isJsonLink(href)) return false\n\n    const { project, snapshot } = dataService.getState()\n    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n\n    const repositoryRoot = resolveConversationRepositoryRoot(\n        cardInternalId,\n        project.rootPath ?? '',\n        snapshot,\n        worktreeService.getRecords(),\n    )\n    const target = resolveJsonLinkFromRepositoryRoot(repositoryRoot, href, project.rootPath ?? null, snapshot.repositoryFiles)\n    if (!target) return false\n\n    return routeResolvedJsonLink(target, anchorElement)\n}\n\n/** Open local chat link in internal project editor, configured external editor, or the operating system for outside files. */\nexport async function openActionConversationLink(href: string, cardInternalId: string | null) {\n    const { project, snapshot } = dataService.getState()\n    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')\n\n    const repositoryRoot = resolveConversationRepositoryRoot(\n        cardInternalId,\n        project.rootPath ?? '',\n        snapshot,\n        worktreeService.getRecords(),\n    )\n    const repositoryPath = resolveActionConversationLinkPath(href, repositoryRoot, snapshot.repositoryFiles)\n    const projectFolder = normalizePathSegments(dataService.getConfig()?.projectFolder ?? '', false)\n    const isProjectMarkdown = repositoryPath !== null\n        && isPathInsideFolder(repositoryPath, projectFolder)\n        && repositoryPath.toLowerCase().endsWith('.md')\n    const isLoadedProjectAction = repositoryPath !== null\n        && isPathInsideFolder(repositoryPath, projectFolder)\n        && actionService.getActionByPath(repositoryPath) !== null\n    if (isProjectMarkdown || isLoadedProjectAction) {\n        workspaceViewService.setViewMode('text')\n        workspaceNavigationService.open(repositoryPath)\n        return\n    }\n\n    const bridge = getElectronActionBridge()\n    if (!bridge) throw new Error('Opening local project files requires Electron local mode')\n\n    const request = { path: stripWindowsDriveLeadingSlash(href), repositoryRoot }\n    try {\n        await bridge.openInEditor(request)\n    } catch (error) {\n        if (!isLocalFileLinkError(error, LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR)) throw error\n        if (!bridge.openLocalFileWithSystem) throw new Error('Opening files outside the repository requires Electron local mode')\n\n        await bridge.openLocalFileWithSystem(request)\n    }\n}\naction_conversation_code_block.test.tsx\naction_conversation_item_commands.test.tsx\naction_conversation_link.test.tsx\naction_conversation_link_navigation.node.test.ts\naction_conversation_message.test.tsx\naction_conversation_table.test.tsx",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-3",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages; ls; cat action_conversation_link.tsx action_conversation_link_navigation.ts; ls *.test.* 2>/dev/null",
+          "providerItemId": "toolu_01BB4kLSBV6YSsQUxWe1Yopq",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:30.271Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-4",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpMJwSeMH8koMBtA5Sc:thinking:0",
+          "sequence": 4,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:59:35.105Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages 2>/dev/null; cat action_conversation_link.test.tsx; head -80 action_conversation_link_navigation.node.test.ts; grep -n \"describe\\|vi.mock\" action_conversation_link_navigation.node.test.ts",
+          "content": "import { cleanup, fireEvent, render, screen } from '@testing-library/react'\nimport { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'\nimport { ActionConversationLinkContext } from './action_conversation_link_context'\n\nconst mocks = vi.hoisted(() => ({\n    openActionConversationLink: vi.fn(async () => undefined),\n    routeActionConversationJsonLink: vi.fn(),\n}))\n\nvi.mock('./action_conversation_link_navigation', () => ({\n    isLocalFileLink: (href: string) => !href.startsWith('http') && !href.startsWith('#'),\n    openActionConversationLink: mocks.openActionConversationLink,\n    routeActionConversationJsonLink: mocks.routeActionConversationJsonLink,\n}))\n\nimport { ActionConversationLink } from './action_conversation_link'\n\ndescribe('ActionConversationLink', () => {\n    afterEach(() => cleanup())\n\n    beforeEach(() => {\n        mocks.openActionConversationLink.mockClear()\n        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\n    it('routes accepted JSON with card identity and clicked anchor', () => {\n        mocks.routeActionConversationJsonLink.mockReturnValue(true)\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"design/actions/review.JSON\">Review</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n        const link = screen.getByRole('link', { name: 'Review' })\n\n        expect(fireEvent.click(link)).toBe(false)\n        expect(mocks.routeActionConversationJsonLink).toHaveBeenCalledWith('design/actions/review.JSON', 'card-1', link)\n        expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n    })\n\n    it.each([\n        'design/data.json?raw=true',\n        'design/data.json#section',\n        'design/note.md',\n    ])('keeps generic local navigation when JSON routing declines %s', (href) => {\n        mocks.routeActionConversationJsonLink.mockReturnValue(false)\n        render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n\n        expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(false)\n        expect(mocks.openActionConversationLink).toHaveBeenCalledWith(href, null)\n    })\n\n    it.each(['https://example.com/data.json', '#section'])(\n        'keeps browser navigation for %s',\n        (href) => {\n            render(<ActionConversationLink href={href}>Open</ActionConversationLink>)\n\n            expect(fireEvent.click(screen.getByRole('link', { name: 'Open' }))).toBe(true)\n            expect(mocks.routeActionConversationJsonLink).not.toHaveBeenCalled()\n            expect(mocks.openActionConversationLink).not.toHaveBeenCalled()\n        },\n    )\n})\nimport { afterEach, describe, expect, it, vi } from 'vitest'\nimport type { Card } from '../../../../data/data_types'\nimport { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge'\nimport { actionService } from '../../../../services/actions/action_service'\nimport { dataService } from '../../../../services/data/data_service'\nimport { jsonDataService } from '../../../../services/json/json_data_service'\nimport { openFilesService } from '../../../../services/open_files_service'\nimport { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'\nimport { workspaceViewService } from '../../../../services/project/workspace_view_service'\nimport { worktreeService } from '../../../../services/project/worktree_service'\nimport {\n    isLocalFileLink,\n    openActionConversationLink,\n    resolveActionConversationLinkPath,\n    resolveConversationRepositoryRoot,\n    routeActionConversationJsonLink,\n} from './action_conversation_link_navigation'\nimport {\n    INVALID_LOCAL_FILE_LINK_ERROR,\n    LOCAL_FILE_LINK_OUTSIDE_REPOSITORY_ERROR,\n    localFileLinkError,\n} from '../../../../../../shared/local_file_link_errors.mjs'\n\nconst REPOSITORY_FILES = [\n    'app/src/app.tsx',\n    'design/F_89_links.md',\n    'design/actions/review.json',\n]\n\nfunction mockLoadedProject() {\n    vi.spyOn(dataService, 'getState').mockReturnValue({\n        project: { branch: 'main', id: 'local', rootPath: 'C:/repo' },\n        runningAgents: [],\n        snapshot: {\n            activeCards: [],\n            backgroundCards: [],\n            repositoryFiles: REPOSITORY_FILES,\n            workingFolder: 'design',\n        },\n    })\n    vi.spyOn(dataService, 'getConfig').mockReturnValue({\n        actionsFolder: 'design/actions',\n        archivedFolder: 'design/archived',\n        autoCommitDelayMs: 30000,\n        backgroundShade: 'blue',\n        cardSeparator: '_',\n        cardTypes: [],\n        deleteBranchAfterIntegration: false,\n        deleteBranchesAfterRelease: false,\n        diagramFooter: 'Save to {{diagram-file}}.',\n        diagramsFolder: 'design/diagrams',\n        includeProjectFolderInGit: true,\n        pinnedConversations: [],\n        projectFolder: 'design',\n        pushMode: 'manual',\n        releasesFolder: 'design/releases',\n        states: [],\n        workingFolder: 'design',\n    })\n    vi.spyOn(worktreeService, 'getRecords').mockReturnValue([])\n}\n\ndescribe('action conversation link navigation', () => {\n    afterEach(() => {\n        setActionBridgeOverride(null)\n        vi.restoreAllMocks()\n    })\n\n    it('classifies repository paths and Windows paths as local while preserving web links', () => {\n        expect(isLocalFileLink('design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('C:\\\\repo\\\\design\\\\F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('C:%5Crepo%5Cdesign%5CF_89_links.md')).toBe(true)\n        expect(isLocalFileLink('/C:/repo/design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('file:///C:/repo/design/F_89_links.md')).toBe(true)\n        expect(isLocalFileLink('https://example.com/file.md')).toBe(false)\n        expect(isLocalFileLink('mailto:test@example.com')).toBe(false)\n        expect(isLocalFileLink('#details')).toBe(false)\n    })\n\n    it('normalizes relative and absolute Windows paths to canonical repository paths', () => {\n1:import { afterEach, describe, expect, it, vi } from 'vitest'\n63:describe('action conversation link navigation', () => {\n152:        vi.mocked(worktreeService.getRecords).mockReturnValue([\n229:        vi.mocked(worktreeService.getRecords).mockReturnValue([",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-5",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages 2>/dev/null; cat action_conversation_link.test.tsx; head -80 action_conversation_link_navigation.node.test.ts; grep -n \"describe\\|vi.mock\" action_conversation_link_navigation.node.test.ts",
+          "providerItemId": "toolu_01PjYDkUjti4hBB6xWFBucWK",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:36.709Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages 2>/dev/null; sed -n 140,175p action_conversation_link_navigation.node.test.ts; grep -rn \"Tooltip\" --include=*.tsx ../.. | head -5; grep -rn \"MuiTooltip\" -A4 ../../../../ --include=*.ts | head -10",
+          "content": "        expect(open).not.toHaveBeenCalled()\n    })\n\n    it('routes assigned-worktree JSON as a local document', async () => {\n        mockLoadedProject()\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n        vi.spyOn(workspaceViewService, 'getSnapshot').mockReturnValue({ selectedPath: null, viewMode: 'text' })\n        const document = { kind: 'json', path: 'C:/worktrees/1/design/actions/review.json' }\n        const openLocal = vi.spyOn(jsonDataService, 'openLocal').mockResolvedValue(document as never)\n        vi.spyOn(openFilesService, 'openJsonDocument').mockImplementation(() => document as never)\n\n        expect(routeActionConversationJsonLink('design/actions/review.json', 'card-1', {} as HTMLElement)).toBe(true)\n\n        await vi.waitFor(() => expect(openLocal).toHaveBeenCalledWith('C:/worktrees/1/design/actions/review.json'))\n    })\n\n    it('opens another repository file in configured external editor', async () => {\n        mockLoadedProject()\n        const openInEditor = vi.fn(async () => undefined)\n        setActionBridgeOverride({ openInEditor } as unknown as ElectronActionBridge)\n\n        await openActionConversationLink('app/src/app.tsx', null)\n\n        expect(openInEditor).toHaveBeenCalledWith({ path: 'app/src/app.tsx', repositoryRoot: 'C:/repo' })\n    })\n\n    it('removes a browser-style leading slash before opening an absolute Windows path', async () => {\n../../agent/action_agent_selectors.tsx:10:    Tooltip,\n../../agent/action_agent_selectors.tsx:83:    const securityTooltip = settings.permissionModeSupported\n../../agent/action_agent_selectors.tsx:210:            <Tooltip title={securityTooltip}>\n../../agent/action_agent_selectors.tsx:233:            </Tooltip>\n../../conversation/action_conversation_chat_integration.grouped.test.tsx:296:        expect(await screen.findByText('Context usage: 16%', { selector: '.MuiTooltip-tooltip' })).toBeInTheDocument()\n../../../../theme/app_theme.ts:150:            MuiTooltip: { defaultProps: { arrow: true } },\n../../../../theme/app_theme.ts-151-        },\n../../../../theme/app_theme.ts-152-    })\n../../../../theme/app_theme.ts-153-}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-6",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages 2>/dev/null; sed -n 140,175p action_conversation_link_navigation.node.test.ts; grep -rn \"Tooltip\" --include=*.tsx ../.. | head -5; grep -rn \"MuiTooltip\" -A4 ../../../../ --include=*.ts | head -10",
+          "providerItemId": "toolu_01P2tEYHd28FNemzRZR1bMw5",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:43.148Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-7",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpNEnwPo2M5dGMyDbwZ:thinking:0",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T15:59:51.587Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskCreate\",\"max_results\":1}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-8",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskCreate\"}]",
+          "providerItemId": "toolu_01Q6UvUVBCuxZB5dtqfdCd2Z",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-11-26T15:59:51.986Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-9",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpPYVKohcHYDFqrNzC5:thinking:0",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:00:10.224Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "I've read the spec and the code and made one task per block. No edits yet. Here is the plan:\n\n**Block 1: Path helper** (`app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts`)\n- I'll add an exported `resolveActionConversationLinkTooltip(href, cardInternalId)`.\n  - **Not a local file link:** return `href` unchanged (web URL or `#anchor`).\n  - **Local file link:** decode the href, remove `file://` and the slash before a drive letter, then cut off and remember a numeric `:line` suffix.\n  - **Relative path:** join it to the conversation's repository root (the worktree folder if the card has one, else the project root, via `resolveConversationRepositoryRoot`). Clean up `.` and `..` with the existing `normalizePathSegments`, then put the `:line` suffix back.\n  - **Absolute Windows path:** clean up only, no join.\n- If anything fails (no project loaded, bad worktree, bad encoding, `..` going above the drive root), it returns the raw `href`. It also logs a `console.warn`, because the style guide says errors must never be dropped silently. It never shows a dialog.\n- Tests go in `action_conversation_link_navigation.node.test.ts`: the 8 cases from the spec.\n\n**Block 2: Tooltip** (`action_conversation_link.tsx`)\n- I'll wrap the `<a>` in MUI `Tooltip` (the theme already turns on the arrow by default). This happens only when `href` is not empty.\n- The tooltip text lives in local `useState`, set at first to `href`. A `handleTooltipOpen` constant recomputes it each time the tooltip opens, so it reflects the current worktree.\n- Click, `rel` and `target` behavior stays the same.\n- Tests go in `action_conversation_link.test.tsx`. The mock gets the new function. A hover test checks the resolved text, and the existing click tests stay.\n\n**Block 3: Finish**\n- Run lint and the 2 related test files in `app/`.\n- Set `status: ready` in `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md`.\n\nOne choice the spec doesn't cover: the tooltip text starts as the raw `href` instead of empty, so MUI always has a title to show. It gets replaced right away when the tooltip opens.\n\nShould I go ahead?",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-11-26T16:00:10.728Z"
+        },
+        {
+          "content": "go",
+          "id": "submission-a6f994d8-ed7f-4bc5-8aaa-5ccbe7600c2a",
+          "kind": "message",
+          "role": "user",
+          "sequence": 11,
+          "timestamp": "2026-11-26T16:01:22.704Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts",
+          "deletions": 0,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-12",
+          "insertions": 33,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.ts has been updated successfully.",
+          "providerItemId": "toolu_019SNronri7oVUyV5hGtP9tU",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:30.612Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-13",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpWBagU1iy1W4jtrQcW:thinking:0",
+          "sequence": 13,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:01:35.857Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Block 1 helper done. Adding node tests.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 14,
+          "timestamp": "2026-11-26T16:01:35.857Z"
+        },
+        {
+          "command": "cd app/src/components/actions/conversation/messages; tail -5 action_conversation_link_navigation.node.test.ts | cat -A | tail -3",
+          "content": "/usr/bin/bash: line 1: cd: app/src/components/actions/conversation/messages: No such file or directory\n        expect(() => resolveConversationRepositoryRoot('card-1', 'C:/repo', snapshot as never, [{ ...selected, branch: 'other' }] as never)).toThrow(/unavailable/u);$\n    });$\n})$",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-15",
+          "kind": "event",
+          "label": "cd app/src/components/actions/conversation/messages; tail -5 action_conversation_link_navigation.node.test.ts | cat -A | tail -3",
+          "providerItemId": "toolu_019r66zboTmHiRVw6yihHyT6",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:37.332Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "python - <<'EOF'\np='action_conversation_link_navigation.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"    resolveActionConversationLinkPath,\\n\",\"    resolveActionConversationLinkPath,\\n    resolveActionConversationLinkTooltip,\\n\",1)\nadd='''\ndescribe('resolveActionConversationLinkTooltip', () => {\n    afterEach(() => vi.restoreAllMocks())\n\n    function assignCardWorktree() {\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n    }\n\n    it('resolves a relative link against the project root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('resolves a relative link against the assigned card worktree', () => {\n        mockLoadedProject()\n        assignCardWorktree()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', 'card-1')).toBe('C:/worktrees/1/app/src/app.tsx')\n    })\n\n    it('normalizes an absolute Windows path without joining the root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('D:\\\\\\\\other\\\\\\\\.\\\\\\\\notes.md', null)).toBe('D:/other/notes.md')\n    })\n\n    it('strips the file URL prefix', () => {\n        expect(resolveActionConversationLinkTooltip('file:///C:/repo/design/F_89_links.md', null)).toBe('C:/repo/design/F_89_links.md')\n    })\n\n    it('resolves parent segments', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('design/../app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('keeps a numeric line suffix', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx:12', null)).toBe('C:/repo/app/src/app.tsx:12')\n    })\n\n    it.each(['https://example.com/file.md', '#details'])('returns %s unchanged', (href) => {\n        expect(resolveActionConversationLinkTooltip(href, null)).toBe(href)\n    })\n\n    it('returns the raw href when the path cannot be resolved', () => {\n        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })\n        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('app/src/app.tsx')\n        expect(resolveActionConversationLinkTooltip('design/%E0%A4%A.md', null)).toBe('design/%E0%A4%A.md')\n        expect(warn).toHaveBeenCalledTimes(2)\n    })\n})\n'''\ns=s.rstrip('\\n')+'\\n'+add\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"D:\" action_conversation_link_navigation.node.test.ts | tail -2",
+          "content": "106:            'D:/other/file.md',\n297:        expect(resolveActionConversationLinkTooltip('D:\\other\\.\\notes.md', null)).toBe('D:/other/notes.md')",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-16",
+          "kind": "event",
+          "label": "python - <<'EOF'\np='action_conversation_link_navigation.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"    resolveActionConversationLinkPath,\\n\",\"    resolveActionConversationLinkPath,\\n    resolveActionConversationLinkTooltip,\\n\",1)\nadd='''\ndescribe('resolveActionConversationLinkTooltip', () => {\n    afterEach(() => vi.restoreAllMocks())\n\n    function assignCardWorktree() {\n        const state = dataService.getState()\n        const card: Card = {\n            agentConversationErrors: [], agentConversations: [], content: '', hasFrontmatter: true, isActive: true, path: 'design/F-1.md',\n            header: { affects: [], after: null, agentLogReferences: [], branch: 'card-1', changedFiles: [], author: null, id: 'F-1', internalId: 'card-1', owner: null, policy: {}, references: [], status: 'design', title: 'Card', worktree: 1 },\n        }\n        if (!state.snapshot) throw new Error('Missing test snapshot')\n        state.snapshot.activeCards.push(card)\n        vi.mocked(worktreeService.getRecords).mockReturnValue([\n            { branch: 'card-1', error: null, parkingBranch: 'parking/1', path: 'C:/worktrees/1', status: { ahead: 0, baseAhead: 0, baseBehind: 0, behind: 0, dirty: false, hasUpstream: false }, valid: true },\n        ])\n    }\n\n    it('resolves a relative link against the project root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('resolves a relative link against the assigned card worktree', () => {\n        mockLoadedProject()\n        assignCardWorktree()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', 'card-1')).toBe('C:/worktrees/1/app/src/app.tsx')\n    })\n\n    it('normalizes an absolute Windows path without joining the root', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('D:\\\\\\\\other\\\\\\\\.\\\\\\\\notes.md', null)).toBe('D:/other/notes.md')\n    })\n\n    it('strips the file URL prefix', () => {\n        expect(resolveActionConversationLinkTooltip('file:///C:/repo/design/F_89_links.md', null)).toBe('C:/repo/design/F_89_links.md')\n    })\n\n    it('resolves parent segments', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('design/../app/src/app.tsx', null)).toBe('C:/repo/app/src/app.tsx')\n    })\n\n    it('keeps a numeric line suffix', () => {\n        mockLoadedProject()\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx:12', null)).toBe('C:/repo/app/src/app.tsx:12')\n    })\n\n    it.each(['https://example.com/file.md', '#details'])('returns %s unchanged', (href) => {\n        expect(resolveActionConversationLinkTooltip(href, null)).toBe(href)\n    })\n\n    it('returns the raw href when the path cannot be resolved', () => {\n        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })\n        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)\n\n        expect(resolveActionConversationLinkTooltip('app/src/app.tsx', null)).toBe('app/src/app.tsx')\n        expect(resolveActionConversationLinkTooltip('design/%E0%A4%A.md', null)).toBe('design/%E0%A4%A.md')\n        expect(warn).toHaveBeenCalledTimes(2)\n    })\n})\n'''\ns=s.rstrip('\\n')+'\\n'+add\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"D:\" action_conversation_link_navigation.node.test.ts | tail -2",
+          "providerItemId": "toolu_01SbWds8JNeHeoczNXBBHeWk",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:52.566Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-17",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpXn9Kqp6wbrP2z2hxM:thinking:0",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:01:58.443Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-18",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\app\\src\\components\\actions\\conversation\\messages\\action_conversation_link_navigation.node.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01DVJQE37URk4gB46U1YX5e8",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:01:59.206Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nBlock 2: tooltip in the component.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 19,
+          "timestamp": "2026-11-26T16:02:03.197Z"
+        },
+        {
+          "command": "python - <<'EOF'\np='action_conversation_link.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"import { useContext, type ComponentProps, type MouseEvent } from 'react'\\n\",\n\"import { useContext, useState, type ComponentProps, type MouseEvent } from 'react'\\nimport { Tooltip } from '@mui/material'\\n\",1)\ns=s.replace(\"    openActionConversationLink,\\n\",\"    openActionConversationLink,\\n    resolveActionConversationLinkTooltip,\\n\",1)\ns=s.replace(\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n\"\"\",\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n\n    const handleTooltipOpen = () => {\n        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n    }\n\"\"\",1)\nold=\"\"\"    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\"\"\"\nnew=\"\"\"    const anchor = (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n    if (!href) return anchor\n\n    return (\n        <Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>\n            {anchor}\n        </Tooltip>\n    )\"\"\"\nassert old in s\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8',newline='').write(s)\n\np='action_conversation_link.test.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"\"\"    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",\"\"\"    resolveActionConversationLinkTooltip: vi.fn((href: string) => href),\n    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",1)\ns=s.replace(\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n\"\"\",\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n    resolveActionConversationLinkTooltip: mocks.resolveActionConversationLinkTooltip,\n\"\"\",1)\ns=s.replace(\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\",\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\\nimport userEvent from '@testing-library/user-event'\",1)\ns=s.replace(\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\"\"\",\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n        mocks.resolveActionConversationLinkTooltip.mockClear()\n    })\n\n    it('shows the resolved link target in a tooltip on hover', async () => {\n        mocks.resolveActionConversationLinkTooltip.mockReturnValue('C:/worktrees/1/app/src/app.tsx:12')\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"app/src/app.tsx:12\">App</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n\n        await userEvent.hover(screen.getByRole('link', { name: 'App' }))\n\n        expect(await screen.findByRole('tooltip')).toHaveTextContent('C:/worktrees/1/app/src/app.tsx:12')\n        expect(mocks.resolveActionConversationLinkTooltip).toHaveBeenCalledWith('app/src/app.tsx:12', 'card-1')\n    })\n\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -rln \"user-event\" .. | head -2",
+          "content": "../errors/claude_authentication_required_error.test.tsx\n../events/diff_comment_thread.test.tsx",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-20",
+          "kind": "event",
+          "label": "python - <<'EOF'\np='action_conversation_link.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"import { useContext, type ComponentProps, type MouseEvent } from 'react'\\n\",\n\"import { useContext, useState, type ComponentProps, type MouseEvent } from 'react'\\nimport { Tooltip } from '@mui/material'\\n\",1)\ns=s.replace(\"    openActionConversationLink,\\n\",\"    openActionConversationLink,\\n    resolveActionConversationLinkTooltip,\\n\",1)\ns=s.replace(\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n\"\"\",\"\"\"    const cardInternalId = useContext(ActionConversationLinkContext)\n    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n\n    const handleTooltipOpen = () => {\n        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n    }\n\"\"\",1)\nold=\"\"\"    return (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\"\"\"\nnew=\"\"\"    const anchor = (\n        <a\n            {...anchorProps}\n            href={href}\n            onClick={handleClick}\n            rel={opensOutsideRenderer ? 'noopener noreferrer' : rel}\n            target={opensOutsideRenderer ? '_blank' : target}\n        />\n    )\n    if (!href) return anchor\n\n    return (\n        <Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>\n            {anchor}\n        </Tooltip>\n    )\"\"\"\nassert old in s\ns=s.replace(old,new)\nopen(p,'w',encoding='utf-8',newline='').write(s)\n\np='action_conversation_link.test.tsx'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"\"\"    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",\"\"\"    resolveActionConversationLinkTooltip: vi.fn((href: string) => href),\n    routeActionConversationJsonLink: vi.fn(),\n}))\"\"\",1)\ns=s.replace(\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n\"\"\",\"\"\"    openActionConversationLink: mocks.openActionConversationLink,\n    resolveActionConversationLinkTooltip: mocks.resolveActionConversationLinkTooltip,\n\"\"\",1)\ns=s.replace(\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\",\"import { cleanup, fireEvent, render, screen } from '@testing-library/react'\\nimport userEvent from '@testing-library/user-event'\",1)\ns=s.replace(\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n    })\n\"\"\",\"\"\"        mocks.routeActionConversationJsonLink.mockReset()\n        mocks.resolveActionConversationLinkTooltip.mockClear()\n    })\n\n    it('shows the resolved link target in a tooltip on hover', async () => {\n        mocks.resolveActionConversationLinkTooltip.mockReturnValue('C:/worktrees/1/app/src/app.tsx:12')\n        render(\n            <ActionConversationLinkContext value=\"card-1\">\n                <ActionConversationLink href=\"app/src/app.tsx:12\">App</ActionConversationLink>\n            </ActionConversationLinkContext>,\n        )\n\n        await userEvent.hover(screen.getByRole('link', { name: 'App' }))\n\n        expect(await screen.findByRole('tooltip')).toHaveTextContent('C:/worktrees/1/app/src/app.tsx:12')\n        expect(mocks.resolveActionConversationLinkTooltip).toHaveBeenCalledWith('app/src/app.tsx:12', 'card-1')\n    })\n\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -rln \"user-event\" .. | head -2",
+          "providerItemId": "toolu_011AAvVG2bY5zcV9Sccp3Jxb",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:13.615Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-21",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpZMNNKZjAkUYDwyxu4:thinking:0",
+          "sequence": 21,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:02:19.245Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nMUI Tooltip sets `aria-label` on the child by default, which would replace the link's name with the path. I'll add `describeChild` so the link keeps its text as its name.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-11-26T16:02:19.246Z"
+        },
+        {
+          "command": "sed -i 's|<Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>|<Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>|' action_conversation_link.tsx; grep -n Tooltip action_conversation_link.tsx",
+          "content": "2:import { Tooltip } from '@mui/material'\n7:    resolveActionConversationLinkTooltip,\n34:    const [tooltipTitle, setTooltipTitle] = useState(href ?? '')\n36:    const handleTooltipOpen = () => {\n37:        if (href) setTooltipTitle(resolveActionConversationLinkTooltip(href, cardInternalId))\n68:        <Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>\n70:        </Tooltip>",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-23",
+          "kind": "event",
+          "label": "sed -i 's|<Tooltip onOpen={handleTooltipOpen} title={tooltipTitle}>|<Tooltip describeChild onOpen={handleTooltipOpen} title={tooltipTitle}>|' action_conversation_link.tsx; grep -n Tooltip action_conversation_link.tsx",
+          "providerItemId": "toolu_01YT6v167bsdfmynzuJ3Y5qh",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:21.487Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nRunning the two related test files now.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 24,
+          "timestamp": "2026-11-26T16:02:23.492Z"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev2\\\\app; npm run test -- src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts 2>&1 | Select-Object -Last 30\",\"timeout\":300000}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-25",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 test\r\n> vitest run src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev2/app\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  30 passed (30)\r\n   Start at  17:02:26\r\n   Duration  4.93s (transform 925ms, setup 147ms, import 2.72s, tests 438ms, environment 1.32s)",
+          "providerItemId": "toolu_01Agvr7EspHt3WriGT9shYvJ",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:32.255Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/components/actions/conversation/messages/action_conversation_link.tsx src/components/actions/conversation/messages/action_conversation_link.test.tsx src/components/actions/conversation/messages/action_conversation_link_navigation.ts src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts; npm run typecheck 2>&1 | Select-Object -Last 15\",\"timeout\":300000}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-26",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@0.12.0 typecheck\r\n> tsc --noEmit",
+          "providerItemId": "toolu_01PmxtrQMyeP5Vo8tv7e7M4G",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:02:59.059Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint and typecheck clean. Setting status.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-11-26T16:03:02.509Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md",
+          "deletions": 1,
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-28",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_488_add_tooltips_to_links.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01NEBNp3pY3iaKcErP5ECFNU",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:03:04.748Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-29",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpdAVPG2hjXiRLXNpvT:thinking:0",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:03:09.224Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskUpdate\",\"max_results\":1}",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-30",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskUpdate\"}]",
+          "providerItemId": "toolu_01Wn1ceyaMjRrDqX7DafEDK2",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-11-26T16:03:09.494Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-event-31",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChRpdoTd5zE9e9cmtktTo:thinking:0",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-11-26T16:03:22.333Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nHovering a link in the conversation log now shows a tooltip with its full path. Both related test files pass (30 tests), and lint and typecheck are clean. The feature file's status is now `ready`.\n\n**What the tooltip shows**\n- **Local file link:** the absolute path, keeping any `:line` suffix. A relative link is joined to the card's worktree folder if it has one, otherwise to the project root. The tooltip text is worked out each time it opens, so it follows the current worktree assignment.\n- **Web link or `#anchor`:** the href as written.\n- **Can't be resolved** (no project loaded, bad worktree, bad encoding): the raw href. No dialog appears on hover; the error is only logged to the console with `console.warn`, since the style guide says errors must never be dropped silently.\n- **Empty href:** no tooltip.\n\nClicking a link works the same as before.\n\n**Changes**\n- `action_conversation_link_navigation.ts`: added `resolveActionConversationLinkTooltip`, which does the path resolution above.\n- `action_conversation_link.tsx`: the link is wrapped in an MUI `Tooltip`, with the text kept in local component state.\n- I added `describeChild` to the tooltip, which the spec doesn't mention. By default MUI puts the tooltip text on the link as its `aria-label`, so screen readers would read the path instead of the link text. With `describeChild` the path becomes a description and the link keeps its text as its name.\n\n**Tests**\n- `action_conversation_link_navigation.node.test.ts`: covers the 8 cases from the spec's test plan.\n- `action_conversation_link.test.tsx`: a hover test checks the tooltip text and that the card id is passed. The existing click tests are unchanged.",
+          "id": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-11-26T16:03:22.737Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "1944041f-d1fa-444b-9e87-9f6a05eeeec9",
+          "createdAt": "2026-11-26T15:59:17.109Z",
+          "lastUsedAt": "2026-11-26T16:03:22.737Z",
+          "synchronizedThroughMessageId": "agent-turn-48b6ec93-7ab6-483a-b819-d0b1ebcf0a06-turn-2-assistant-6",
+          "usageBaseline": {
+            "costUsd": 0.7323402000000002,
+            "resultId": "eb4c71c9-7d00-4fc8-bc51-c8c32efa611f",
+            "tokens": {
+              "cachedInputTokens": 1024968,
+              "inputTokens": 42,
+              "outputTokens": 9087,
+              "reasoningTokens": 0,
+              "totalTokens": 1034097
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-11-26T15:59:11.652Z",
+      "status": "completed",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "1",
+            "subject": "Block 1: add resolveActionConversationLinkTooltip",
+            "status": "completed"
+          },
+          {
+            "id": "2",
+            "subject": "Block 2: wrap ActionConversationLink in MUI Tooltip",
+            "status": "completed"
+          },
+          {
+            "id": "3",
+            "subject": "Block 3: lint, related tests, set status ready",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-11-26T16:03:14.249Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 26005,
+          "toolMs": 82915
+        },
+        "elapsedMs": 179109,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 1024968,
+        "inputTokens": 42,
+        "outputTokens": 9087,
+        "reasoningTokens": 0,
+        "totalTokens": 1034097,
+        "costUsd": 0.7323402000000002
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
+    }
+  ],
+  "origin": {
+    "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+    "kind": "card"
+  },
+  "records": [
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "4fc1699e773c0304a7d9bfda208353d8f7d09a00",
+          "committedAt": "2026-11-26T16:41:18+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/F_488_add_tooltips_to_links.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 33
+        }
+      ],
+      "completedAt": "2026-11-26T15:41:21.452Z",
+      "conversationIds": [
+        "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-d9c41e91-2237-4e47-8c1e-452532bad6eb",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "startedAt": "2026-11-26T15:21:56.812Z",
+      "status": "completed",
+      "rootConversationId": "agent-4f91ba1c-cdc2-4efe-ab88-d6285c22dfa4"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T15:58:44.145Z",
+      "conversationIds": [],
+      "details": {
+        "command": "",
+        "output": "Missing agent prompt",
+        "type": "command"
+      },
+      "runId": "action-67a3e70b-1a77-42ca-9a2b-7cf069c9b553",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "startedAt": "2026-11-26T15:58:42.787Z",
+      "status": "failed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-11-26T16:03:22.746Z",
+      "conversationIds": [
+        "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-908b18b5-eccb-4a4e-82d0-821c02a16dd6",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-11-26T15:59:09.971Z",
+      "status": "completed",
+      "rootConversationId": "agent-24a53969-0ca5-4eb3-88d7-6fb761fe33ff"
+    },
+    {
+      "commits": [
+        {
+          "commit": "98e7596cabc1338161de99f6c68cf4a5c109a898",
+          "committedAt": "2026-11-26T18:36:07+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "app/src/components/actions/conversation/messages/action_conversation_link.test.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_link.tsx",
+            "app/src/components/actions/conversation/messages/action_conversation_link_navigation.node.test.ts",
+            "app/src/components/actions/conversation/messages/action_conversation_link_navigation.ts"
+          ],
+          "filesChanged": 4,
+          "insertions": 133,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-11-26T18:36:07+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "8db9883f-e0ca-41aa-ab68-ca05d56b5b07",
+        "kind": "card"
+      },
+      "type": "system"
+    }
+  ],
+  "version": 5
+}

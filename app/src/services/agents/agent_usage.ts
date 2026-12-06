@@ -10,6 +10,7 @@ export interface AgentUsageVersion {
 }
 
 export interface AgentFileChangeUsage {
+    complete: boolean
     deletions: number
     insertions: number
 }
@@ -39,21 +40,26 @@ export function actionCardAgentTokenUsage(conversations: AgentConversation[], ac
 /** Sum completed provider patches in one canonical conversation. */
 export function conversationFileChangeUsage(conversation: AgentConversation | null): AgentFileChangeUsage | null {
     if (!conversation) return null
-    let countedEvents = 0
+    let complete = true
+    let completedEvents = 0
     let deletions = 0
     let insertions = 0
     for (const entry of conversation.entries) {
         if (entry.kind !== 'event' || entry.type !== 'fileChange' || entry.status !== 'completed') continue
+        completedEvents += 1
         const { deletions: eventDeletions, insertions: eventInsertions } = entry
-        if (typeof eventDeletions !== 'number' || !Number.isSafeInteger(eventDeletions) || eventDeletions < 0) continue
-        if (typeof eventInsertions !== 'number' || !Number.isSafeInteger(eventInsertions) || eventInsertions < 0) continue
+        const validDeletions = typeof eventDeletions === 'number' && Number.isSafeInteger(eventDeletions) && eventDeletions >= 0
+        const validInsertions = typeof eventInsertions === 'number' && Number.isSafeInteger(eventInsertions) && eventInsertions >= 0
+        if (!validDeletions || !validInsertions) {
+            complete = false
+            continue
+        }
 
-        countedEvents += 1
         deletions += eventDeletions
         insertions += eventInsertions
     }
 
-    return countedEvents > 0 ? { deletions, insertions } : null
+    return completedEvents > 0 ? { complete, deletions, insertions } : null
 }
 
 function isInsideFolder(cardPath: string, folder: string) {
@@ -65,7 +71,7 @@ function isInsideFolder(cardPath: string, folder: string) {
 
 /** Use persisted project/release totals while deriving current and archived detail from loaded activity. */
 export function projectAgentTokenUsage(
-    snapshot: ProjectSnapshot | null,
+    snapshot: Pick<ProjectSnapshot, 'activeCards' | 'backgroundCards'> | null,
     archivedFolder: string,
     summary: AgentTokenUsageSummary,
 ): ProjectAgentUsage {

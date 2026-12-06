@@ -11,6 +11,7 @@ import { actionService } from '../actions/action_service'
 import {
     CARD_ADDED_EVENT,
     CARD_CHANGED_EVENT,
+    CARD_PATH_CHANGED_EVENT,
     CARD_REMOVED_EVENT,
     cardCollectionFieldChangedEvent,
     cardFieldChangedEvent,
@@ -106,6 +107,41 @@ describe('CardOperations', () => {
         expect(serializedCard.content).not.toContain('worktree:')
     })
 
+    it('keeps a worktree assignment after pending preparation and a later internal save', async () => {
+        configService.init()
+        const cardFile = activeCardFile('a')
+        const noteFile = { content: '# Original note', path: 'design/note.md' }
+        const loadedFiles = [cardFile, noteFile]
+        const commit = vi.fn<StorageService['commit']>(async (request) => request.files)
+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => undefined)
+        const loadProjectFiles = vi.fn(async () => ({ files: loadedFiles, workingFolder: 'design' }))
+        const storage = createStorage({
+            commit,
+            listRepositoryFiles: vi.fn(async () => loadedFiles.map(({ path }) => path)),
+            loadProject: loadProjectFiles,
+            loadProjectRoot: loadProjectFiles,
+            writeFiles,
+        })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const assignedCard = service.getState().snapshot?.activeCards[0]
+        if (!assignedCard) throw new Error('Expected loaded card')
+
+        service.cards.updateCardWorktree(cardFile.path, 2)
+        await service.writePendingFiles()
+        await service.cards.saveProjectFile({ ...noteFile, content: '# Updated note' }, 'Update note')
+        await service.cards.flushPendingCommits()
+
+        const currentCard = service.getState().snapshot?.activeCards[0]
+        expect(writeFiles).toHaveBeenCalledWith({
+            branch: 'main',
+            files: [expect.objectContaining({ content: expect.stringContaining('worktree: 2'), path: cardFile.path })],
+        })
+        expect(currentCard).toBe(assignedCard)
+        expect(currentCard?.header.worktree).toBe(2)
+    })
+
     it('adds and persists a missing card internal ID during project load', async () => {
         configService.init()
         const legacyFile = {
@@ -126,6 +162,31 @@ describe('CardOperations', () => {
             files: [expect.objectContaining({ content: expect.stringContaining('internalId:'), path: legacyFile.path })],
             message: 'Add missing card internal IDs',
         })
+    })
+
+    it('keeps a BOM-prefixed card internal ID during project loading and reloading', async () => {
+        configService.init()
+        const existingInternalId = 'c164f4d4-eb82-4332-aa5d-f88eb62ff5b2'
+        const cardFile = {
+            content: `\uFEFF---\nid: F-376\ninternalId: ${existingInternalId}\ntitle: Existing\nstatus: ready\n---\n\n# Existing`,
+            path: 'design/F-376-existing.md',
+        }
+        const loadProjectFiles = vi.fn(async () => ({ files: [cardFile], workingFolder: 'design' }))
+        const storage = createStorage({
+            listRepositoryFiles: vi.fn(async () => [cardFile.path]),
+            loadProject: loadProjectFiles,
+            loadProjectRoot: loadProjectFiles,
+        })
+        const service = createDataService()
+        service.init({ storage })
+
+        const openedSnapshot = await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const reloadedSnapshot = await service.projectLoading.reloadCurrentProjectSnapshot()
+
+        expect(openedSnapshot.activeCards[0].header.internalId).toBe(existingInternalId)
+        expect(reloadedSnapshot?.activeCards[0].header.internalId).toBe(existingInternalId)
+        const commitMessages = vi.mocked(storage.commit).mock.calls.map(([request]) => request.message)
+        expect(commitMessages).not.toContain('Add missing card internal IDs')
     })
 
     it('generates and persists a fresh internal ID whenever storage still lacks one', async () => {
@@ -993,6 +1054,10 @@ describe('CardOperations', () => {
         service.init({ storage })
 
         await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const cardsBeforeArchive = service.getState().snapshot?.activeCards ?? []
+        const firstCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'a')
+        const archivedCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'b')
+        const repairedCard = cardsBeforeArchive.find(({ header }) => header.internalId === 'c')
         await service.cards.moveCard('design/active/B-1-b.md', 'archived', 0)
 
         expect(storage.commit).toHaveBeenCalledWith({
@@ -1030,6 +1095,9 @@ describe('CardOperations', () => {
             'design/active/C-1-c.md',
         ])
         expect(service.getState().snapshot?.backgroundCards.map(({ path }) => path)).toContain('design/vault/archived/B-1-b.md')
+        expect(service.getState().snapshot?.activeCards[0]).toBe(firstCard)
+        expect(service.getState().snapshot?.activeCards[1]).toBe(repairedCard)
+        expect(service.getState().snapshot?.backgroundCards[0]).toBe(archivedCard)
         expect(storage.loadProject).toHaveBeenCalledOnce()
         expect(storage.listRepositoryFiles).toHaveBeenCalledTimes(3)
     })
@@ -1358,7 +1426,7 @@ describe('CardOperations', () => {
         expect(committed.files[0].content).toContain('title: root!')
     })
 
-    it('commits queued card edits before renaming so the move never shares a batch', async () => {
+    it('commits queued card edits before renaming when storage cannot write without committing', async () => {
         configService.init()
         const storage = createStorage()
         const service = createDataService()
@@ -1375,6 +1443,79 @@ describe('CardOperations', () => {
         expect(renameCommit?.files).toEqual([])
         expect(renameCommit?.moves?.[0].content).toContain('Edited body')
         expect(requests.indexOf(bodyCommit as CommitRequest)).toBeLessThan(requests.indexOf(renameCommit as CommitRequest))
+    })
+
+    it('writes buffered edits before changing the title and commits them with the filename move', async () => {
+        vi.useFakeTimers()
+        configService.init()
+        const pendingWrite = createDeferred<void>()
+        const pendingRenameCommit = createDeferred<MarkdownFile[]>()
+        const operationOrder: string[] = []
+        const writeFiles = vi.fn<NonNullable<StorageService['writeFiles']>>(async () => {
+            operationOrder.push('write')
+            await pendingWrite.promise
+        })
+        const commit = vi.fn<StorageService['commit']>(async (request) => {
+            if ((request.moves ?? []).length === 0) {
+                operationOrder.push('later commit')
+
+                return request.files
+            }
+
+            operationOrder.push('rename commit')
+
+            return pendingRenameCommit.promise
+        })
+        const storage = createStorage({ commit, writeFiles })
+        const service = createDataService()
+        service.init({ storage })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        configService.set('project.autoCommitDelayMs', 1000)
+        service.addEventListener(cardFieldChangedEvent('design/F-1-root.md', 'title'), () => {
+            operationOrder.push('title')
+        })
+        service.addEventListener(CARD_PATH_CHANGED_EVENT, () => {
+            operationOrder.push('path')
+        })
+
+        service.cards.updateCardBody('design/F-1-root.md', '# Root\n\nEdited body')
+        const rename = service.cards.updateCardTitle('design/F-1-root.md', 'Renamed Root')
+        await vi.waitFor(() => expect(writeFiles).toHaveBeenCalledOnce())
+
+        expect(service.getState().snapshot?.activeCards[0].header.title).toBe('Root')
+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('Edited body')
+        expect(writeFiles.mock.calls[0][0].files[0].content).toContain('title: Root')
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(commit).not.toHaveBeenCalled()
+
+        pendingWrite.resolve()
+        await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
+
+        const renameRequest = commit.mock.calls[0][0]
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit'])
+        expect(renameRequest.files).toEqual([])
+        expect(renameRequest.moves).toEqual([expect.objectContaining({
+            content: expect.stringContaining('Edited body'),
+            fromPath: 'design/F-1-root.md',
+            toPath: 'design/F-1-renamed-root.md',
+        })])
+        expect(renameRequest.moves?.[0].content).toContain('title: Renamed Root')
+        expect(service.getState().snapshot?.activeCards[0].path).toBe('design/F-1-root.md')
+
+        service.scheduleFileCommit({ content: 'Queued later', path: 'notes.md' }, 'Update notes')
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(commit).toHaveBeenCalledOnce()
+
+        pendingRenameCommit.resolve([])
+        await rename
+
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit', 'path'])
+        expect(service.getState().snapshot?.activeCards[0].path).toBe('design/F-1-renamed-root.md')
+        await vi.advanceTimersByTimeAsync(999)
+        expect(commit).toHaveBeenCalledOnce()
+        await vi.advanceTimersByTimeAsync(1)
+        expect(commit).toHaveBeenCalledTimes(2)
+        expect(operationOrder).toEqual(['write', 'title', 'rename commit', 'path', 'later commit'])
     })
 
     it('keeps the card at its current path when the rename commit fails', async () => {

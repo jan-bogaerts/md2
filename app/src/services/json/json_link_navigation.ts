@@ -22,16 +22,21 @@ async function openResolvedJson(target: JsonLinkTarget, anchorElement: HTMLEleme
     }
 }
 
-/** Starts JSON navigation when link and current workspace view are eligible for application routing. */
-export function routeJsonLink(sourcePath: string, href: string, anchorElement: HTMLElement) {
-    const { project, snapshot } = dataService.getState();
-    const target = resolveJsonLink(sourcePath, href, project?.rootPath ?? null, snapshot?.repositoryFiles ?? []);
-    if (!target) return false;
-
+/** Starts JSON navigation for an already resolved project or local target. */
+export function routeResolvedJsonLink(target: JsonLinkTarget, anchorElement: HTMLElement) {
     const { viewMode } = workspaceViewService.getSnapshot();
     if (viewMode !== 'cards' && viewMode !== 'text') return false;
 
     void openResolvedJson(target, anchorElement, viewMode);
 
     return true;
+}
+
+/** Starts JSON navigation when link and current workspace view are eligible for application routing. */
+export function routeJsonLink(sourcePath: string, href: string, anchorElement: HTMLElement) {
+    const { project, snapshot } = dataService.getState();
+    const target = resolveJsonLink(sourcePath, href, project?.rootPath ?? null, snapshot?.repositoryFiles ?? []);
+    if (!target) return false;
+
+    return routeResolvedJsonLink(target, anchorElement);
 }

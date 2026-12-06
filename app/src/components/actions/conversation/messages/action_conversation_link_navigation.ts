@@ -4,6 +4,8 @@ import { dataService } from '../../../../services/data/data_service'
 import { workspaceNavigationService } from '../../../../services/project/workspace_navigation_service'
 import { workspaceViewService } from '../../../../services/project/workspace_view_service'
 import { worktreeService } from '../../../../services/project/worktree_service'
+import { routeResolvedJsonLink } from '../../../../services/json/json_link_navigation'
+import { isJsonLink, resolveJsonLinkFromRepositoryRoot } from '../../../../services/json/json_link_path'
 import type { ProjectSnapshot, WorktreeRecord } from '../../../../data/data_types'
 import { resolveWorktreeAssignment } from '../../../../../../shared/worktree_assignment.mjs';
 import {
@@ -135,6 +137,58 @@ export function resolveActionConversationLinkPath(href: string, repositoryRoot: 
     if (!canonicalPath) return null
 
     return canonicalPath.replace(/\\/gu, '/')
+}
+
+/** Resolve a local link to the absolute path a click would open; throws when the path cannot be resolved. */
+function resolveLocalLinkAbsolutePath(href: string, cardInternalId: string | null) {
+    const decodedPath = fileUrlPath(decodeLinkPath(href.trim())).replace(/\\/gu, '/')
+    const pathWithoutLine = stripNumericLineSuffix(decodedPath)
+    const lineSuffix = decodedPath.slice(pathWithoutLine.length)
+    if (ABSOLUTE_WINDOWS_PATH_PATTERN.test(pathWithoutLine)) return `${normalizePathSegments(pathWithoutLine, true)}${lineSuffix}`
+
+    const { project, snapshot } = dataService.getState()
+    if (!project || !snapshot) throw new Error('Cannot resolve a local file link before a project is loaded')
+
+    const repositoryRoot = resolveConversationRepositoryRoot(
+        cardInternalId,
+        project.rootPath ?? '',
+        snapshot,
+        worktreeService.getRecords(),
+    )
+    const absolutePath = normalizePathSegments(`${repositoryRoot}/${pathWithoutLine}`, true)
+
+    return `${absolutePath}${lineSuffix}`
+}
+
+/** Tooltip text for a conversation link: absolute local path, or the raw href when not local or not resolvable. */
+export function resolveActionConversationLinkTooltip(href: string, cardInternalId: string | null) {
+    if (!isLocalFileLink(href)) return href
+
+    try {
+        return resolveLocalLinkAbsolutePath(href, cardInternalId)
+    } catch (error) {
+        console.warn(`Link tooltip could not resolve ${href}`, error)
+        return href
+    }
+}
+
+/** Route eligible conversation JSON through the managed JSON editor. */
+export function routeActionConversationJsonLink(href: string, cardInternalId: string | null, anchorElement: HTMLElement) {
+    if (!isJsonLink(href)) return false
+
+    const { project, snapshot } = dataService.getState()
+    if (!project || !snapshot) throw new Error('Cannot open a local file link before a project is loaded')
+
+    const repositoryRoot = resolveConversationRepositoryRoot(
+        cardInternalId,
+        project.rootPath ?? '',
+        snapshot,
+        worktreeService.getRecords(),
+    )
+    const target = resolveJsonLinkFromRepositoryRoot(repositoryRoot, href, project.rootPath ?? null, snapshot.repositoryFiles)
+    if (!target) return false
+
+    return routeResolvedJsonLink(target, anchorElement)
 }
 
 /** Open local chat link in internal project editor, configured external editor, or the operating system for outside files. */

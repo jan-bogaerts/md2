@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { memo, useSyncExternalStore } from 'react'
 import ReactMarkdown from 'react-markdown'
+import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm'
 import type { AgentConversationMessageEntry } from '../../../../data/data_types'
 import { useAppTheme } from '../../../../theme/use_app_theme'
@@ -13,21 +14,25 @@ import { ActionConversationMessageCommands } from './action_conversation_message
 import { ActionConversationCodeBlock } from './action_conversation_code_block';
 import { ActionConversationTable } from './action_conversation_table';
 import { ActionQueuedPromptRow } from '../transcript/action_queued_prompt';
+import { remarkCodexFileCitations } from './remark_codex_file_citations';
 
 const subscribeNoPrompt = () => () => undefined;
 const getNoPrompt = () => null;
 
 const MARKDOWN_COMPONENTS = { a: ActionConversationLink, pre: ActionConversationCodeBlock, table: ActionConversationTable };
+const MARKDOWN_PLUGINS = [remarkGfm, remarkDirective, remarkCodexFileCitations];
 
 interface ActionConversationMessageProps {
+    /** The current provider turn is actively producing content. */
+    assistantContentIsStreaming?: boolean
     commands: ActionConversationCommandOperations
     entry: AgentConversationMessageEntry
     tracker: ActionConversationChatlogTracker
 }
 
-/** Renders one referentially stable transcript message. */
+/** Renders one referentially stable transcript message. Streaming assistant text skips Markdown parsing. */
 export const ActionConversationMessage = memo(function ActionConversationMessage(
-    { commands, entry, tracker }: ActionConversationMessageProps,
+    { assistantContentIsStreaming = false, commands, entry, tracker }: ActionConversationMessageProps,
 ) {
     const { markdownContentSx } = useAppTheme()
     const conversation = tracker.getConversation();
@@ -40,6 +45,8 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
     const sent = !delivery || delivery.state === 'sent';
     const label = delivery?.state === 'transmitting' ? 'In transmission' : 'Failed to send';
     const queued = delivery?.state === 'queued' || delivery?.state === 'sending';
+    const content = delivery?.content ?? entry.content;
+    const streaming = assistantContentIsStreaming && entry.role === 'assistant';
 
     return (
         <Box
@@ -74,13 +81,17 @@ export const ActionConversationMessage = memo(function ActionConversationMessage
                     {delivery?.error ? <Typography color="error" component="div" variant="caption">{delivery.error}</Typography> : null}
                     <ActionConversationLinkContext value={conversation?.cardInternalId ?? null}>
                         <Box className="mdxeditor-content">
-                            <ReactMarkdown
-                                components={MARKDOWN_COMPONENTS}
-                                remarkPlugins={[remarkGfm]}
-                                urlTransform={actionConversationUrlTransform}
-                            >
-                                {delivery?.content ?? entry.content}
-                            </ReactMarkdown>
+                            {streaming ? (
+                                <Box component="p" sx={{ whiteSpace: 'pre-wrap' }}>{content}</Box>
+                            ) : (
+                                <ReactMarkdown
+                                    components={MARKDOWN_COMPONENTS}
+                                    remarkPlugins={MARKDOWN_PLUGINS}
+                                    urlTransform={actionConversationUrlTransform}
+                                >
+                                    {content}
+                                </ReactMarkdown>
+                            )}
                         </Box>
                     </ActionConversationLinkContext>
                 </Box>

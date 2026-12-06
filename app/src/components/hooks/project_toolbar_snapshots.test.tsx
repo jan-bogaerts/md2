@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Card, ProjectReference, ProjectSnapshot } from '../../data/data_types'
-import type { DataService, DataServiceState } from '../../services/data/data_service'
+import { CARD_COLLECTIONS_CHANGED_EVENT, type DataService, type DataServiceState } from '../../services/data/data_service'
 import { useActiveCardCount } from './use_active_card_count'
 import { useProjectReference } from './use_project_reference'
 
@@ -36,6 +36,7 @@ class TestDataService extends EventTarget {
 
     publish(snapshot: ProjectSnapshot) {
         this.state = { ...this.state, snapshot }
+        this.dispatchEvent(new Event(CARD_COLLECTIONS_CHANGED_EVENT))
         this.dispatchEvent(new Event('changed'))
     }
 }

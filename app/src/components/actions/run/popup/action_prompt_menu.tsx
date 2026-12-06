@@ -14,7 +14,9 @@ import {
 } from '../../../../services/actions/action_compact_service';
 import type { ActionPromptDraft } from '../../../../services/actions/action_prompt_draft_service';
 import { attachFilesToCardMarkdown, attachFilesToOriginalMarkdown } from '../../../../services/attachments/attachment_workflow';
+import { cardPopupService } from '../../../../services/card_popup_service';
 import { dialogService } from '../../../../services/dialog_service';
+import { JsonDataDocument } from '../../../../services/json/json_data_document';
 import { useBoundRunId, useRunSelector } from '../../../hooks/use_action_runs';
 import { useActionCompactRequests } from '../../../hooks/use_action_compact_requests';
 import { resolveDisplayedConversation, type ActionConversationStore } from '../../conversation/state/action_conversation_store';
@@ -29,6 +31,11 @@ interface ActionPromptMenuProps {
     conversationStore: ActionConversationStore;
     inputStore: ActionRunInputStore;
     promptDraft: ActionPromptDraft;
+}
+
+/** Finds the stored conversation with the given canonical conversation id. */
+function findConversation(conversationStore: ActionConversationStore, conversationId: string) {
+    return conversationStore.getSnapshot().conversations.find(({ id }) => id === conversationId) ?? null;
 }
 
 /** Owns prompt menu interaction, attachment picking, and captured compact targets. */
@@ -65,8 +72,17 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
         if (displayed) {
             const bridge = getElectronActionBridge();
             if (!bridge?.updateActionConversationForEach) throw new Error('For-each persistence is not available');
-            const updated = await bridge.updateActionConversationForEach(displayed.path, config);
-            conversationStore.updateConversation(updated);
+            const submitted = config ?? undefined;
+            const persisted = displayed.forEach;
+            conversationStore.updateConversation({ ...displayed, forEach: submitted });
+            try {
+                const updated = await bridge.updateActionConversationForEach(displayed.path, config);
+                if (findConversation(conversationStore, displayed.id)?.forEach === submitted) conversationStore.updateConversation(updated);
+            } catch (error) {
+                const current = findConversation(conversationStore, displayed.id);
+                if (current && current.forEach === submitted) conversationStore.updateConversation({ ...current, forEach: persisted });
+                throw error;
+            }
             return;
         }
         inputStore.setForEach(actionId, config);
@@ -98,15 +114,14 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
     const removeForEach = () => {
         void saveForEach(null).catch((error: unknown) => dialogService.error(error, { fallbackMessage: 'For-each data could not be removed' }));
     };
-    const viewForEach = () => {
+    const viewForEach = (anchorElement: HTMLElement) => {
         if (!forEach) return;
-        const bridge = getElectronActionBridge();
-        if (!bridge?.viewActionForEachData) {
-            dialogService.error(new Error('For-each viewing is not available'));
-            return;
+        try {
+            const document = new JsonDataDocument(forEach.fileName, forEach.value, true);
+            cardPopupService.openJsonData(document, anchorElement);
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: 'For-each data could not be opened' });
         }
-        void bridge.viewActionForEachData(forEach.fileName, forEach.value)
-            .catch((error: unknown) => dialogService.error(error, { fallbackMessage: 'For-each data could not be opened' }));
     };
     const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
         const files = [...(event.target.files ?? [])];

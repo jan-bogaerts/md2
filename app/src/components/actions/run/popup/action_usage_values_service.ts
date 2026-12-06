@@ -45,7 +45,9 @@ function changesMatch(first: ActionUsageValues['changes'], second: ActionUsageVa
     if (first === second) return true
     if (!first || !second) return false
 
-    return first.deletions === second.deletions && first.insertions === second.insertions
+    return first.complete === second.complete
+        && first.deletions === second.deletions
+        && first.insertions === second.insertions
 }
 
 function commitsMatch(first: ActionUsageValues['lines']['commits'], second: ActionUsageValues['lines']['commits']) {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AgentConversation, AgentConversationEntry, AgentConversationEventEntry } from '../../../../data/data_types'
 import type { ActionRun, ActionRunRegistry } from '../../../../services/actions/action_run_registry'
 import type { ActionRunBindingStore } from '../../run/state/action_run_binding_store'
-import { ActionConversationChatlogTracker } from './action_conversation_chatlog_tracker'
+import { ActionConversationChatlogTracker, type ActionConversationFrameScheduler } from './action_conversation_chatlog_tracker'
 import type { ActionConversationStore } from '../state/action_conversation_store'
 import type { PendingActionSubmission } from '../../../../services/actions/action_run_registry';
 
@@ -144,18 +144,47 @@ class FakeRunRegistry {
     }
 }
 
+class ManualFrameScheduler implements ActionConversationFrameScheduler {
+    private readonly callbacks = new Map<number, () => void>()
+    private nextHandle = 1
+
+    get pendingCount() {
+        return this.callbacks.size
+    }
+
+    cancel(handle: number) {
+        this.callbacks.delete(handle)
+    }
+
+    request(callback: () => void) {
+        const handle = this.nextHandle
+        this.nextHandle += 1
+        this.callbacks.set(handle, callback)
+
+        return handle
+    }
+
+    flush() {
+        const callbacks = [...this.callbacks.values()]
+        this.callbacks.clear()
+        for (const callback of callbacks) callback()
+    }
+}
+
 function setup(initialRun: ActionRun) {
     const bindingStore = new FakeBindingStore(initialRun.runId)
     const conversationStore = new FakeConversationStore()
     const registry = new FakeRunRegistry()
+    const frames = new ManualFrameScheduler()
     registry.setRun(initialRun)
     const tracker = new ActionConversationChatlogTracker(
         bindingStore as unknown as ActionRunBindingStore,
         conversationStore as unknown as ActionConversationStore,
         registry as unknown as ActionRunRegistry,
+        frames,
     )
 
-    return { bindingStore, conversationStore, registry, tracker }
+    return { bindingStore, conversationStore, frames, registry, tracker }
 }
 
 describe('ActionConversationChatlogTracker', () => {
@@ -277,7 +306,7 @@ describe('ActionConversationChatlogTracker', () => {
         const user = message('user-1', 'user')
         const assistant = message('assistant-1', 'assistant', 'draft')
         const value = conversation('conversation-1', [user, assistant])
-        const { registry, tracker } = setup(run('run-1', value))
+        const { frames, registry, tracker } = setup(run('run-1', value))
         tracker.load()
         const stableGroups = tracker.getStableGroups()
         const evolvingGroups = tracker.getEvolvingGroups()
@@ -290,11 +319,101 @@ describe('ActionConversationChatlogTracker', () => {
             ...run('run-1', { ...value, entries: [user, { ...assistant, content: 'updated' }] }),
             conversationChange: { entryIndex: 1, kind: 'entry' },
         })
+        frames.flush()
 
         expect(tracker.getStableGroups()).toBe(stableGroups)
         expect(tracker.getEvolvingGroups()).not.toBe(evolvingGroups)
         expect(stableListener).not.toHaveBeenCalled()
         expect(evolvingListener).toHaveBeenCalledOnce()
+    })
+
+    it('publishes several streamed message chunks within one frame once', () => {
+        const user = message('user-1', 'user')
+        const assistant = message('assistant-1', 'assistant', '')
+        const value = conversation('conversation-1', [user, assistant])
+        const { frames, registry, tracker } = setup(run('run-1', value))
+        tracker.load()
+        const initialGroups = tracker.getEvolvingGroups()
+        const evolvingListener = vi.fn()
+        tracker.subscribeEvolvingGroups(evolvingListener)
+
+        for (const content of ['a', 'ab', 'abc']) {
+            const chunk = { ...value, entries: [user, { ...assistant, content }] }
+            registry.setRun({ ...run('run-1', chunk), conversationChange: { entryIndex: 1, kind: 'entry' } })
+        }
+
+        expect(evolvingListener).not.toHaveBeenCalled()
+        expect(tracker.getEvolvingGroups()).toBe(initialGroups)
+        expect(frames.pendingCount).toBe(1)
+
+        frames.flush()
+
+        expect(evolvingListener).toHaveBeenCalledOnce()
+        expect(tracker.getEvolvingGroups().at(-1)).toEqual(expect.objectContaining({ entry: expect.objectContaining({ content: 'abc' }) }))
+    })
+
+    it('publishes pending content immediately with a structural change', () => {
+        const user = message('user-1', 'user')
+        const assistant = message('assistant-1', 'assistant', '')
+        const value = conversation('conversation-1', [user, assistant])
+        const { frames, registry, tracker } = setup(run('run-1', value))
+        tracker.load()
+        const evolvingListener = vi.fn()
+        tracker.subscribeEvolvingGroups(evolvingListener)
+        const streamed = { ...assistant, content: 'streamed' }
+        registry.setRun({
+            ...run('run-1', { ...value, entries: [user, streamed] }),
+            conversationChange: { entryIndex: 1, kind: 'entry' },
+        })
+
+        const tool = event('tool-1', 'webSearch', { status: 'inProgress' })
+        registry.setRun({
+            ...run('run-1', { ...value, entries: [user, streamed, tool] }),
+            conversationChange: { entryIndex: 2, kind: 'entry' },
+        })
+
+        expect(evolvingListener).toHaveBeenCalledOnce()
+        expect(frames.pendingCount).toBe(0)
+        expect(tracker.getEvolvingGroups().map(({ key }) => key)).toContain('tool-1')
+        expect(tracker.getEvolvingGroups()).toContainEqual(expect.objectContaining({ entry: streamed }))
+    })
+
+    it('publishes pending content immediately when the run status changes', () => {
+        const user = message('user-1', 'user')
+        const assistant = message('assistant-1', 'assistant', '')
+        const value = conversation('conversation-1', [user, assistant])
+        const { frames, registry, tracker } = setup(run('run-1', value))
+        tracker.load()
+        const stableListener = vi.fn()
+        tracker.subscribeStableGroups(stableListener)
+        const streamed = { ...assistant, content: 'final' }
+        const streamedValue = { ...value, entries: [user, streamed] }
+        registry.setRun({ ...run('run-1', streamedValue), conversationChange: { entryIndex: 1, kind: 'entry' } })
+
+        registry.setRun({ ...run('run-1', streamedValue, 'completed'), conversationChange: { entryIndex: 1, kind: 'entry' } })
+
+        expect(frames.pendingCount).toBe(0)
+        expect(stableListener).toHaveBeenCalledOnce()
+        expect(tracker.getStableGroups()).toContainEqual(expect.objectContaining({ entry: streamed }))
+    })
+
+    it('cancels a pending evolving publication on unload', () => {
+        const user = message('user-1', 'user')
+        const assistant = message('assistant-1', 'assistant', '')
+        const value = conversation('conversation-1', [user, assistant])
+        const { frames, registry, tracker } = setup(run('run-1', value))
+        tracker.load()
+        const evolvingListener = vi.fn()
+        tracker.subscribeEvolvingGroups(evolvingListener)
+        registry.setRun({
+            ...run('run-1', { ...value, entries: [user, { ...assistant, content: 'chunk' }] }),
+            conversationChange: { entryIndex: 1, kind: 'entry' },
+        })
+
+        tracker.unload()
+
+        expect(frames.pendingCount).toBe(0)
+        expect(evolvingListener).not.toHaveBeenCalled()
     })
 
     it('exposes final dense root and child content from bounded coalesced notifications', () => {
@@ -339,7 +458,7 @@ describe('ActionConversationChatlogTracker', () => {
         const currentUser = message('user-2', 'user')
         const evolvingAssistant = message('assistant-2', 'assistant', 'draft')
         const value = conversation('conversation-1', [firstUser, stableAssistant, currentUser, evolvingAssistant])
-        const { registry, tracker } = setup(run('run-1', value))
+        const { frames, registry, tracker } = setup(run('run-1', value))
         tracker.load()
         const protectedStableAssistant = new Proxy(stableAssistant, {
             get(target, property, receiver) {
@@ -356,6 +475,7 @@ describe('ActionConversationChatlogTracker', () => {
             }),
             conversationChange: { entryIndex: 3, kind: 'entry' },
         })
+        frames.flush()
 
         expect(tracker.getEvolvingGroups()[1]).toEqual(expect.objectContaining({entry: expect.objectContaining({ content: 'updated' })}))
     })
@@ -373,7 +493,7 @@ describe('ActionConversationChatlogTracker', () => {
             currentUser,
             evolvingAssistant,
         ])
-        const { registry, tracker } = setup(run('run-1', value))
+        const { frames, registry, tracker } = setup(run('run-1', value))
         tracker.load()
         const stableGroups = tracker.getStableGroups()
         const terminalToolGroup = stableGroups.find(({ kind }) => kind === 'terminalToolCalls')
@@ -386,6 +506,7 @@ describe('ActionConversationChatlogTracker', () => {
             }),
             conversationChange: { entryIndex: 4, kind: 'entry' },
         })
+        frames.flush()
 
         expect(tracker.getStableGroups()).toBe(stableGroups)
         expect(tracker.getStableGroups()).toContain(terminalToolGroup)

@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { splitHeader } from '../../../../shared/markdown_header_fields.mjs';
 
 const require = createRequire(import.meta.url);
-const { appendCardActivityReference, appendReferenceToContent } = require('./card_activity_reference');
+const {
+    appendCardActivityReference,
+    appendReferenceToContent,
+    validateCardActivityReference,
+} = require('./card_activity_reference');
 
 describe('card activity reference', () => {
     it('appends to an existing agents list without changing other content or CRLF line endings', () => {
@@ -26,6 +30,16 @@ describe('card activity reference', () => {
         const content = '---\ninternalId: card-1\nagents:\n  - design/activity/card__card-1.json\n---\nbody';
 
         expect(appendReferenceToContent(content, 'design/F-1.md', 'card-1', 'design/activity/card__card-1.json')).toBe(content);
+    });
+
+    it('normalizes an inline empty agents list and preserves unrelated bytes', () => {
+        const content = '---\r\nauthor: me\r\ninternalId: card-1\r\nagents: []\r\ncustom: unchanged\r\n---\r\n\r\n# Body\nText\n';
+        const expectedContent = '---\r\nauthor: me\r\ninternalId: card-1\r\nagents:\r\n  - design/activity/card__card-1.json\r\ncustom: unchanged\r\n---\r\n\r\n# Body\nText\n';
+        const updatedContent = appendReferenceToContent(content, 'design/F-1.md', 'card-1', 'design/activity/card__card-1.json');
+
+        expect(updatedContent).toBe(expectedContent);
+        expect(appendReferenceToContent(updatedContent, 'design/F-1.md', 'card-1', 'design/activity/card__card-1.json'))
+            .toBe(updatedContent);
     });
 
     it('links renderer-recognized LF frontmatter with a CRLF body and leaves unrelated bytes intact', () => {
@@ -115,6 +129,19 @@ describe('card activity reference', () => {
             { assertGitRoot: vi.fn(async () => undefined), readFile: vi.fn(async () => { throw missing; }), writeFile },
         )).rejects.toThrow('Card file not found: design/missing.md');
         expect(writeFile).not.toHaveBeenCalled();
+    });
+
+    it('preflights card content with the same scalar validation without writing', async () => {
+        const readFile = vi.fn(async () => '---\ninternalId: card-1\nagents: invalid\n---\nBody');
+
+        await expect(validateCardActivityReference(
+            { rootPath: 'C:/repo' },
+            'design/F-1.md',
+            'card-1',
+            'design/activity/card__card-1.json',
+            { assertGitRoot: vi.fn(async () => undefined), readFile },
+        )).rejects.toThrow('Card agents field must be a list: design/F-1.md');
+        expect(readFile).toHaveBeenCalledOnce();
     });
 
     it('does not replace the card when temporary-file persistence fails', async () => {

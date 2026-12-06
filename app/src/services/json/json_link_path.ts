@@ -75,6 +75,29 @@ function projectTarget(path: string, repositoryPaths: readonly string[]): JsonLi
     return { kind: 'project', path: repositoryPath ?? normalizedPath };
 }
 
+function absoluteTarget(path: string, projectRootPath: string | null, repositoryPaths: readonly string[]) {
+    const projectPath = projectPathFromAbsolutePath(path, projectRootPath);
+
+    return projectPath ? projectTarget(projectPath, repositoryPaths) : { kind: 'local' as const, path };
+}
+
+/** True when an href is an eligible local JSON path without query or fragment navigation. */
+export function isJsonLink(href: string) {
+    const trimmedHref = href.trim();
+    if (!trimmedHref || trimmedHref.startsWith('#')) return false;
+    if (trimmedHref.includes('?') || trimmedHref.includes('#')) return false;
+
+    const absolutePath = decodeAbsolutePath(trimmedHref);
+    if (absolutePath) return absolutePath.toLowerCase().endsWith('.json');
+    if (/^[a-z][a-z\d+.-]*:/iu.test(trimmedHref) || trimmedHref.startsWith('//')) return false;
+
+    try {
+        return decodeURIComponent(trimmedHref).toLowerCase().endsWith('.json');
+    } catch {
+        return false;
+    }
+}
+
 /** Resolves a Markdown JSON link to either an active-project path or an absolute local path. */
 export function resolveJsonLink(
     sourcePath: string,
@@ -83,17 +106,12 @@ export function resolveJsonLink(
     repositoryPaths: readonly string[],
 ): JsonLinkTarget | null {
     const trimmedHref = href.trim();
-    if (!trimmedHref || trimmedHref.startsWith('#')) return null;
-    if (trimmedHref.includes('?') || trimmedHref.includes('#')) return null;
+    if (!isJsonLink(trimmedHref)) return null;
 
     const absolutePath = decodeAbsolutePath(trimmedHref);
     if (absolutePath) {
-        if (!absolutePath.toLowerCase().endsWith('.json')) return null;
-
-        const projectPath = projectPathFromAbsolutePath(absolutePath, projectRootPath);
-        return projectPath ? projectTarget(projectPath, repositoryPaths) : { kind: 'local', path: absolutePath };
+        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);
     }
-    if (/^[a-z][a-z\d+.-]*:/iu.test(trimmedHref) || trimmedHref.startsWith('//')) return null;
 
     let decodedPath: string;
     try {
@@ -101,10 +119,36 @@ export function resolveJsonLink(
     } catch {
         return null;
     }
-    if (!decodedPath.toLowerCase().endsWith('.json')) return null;
-
     const resolvedPath = resolveSegments(sourcePath, decodedPath);
     if (!resolvedPath) return null;
 
     return projectTarget(resolvedPath, repositoryPaths);
+}
+
+/** Resolves a conversation JSON link relative to its current repository or worktree root. */
+export function resolveJsonLinkFromRepositoryRoot(
+    repositoryRootPath: string,
+    href: string,
+    projectRootPath: string | null,
+    repositoryPaths: readonly string[],
+): JsonLinkTarget | null {
+    const trimmedHref = href.trim();
+    if (!isJsonLink(trimmedHref)) return null;
+
+    const absolutePath = decodeAbsolutePath(trimmedHref);
+    if (absolutePath) {
+        return absoluteTarget(absolutePath, projectRootPath, repositoryPaths);
+    }
+
+    let decodedPath: string;
+    try {
+        decodedPath = decodeURIComponent(trimmedHref);
+    } catch {
+        return null;
+    }
+    const normalizedRootPath = normalizePath(repositoryRootPath).replace(/\/+$/u, '');
+    const resolvedPath = resolveSegments(`${normalizedRootPath}/conversation.md`, decodedPath);
+    if (!resolvedPath) return null;
+
+    return absoluteTarget(resolvedPath, projectRootPath, repositoryPaths);
 }

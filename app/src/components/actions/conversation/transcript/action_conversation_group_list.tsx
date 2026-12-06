@@ -7,13 +7,16 @@ import { TerminalToolCallGroup } from '../events/terminal_tool_call_group'
 import type { ActionConversationCommandOperations } from '../state/action_conversation_command_service'
 
 interface ActionConversationGroupListProps {
+    assistantContentIsStreaming?: boolean
     commands: ActionConversationCommandOperations
     groups: ActionConversationRenderGroup[]
     tracker: ActionConversationChatlogTracker
 }
 
-/** Maps stable conversation render groups to their leaf components. */
-export function ActionConversationGroupList({ commands, groups, tracker }: ActionConversationGroupListProps) {
+/** Maps conversation render groups to their leaf components. */
+export function ActionConversationGroupList(
+    { assistantContentIsStreaming = false, commands, groups, tracker }: ActionConversationGroupListProps,
+) {
     return groups.map((group) => {
         if (group.kind === 'terminalToolCalls') {
             return (
@@ -41,7 +44,15 @@ export function ActionConversationGroupList({ commands, groups, tracker }: Actio
 
         const { entry } = group
         if (entry.kind === 'message') {
-            return <ActionConversationMessage commands={commands} entry={entry} key={group.key} tracker={tracker} />
+            return (
+                <ActionConversationMessage
+                    assistantContentIsStreaming={entry.role === 'assistant' && assistantContentIsStreaming}
+                    commands={commands}
+                    entry={entry}
+                    key={group.key}
+                    tracker={tracker}
+                />
+            )
         }
 
         return <ActionConversationEventRow entry={entry} grouped={false} key={group.key} />

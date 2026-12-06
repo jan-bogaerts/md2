@@ -12,7 +12,6 @@ import {
     type ClipboardEvent, type DragEvent, type FocusEvent, type MouseEvent, type ReactNode,
 } from 'react'
 import type { ActionPlaceholder } from '../../data/action_placeholders'
-import { useProjectState } from '../hooks/use_project_state'
 import { dialogService } from '../../services/dialog_service'
 import { useAppTheme } from '../../theme/use_app_theme'
 import { HorizontalScrollArea } from '../horizontal_scroll_area'
@@ -46,11 +45,11 @@ import { MarkdownSourceModeControls } from './source/markdown_source_mode_contro
 import type { MarkdownSourceController } from './source/markdown_source_controller';
 import { markdownLinkPlugin } from './links/markdown_link_realm_plugin';
 import { openMarkdownLink } from './links/markdown_link_dialog_navigation';
+import { markdownLinkDialogStatePlugin } from './links/markdown_link_dialog_state_plugin';
 
 const DEFAULT_CODE_LANGUAGE = ''
 const CODE_BLOCK_LANGUAGES = { '': 'Plain text', js: 'JavaScript', ts: 'TypeScript', tsx: 'TSX', bash: 'Shell' }
 const EMPTY_PLACEHOLDERS: readonly ActionPlaceholder[] = []
-const EMPTY_REPOSITORY_FILES: readonly string[] = []
 
 export interface MarkdownEditorHandle {
     flush(): boolean
@@ -156,8 +155,6 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
     const binding = props.binding
     const historyStore = props.historyStore
     const draft = props.draft
-    const { snapshot } = useProjectState()
-    const repositoryFiles = snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
     const initialDocumentRef = useRef<MarkdownDocumentSnapshot | null>(null)
     if (!initialDocumentRef.current) initialDocumentRef.current = initialDocument(props)
     const initialDocumentSnapshot = initialDocumentRef.current
@@ -534,16 +531,15 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
             {hideToolbar && onAttachFiles ? <MarkdownAttachmentControl disabled={readOnly} onFiles={onAttachFiles} /> : null}
         </HorizontalScrollArea>
     ), [customToolbarContents, hideToolbar, onAttachFiles, overlayContainer, placeholders, plainText, readOnly, viewMode])
-    const editorSx = {
+    const editorSx = useMemo(() => ({
         ...markdownContentSx,
         ...(monospace ? {'& .mdxeditor-content, & .mdxeditor-content *': { fontFamily: 'monospace !important' }} : {}),
         '& .mdxeditor-toolbar': { bgcolor: 'background.paper', overflow: 'hidden', position: 'sticky', top: 0, zIndex: 1 },
         '& .mdxeditor-source-editor .cm-editor, & .mdxeditor-source-editor .cm-gutters': {bgcolor: 'background.paper', color: 'text.primary'},
         '& .mdxeditor-source-editor .cm-cursor, & .mdxeditor-source-editor .cm-dropCursor': {borderLeftColor: 'text.primary'},
         '& .mdxeditor-source-editor .cm-selectionBackground': {bgcolor: 'action.selected'},
-    }
-    const historyPlugin = historyPluginConfig ? markdownDocumentHistoryPlugin(historyPluginConfig) : null
-    const plugins = [
+    }), [markdownContentSx, monospace])
+    const plugins = useMemo(() => [
         headingsPlugin(),
         listsPlugin(),
         quotePlugin(),
@@ -551,6 +547,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         linkPlugin(),
         markdownLinkPlugin(),
         linkDialogPlugin({ onClickLinkCallback: handleOpenLink }),
+        markdownLinkDialogStatePlugin(),
         imagePlugin({ imagePreviewHandler }),
         tablePlugin(),
         codeBlockPlugin({ defaultCodeBlockLanguage: DEFAULT_CODE_LANGUAGE }),
@@ -564,11 +561,15 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         ] : []),
         ...(!hideToolbar || onAttachFiles ? [toolbarPlugin({ toolbarContents })] : []),
         markdownPlaceholderPlugin({ overlayContainer, placeholders }),
-        markdownFileSearchPlugin({ overlayContainer, repositoryFiles }),
+        markdownFileSearchPlugin({ overlayContainer }),
         ...(localTextSearch ? [markdownLocalTextSearchPlugin({ overlayContainer, readOnly })] : []),
         markdownPastePlugin({ getSelectionMarkdown, imagePasteHandler, insertMarkdown, readOnly }),
-        ...(historyPlugin ? [historyPlugin] : []),
-    ]
+        ...(historyPluginConfig ? [markdownDocumentHistoryPlugin(historyPluginConfig)] : []),
+    ], [
+        diffMarkdown, getSelectionMarkdown, handleOpenLink, hideToolbar, historyPluginConfig, imagePasteHandler,
+        imagePreviewHandler, insertMarkdown, localTextSearch, onAttachFiles, overlayContainer, placeholders, plainText,
+        plainTextConfig, readOnly, sourceConfig, toolbarContents, viewMode,
+    ])
 
     return (
         <Box

@@ -77,7 +77,7 @@ describe('ActionPromptDraftService', () => {
         const service = new ActionPromptDraftService();
         const draft = service.getDraft('review', context, null, { prepare: true });
         expect(draft.getEmptySnapshot()).toBe(true);
-        await draft.prepare(async () => ({ prompt: 'Prepared' }));
+        await draft.prepare(context, async () => ({ prompt: 'Prepared' }));
         expect(draft.getEmptySnapshot()).toBe(false);
         draft.edit('New text');
         expect(draft.getEmptySnapshot()).toBe(false);
@@ -108,7 +108,7 @@ describe('ActionPromptDraftService', () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('review', context, null, { prepare: true })
         let resolvePreparation: (value: { prompt: string }) => void = () => undefined
-        const preparation = draft.prepare(() => new Promise<{ prompt: string }>((resolve) => {
+        const preparation = draft.prepare(context, () => new Promise<{ prompt: string }>((resolve) => {
             resolvePreparation = resolve
         }))
 
@@ -124,7 +124,7 @@ describe('ActionPromptDraftService', () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('review', context, null, { prepare: true })
         let resolvePreparation: (value: { prompt: string }) => void = () => undefined
-        const preparation = draft.prepare(() => new Promise<{ prompt: string }>((resolve) => {
+        const preparation = draft.prepare(context, () => new Promise<{ prompt: string }>((resolve) => {
             resolvePreparation = resolve
         }))
 
@@ -140,12 +140,12 @@ describe('ActionPromptDraftService', () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('review', context, null, { prepare: true })
 
-        await draft.prepare(async () => {
+        await draft.prepare(context, async () => {
             throw new RemoteControlConnectionError('connection closed')
         })
         expect(draft.getEditorSnapshot().preparationStatus).toBe('loading')
 
-        await draft.prepare(async () => ({ prompt: 'Prepared after reconnect' }))
+        await draft.prepare(context, async () => ({ prompt: 'Prepared after reconnect' }))
         expect(draft.getSnapshot()).toBe('Prepared after reconnect')
         expect(draft.getEditorSnapshot().preparationStatus).toBe('ready')
     })
@@ -153,13 +153,13 @@ describe('ActionPromptDraftService', () => {
     it('does not retry connection-loss preparation after user edits', async () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('review', context, null, { prepare: true })
-        await draft.prepare(async () => {
+        await draft.prepare(context, async () => {
             throw new RemoteControlConnectionError('connection closed')
         })
         draft.edit('User draft')
         const prepare = vi.fn(async () => ({ prompt: 'Prepared after reconnect' }))
 
-        await draft.prepare(prepare)
+        await draft.prepare(context, prepare)
 
         expect(prepare).not.toHaveBeenCalled()
         expect(draft.getSnapshot()).toBe('User draft')
@@ -176,7 +176,7 @@ describe('ActionPromptDraftService', () => {
     it('retains prepared diagram path through local prompt edits and clears it with draft', async () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('diagram', { kind: 'diagram', type: 'root' }, null, { prepare: true })
-        await draft.prepare(async () => ({ diagramPath: 'design/diagrams/overview.json', prompt: 'Create overview' }))
+        await draft.prepare({ kind: 'diagram', type: 'root' }, async () => ({ diagramPath: 'design/diagrams/overview.json', prompt: 'Create overview' }))
 
         draft.edit('Create detailed overview')
         expect(draft.getDiagramPath()).toBe('design/diagrams/overview.json')
@@ -211,6 +211,20 @@ describe('ActionPromptDraftService', () => {
         expect(service.getDraft('review', context, 'conversation-2', { prepare: false })).not.toBe(newConversationDraft)
     })
 
+    it('keeps an unprepared item draft separate and attaches it to the new conversation', () => {
+        const service = new ActionPromptDraftService()
+        const startDraft = service.getDraft('review', context, null, { prepare: true })
+        const itemDraft = service.getItemDraft('review', context, null)
+        itemDraft.edit('Each item')
+
+        service.attachNewConversation('review', context, 'conversation-1')
+
+        expect(itemDraft).not.toBe(startDraft)
+        expect(itemDraft.getEditorSnapshot().preparationStatus).toBe('ready')
+        expect(service.getItemDraft('review', context, 'conversation-1')).toBe(itemDraft)
+        expect(service.getItemDraft('review', context, null)).not.toBe(itemDraft)
+    })
+
     it('uses card identity across card and file entry points', () => {
         const service = new ActionPromptDraftService()
         const cardContext = { cardInternalId: 'card-1', file: 'old.md', kind: 'card' as const }
@@ -223,10 +237,10 @@ describe('ActionPromptDraftService', () => {
     it('keeps an intentionally emptied prepared prompt empty', async () => {
         const service = new ActionPromptDraftService()
         const draft = service.getDraft('review', context, null, { prepare: true })
-        await draft.prepare(async () => ({ prompt: 'Prepared prompt' }))
+        await draft.prepare(context, async () => ({ prompt: 'Prepared prompt' }))
         draft.edit('')
 
-        await draft.prepare(async () => ({ prompt: 'Restored prompt' }))
+        await draft.prepare(context, async () => ({ prompt: 'Restored prompt' }))
 
         expect(draft.getSnapshot()).toBe('')
         expect(draft.hasLocalEdits()).toBe(true)
@@ -286,7 +300,7 @@ describe('ActionPromptDraftService', () => {
     it('invalidates prepared defaults without discarding user drafts', async () => {
         const service = new ActionPromptDraftService()
         const prepared = service.getDraft('review', context, null, { prepare: true })
-        await prepared.prepare(async () => ({ prompt: 'Prepared prompt' }))
+        await prepared.prepare(context, async () => ({ prompt: 'Prepared prompt' }))
         const editedContext = { ...context, cardInternalId: 'card-2' }
         const edited = service.getDraft('review', editedContext, null, { prepare: true })
         edited.edit('User prompt')
@@ -297,5 +311,16 @@ describe('ActionPromptDraftService', () => {
         expect(replacement).not.toBe(prepared)
         expect(prepared.getSnapshot()).toBe('Prepared prompt')
         expect(service.getDraft('review', editedContext, null, { prepare: true })).toBe(edited)
+    })
+
+    it('prepares an untouched draft again when its preparation context changes', async () => {
+        const service = new ActionPromptDraftService()
+        const draft = service.getDraft('review', context, null, { prepare: true })
+        const assignedContext = { ...context, worktree: '2', worktreeBranch: 'feature' }
+        await draft.prepare(context, async () => ({ prompt: 'Primary prompt' }))
+
+        await draft.prepare(assignedContext, async () => ({ prompt: 'Worktree prompt' }))
+
+        expect(draft.getSnapshot()).toBe('Worktree prompt')
     })
 })

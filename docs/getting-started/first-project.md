@@ -24,7 +24,7 @@ Cards can be created and edited; actions and agents are not available in this mo
 
 ## Web, against a running desktop app
 
-Source **Remote**, then endpoint, token, project root path, and branch. Easier: scan the QR code from the desktop app — see [Remote control](../guide/remote-control.md).
+Source **Remote**, then endpoint, project root path, and branch. Easier: scan the QR code from the desktop app — see [Remote control](../guide/remote-control.md).
 
 ## What gets created
 

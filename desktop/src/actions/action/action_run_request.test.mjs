@@ -9,7 +9,7 @@ describe('validateStartRequest', () => {
         expect(validateStartRequest({ actionId: 'main', context: { kind } })).toEqual({
             actionId: 'main',
             context: { kind },
-            runInput: { accountId: undefined, agent: undefined, command: undefined, conversationId: undefined, continueFrom: undefined, diagramPath: undefined, extraPrompt: '', model: undefined, permissionMode: undefined, submissionId: undefined, thinkingLevel: undefined, version: undefined },
+            runInput: { accountId: undefined, agent: undefined, command: undefined, conversationId: undefined, continueFrom: undefined, diagramPath: undefined, extraPrompt: '', model: undefined, permissionMode: undefined, startPrompt: undefined, submissionId: undefined, thinkingLevel: undefined, version: undefined },
         });
     });
 
@@ -23,6 +23,7 @@ describe('validateStartRequest', () => {
         [{ actionId: 'main', context: { file: 1, kind: 'file' } }, 'Invalid action context field file'],
         [{ actionId: 'main', context: { kind: 'project' }, runInput: null }, 'Invalid action runInput'],
         [{ actionId: 'main', context: { kind: 'project' }, runInput: { model: 1 } }, 'Invalid action run input model'],
+        [{ actionId: 'main', context: { kind: 'project' }, runInput: { startPrompt: 1 } }, 'Invalid action run input startPrompt'],
     ])('rejects invalid request %#', (request, message) => {
         expect(() => validateStartRequest(request)).toThrow(message);
     });
@@ -31,7 +32,7 @@ describe('validateStartRequest', () => {
         const runInput = {
             accountId: '11111111-1111-4111-8111-111111111111', agent: 'codex', command: 'npm test', conversationId: 'agent-1', continueFrom: 'log.json',
             diagramPath: 'design/diagrams/output.json', extraPrompt: 'next', model: 'gpt',
-            permissionMode: 'approve-for-me', prompt: '', submissionId: 'submission-1', thinkingLevel: 'high',
+            permissionMode: 'approve-for-me', prompt: '', startPrompt: 'Start', submissionId: 'submission-1', thinkingLevel: 'high',
         };
 
         expect(validateStartRequest({ actionId: 'main', context: { kind: 'project' }, runInput }).runInput).toEqual({ ...runInput, version: undefined });

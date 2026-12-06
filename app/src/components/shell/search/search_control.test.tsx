@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CardHeader, Card, ProjectSnapshot } from '../../../data/data_types'
 import { actionService } from '../../../services/actions/action_service'
+import { dataService } from '../../../services/data/data_service'
 import { ACTIONS_CHANGED_EVENT } from '../../../services/actions/action_service_events'
 import { workspaceNavigationService } from '../../../services/project/workspace_navigation_service'
 import { workspaceViewService } from '../../../services/project/workspace_view_service'
@@ -71,7 +72,6 @@ const snapshot: ProjectSnapshot = {
     workingFolder: 'design',
 }
 
-vi.mock('../../hooks/use_project_state', () => ({ useProjectState: () => ({ project: null, runningAgents: [], snapshot }) }))
 vi.mock('../../hooks/use_project_config', () => ({useProjectConfig: () => ({ archivedFolder: 'design/archived', releasesFolder: 'design/history' })}))
 
 function focusSearch() {
@@ -104,8 +104,12 @@ function setClientPlatform(platform: string, userAgent: string) {
 }
 
 describe('SearchControl', () => {
+    beforeEach(() => {
+        vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot })
+    })
     afterEach(cleanup)
     afterEach(() => {
+        vi.mocked(dataService.getState).mockRestore()
         actionService.clear()
         workspaceViewService.setViewMode('cards')
         window.localStorage.removeItem('search-panel-results-size')

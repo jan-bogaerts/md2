@@ -149,7 +149,6 @@ function createLocalBridgeDispatch(dependencies) {
         uncommittedProjectWrites,
         updateCodexCli,
         usageMetricsService,
-        viewActionForEachData,
         worktreeService,
     } = dependencies;
     let currentLocalProject = null;
@@ -685,6 +684,11 @@ function createLocalBridgeDispatch(dependencies) {
 
             return diffService.generateWorktreeFileDiff(currentLocalProject, request, worktreeService);
         },
+        listCommitChanges: async (request) => {
+            if (!request || typeof request !== 'object') throw new Error('Missing commit changes request');
+
+            return diffService.listCommitChanges(currentLocalProject, request);
+        },
         loadActionRunHistory: async (request) => {
             if (!actionRunnerService) throw new Error('Action runner is not available');
 
@@ -763,7 +767,6 @@ function createLocalBridgeDispatch(dependencies) {
         updateActionConversationForEach: (reference, forEach) => (
             localGitService.updateActivityConversationForEach(currentLocalProject, reference, forEach)
         ),
-        viewActionForEachData: (fileName, value) => viewActionForEachData(fileName, value),
         onActionConversationViewed: (callback) => conversationViewEvents.subscribe(callback),
         updateCardActionSettings: async (request) => {
             if (!actionRunnerService) throw new Error('Action runner is not available');
@@ -864,9 +867,11 @@ function createLocalBridgeDispatch(dependencies) {
             if (!actionRunnerService) throw new Error('Action runner is not available');
             return actionRunnerService.compactConversation(request);
         },
-        splitActionConversation: (reference, messageId) => (
-            localGitService.splitActivityConversation(currentLocalProject, reference, messageId)
-        ),
+        splitActionConversation: (reference, messageId) => {
+            if (!actionRunnerService) throw new Error('Action runner is not available');
+
+            return actionRunnerService.splitConversation(reference, messageId);
+        },
         startAction: (request) => {
             if (!actionRunnerService) throw new Error('Action runner is not available');
 
@@ -880,6 +885,11 @@ function createLocalBridgeDispatch(dependencies) {
     };
 
     const codexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: (accountId, creditId, idempotencyKey) => {
+            if (!agentUsagePollService) throw new Error('Agent usage poll service is not available');
+
+            return agentUsagePollService.consumeCodexResetCredit(accountId, creditId, idempotencyKey);
+        },
         getCodexRateLimits: (accountId) => codexRuntimeService?.getSnapshot(accountId) ?? null,
         onCodexRateLimits: (callback) => {
             if (!codexRuntimeService) throw new Error('Codex runtime service is not available');

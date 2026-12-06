@@ -32,7 +32,7 @@ export async function runElectronAction(
         if (requiresReservation && !conversationReservation) {
             throw new Error('Starting a card agent requires conversation reservation support')
         }
-        if (projectPersistenceService.getSnapshot().hasPendingSave) await projectPersistenceService.flushPendingChanges()
+        await projectPersistenceService.prepareForActionExecution()
         return await actionRunRegistry.startRun(action, context, input, onStarted, interactive, conversationReservation)
     } catch (error) {
         if (input.submissionId) actionRunRegistry.failSubmission(input.submissionId, error instanceof Error ? error.message : 'Action run failed');
@@ -50,7 +50,7 @@ export async function restartElectronAction(
 ): Promise<ActionRunResult> {
     try {
         projectAccessService.requireWritable();
-        if (projectPersistenceService.getSnapshot().hasPendingSave) await projectPersistenceService.flushPendingChanges();
+        await projectPersistenceService.prepareForActionExecution();
         return await actionRunRegistry.restartRun(previousRunId, action, context, input, onStarted);
     } catch (error) {
         if (input.submissionId) actionRunRegistry.failSubmission(input.submissionId, error instanceof Error ? error.message : 'Action run failed');

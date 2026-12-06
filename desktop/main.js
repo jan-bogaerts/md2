@@ -1,7 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell } = require('electron');
 const { existsSync } = require('node:fs');
-const { writeFile } = require('node:fs/promises');
-const crypto = require('node:crypto');
 const https = require('node:https');
 const path = require('node:path');
 
@@ -39,6 +37,8 @@ const { ActionRunnerService } = require('./src/actions/action/action_runner_serv
 const diffService = require('./src/git/diff_service');
 const { createLocalBridgeDispatch } = require('./src/shell/local_bridge_dispatch');
 const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');
+const { LocalBridgeSubscriptions, sendLocalBridgeEvent } = require('./src/shell/local_bridge_subscriptions');
+const { registerRendererExitDiagnostics } = require('./src/shell/renderer_exit_diagnostics');
 const localGitService = require('./src/git/local_git_service');
 const { RemoteControlService } = require('./src/integrations/remote_control_service');
 const remarkableService = require('./src/integrations/remarkable_service');
@@ -59,7 +59,6 @@ const {
     CONFIG_SET_DESKTOP_CHANNEL,
     LIFECYCLE_FLUSH_RESULT_CHANNEL,
     LIFECYCLE_FLUSH_REQUEST_CHANNEL,
-    LOCAL_BRIDGE_EVENT_CHANNEL,
     LOCAL_BRIDGE_INVOKE_CHANNEL,
     LOCAL_BRIDGE_SUBSCRIBE_CHANNEL,
     LOCAL_BRIDGE_UNSUBSCRIBE_CHANNEL,
@@ -207,11 +206,10 @@ const localBridgeDispatch = createLocalBridgeDispatch({
     uncommittedProjectWrites,
     updateCodexCli,
     usageMetricsService,
-    viewActionForEachData,
     worktreeService,
 });
 const remoteControlService = new RemoteControlService(localBridgeDispatch);
-const subscriptionCleanups = new Map();
+const localBridgeSubscriptions = new LocalBridgeSubscriptions();
 let isQuittingAfterTelemetry = false;
 const closeCoordinator = new CloseCoordinator({
     completeApplicationQuit: () => stopAndQuit(),
@@ -271,28 +269,6 @@ async function openAgentAccountFolder(window) {
     return result.filePaths[0];
 }
 
-async function viewActionForEachData(fileName, value) {
-    if (typeof fileName !== 'string' || fileName.length === 0) throw new Error('Missing for-each file name');
-    const safeName = path.basename(fileName).replace(/[^a-zA-Z0-9._-]/gu, '_');
-    const filePath = path.join(app.getPath('temp'), `md2-for-each-${crypto.randomUUID()}-${safeName}`);
-    await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-    const openError = await shell.openPath(filePath);
-    if (openError) throw new Error(openError);
-}
-
-function subscriptionKey(webContents, subscriptionId) {
-    return `${webContents.id}:${subscriptionId}`;
-}
-
-function removeSubscription(webContents, subscriptionId) {
-    const key = subscriptionKey(webContents, subscriptionId);
-    const cleanup = subscriptionCleanups.get(key);
-    if (!cleanup) return;
-
-    cleanup();
-    subscriptionCleanups.delete(key);
-}
-
 function registerLocalBridge() {
     ipcMain.handle(LOCAL_BRIDGE_INVOKE_CHANNEL, (event, request) => {
         const { eventId, method, params } = request;
@@ -302,7 +278,7 @@ function registerLocalBridge() {
 
             return localBridgeDispatch.invokeLocal(method, [
                 ...params,
-                (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId, payload }),
+                (payload) => sendLocalBridgeEvent(event.sender, eventId, payload),
             ]);
         });
     });
@@ -311,17 +287,15 @@ function registerLocalBridge() {
         const { method, params, subscriptionId } = request;
         if (!SUBSCRIPTION_METHODS.has(method)) throw new Error(`Unsupported bridge subscription: ${method}`);
 
-        removeSubscription(event.sender, subscriptionId);
-        const cleanup = localBridgeDispatch.invoke(method, [
-            ...params,
-            (payload) => event.sender.send(LOCAL_BRIDGE_EVENT_CHANNEL, { eventId: subscriptionId, payload }),
-        ]);
-        subscriptionCleanups.set(subscriptionKey(event.sender, subscriptionId), cleanup);
-        event.sender.once('destroyed', () => removeSubscription(event.sender, subscriptionId));
+        localBridgeSubscriptions.subscribe(
+            event.sender,
+            subscriptionId,
+            (sendEvent) => localBridgeDispatch.invoke(method, [...params, sendEvent]),
+        );
     });
 
     ipcMain.on(LOCAL_BRIDGE_UNSUBSCRIBE_CHANNEL, (event, subscriptionId) => {
-        removeSubscription(event.sender, subscriptionId);
+        localBridgeSubscriptions.unsubscribe(event.sender, subscriptionId);
     });
 }
 
@@ -404,6 +378,10 @@ function createWindow(projectPath) {
         windowStateKeeper,
     });
     closeCoordinator.bindWindow(window);
+    registerRendererExitDiagnostics(window.webContents, {
+        hasActiveActionRun: () => actionRunnerService.listActiveRuns().length > 0,
+        log: console.error,
+    });
 
     registerNavigationGuards(window.webContents, rendererTarget.trustedLocation, (url) => shell.openExternal(url));
     const spellCheckerSession = window.webContents.session;

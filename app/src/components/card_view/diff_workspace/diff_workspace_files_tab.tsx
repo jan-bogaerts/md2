@@ -10,6 +10,12 @@ interface DiffWorkspaceFilesTabProps {
 }
 
 const FILE_LINK_SELECTOR = '[data-path]';
+const OPERATION_PRESENTATION: Record<DiffWorkspaceEntry['changeType'], { color: string; label: string }> = {
+    added: { color: 'success.main', label: 'Added' },
+    deleted: { color: 'error.main', label: 'Deleted' },
+    modified: { color: 'text.secondary', label: 'Modified' },
+    renamed: { color: 'text.secondary', label: 'Renamed' },
+};
 
 function entryLabel(entry: DiffWorkspaceEntry) {
     return entry.changeType === 'renamed' && entry.oldPath ? `${entry.oldPath} -> ${entry.path}` : entry.path;
@@ -45,10 +51,17 @@ export function DiffWorkspaceFilesTab({ search, workspace }: DiffWorkspaceFilesT
                             data-path={entry.path}
                             key={entry.path}
                             onClick={handleOpenFile}
-                            sx={{ fontFamily: 'monospace', justifyContent: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', textTransform: 'none' }}
+                            sx={{ alignItems: 'flex-start', fontFamily: 'monospace', gap: 1, justifyContent: 'flex-start', overflowWrap: 'anywhere', textAlign: 'left', textTransform: 'none' }}
                             variant="text"
                         >
-                            {entryLabel(entry)}
+                            <Typography
+                                component="span"
+                                sx={{ color: OPERATION_PRESENTATION[entry.changeType].color, flexShrink: 0, fontWeight: 'bold' }}
+                                variant="caption"
+                            >
+                                {OPERATION_PRESENTATION[entry.changeType].label}
+                            </Typography>
+                            <Box component="span" sx={{ color: 'primary.main' }}>{entryLabel(entry)}</Box>
                         </Button>
                     ))}
                 </Stack>

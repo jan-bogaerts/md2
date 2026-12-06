@@ -127,6 +127,10 @@ export interface DiffRequest {
     filePath?: string
 }
 
+export interface CommitChangesRequest {
+    commit: string
+}
+
 /** One changed file. Reconstructed values remain available for card-body Markdown diffs. */
 export interface DiffFile {
     changeType?: 'added' | 'deleted' | 'modified' | 'renamed'
@@ -161,6 +165,8 @@ export interface WorktreeChangedFile {
     oldPath?: string
     path: string
 }
+
+export type CommitChangedFile = WorktreeChangedFile
 
 export interface WorktreeChangesResult {
     files: WorktreeChangedFile[]
@@ -217,6 +223,7 @@ export interface ElectronActionBridge {
     generateWorktreeFileDiff(request: WorktreeFileDiffRequest): Promise<WorktreeFileDiffResult>
     listActiveActionRuns?(): Promise<ActiveActionRun[]>
     listActiveSchedules?(): Promise<AnySchedule[]>
+    listCommitChanges(request: CommitChangesRequest): Promise<CommitChangedFile[]>
     listWorktreeChanges(request: WorktreeDiffRequest): Promise<WorktreeChangesResult>
     loadActionRunHistory(request: ActionRunHistoryRequest): Promise<ActionRunHistoryEntry[]>
     loadActionRunRecoverySnapshot?(rendererRunIds: string[]): Promise<ActionRunRecoverySnapshot>
@@ -242,7 +249,6 @@ export interface ElectronActionBridge {
     startUnattendedAction?(request: ActionStartRequest): Promise<string>
     updateActionConversationViewed?(reference: string, viewed: boolean): Promise<AgentConversation>
     updateActionConversationForEach?(reference: string, forEach: ActionForEachConfig | null): Promise<AgentConversation>
-    viewActionForEachData?(fileName: string, value: import('./action_run_types').JsonValue): Promise<void>
     updateCardActionSettings?(request: CardActionSettingsRequest): Promise<void>
 }
 

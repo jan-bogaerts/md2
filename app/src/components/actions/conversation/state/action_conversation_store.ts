@@ -206,7 +206,23 @@ export class ActionConversationStore {
     }
 
     continuationPath(liveConversation: AgentConversation | null) {
-        return liveConversation?.path ?? this.snapshot.selectedConversation?.path ?? null
+        return this.continuationConversation(liveConversation)?.path ?? null
+    }
+
+    /** Resolves continuation identity and clears a terminal binding that points at another conversation. */
+    continuationConversation(liveConversation: AgentConversation | null) {
+        const selectedConversation = this.snapshot.selectedConversation
+        if (!selectedConversation) return liveConversation
+        if (liveConversation && liveConversation.id !== selectedConversation.id) {
+            const boundRunId = this.bindingStore.getSnapshot()
+            const boundRun = boundRunId ? actionRunRegistry.getRunStore(boundRunId)?.getSnapshot() : null
+            const boundRunActive = boundRun?.status === 'queued'
+                || boundRun?.status === 'running'
+                || boundRun?.status === 'waitingForInput'
+            if (boundRun && !boundRunActive) this.bindingStore.setRunId(null)
+        }
+
+        return selectedConversation
     }
 
     /** Binds provider work accepted for selected history before its live conversation event arrives. */

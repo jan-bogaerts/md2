@@ -7,7 +7,7 @@ const {
     upsertActivityConversation,
     writeActivityFile,
 } = require('../activity/activity_files');
-const { appendCardActivityReference } = require('../activity/card_activity_reference');
+const { appendCardActivityReference, validateCardActivityReference } = require('../activity/card_activity_reference');
 const { assertGitRoot, requireRootPath } = require('../../git/git_commands');
 const { uncommittedProjectWrites } = require('../../project/uncommitted_project_writes');
 const { persistConversationAndProjectUsage } = require('./project_agent_token_usage');
@@ -40,10 +40,17 @@ async function persistInitialCardConversation(run, dependencyOverrides = {}) {
     await assertRepositoryRoot(rootPath);
     const { absolutePath, relativePath } = resolveActivityPath(rootPath, request.projectFolder, request.activityOrigin);
     const appendReference = dependencyOverrides.appendCardActivityReference ?? appendCardActivityReference;
+    const validateReference = dependencyOverrides.validateCardActivityReference ?? validateCardActivityReference;
     const deferProjectWriteQueue = request.deferProjectWriteQueue === true;
     const projectWrites = dependencyOverrides.uncommittedProjectWrites ?? uncommittedProjectWrites;
 
     return queueActivityUpdate(rootPath, absolutePath, async () => {
+        await validateReference(
+            request.activityProject,
+            request.cardPath,
+            request.activityOrigin.cardInternalId,
+            relativePath,
+        );
         const activity = upsertConversation(
             await loadActivityValue(absolutePath, request.activityOrigin),
             run.conversation,

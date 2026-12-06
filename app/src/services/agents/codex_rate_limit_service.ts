@@ -1,17 +1,33 @@
 import {
     getElectronCodexRuntimeBridge,
     type CodexRateLimitSnapshot,
+    type CodexResetCreditOutcome,
     type ElectronCodexRuntimeBridge,
 } from '../../data/electron_codex_runtime_bridge'
+import { generateUuid } from '../../data/uuid'
+import { dialogService, type DialogService } from '../dialog_service'
 import { register } from '../service_injector'
+
+export interface CodexResetCreditState {
+    activeCreditId: string | null
+    outcome: CodexResetCreditOutcome | null
+    redeeming: boolean
+}
 
 export interface CodexRateLimitState {
     receivedAt: number | null
+    redemption: CodexResetCreditState
     snapshot: CodexRateLimitSnapshot | null
     stale: boolean
 }
 
-const INITIAL_STATE: CodexRateLimitState = { receivedAt: null, snapshot: null, stale: false }
+const INITIAL_REDEMPTION_STATE: CodexResetCreditState = { activeCreditId: null, outcome: null, redeeming: false }
+const INITIAL_STATE: CodexRateLimitState = {
+    receivedAt: null,
+    redemption: INITIAL_REDEMPTION_STATE,
+    snapshot: null,
+    stale: false,
+}
 const UNIX_MILLISECONDS_THRESHOLD = 1_000_000_000_000
 
 /** Scoped change event of the Codex rate limits of one agent account. */
@@ -47,14 +63,19 @@ function validSnapshot(snapshot: CodexRateLimitSnapshot) {
 /** Owns the current Codex rate limits of each agent account for this renderer process only. */
 export class CodexRateLimitService extends EventTarget {
     private bridge: ElectronCodexRuntimeBridge | null = null
+    private readonly createIdempotencyKey: () => string
+    private readonly dialogs: DialogService
     private readonly expirationTimers = new Map<string, ReturnType<typeof setTimeout>>()
+    private readonly redemptionAttempts = new Map<string, { creditId: string, idempotencyKey: string }>()
     private readonly requestedAccountIds = new Set<string>()
     private readonly states = new Map<string, CodexRateLimitState>()
     private unsubscribeConnection: (() => void) | null = null
     private unsubscribeRateLimits: (() => void) | null = null
 
-    constructor() {
+    constructor(options: { createIdempotencyKey?: () => string, dialogs?: DialogService } = {}) {
         super()
+        this.createIdempotencyKey = options.createIdempotencyKey ?? generateUuid
+        this.dialogs = options.dialogs ?? dialogService
         register('codexRateLimitService', this)
     }
 
@@ -66,6 +87,35 @@ export class CodexRateLimitService extends EventTarget {
     requestSnapshot(accountId: string) {
         this.requestedAccountIds.add(accountId)
         if (this.bridge && !this.states.has(accountId)) void this.refresh(this.bridge, accountId)
+    }
+
+    /** Redeems one banked reset for an account. Failed transport attempts retain their idempotency key for retry. */
+    async redeemResetCredit(accountId: string, creditId: string) {
+        const state = this.getState(accountId)
+        if (state.redemption.redeeming) return
+        if (!this.bridge) {
+            this.dialogs.displayError('Codex reset is unavailable because the desktop runtime is not connected.', { title: 'Codex reset unavailable' })
+            return
+        }
+        const existingAttempt = this.redemptionAttempts.get(accountId)
+        const attempt = existingAttempt?.creditId === creditId
+            ? existingAttempt
+            : { creditId, idempotencyKey: this.createIdempotencyKey() }
+        this.redemptionAttempts.set(accountId, attempt)
+        this.setRedemption(accountId, { activeCreditId: creditId, outcome: null, redeeming: true })
+
+        try {
+            const result = await this.bridge.consumeCodexRateLimitResetCredit(accountId, creditId, attempt.idempotencyKey)
+            this.redemptionAttempts.delete(accountId)
+            this.setRedemption(accountId, { activeCreditId: null, outcome: result.outcome, redeeming: false })
+            this.reportOutcome(result.outcome)
+        } catch (error) {
+            this.setRedemption(accountId, { activeCreditId: null, outcome: null, redeeming: false })
+            this.dialogs.error(error, {
+                fallbackMessage: 'Codex could not redeem this reset credit.',
+                title: 'Codex reset failed',
+            })
+        }
     }
 
     start() {
@@ -95,7 +145,7 @@ export class CodexRateLimitService extends EventTarget {
         if (currentObservedAt !== undefined && snapshot.observedAt < currentObservedAt) return
 
         const receivedAt = Date.now()
-        this.setState(accountId, { receivedAt, snapshot, stale: false })
+        this.setState(accountId, { ...this.getState(accountId), receivedAt, snapshot, stale: false })
         this.scheduleExpiration(accountId, snapshot, receivedAt)
     }
 
@@ -149,6 +199,20 @@ export class CodexRateLimitService extends EventTarget {
         this.setState(accountId, { ...state, stale: true })
     }
 
+    private reportOutcome(outcome: CodexResetCreditOutcome) {
+        if (outcome === 'nothingToReset') {
+            this.dialogs.info('No current Codex limit window is eligible for this reset.', { title: 'Nothing to reset' })
+            return
+        }
+        if (outcome === 'noCredit') {
+            this.dialogs.displayError('This Codex account has no banked reset credit available.', { title: 'No reset credit' })
+        }
+    }
+
+    private setRedemption(accountId: string, redemption: CodexResetCreditState) {
+        this.setState(accountId, { ...this.getState(accountId), redemption })
+    }
+
     private unsubscribe() {
         this.unsubscribeRateLimits?.()
         this.unsubscribeConnection?.()
@@ -158,6 +222,7 @@ export class CodexRateLimitService extends EventTarget {
 
     /** Drops every account state, announcing only accounts that had one. */
     private clearStates() {
+        this.redemptionAttempts.clear()
         for (const accountId of [...this.states.keys()]) {
             this.clearExpiration(accountId)
             this.setState(accountId, INITIAL_STATE)
@@ -169,6 +234,7 @@ export class CodexRateLimitService extends EventTarget {
         const current = this.getState(accountId)
         if (
             state.receivedAt === current.receivedAt
+            && state.redemption === current.redemption
             && state.snapshot === current.snapshot
             && state.stale === current.stale
         ) return

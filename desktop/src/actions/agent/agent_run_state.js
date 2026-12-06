@@ -100,6 +100,7 @@ function createRun({
         persistence: Promise.resolve(),
         phases: createPhaseTracker(),
         providerConversationId: null,
+        providerTurnId: null,
         protocolLines: null,
         protocolHandling: Promise.resolve(),
         reference,

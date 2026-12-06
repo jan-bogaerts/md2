@@ -56,6 +56,7 @@ function startAssistantItem(run, itemId, timestamp) {
         timestamp,
         run.agent,
         item.sequence,
+        run.providerTurnId,
     ));
 
     return item;
@@ -104,6 +105,7 @@ function appendAssistantOutput(run, content, timestamp, itemId = null) {
             timestamp,
             run.agent,
             item?.sequence ?? nextRunSequence(run),
+            run.providerTurnId,
         );
         run.conversation.entries.push(message);
 

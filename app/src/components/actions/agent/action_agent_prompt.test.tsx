@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MISSING_THIS_CARD_CONTEXT_ERROR } from '../../../../../shared/action_errors.mjs'
 import { ActionInputSplitter } from '../run/popup/action_input_splitter';
 import { ActionLayoutSurface } from '../run/popup/action_layout_surface';
@@ -20,6 +20,7 @@ import type { ActionPopupRuntime } from '../run/popup/action_popup_types'
 const editorRender = vi.hoisted(() => vi.fn());
 const preparePrompt = vi.hoisted(() => vi.fn());
 const promptDraftState = vi.hoisted(() => ({ current: null as ActionPromptDraft | null }));
+const itemPromptDraftState = vi.hoisted(() => ({ current: null as ActionPromptDraft | null }));
 const currentRunState = vi.hoisted(() => ({ current: undefined as ActionRun | null | undefined }));
 /** Called once per ActionAgentPrompt render through its run-settings hook. */
 const promptRender = vi.hoisted(() => vi.fn());
@@ -37,6 +38,11 @@ vi.mock('../run/popup/action_popup_operations', async (importOriginal) => {
             if (!promptDraftState.current) throw new Error('Test prompt draft is not configured')
 
             return promptDraftState.current
+        },
+        currentActionItemPromptDraft: () => {
+            if (!itemPromptDraftState.current) throw new Error('Test item prompt draft is not configured')
+
+            return itemPromptDraftState.current
         },
         dismissRestoredConversationQuestions: vi.fn(async () => undefined),
         runPopupAction: vi.fn(async () => undefined),
@@ -182,6 +188,8 @@ function waitingConversation(questions: AgentQuestion[]) {
 interface RenderPromptOptions {
     action?: ActionDefinition
     conversationStore?: TestConversationStore
+    forEach?: boolean
+    itemPromptDraft?: ActionPromptDraft
     questionsEnabled?: boolean
     runValidationError?: string | null
     withSurface?: boolean
@@ -209,12 +217,26 @@ function renderPrompt(promptDraft: ActionPromptDraft, options: RenderPromptOptio
     const {
         action = agentAction,
         conversationStore = new TestConversationStore({ loading: true, selectedConversation: null }),
+        forEach = false,
+        itemPromptDraft = new ActionPromptDraft('', false),
         questionsEnabled = true,
         runValidationError = null,
         withSurface = true,
     } = options
     promptDraftState.current = promptDraft
+    itemPromptDraftState.current = itemPromptDraft
     const runtime = createRuntime(action, conversationStore, runValidationError)
+    if (forEach) {
+        runtime.inputStore.setForEach(action.id, {
+            failurePolicy: 'logAndContinue',
+            fileName: 'records.json',
+            mode: 'addPrompt',
+            recordsPerBatch: 1,
+            startIndex: 0,
+            stepByStep: false,
+            value: [{ id: 1 }],
+        })
+    }
     const layoutStore = questionsEnabled ? runtime.agentLayoutStore : runtime.commandLayoutStore
     const prompt = promptElement(action, runtime, questionsEnabled)
     const { rerender } = render(withSurface ? (
@@ -255,6 +277,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup()
     promptDraftState.current = null
+    itemPromptDraftState.current = null
     currentRunState.current = undefined
     vi.restoreAllMocks()
     vi.mocked(currentActionRun).mockClear()
@@ -271,6 +294,61 @@ describe('ActionAgentPrompt', () => {
         expect(window.localStorage.getItem('md2.actionPromptHeight')).toBeNull();
         expect(window.localStorage.getItem('md2.commandActionInputHeight')).toBeNull();
     });
+
+    it('shows labeled start and item editors only for for-each and resizes them by keyboard', () => {
+        const itemPromptDraft = new ActionPromptDraft('Each item', false)
+        renderPrompt(new ActionPromptDraft('Start once', false), { forEach: true, itemPromptDraft, withSurface: false })
+
+        const startEditor = screen.getByRole('group', { name: 'Start prompt' })
+        const itemEditor = screen.getByRole('group', { name: 'Item prompt' })
+        expect(within(startEditor).getByRole('textbox')).toHaveValue('Start once')
+        expect(within(itemEditor).getByRole('textbox')).toHaveValue('Each item')
+        const splitter = screen.getByRole('separator', { name: 'Resize start and item prompts' })
+        expect(splitter).toHaveAttribute('aria-valuenow', '50')
+        fireEvent.keyDown(splitter, { key: 'ArrowDown' })
+        expect(splitter).toHaveAttribute('aria-valuenow', '55')
+        expect(window.localStorage.getItem('md2.actionPromptSplitRatio')).toBe('0.55')
+    })
+
+    it('prepares the start editor while leaving the item editor empty', async () => {
+        const conversationStore = new TestConversationStore({ loading: false, selectedConversation: null })
+        renderPrompt(new ActionPromptDraft('', true), { conversationStore, forEach: true, withSurface: false })
+
+        await waitFor(() => expect(within(screen.getByRole('group', { name: 'Start prompt' })).getByRole('textbox'))
+            .toHaveValue('Prepared prompt'))
+        expect(within(screen.getByRole('group', { name: 'Item prompt' })).getByRole('textbox')).toHaveValue('')
+    })
+
+    it('runs Ctrl+Enter from the item editor', () => {
+        renderPrompt(new ActionPromptDraft('Start once', false), {
+            forEach: true,
+            itemPromptDraft: new ActionPromptDraft('Each item', false),
+            withSurface: false,
+        })
+
+        const itemEditor = within(screen.getByRole('group', { name: 'Item prompt' })).getByRole('textbox')
+        fireEvent.keyDown(itemEditor, { ctrlKey: true, key: 'Enter' })
+
+        expect(runPopupAction).toHaveBeenCalledOnce()
+    })
+
+    it('applies custom-prompt empty readiness to the item editor', () => {
+        const customPromptAction = { ...agentAction, id: 'md2.custom-prompt' }
+        const itemPromptDraft = new ActionPromptDraft('', false)
+        renderPrompt(new ActionPromptDraft('Start once', false), {
+            action: customPromptAction,
+            forEach: true,
+            itemPromptDraft,
+            withSurface: false,
+        })
+        const itemEditor = within(screen.getByRole('group', { name: 'Item prompt' })).getByRole('textbox')
+
+        fireEvent.keyDown(itemEditor, { ctrlKey: true, key: 'Enter' })
+        expect(runPopupAction).not.toHaveBeenCalled()
+        fireEvent.change(itemEditor, { target: { value: 'Each item' } })
+        fireEvent.keyDown(itemEditor, { ctrlKey: true, key: 'Enter' })
+        expect(runPopupAction).toHaveBeenCalledOnce()
+    })
 
     it.each([false, true])('keeps editor stable across nonempty draft edits with pending questions %s', (pendingQuestions) => {
         const draft = new ActionPromptDraft('Plan', false);
@@ -294,7 +372,7 @@ describe('ActionAgentPrompt', () => {
 
         expect(prompt).toHaveAttribute('readonly')
 
-        await act(async () => promptDraft.prepare(async () => ({ prompt: 'Prepared prompt' })))
+        await act(async () => promptDraft.prepare(context, async () => ({ prompt: 'Prepared prompt' })))
 
         expect(prompt).not.toHaveAttribute('readonly')
         expect(prompt).toHaveValue('Prepared prompt')

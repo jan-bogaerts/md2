@@ -56,6 +56,7 @@ describe('agent conversation persistence', () => {
             await persistInitialCardConversation(initialRun(rootPath), {
                 appendCardActivityReference,
                 assertGitRoot: vi.fn(async () => undefined),
+                validateCardActivityReference: vi.fn(async () => undefined),
             });
 
             expect(appendCardActivityReference).toHaveBeenCalledWith(
@@ -82,6 +83,7 @@ describe('agent conversation persistence', () => {
             await expect(persistInitialCardConversation(initialRun(rootPath), {
                 appendCardActivityReference: vi.fn(async () => { throw failure; }),
                 assertGitRoot: vi.fn(async () => undefined),
+                validateCardActivityReference: vi.fn(async () => undefined),
             })).rejects.toBe(failure);
 
             expect(mark).not.toHaveBeenCalled();
@@ -102,9 +104,32 @@ describe('agent conversation persistence', () => {
             await persistInitialCardConversation(run, {
                 appendCardActivityReference: vi.fn(async () => undefined),
                 assertGitRoot: vi.fn(async () => undefined),
+                validateCardActivityReference: vi.fn(async () => undefined),
             });
 
             expect(mark).not.toHaveBeenCalled();
+        } finally {
+            mark.mockRestore();
+            await rm(rootPath, { force: true, recursive: true });
+        }
+    });
+
+    it('does not write an initial conversation when card preflight fails', async () => {
+        const rootPath = await mkdtemp(join(tmpdir(), 'md2-agent-persistence-'));
+        const failure = new Error('Card agents field must be a list: design/F-1.md');
+        const appendCardActivityReference = vi.fn(async () => undefined);
+        const mark = vi.spyOn(uncommittedProjectWrites, 'mark');
+        try {
+            await expect(persistInitialCardConversation(initialRun(rootPath), {
+                appendCardActivityReference,
+                assertGitRoot: vi.fn(async () => undefined),
+                validateCardActivityReference: vi.fn(async () => { throw failure; }),
+            })).rejects.toBe(failure);
+
+            expect(appendCardActivityReference).not.toHaveBeenCalled();
+            expect(mark).not.toHaveBeenCalled();
+            await expect(readFile(join(rootPath, 'design/activity/card__card-1.json'), 'utf8'))
+                .rejects.toMatchObject({ code: 'ENOENT' });
         } finally {
             mark.mockRestore();
             await rm(rootPath, { force: true, recursive: true });

@@ -2321,6 +2321,104 @@ describe('ActionPopup', () => {
         }))
     })
 
+    it('prepares an unedited card prompt again after its worktree assignment changes', async () => {
+        const otherWorktree = { ...validWorktree, branch: 'other', path: 'C:/other' }
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([validWorktree, otherWorktree])
+        const assignedCard = {
+            path: context.file,
+            header: { id: 'F-010', internalId: 'card-1', title: 'Card', worktreeValue: '1', branch: 'feature', worktreeError: null },
+        } as Card
+        vi.spyOn(dataService, 'getState').mockReturnValue({
+            project, runningAgents: [],
+            snapshot: { activeCards: [assignedCard], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' },
+        })
+        const prepareActionPrompt = vi.fn(async ({ context: requestContext }: { context: ActionContext }) => ({ prompt: `Prompt for ${requestContext.worktreeBranch}` }))
+        window.md2Actions = {
+            onActionRun: vi.fn(() => vi.fn()),
+            prepareActionPrompt,
+        } as unknown as typeof window.md2Actions
+        actionService.loadFromFiles([file(agentDefinition('review', { label: 'Review' }))])
+        renderPopup({ ...context, cardInternalId: 'card-1', worktree: '1', worktreeBranch: 'feature' })
+        const prompt = within(screen.getByLabelText('Prompt')).getByRole('textbox')
+        await waitFor(() => expect(prompt).toHaveValue('Prompt for feature'))
+
+        act(() => {
+            assignedCard.header.branch = 'other'
+            assignedCard.header.worktreeValue = '2'
+            dataService.dispatchEvent(new Event(cardFieldChangedEvent(context.file!, 'worktree')))
+        })
+
+        await waitFor(() => expect(prompt).toHaveValue('Prompt for other'))
+        expect(prepareActionPrompt).toHaveBeenLastCalledWith({
+            actionId: 'review',
+            context: expect.objectContaining({ cardInternalId: 'card-1', worktree: '2', worktreeBranch: 'other' }),
+        })
+        expect(prepareActionPrompt).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps a locally edited card prompt after its worktree assignment changes', async () => {
+        const otherWorktree = { ...validWorktree, branch: 'other', path: 'C:/other' }
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([validWorktree, otherWorktree])
+        const assignedCard = {
+            path: context.file,
+            header: { id: 'F-010', internalId: 'card-1', title: 'Card', worktreeValue: '1', branch: 'feature', worktreeError: null },
+        } as Card
+        vi.spyOn(dataService, 'getState').mockReturnValue({
+            project, runningAgents: [],
+            snapshot: { activeCards: [assignedCard], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' },
+        })
+        const prepareActionPrompt = vi.fn(async () => ({ prompt: 'Prepared prompt' }))
+        window.md2Actions = {
+            onActionRun: vi.fn(() => vi.fn()),
+            prepareActionPrompt,
+        } as unknown as typeof window.md2Actions
+        actionService.loadFromFiles([file(agentDefinition('review', { label: 'Review' }))])
+        renderPopup({ ...context, cardInternalId: 'card-1', worktree: '1', worktreeBranch: 'feature' })
+        const prompt = within(screen.getByLabelText('Prompt')).getByRole('textbox')
+        await waitFor(() => expect(prompt).toHaveValue('Prepared prompt'))
+        fireEvent.change(prompt, { target: { value: 'Keep my edit' } })
+
+        act(() => {
+            assignedCard.header.branch = 'other'
+            assignedCard.header.worktreeValue = '2'
+            dataService.dispatchEvent(new Event(cardFieldChangedEvent(context.file!, 'worktree')))
+        })
+
+        expect(prompt).toHaveValue('Keep my edit')
+        expect(prepareActionPrompt).toHaveBeenCalledOnce()
+    })
+
+    it('prepares a cached card prompt again after the popup closes and its worktree assignment changes', async () => {
+        const otherWorktree = { ...validWorktree, branch: 'other', path: 'C:/other' }
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([validWorktree, otherWorktree])
+        const assignedCard = {
+            path: context.file,
+            header: { id: 'F-010', internalId: 'card-1', title: 'Card', worktreeValue: null, branch: null, worktreeError: null },
+        } as Card
+        vi.spyOn(dataService, 'getState').mockReturnValue({
+            project, runningAgents: [],
+            snapshot: { activeCards: [assignedCard], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' },
+        })
+        const prepareActionPrompt = vi.fn(async ({ context: requestContext }: { context: ActionContext }) => ({ prompt: requestContext.worktreeBranch ? `Prompt for ${requestContext.worktreeBranch}` : 'Primary prompt' }))
+        window.md2Actions = {
+            onActionRun: vi.fn(() => vi.fn()),
+            prepareActionPrompt,
+        } as unknown as typeof window.md2Actions
+        actionService.loadFromFiles([file(agentDefinition('review', { label: 'Review' }))])
+        const popupContext = { ...context, cardInternalId: 'card-1' }
+        renderPopup(popupContext)
+        await waitFor(() => expect(within(screen.getByLabelText('Prompt')).getByRole('textbox')).toHaveValue('Primary prompt'))
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+        cleanup()
+
+        assignedCard.header.branch = 'other'
+        assignedCard.header.worktreeValue = '2'
+        renderPopup(popupContext)
+
+        await waitFor(() => expect(within(screen.getByLabelText('Prompt')).getByRole('textbox')).toHaveValue('Prompt for other'))
+        expect(prepareActionPrompt).toHaveBeenCalledTimes(2)
+    })
+
     it('shows Finish, Schedule, and Send while waiting with input, and normal Finish completes conversation', async () => {
         actionRunRegistry.stop()
         let runListener: ((event: ActionRunEvent) => void) | null = null

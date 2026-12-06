@@ -53,6 +53,88 @@ function continuationFailures(run) {
 }
 
 describe('ActionRunnerService prompt continuation', () => {
+    it('submits a scheduled prompt to the active root conversation and identifies its run', async () => {
+        const { runner } = createRunner();
+        const activeRun = acceptingRun('run-1');
+        Object.assign(activeRun, {
+            activeConversationId: conversationId,
+            context,
+            rootAction: { id: 'review', type: 'agent' },
+            rootAgentConversationId: conversationId,
+        });
+        runner.runs.set(activeRun.runId, activeRun);
+        const request = {
+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,
+            submissionId: 'schedule-1',
+        };
+
+        const firstSubmission = await runner.submitConversationPrompt(request);
+        const duplicateSubmission = await runner.submitConversationPrompt(request);
+
+        expect(firstSubmission).toMatchObject({ entry: { content: 'Continue', id: 'schedule-1' } });
+        await expect(firstSubmission.processingRunId).resolves.toBe('run-1');
+        expect(duplicateSubmission).toBe(firstSubmission);
+        expect(activeRun.enqueueAgentPrompt).toHaveBeenCalledOnce();
+    });
+
+    it('returns null when the conversation has no active root run', async () => {
+        const { runner } = createRunner();
+
+        await expect(runner.submitConversationPrompt({
+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,
+            submissionId: 'schedule-1',
+        })).resolves.toBeNull();
+    });
+
+    it.each([
+        ['action', { actionId: 'implement' }, 'conversation conversation-1 belongs to action review, not implement'],
+        ['card', { cardInternalId: 'card-2' }, 'conversation conversation-1 belongs to card card-1, not card-2'],
+    ])('rejects a scheduled prompt with wrong %s ownership', async (_field, overrides, message) => {
+        const { runner } = createRunner();
+        const activeRun = acceptingRun('run-1');
+        Object.assign(activeRun, {
+            activeConversationId: conversationId,
+            context,
+            rootAction: { id: 'review', type: 'agent' },
+            rootAgentConversationId: conversationId,
+        });
+        runner.runs.set(activeRun.runId, activeRun);
+
+        await expect(runner.submitConversationPrompt({
+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,
+            submissionId: 'schedule-1', ...overrides,
+        })).rejects.toThrow(message);
+        expect(activeRun.enqueueAgentPrompt).not.toHaveBeenCalled();
+    });
+
+    it('identifies the deferred successor that processes a scheduled prompt', async () => {
+        const { runner } = createRunner();
+        const { completeWith, run } = closingRun();
+        runner.runs.set(run.runId, run);
+        const successor = acceptingRun('run-2');
+        vi.spyOn(runner, 'start').mockImplementation(async () => {
+            runner.runs.set(successor.runId, successor);
+            return successor.runId;
+        });
+
+        const submission = runner.submitConversationPrompt({
+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,
+            submissionId: 'schedule-1',
+        });
+        const duplicateSubmission = runner.submitConversationPrompt({
+            actionId: 'review', cardInternalId: 'card-1', content: 'Continue', conversationId,
+            submissionId: 'schedule-1',
+        });
+        runner.runs.delete(run.runId);
+        completeWith({ changedPaths: [], failure: null, runId: run.runId, status: 'completed' });
+
+        const acceptedSubmission = await submission;
+        await expect(duplicateSubmission).resolves.toBe(acceptedSubmission);
+        expect(acceptedSubmission).toMatchObject({ entry: { dispatchState: 'deferred', id: 'schedule-1' } });
+        await expect(acceptedSubmission.processingRunId).resolves.toBe('run-2');
+        expect(run.enqueueAgentPrompt).toHaveBeenCalledOnce();
+    });
+
     it('accepts a prompt after the run queue closes and keeps its submission ID', async () => {
         const { runner } = createRunner();
         const { run } = closingRun();

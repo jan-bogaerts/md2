@@ -1,5 +1,5 @@
 import { Typography } from '@mui/material'
-import { useProjectState } from '../../hooks/use_project_state'
+import { useProjectReference } from '../../hooks/use_project_reference'
 import { dataService, type DataService } from '../../../services/data/data_service'
 import { projectName } from './project_name'
 
@@ -9,7 +9,7 @@ interface ProjectNameLabelProps {
 
 /** Displays the active project name and updates when the project state changes. */
 export function ProjectNameLabel({ service = dataService }: ProjectNameLabelProps) {
-    const { project } = useProjectState(service)
+    const project = useProjectReference(service)
     if (!project) return null
 
     return (

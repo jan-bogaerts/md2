@@ -127,15 +127,13 @@ export class ProjectState {
         this.replaceProjectFiles(files, workingFolder, repositoryFiles)
     }
 
+    /** Merges files written to the working tree while preserving every owned card. */
+    mergeWrittenFiles(files: MarkdownFile[], workingFolder: string) {
+        this.mergeInternalFiles(files, workingFolder, false)
+    }
+
     mergeCommittedFiles(files: MarkdownFile[], workingFolder: string) {
-        for (const file of files) {
-            const card = this.currentCardsByPath.get(file.path)
-            if (card) {
-                markdownParsingService.acknowledgeSerializedCard(card, file)
-                card.sha = file.sha ?? card.sha
-            }
-        }
-        this.replaceFiles(mergeFiles(this.currentFiles, files), workingFolder)
+        this.mergeInternalFiles(files, workingFolder, true)
     }
 
     /** Inserts a newly created root card without diffing the existing project collection. */
@@ -209,22 +207,50 @@ export class ProjectState {
         if (previousActiveCards !== nextActiveCards) this.activeCardsChanged(previousActiveCards, nextActiveCards)
     }
 
-    /** Applies known repository moves without rereading unrelated project files. */
+    /** Applies known repository moves without replacing moved or unrelated cards. */
     applyMoves(moves: MoveFile[], workingFolder: string) {
-        const sourcePaths = moves.map(({ fromPath }) => fromPath)
+        const previousActiveCards = this.currentSnapshot?.activeCards ?? []
+        const previousCardsByCard = new Map<Card, Card>()
+        const movedFiles: MarkdownFile[] = []
         const loadedPathSet = new Set(this.currentFiles.map(({ path }) => path))
-        const loadedSourcePaths = sourcePaths.filter((path) => loadedPathSet.has(path))
-        const movedFiles = moves
-            .filter(({ fromPath }) => loadedPathSet.has(fromPath))
-            .map(({ content, encoding, sha, toPath }) => ({ content, encoding, path: toPath, sha }))
-        this.updateFiles(movedFiles, loadedSourcePaths, workingFolder)
-        const sourcePathSet = new Set(sourcePaths)
+        for (const { content, encoding, fromPath, sha, toPath } of moves) {
+            if (!loadedPathSet.has(fromPath)) continue
+
+            const movedFile = { content, encoding, path: toPath, sha }
+            const movedCard = this.currentCardsByPath.get(fromPath)
+            this.currentFiles = [
+                ...this.currentFiles.filter(({ path }) => path !== fromPath && path !== toPath),
+                movedFile,
+            ]
+            this.currentCardsByPath.delete(fromPath)
+            this.currentCardsByPath.delete(toPath)
+            this.currentContentHashByPath.delete(fromPath)
+            this.parseErrorPaths.delete(fromPath)
+            this.parseErrorPaths.delete(toPath)
+            if (movedCard) {
+                previousCardsByCard.set(movedCard, cloneCard(movedCard))
+                movedCard.path = toPath
+                movedCard.sha = sha ?? movedCard.sha
+                movedCard.isActive = markdownParsingService.isRootWorkingFolderFile(toPath, workingFolder)
+                markdownParsingService.acknowledgeSerializedCard(movedCard, movedFile)
+                this.currentCardsByPath.set(toPath, movedCard)
+            } else {
+                this.updateCardFromFile(movedFile, workingFolder)
+            }
+            movedFiles.push(movedFile)
+        }
+        this.recordCurrentContent(movedFiles)
+        const sourcePathSet = new Set(moves.map(({ fromPath }) => fromPath))
         const repositoryFiles = this.currentSnapshot?.repositoryFiles ?? []
         const movedRepositoryFiles = [
             ...repositoryFiles.filter((path) => !sourcePathSet.has(path)),
             ...moves.map(({ toPath }) => toPath),
         ]
-        this.currentSnapshot = { ...this.currentSnapshot!, repositoryFiles: [...new Set(movedRepositoryFiles)].sort() }
+        this.currentSnapshot = this.createSnapshot(workingFolder, [...new Set(movedRepositoryFiles)].sort())
+        if (previousCardsByCard.size > 0 || previousActiveCards !== this.currentSnapshot.activeCards) {
+            const eventCards = previousActiveCards.map((card) => previousCardsByCard.get(card) ?? card)
+            this.activeCardsChanged(eventCards, this.currentSnapshot.activeCards)
+        }
     }
 
     updateRepositoryFile(event: ProjectWatchEvent) {
@@ -284,13 +310,19 @@ export class ProjectState {
         return this.currentContentHashByPath.get(path) === hashContent(content)
     }
 
-    /** Merges successful companion writes and removes a deleted file from one rebuilt snapshot. */
+    /** Merges successful companion writes and removes only the deleted file. */
     deleteFile(path: string, committedFiles: MarkdownFile[], workingFolder: string) {
-        const files = mergeFiles(this.currentFiles, committedFiles).filter((file) => file.path !== path)
+        this.mergeCommittedFiles(committedFiles, workingFolder)
+        const previousActiveCards = this.currentSnapshot?.activeCards ?? []
+        this.currentFiles = this.currentFiles.filter((file) => file.path !== path)
         const repositoryFiles = (this.currentSnapshot?.repositoryFiles ?? []).filter((filePath) => filePath !== path)
+        this.currentCardsByPath.delete(path)
         this.currentContentHashByPath.delete(path)
-
-        this.replaceProjectFiles(files, workingFolder, repositoryFiles)
+        this.parseErrorPaths.delete(path)
+        this.currentSnapshot = this.createSnapshot(workingFolder, repositoryFiles)
+        if (previousActiveCards !== this.currentSnapshot.activeCards) {
+            this.activeCardsChanged(previousActiveCards, this.currentSnapshot.activeCards)
+        }
     }
 
     /** Moves a loaded file and its repository entry to a committed path. */
@@ -494,5 +526,33 @@ export class ProjectState {
     private replaceCurrentContentHashes(files: MarkdownFile[]) {
         this.currentContentHashByPath.clear()
         this.recordCurrentContent(files)
+    }
+
+    private mergeInternalFiles(files: MarkdownFile[], workingFolder: string, addRepositoryFiles: boolean) {
+        if (files.length === 0) return
+
+        const previousActiveCards = this.currentSnapshot?.activeCards ?? []
+        this.currentFiles = mergeFiles(this.currentFiles, files)
+        for (const file of files) {
+            const card = this.currentCardsByPath.get(file.path)
+            if (!card) {
+                this.updateCardFromFile(file, workingFolder)
+                continue
+            }
+
+            markdownParsingService.acknowledgeSerializedCard(card, file)
+            card.sha = file.sha ?? card.sha
+            card.isActive = markdownParsingService.isRootWorkingFolderFile(file.path, workingFolder)
+            this.parseErrorPaths.delete(file.path)
+        }
+        this.recordCurrentContent(files)
+        const repositoryFiles = this.currentSnapshot?.repositoryFiles ?? []
+        const nextRepositoryFiles = addRepositoryFiles
+            ? [...new Set([...repositoryFiles, ...files.map(({ path }) => path)])].sort()
+            : repositoryFiles
+        this.currentSnapshot = this.createSnapshot(workingFolder, nextRepositoryFiles)
+        if (previousActiveCards !== this.currentSnapshot.activeCards) {
+            this.activeCardsChanged(previousActiveCards, this.currentSnapshot.activeCards)
+        }
     }
 }

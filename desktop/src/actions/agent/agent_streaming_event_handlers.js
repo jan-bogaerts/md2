@@ -49,11 +49,16 @@ async function handleTurnStarted(service, run, event, timestamp) {
     run.currentAssistantMessageId = null;
     run.liveTurnUsage = null;
     run.turnStarted = true;
+    run.providerTurnId = run.agent === 'codex' ? requireString(event.turnId, 'provider turn id') : null;
     if (run.activeCompact) return;
 
     requireString(run.providerConversationId, 'provider session id');
     const userMessage = lastMessageEntry(run.conversation);
     if (!userMessage || userMessage.role !== 'user') throw new Error('Missing current agent user message at turn start');
+    if (run.providerTurnId) {
+        const messageIndex = run.conversation.entries.indexOf(userMessage);
+        run.conversation.entries[messageIndex] = { ...userMessage, providerTurnId: run.providerTurnId };
+    }
     updateProviderSession(run, userMessage.id, timestamp);
     await service.persistCheckpoint(run);
 }

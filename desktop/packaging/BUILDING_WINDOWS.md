@@ -9,7 +9,7 @@ npm run build:windows
 This command builds React first, then creates signed Windows x64 artifacts in `release/`:
 
 - `MD2-Setup-<version>-x64.exe`
-- `MD2-<version>-win-x64-unpacked/`
+- `win-unpacked/`
 
 `desktop/package.json` is authoritative for product version. Packaging fails if React build, required packaged files, signing, timestamp, publisher verification, or artifact checks fail.
 

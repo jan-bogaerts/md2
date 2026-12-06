@@ -21,6 +21,22 @@ describe('RemoteControlCodexRuntimeBridge', () => {
         await expect(load).resolves.toEqual(snapshot);
     });
 
+    it('redeems a reset credit for one account and logical attempt', async () => {
+        installWebSocket();
+        const client = createTestClient();
+        const bridge = new RemoteControlCodexRuntimeBridge(client);
+        const socket = await openConnection(client);
+        const redemption = bridge.consumeCodexRateLimitResetCredit('codex-initial', 'credit-1', 'attempt-1');
+        await flushPromises();
+
+        expect(socket.request(0)).toMatchObject({
+            method: 'consumeCodexRateLimitResetCredit',
+            params: ['codex-initial', 'credit-1', 'attempt-1'],
+        });
+        socket.receive({ id: socket.request(0).id, result: { outcome: 'reset' } });
+        await expect(redemption).resolves.toEqual({ outcome: 'reset' });
+    });
+
     it('receives account-wide snapshots through a dedicated subscription', async () => {
         installWebSocket();
         const client = createTestClient();

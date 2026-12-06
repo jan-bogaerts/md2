@@ -1,4 +1,10 @@
-import type { CommitReference, DiffRequest, DiffResult, OpenInEditorRequest } from '../../data/electron_action_bridge'
+import type {
+    CommitChangedFile,
+    CommitReference,
+    DiffRequest,
+    DiffResult,
+    OpenInEditorRequest,
+} from '../../data/electron_action_bridge'
 import { getElectronActionBridge } from '../../data/electron_action_bridge'
 
 export type DiffCommitReference = Pick<CommitReference, 'commit'>
@@ -26,6 +32,11 @@ export async function generateFileDiff(commit: string, filePath: string): Promis
     const request: DiffRequest = { commit, filePath }
 
     return requireDiffBridge().generateDiff(request)
+}
+
+/** List changed paths and Git operations for one commit without loading patch text. */
+export async function listCommitChanges(commit: string): Promise<CommitChangedFile[]> {
+    return requireDiffBridge().listCommitChanges({ commit })
 }
 
 /** Open configured external editor at file and line clicked in diff view. */

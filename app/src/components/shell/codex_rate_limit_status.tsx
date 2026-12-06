@@ -16,7 +16,8 @@ interface CodexRateLimitStatusProps {
 
 /** Account-wide Codex rate-limit status. Own subscription stays at this leaf boundary. */
 export function CodexRateLimitStatus({ mobile = false }: CodexRateLimitStatusProps) {
-    const rateLimitState = useCodexRateLimits(useSelectedAgentAccountId('codex'))
+    const accountId = useSelectedAgentAccountId('codex')
+    const rateLimitState = useCodexRateLimits(accountId)
     const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null)
     const [currentTime, setCurrentTime] = useState(Date.now)
 
@@ -63,9 +64,11 @@ export function CodexRateLimitStatus({ mobile = false }: CodexRateLimitStatusPro
             )}
             <StatusDetailsSurface anchorElement={anchorElement} labelId="codex-rate-limit-title" mobile={mobile} onClose={closeDetails}>
                 <CodexRateLimitDetails
+                    accountId={accountId}
                     currentTime={currentTime}
                     reached={reached}
                     receivedAt={receivedAt}
+                    redemption={rateLimitState.redemption}
                     snapshot={snapshot}
                     visibleBuckets={visibleBuckets}
                 />

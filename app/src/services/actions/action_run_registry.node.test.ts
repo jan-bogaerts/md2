@@ -761,15 +761,14 @@ describe('ActionRunRegistry', () => {
         service.stop()
     })
 
-    it('preserves for-each progress when that run is cancelled', () => {
+    it('preserves for-each progress on the run and its conversation when that run is cancelled', () => {
         const { bridge, emit } = bridgeWithEvents()
         setActionBridgeOverride(bridge)
         const service = new ActionRunRegistry()
         service.start()
-        emit({
-            actionId: 'review', context, phase: 'main', rootActionId: 'review', runId: 'run-1', status: 'running',
-            type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 },
-        })
+        const base = { actionId: 'review', context, phase: 'main' as const, rootActionId: 'review', runId: 'run-1', status: 'running' as const }
+        emit({ ...base, type: 'update', update: { conversation: agentConversation([]), kind: 'agentStarted' } })
+        emit({ ...base, type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 } })
         const store = service.getRunStore('run-1')
         if (!store) throw new Error('Missing run store')
         const release = store.subscribe(vi.fn())
@@ -777,6 +776,7 @@ describe('ActionRunRegistry', () => {
         emit({ ...runEvent('cancelled'), actionId: 'review', rootActionId: 'review' })
 
         expect(store.getSnapshot().forEachProgress).toEqual({ processedCount: 2, totalCount: 5 })
+        expect(store.getSnapshot().conversation?.forEachProgress).toEqual({ processedCount: 2, totalCount: 5 })
         release()
         service.stop()
     })
@@ -788,10 +788,9 @@ describe('ActionRunRegistry', () => {
             setActionBridgeOverride(bridge)
             const service = new ActionRunRegistry()
             service.start()
-            emit({
-                actionId: 'review', context, phase: 'main', rootActionId: 'review', runId: 'run-1', status: 'running',
-                type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 },
-            })
+            const base = { actionId: 'review', context, phase: 'main' as const, rootActionId: 'review', runId: 'run-1', status: 'running' as const }
+            emit({ ...base, type: 'update', update: { conversation: agentConversation([]), kind: 'agentStarted' } })
+            emit({ ...base, type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 } })
             const store = service.getRunStore('run-1')
             if (!store) throw new Error('Missing run store')
             const release = store.subscribe(vi.fn())
@@ -799,6 +798,7 @@ describe('ActionRunRegistry', () => {
             emit({ ...runEvent(status), actionId: 'review', rootActionId: 'review' })
 
             expect(store.getSnapshot().forEachProgress).toBeNull()
+            expect(store.getSnapshot().conversation?.forEachProgress).toBeUndefined()
             release()
             service.stop()
         },
@@ -1334,6 +1334,10 @@ describe('ActionRunRegistry', () => {
         first.emit({ ...runEvent('running'), sequence: 1 })
         first.emit({
             actionId: 'build', context, runId: 'run-1', phase: 'main', rootActionId: 'build', sequence: 2,
+            status: 'running', type: 'update', update: { conversation: agentConversation([]), kind: 'agentStarted' },
+        })
+        first.emit({
+            actionId: 'build', context, runId: 'run-1', phase: 'main', rootActionId: 'build', sequence: 3,
             status: 'running', type: 'update', update: { kind: 'forEachProgress', processedCount: 3, totalCount: 7 },
         })
         const store = service.getRunStore('run-1')
@@ -1351,6 +1355,7 @@ describe('ActionRunRegistry', () => {
 
         await vi.waitFor(() => expect(store.getSnapshot().status).toBe('cancelled'))
         expect(store.getSnapshot().forEachProgress).toEqual({ processedCount: 3, totalCount: 7 })
+        expect(store.getSnapshot().conversation?.forEachProgress).toEqual({ processedCount: 3, totalCount: 7 })
         await expect(completion).resolves.toMatchObject({ status: 'cancelled' })
         release()
         service.stop()
@@ -1712,7 +1717,7 @@ describe('ActionRunRegistry prompt drafts', () => {
     it.each(endings)('keeps an untouched prepared default after %s', async (_name, endingEvent) => {
         const { emit } = startAgentRun()
         const draft = actionPromptDraftService.getDraft('build', context, null, { prepare: true })
-        await draft.prepare(async () => ({ prompt: 'Prepared default' }))
+        await draft.prepare(context, async () => ({ prompt: 'Prepared default' }))
 
         emit(endingEvent)
 

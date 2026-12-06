@@ -1,7 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProjectReference } from '../data/data_types'
-import type { DataService, DataServiceState } from '../services/data/data_service'
+import { PROJECT_REFERENCE_CHANGED_EVENT, type DataService, type DataServiceState } from '../services/data/data_service'
 import { dialogService } from '../services/dialog_service'
 import { ProjectWindowTitle } from './project_window_title'
 
@@ -20,7 +20,7 @@ class TestDataService extends EventTarget {
 
     setProject(project: ProjectReference | null) {
         this.state = { ...this.state, project }
-        this.dispatchEvent(new Event('changed'))
+        this.dispatchEvent(new Event(PROJECT_REFERENCE_CHANGED_EVENT))
     }
 }
 

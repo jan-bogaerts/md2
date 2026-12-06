@@ -71,6 +71,14 @@ export interface CardPathChangedEventDetail {
 export const CARD_ADDED_EVENT = 'cardAdded'
 export const CARD_PATH_CHANGED_EVENT = 'cardPathChanged'
 export const CARD_REMOVED_EVENT = 'cardRemoved'
+export const REPOSITORY_FILES_CHANGED_EVENT = 'repositoryFilesChanged'
+/** Dispatched when the current project reference changes. */
+export const PROJECT_REFERENCE_CHANGED_EVENT = 'projectReferenceChanged'
+/** Dispatched when the active or background card collection array is replaced. */
+export const CARD_COLLECTIONS_CHANGED_EVENT = 'cardCollectionsChanged'
+
+const EMPTY_REPOSITORY_FILES: string[] = []
+const EMPTY_CARDS: ProjectSnapshot['activeCards'] = []
 
 function reportCardParseErrors(errors: CardParseError[]) {
     const paths = errors.map(({ path }) => path).join(', ')
@@ -148,6 +156,10 @@ export class DataService extends EventTarget {
     private remarkableBridge: RemarkableBridge | null = null
     private storage: StorageService | null = null
     private fullProjectLoaded = false
+    private repositoryFilesSnapshot: string[] = EMPTY_REPOSITORY_FILES
+    private projectReferenceSnapshot: ProjectReference | null = null
+    private activeCardsSnapshot: ProjectSnapshot['activeCards'] = EMPTY_CARDS
+    private backgroundCardsSnapshot: ProjectSnapshot['backgroundCards'] = EMPTY_CARDS
     private readonly reportedAgentReferenceMigrationConflicts: Set<string> = new Set()
     private readonly projectState: ProjectState
     private readonly saveStateService: SaveStateService
@@ -257,6 +269,10 @@ export class DataService extends EventTarget {
             runningAgents: agentConversationService.getRunningAgents(),
             snapshot: this.projectState.snapshot,
         }
+    }
+
+    getRepositoryFiles() {
+        return this.projectState.snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES
     }
 
     isFullProjectLoaded() {
@@ -468,6 +484,7 @@ export class DataService extends EventTarget {
             ),
             files: () => this.projectState.files,
             mergeCommittedFiles: (files, workingFolder) => this.projectState.mergeCommittedFiles(files, workingFolder),
+            mergeWrittenFiles: (files, workingFolder) => this.projectState.mergeWrittenFiles(files, workingFolder),
             mutateCard: (path, mutation, workingFolder) => this.projectState.mutateCard(path, mutation, workingFolder),
             project: () => this.projectState.project,
             recordCurrentContent: (files) => this.projectState.recordCurrentContent(files),
@@ -481,7 +498,6 @@ export class DataService extends EventTarget {
             requireCard: (path) => this.projectState.requireCard(path),
             requireCardByInternalId: (internalId) => this.projectState.requireCardByInternalId(internalId),
             requireFile: (path) => this.projectState.requireFile(path),
-            replaceFiles: (files, workingFolder) => this.projectState.replaceFiles(files, workingFolder),
             snapshot: () => this.projectState.snapshot,
             updateFiles: (updatedFiles, removedPaths, workingFolder) => (
                 this.projectState.updateFiles(updatedFiles, removedPaths, workingFolder)
@@ -515,6 +531,7 @@ export class DataService extends EventTarget {
             expectedPersistenceOutcomes: () => this.projectState.expectedPersistenceOutcomes,
             dispatchChanged: () => this.dispatchChanged(),
             dispatchPersistenceChanged: () => this.dispatchPersistenceChanged(),
+            dispatchRepositoryFilesChanged: () => this.dispatchRepositoryFilesChanged(),
             dispatchRepositoryChanged: (event) => {
                 projectAgentTokenUsageService.handleRepositoryChange(event)
                 this.dispatchEvent(new CustomEvent('repositoryChanged', { detail: event }))
@@ -552,7 +569,6 @@ export class DataService extends EventTarget {
             updateFiles: (updatedFiles, removedPaths, workingFolder) => (
                 this.projectState.updateFiles(updatedFiles, removedPaths, workingFolder)
             ),
-            updateRepositoryFile: (event) => this.projectState.updateRepositoryFile(event),
             requireDependencies: () => this.requireDependencies(),
             resetAgentConversations: () => {
                 this.agents.resetLoadedConversations()
@@ -663,8 +679,34 @@ export class DataService extends EventTarget {
         return { commitBatcher: this.commitBatcher, config, storage: this.storage }
     }
     private dispatchChanged() {
+        this.dispatchProjectReferenceChanged()
+        this.dispatchCardCollectionsChanged()
+        this.dispatchRepositoryFilesChanged()
         this.dispatchPersistenceChanged()
         this.dispatchEvent(new CustomEvent<DataServiceState>('changed', { detail: this.getState() }))
+    }
+    private dispatchProjectReferenceChanged() {
+        const { project } = this.projectState
+        if (project === this.projectReferenceSnapshot) return
+
+        this.projectReferenceSnapshot = project
+        this.dispatchEvent(new Event(PROJECT_REFERENCE_CHANGED_EVENT))
+    }
+    private dispatchCardCollectionsChanged() {
+        const activeCards = this.projectState.snapshot?.activeCards ?? EMPTY_CARDS
+        const backgroundCards = this.projectState.snapshot?.backgroundCards ?? EMPTY_CARDS
+        if (activeCards === this.activeCardsSnapshot && backgroundCards === this.backgroundCardsSnapshot) return
+
+        this.activeCardsSnapshot = activeCards
+        this.backgroundCardsSnapshot = backgroundCards
+        this.dispatchEvent(new Event(CARD_COLLECTIONS_CHANGED_EVENT))
+    }
+    private dispatchRepositoryFilesChanged() {
+        const repositoryFiles = this.getRepositoryFiles()
+        if (repositoryFiles === this.repositoryFilesSnapshot) return
+
+        this.repositoryFilesSnapshot = repositoryFiles
+        this.dispatchEvent(new CustomEvent<string[]>(REPOSITORY_FILES_CHANGED_EVENT, { detail: repositoryFiles }))
     }
     private dispatchCardPathChanged(fromPath: string, toPath: string) {
         const detail: CardPathChangedEventDetail = { fromPath, toPath }

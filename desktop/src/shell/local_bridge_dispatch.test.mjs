@@ -35,6 +35,7 @@ function createDispatch(options = {}) {
         requireActionsFolder: vi.fn(() => 'actions'),
         requireProjectFolder: vi.fn(() => 'design'),
         restart: vi.fn(async () => 'action-2'),
+        splitConversation: vi.fn(async (reference, messageId) => ({ id: 'split-1', messageId, path: `${reference}-split` })),
         start: vi.fn(async () => 'action-1'),
         subscribe: vi.fn(() => vi.fn()),
         sendAgentMessage: vi.fn(),
@@ -187,6 +188,7 @@ function createDispatch(options = {}) {
     const diffService = {
         generateDiff: vi.fn(),
         generateWorktreeFileDiff: vi.fn(),
+        listCommitChanges: vi.fn(),
         listWorktreeChanges: vi.fn(),
         openInEditor: vi.fn(),
         openWithSystemApplication: vi.fn(),
@@ -215,7 +217,11 @@ function createDispatch(options = {}) {
         renameAccount: vi.fn((id, name) => ({ id, agent: 'codex', kind: 'initial', name })),
         reselectDirectory: vi.fn(async () => null),
     };
-    const agentUsagePollService = { reconcileAccounts: vi.fn(), startProject: vi.fn() };
+    const agentUsagePollService = {
+        consumeCodexResetCredit: vi.fn(async () => ({ outcome: 'reset' })),
+        reconcileAccounts: vi.fn(),
+        startProject: vi.fn(),
+    };
     const dispatch = createLocalBridgeDispatch({
         agentAccountService,
         agentModelCatalogService,
@@ -455,6 +461,19 @@ describe('createLocalBridgeDispatch', () => {
         expect(localGitService.appendSystemActivityNow).not.toHaveBeenCalled();
     });
 
+    it('lists commit changes only through current project metadata', async () => {
+        const { diffService, dispatch } = createDispatch();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        const request = { commit: 'abc1234' };
+        const result = [{ changeType: 'modified', path: 'app/a.ts' }];
+        diffService.listCommitChanges.mockResolvedValue(result);
+        await dispatch.dataBridge.loadProject(project, 'design');
+
+        await expect(dispatch.actionBridge.listCommitChanges(request)).resolves.toBe(result);
+
+        expect(diffService.listCommitChanges).toHaveBeenCalledWith(project, request);
+    });
+
     it('generates one worktree file diff only through current project and WorktreeService', async () => {
         const { diffService, dispatch, worktreeService } = createDispatch();
         const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
@@ -469,7 +488,7 @@ describe('createLocalBridgeDispatch', () => {
     });
 
     it('exposes the Codex runtime state of the requested account without execution context', async () => {
-        const { codexRuntimeService, dispatch, updateCodexCli } = createDispatch();
+        const { agentUsagePollService, codexRuntimeService, dispatch, updateCodexCli } = createDispatch();
         const callback = vi.fn();
         const updateCallback = vi.fn();
 
@@ -486,6 +505,10 @@ describe('createLocalBridgeDispatch', () => {
         expect(codexRuntimeService.subscribeUpdateRequired).toHaveBeenCalledWith(updateCallback);
         await dispatch.codexRuntimeBridge.updateCodexCli();
         expect(updateCodexCli).toHaveBeenCalledOnce();
+        await expect(dispatch.codexRuntimeBridge.consumeCodexRateLimitResetCredit('codex-initial', 'credit-1', 'attempt-1'))
+            .resolves.toEqual({ outcome: 'reset' });
+        expect(agentUsagePollService.consumeCodexResetCredit)
+            .toHaveBeenCalledWith('codex-initial', 'credit-1', 'attempt-1');
     });
 
     it('exposes the Claude runtime state of the requested account without execution context', () => {
@@ -1282,14 +1305,14 @@ describe('createLocalBridgeDispatch', () => {
     });
 
     it('delegates conversation splits through current project', async () => {
-        const { dispatch, localGitService } = createDispatch();
+        const { actionRunnerService, dispatch } = createDispatch();
         const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
         const reference = 'design/activity/card__card-1.json#conversation=conversation-1';
         await dispatch.dataBridge.loadProject(project, 'design');
 
         await expect(dispatch.actionBridge.splitActionConversation(reference, 'message-2'))
             .resolves.toEqual({ id: 'split-1', messageId: 'message-2', path: `${reference}-split` });
-        expect(localGitService.splitActivityConversation).toHaveBeenCalledWith(project, reference, 'message-2');
+        expect(actionRunnerService.splitConversation).toHaveBeenCalledWith(reference, 'message-2');
     });
 
     it('delegates atomic action restart with old run and new request', async () => {

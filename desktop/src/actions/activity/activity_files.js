@@ -339,7 +339,7 @@ async function updateActivityConversationForEach(project, reference, forEach) {
     });
 }
 
-async function updateActivityConversationForEachProgress(project, reference, forEachProgress) {
+async function updateActivityConversationForEachCheckpoint(project, reference, forEachProgress, forEach) {
     if (typeof reference !== 'string' || reference.length === 0) throw new Error('Missing agent conversation reference');
     const rootPath = requireRootPath(project);
     await assertGitRoot(rootPath);
@@ -350,7 +350,7 @@ async function updateActivityConversationForEachProgress(project, reference, for
         const stored = await readStoredActivity(absolutePath);
         const activity = activityValue(stored);
         const conversation = findActivityConversation(activity, conversationId);
-        const updatedConversation = parseAgentConversationValue({ ...conversation, forEachProgress }, reference);
+        const updatedConversation = parseAgentConversationValue({ ...conversation, forEach, forEachProgress }, reference);
         const storedConversation = Object.fromEntries(Object.entries(updatedConversation).filter(([fieldName]) => fieldName !== 'path'));
         const updatedActivity = {
             ...activity,
@@ -395,9 +395,10 @@ function createSplitConversationId(activity) {
     return id;
 }
 
-async function splitActivityConversation(project, reference, messageId) {
+async function splitActivityConversation(project, reference, messageId, providerSessions) {
     if (typeof reference !== 'string' || reference.length === 0) throw new Error('Missing agent conversation reference');
     if (typeof messageId !== 'string' || messageId.length === 0) throw new Error('Missing split message ID');
+    if (!Array.isArray(providerSessions)) throw new Error('Missing split provider sessions');
 
     const rootPath = requireRootPath(project);
     await assertGitRoot(rootPath);
@@ -427,7 +428,7 @@ async function splitActivityConversation(project, reference, messageId) {
             entries: sourceConversation.entries.slice(0, messageIndex + 1),
             hasExplicitTitle: true,
             id,
-            providerSessions: [],
+            providerSessions,
             startedAt,
             status: 'waitingForInput',
             timer: { elapsedMs: 0, runningStartedAt: null },
@@ -658,7 +659,7 @@ module.exports = {
     upsertActivityConversation,
     updateCardActionSettings,
     updateActivityConversationForEach,
-    updateActivityConversationForEachProgress,
+    updateActivityConversationForEachCheckpoint,
     updateActivityConversationViewed,
     writeActivityFile,
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveJsonLink } from './json_link_path';
+import { resolveJsonLink, resolveJsonLinkFromRepositoryRoot } from './json_link_path';
 
 const repositoryPaths = ['design/data/config.json', 'root.json', 'design/note.md'];
 
@@ -43,5 +43,32 @@ describe('resolveJsonLink', () => {
     it('resolves a missing project-local JSON path so loading can report the error', () => {
         expect(resolveJsonLink('design/cards/card.md', '../data/missing.json', 'C:/repo', repositoryPaths))
             .toEqual({ kind: 'project', path: 'design/data/missing.json' });
+    });
+});
+
+describe('resolveJsonLinkFromRepositoryRoot', () => {
+    it('resolves primary repository links as project JSON', () => {
+        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'design/data/config.json', 'C:/repo', repositoryPaths))
+            .toEqual({ kind: 'project', path: 'design/data/config.json' });
+    });
+
+    it('resolves worktree links as local JSON', () => {
+        expect(resolveJsonLinkFromRepositoryRoot('C:/worktrees/card-1', 'design/data/config.json', 'C:/repo', repositoryPaths))
+            .toEqual({ kind: 'local', path: 'C:/worktrees/card-1/design/data/config.json' });
+    });
+
+    it('keeps absolute outside-repository JSON local', () => {
+        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', 'C:/shared/data.JSON', 'C:/repo', repositoryPaths))
+            .toEqual({ kind: 'local', path: 'C:/shared/data.JSON' });
+    });
+
+    it.each([
+        'https://example.com/data.json',
+        '#section',
+        'design/data/config.json?raw=true',
+        'design/data/config.json#section',
+        'design/note.md',
+    ])('leaves unsupported conversation link unchanged: %s', (href) => {
+        expect(resolveJsonLinkFromRepositoryRoot('C:/repo', href, 'C:/repo', repositoryPaths)).toBeNull();
     });
 });

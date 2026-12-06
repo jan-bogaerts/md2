@@ -9,6 +9,7 @@ const {
     buildEditorLaunch,
     generateDiff,
     generateWorktreeFileDiff,
+    listCommitChanges,
     listWorktreeChanges,
     openInEditor,
     openWithSystemApplication,
@@ -36,12 +37,45 @@ const SAMPLE_DIFF = [
 
 describe('diff-service', () => {
     it('parses added, modified, deleted, and renamed null-separated statuses', () => {
-        expect(parseNameStatus('A\0added.txt\0M\0modified.txt\0D\0deleted.txt\0R100\0old.txt\0new.txt\0')).toEqual([
-            { changeType: 'added', path: 'added.txt' },
+        expect(parseNameStatus('A\0added file.txt\0M\0modified.txt\0D\0deleted.txt\0R100\0old file.txt\0new file.txt\0')).toEqual([
+            { changeType: 'added', path: 'added file.txt' },
+            { changeType: 'modified', path: 'modified.txt' },
+            { changeType: 'deleted', path: 'deleted.txt' },
+            { changeType: 'renamed', oldPath: 'old file.txt', path: 'new file.txt' },
+        ]);
+    });
+
+    it('lists commit changes through null-separated name-status metadata without requesting patch text', async () => {
+        const runner = vi.fn(async () => ({ stdout: 'A\0added file.txt\0M\0modified.txt\0D\0deleted.txt\0R100\0old.txt\0new.txt\0' }));
+
+        const result = await listCommitChanges(
+            { branch: 'main', id: 'local', rootPath: 'C:/repo' },
+            { commit: 'abc1234' },
+            runner,
+        );
+
+        expect(runner).toHaveBeenCalledWith(
+            'git',
+            ['--literal-pathspecs', 'show', '--format=', '--name-status', '-z', '--find-renames', 'abc1234', '--'],
+            expect.objectContaining({ cwd: 'C:/repo', windowsHide: true }),
+        );
+        expect(result).toEqual([
+            { changeType: 'added', path: 'added file.txt' },
             { changeType: 'modified', path: 'modified.txt' },
             { changeType: 'deleted', path: 'deleted.txt' },
             { changeType: 'renamed', oldPath: 'old.txt', path: 'new.txt' },
         ]);
+    });
+
+    it('returns an empty commit manifest and reports Git failures clearly', async () => {
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        await expect(listCommitChanges(project, { commit: 'abc1234' }, vi.fn(async () => ({ stdout: '' })))).resolves.toEqual([]);
+        const failingRunner = vi.fn(async () => {
+            throw Object.assign(new Error('exit 1'), { stderr: 'fatal: bad object' });
+        });
+
+        await expect(listCommitChanges(project, { commit: 'abc1234' }, failingRunner))
+            .rejects.toThrow('Git commit manifest failed: fatal: bad object');
     });
 
     it('parses unified diff into normalized per-file sides', () => {

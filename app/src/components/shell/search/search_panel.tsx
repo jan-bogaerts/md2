@@ -12,7 +12,7 @@ import type { ActionContext } from '../../../data/action_context'
 import type { ActionDefinition } from '../../../data/action_types'
 import { ActionPopup } from '../../actions/run/popup/action_popup'
 import { useActions } from '../../hooks/use_actions'
-import { useProjectState } from '../../hooks/use_project_state'
+import { dataService } from '../../../services/data/data_service'
 import { dialogService } from '../../../services/dialog_service'
 import { InvalidSearchPatternError, defaultSearchRegexpAgent, searchActions, searchProject } from '../../../services/search/search_project'
 import { GLOBAL_SEARCH_SHORTCUT_BINDING } from '../../../services/search/search_open_service'
@@ -60,7 +60,6 @@ interface SearchPanelProps {
 /** Top-shell search: plain/RegExp text search over the loaded project with grouped, navigable results. */
 export function SearchPanel(props: SearchPanelProps) {
     const { initialOptions, initialQuery, initialResults, onClose, onOptionsChange, onQueryChange, onResultsChange, placeholder = 'Search cards…', regexpAgent = defaultSearchRegexpAgent } = props;
-    const { snapshot } = useProjectState()
     const projectConfig = useProjectConfig()
     const { actions } = useActions()
     const { viewMode } = useWorkspaceView()
@@ -104,6 +103,7 @@ export function SearchPanel(props: SearchPanelProps) {
 
     // Runs the search and, on an invalid expression, keeps the previous results while surfacing the error.
     const applySearch = (nextQuery: string, nextMode: SearchMode, nextIncludeBackgroundBody: boolean, nextIncludeActions: boolean) => {
+        const { snapshot } = dataService.getState()
         if (nextQuery.trim().length === 0 || !snapshot) {
             updateResults(EMPTY_RESULTS)
 
@@ -216,6 +216,7 @@ export function SearchPanel(props: SearchPanelProps) {
 
     const handleSelect = (match: SearchMatch) => {
         try {
+            const { snapshot } = dataService.getState()
             if (!snapshot) throw new Error(`Search result no longer exists: ${match.path}`)
 
             const activeCard = snapshot.activeCards.find(({ path }) => path === match.path)

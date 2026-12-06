@@ -1,4 +1,5 @@
 const HEADER_DELIMITER = '---'
+const UTF8_BYTE_ORDER_MARK = '\uFEFF'
 const LIST_ITEM_PREFIX = '  - '
 const CHILD_INDENT = '  '
 
@@ -8,19 +9,21 @@ const CHILD_INDENT = '  '
  * markdown documents live next to cards in the same folders.
  */
 export function splitHeader(content) {
-    if (!content.startsWith(`${HEADER_DELIMITER}\n`) && !content.startsWith(`${HEADER_DELIMITER}\r\n`)) {
-        return { body: content, hasHeader: false, rawHeader: '' }
+    const documentContent = content.startsWith(UTF8_BYTE_ORDER_MARK) ? content.slice(1) : content
+
+    if (!documentContent.startsWith(`${HEADER_DELIMITER}\n`) && !documentContent.startsWith(`${HEADER_DELIMITER}\r\n`)) {
+        return { body: documentContent, hasHeader: false, rawHeader: '' }
     }
 
     const closingDelimiter = /\r?\n---\r?\n/g
     closingDelimiter.lastIndex = HEADER_DELIMITER.length
-    const closingMatch = closingDelimiter.exec(content)
+    const closingMatch = closingDelimiter.exec(documentContent)
 
-    if (!closingMatch) return { body: content, hasHeader: false, rawHeader: '' }
+    if (!closingMatch) return { body: documentContent, hasHeader: false, rawHeader: '' }
 
-    const headerStart = content.indexOf('\n') + 1
-    const rawHeader = content.slice(headerStart, closingMatch.index).replace(/\r\n/gu, '\n')
-    const body = content.slice(closingMatch.index + closingMatch[0].length)
+    const headerStart = documentContent.indexOf('\n') + 1
+    const rawHeader = documentContent.slice(headerStart, closingMatch.index).replace(/\r\n/gu, '\n')
+    const body = documentContent.slice(closingMatch.index + closingMatch[0].length)
 
     return { body, hasHeader: true, rawHeader }
 }

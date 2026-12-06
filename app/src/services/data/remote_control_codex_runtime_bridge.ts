@@ -1,4 +1,8 @@
-import type { CodexRateLimitSnapshot, ElectronCodexRuntimeBridge } from '../../data/electron_codex_runtime_bridge';
+import type {
+    CodexRateLimitSnapshot,
+    CodexResetCreditResult,
+    ElectronCodexRuntimeBridge,
+} from '../../data/electron_codex_runtime_bridge';
 import {
     startCallbackSubscription,
     type RemoteControlCallbackSubscriptionOptions,
@@ -22,6 +26,13 @@ export class RemoteControlCodexRuntimeBridge implements ElectronCodexRuntimeBrid
 
     constructor(client: RemoteControlClient) {
         this.client = client;
+    }
+
+    async consumeCodexRateLimitResetCredit(accountId: string, creditId: string, idempotencyKey: string): Promise<CodexResetCreditResult> {
+        return this.client.request<CodexResetCreditResult>(
+            'consumeCodexRateLimitResetCredit',
+            [accountId, creditId, idempotencyKey],
+        );
     }
 
     async getCodexRateLimits(accountId: string): Promise<CodexRateLimitSnapshot | null> {

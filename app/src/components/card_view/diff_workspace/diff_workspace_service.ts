@@ -79,6 +79,24 @@ export class DiffWorkspaceService extends EventTarget {
         this.setActivePath(null);
     }
 
+    /** Close one file tab while retaining its cached result for later reopening. */
+    closeFile(path: string) {
+        const closedIndex = this.openPaths.indexOf(path);
+        if (closedIndex === -1) return;
+
+        const wasActive = this.activePath === path;
+        this.openPaths = this.openPaths.filter((openPath) => openPath !== path);
+        this.publish(OPEN_PATHS_CHANGED_EVENT);
+        if (!wasActive) return;
+
+        const neighborPath = this.openPaths[closedIndex] ?? this.openPaths[closedIndex - 1];
+        if (neighborPath) {
+            this.openFile(neighborPath);
+            return;
+        }
+        this.showFiles();
+    }
+
     /** Open (or reuse) the tab of one manifest path, activate it, and load it once unless already loading or loaded. */
     openFile(path: string) {
         const entry = this.findEntry(path);

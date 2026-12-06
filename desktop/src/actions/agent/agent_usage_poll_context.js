@@ -63,6 +63,15 @@ class AgentUsagePollContext {
         this.poller.requestPoll({ cwd, env, executable });
     }
 
+    /** Returns resolved launch settings for an account-scoped Codex runtime operation. */
+    codexRuntimeRequest() {
+        if (this.stopped || this.profile.name !== 'codex') throw new Error('Codex account runtime is not available');
+        if (!this.executable) throw new Error('Codex executable is not available for this account');
+        const [, ...argumentsList] = this.profile.command;
+
+        return { argumentsList, cwd: this.cwd, env: this.environment, executable: this.executable };
+    }
+
     /**
      * Keeps the Claude usage poll repeating, whatever the previous one returned. The poller's own
      * cooldown stays the floor between poll starts, so an interval poll and a run-triggered poll

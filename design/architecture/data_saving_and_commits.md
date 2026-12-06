@@ -66,10 +66,9 @@ Renaming keeps the action's stable `id`, so chains, schedules, execution request
 
 `DataService.flushPendingChanges` adds valid action drafts, then flushes the batch. Deleted or invalid drafts block it until repaired, recreated, or discarded.
 
-Pending edits flush before operations that need durable current data:
+Pending edits flush before operations that need durable repository state:
 
 - project or branch changes;
-- action execution;
 - Electron window-close confirmation;
 - browser unload;
 - workspace hide;
@@ -85,6 +84,12 @@ Close and context-switch workflows await flushing where possible. Background bro
 - manual mode: the adapter marks the branch pending until the user pushes.
 
 A push failure after a successful commit remains a durable local save and visible pending-push work.
+
+## Action preparation
+
+Starting or restarting an action requires current working-tree files, not a successful Git commit. `ProjectPersistenceService` stages mounted Markdown editors, flushes action drafts, schedules dirty registered card, instruction, and repository JSON documents, writes the pending batch to disk, and waits for active storage writes. It does not flush the commit batch.
+
+Pending batch entries remain scheduled for automatic or manual commit, so save state stays dirty and an existing commit failure stays visible. Draft-staging, local-file, or pending-batch write failures stop the action before its process starts. Prompt preparation keeps its existing draft flush and pending-file write path.
 
 ## Immediate operations
 

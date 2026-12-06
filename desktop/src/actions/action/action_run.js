@@ -76,6 +76,7 @@ class ActionRun {
         this.compactOnly = snapshot.compactOnly === true;
         this.compactQueue = [];
         this.activeCompact = null;
+        this.compactSettlements = new Map();
         this.nextWorkOrder = 1;
         this.compactTarget = snapshot.compactTarget ?? null;
         this.activeConversationId = this.compactTarget?.conversationId
@@ -276,12 +277,27 @@ class ActionRun {
         const operation = this.queuePromptOperation(() => {
             this.requirePromptQueueOpen();
             const entry = { ...request, state: 'queued', order: this.nextWorkOrder++ };
+            this.compactSettlements.set(request.requestId, Promise.withResolvers());
             this.compactQueue.push(entry);
             this.publishCompact(entry);
             return entry;
         });
         void this.dispatchAcceptedWork(operation);
         return operation;
+    }
+
+    waitForCompactSettlement(requestId) {
+        const settlement = this.compactSettlements.get(requestId);
+        if (!settlement) throw new Error(`Compact request is not queued: ${requestId}`);
+
+        return settlement.promise;
+    }
+
+    resolveCompactSettlement(request) {
+        const settlement = this.compactSettlements.get(request.requestId);
+        if (!settlement) return;
+        this.compactSettlements.delete(request.requestId);
+        settlement.resolve(request);
     }
 
     publishCompact(request) {
@@ -294,18 +310,24 @@ class ActionRun {
         const requests = [...(this.activeCompact ? [this.activeCompact] : []), ...this.compactQueue];
         this.activeCompact = null;
         this.compactQueue = [];
-        for (const request of requests) this.publishCompact({ ...request, state: 'failed', message });
+        for (const request of requests) {
+            const failedRequest = { ...request, state: 'failed', message };
+            this.publishCompact(failedRequest);
+            this.resolveCompactSettlement(failedRequest);
+        }
     }
 
     settleCompact(agentEvent) {
         const request = this.activeCompact;
         if (!request || request.requestId !== agentEvent.requestId) return;
         this.activeCompact = null;
-        this.publishCompact({
+        const settledRequest = {
             ...request,
             state: agentEvent.error ? 'failed' : 'completed',
             message: agentEvent.error ?? agentEvent.explanation ?? 'Context compacted',
-        });
+        };
+        this.publishCompact(settledRequest);
+        this.resolveCompactSettlement(settledRequest);
         void this.dispatchStreamingPrompt().catch(() => undefined);
     }
 
@@ -804,19 +826,19 @@ class ActionRun {
             const startsLaterBatch = config.mode === 'newConversation'
                 && recordOffset > 0
                 && recordOffset % recordsPerBatch === 0;
+            const startsConversation = (recordOffset === 0 && !this.runInput.continueFrom) || startsLaterBatch;
+            const prompt = startsConversation && this.runInput.startPrompt?.length > 0
+                ? this.runInput.startPrompt : this.runInput.prompt;
             const continueConversation = !startsLaterBatch && previousResult?.reference;
             const runInput = {
                 ...this.runInput,
+                prompt,
                 ...(continueConversation ? { continueFrom: previousResult.reference, conversationId: previousResult.conversationId } : {}),
                 ...(!continueConversation && recordOffset > 0 ? { conversationId: `agent-${crypto.randomUUID()}` } : {}),
             };
-            if (config.mode === 'newConversation') {
-                if (startsLaterBatch) delete runInput.continueFrom;
-                if (recordOffset === 0 && this.runInput.continueFrom) {
-                    delete runInput.continueFrom;
-                    runInput.conversationId = `agent-${crypto.randomUUID()}`;
-                }
-            }
+            if (startsLaterBatch) delete runInput.continueFrom;
+            // Only the first record owns the submitted message ID; later turns need generated IDs.
+            if (recordOffset > 0) delete runInput.submissionId;
             try {
                 const result = await this.executeAgentActionOnce(
                     action,
@@ -842,28 +864,20 @@ class ActionRun {
                     }
                     continue;
                 }
+                this.publishForEachProgress(action, phase, index + 1, records.length);
                 const completedBatch = (recordOffset + 1) % recordsPerBatch === 0;
                 if (config.mode === 'compact' && completedBatch && recordOffset < recordsToProcess.length - 1) {
-                    const compactInput = {
-                        agent: result.agent,
-                        conversationId: result.conversationId,
-                        continueFrom: result.reference,
-                        deferProjectWriteQueue: true,
-                        extraPrompt: '',
-                    };
-                    const compactResult = await this.executeAgentActionOnce(
-                        action, phase, true, project, compactInput, undefined, null, true,
-                    );
-                    if (compactResult.exitCode !== 0) throw new Error(compactResult.stderr || 'Loop compaction failed');
+                    await this.executeForEachCompact(action, phase, project, result);
                 }
-                this.publishForEachProgress(action, phase, index + 1, records.length);
             } catch (error) {
                 this.throwIfCancelled();
                 firstFailure ??= error;
                 const message = errorMessage(error, 'For-each record failed');
                 await this.recordLoopFailure(previousResult?.reference, index, message);
                 stderr += `${message}\n`;
-                this.publishForEachProgress(action, phase, index + 1, records.length);
+                if (this.forEachProgress?.processedCount !== index + 1) {
+                    this.publishForEachProgress(action, phase, index + 1, records.length);
+                }
                 if (config.failurePolicy === 'stopOnFirstFailure') throw error;
             }
         }
@@ -882,6 +896,51 @@ class ActionRun {
         };
     }
 
+    async executeForEachCompact(action, phase, project, result) {
+        const request = {
+            actionId: action.id,
+            context: { ...this.context },
+            conversationId: result.conversationId,
+            provider: result.agent,
+            reference: result.reference,
+            requestId: crypto.randomUUID(),
+        };
+        this.promptQueueClosed = false;
+        await this.enqueueCompact(request);
+        const settlementPromise = this.waitForCompactSettlement(request.requestId);
+        this.throwIfCancelled();
+        const compactInput = {
+            agent: result.agent,
+            conversationId: result.conversationId,
+            continueFrom: result.reference,
+            deferProjectWriteQueue: true,
+            extraPrompt: '',
+        };
+        const processPromise = this.executeAgentActionOnce(
+            action, phase, true, project, compactInput, undefined, null, true,
+        );
+        const processOutcomePromise = processPromise.then(
+            (processResult) => ({ processResult, type: 'closed' }),
+            (error) => ({ error, type: 'closed' }),
+        );
+        const outcome = await Promise.race([
+            settlementPromise.then((settlement) => ({ settlement, type: 'settled' })),
+            processOutcomePromise,
+        ]);
+        if (outcome.type === 'closed') {
+            this.failCompactRequests('Compact session ended before compaction was confirmed');
+            if (outcome.error) throw outcome.error;
+            throw new Error(outcome.processResult.stderr || 'Compact session ended before compaction was confirmed');
+        }
+        if (!this.controller.signal.aborted && this.activeAgentRunId) this.agentRunnerService.finish(this.activeAgentRunId);
+        const processResult = await processPromise;
+        this.throwIfCancelled();
+        if (outcome.settlement.state !== 'completed') {
+            throw new Error(outcome.settlement.message || 'Loop compaction failed');
+        }
+        if (processResult.exitCode !== 0) throw new Error(processResult.stderr || 'Compact session failed');
+    }
+
     publishForEachProgress(action, phase, processedCount, totalCount) {
         this.forEachProgress = { processedCount, totalCount };
         this.publish(action, phase, 'running', {
@@ -893,10 +952,12 @@ class ActionRun {
     async persistCancelledForEachProgress() {
         if (!this.runInput.forEach || !this.forEachProgress || !this.activeConversationReference) return;
 
-        await this.localGitService.updateActivityConversationForEachProgress(
+        const forEach = { ...this.runInput.forEach, startIndex: this.forEachProgress.processedCount };
+        await this.localGitService.updateActivityConversationForEachCheckpoint(
             this.project,
             this.activeConversationReference,
             this.forEachProgress,
+            forEach,
         );
     }
 

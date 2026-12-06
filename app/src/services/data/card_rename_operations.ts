@@ -8,7 +8,7 @@ import { markdownParsingService } from './markdown_parsing_service'
 
 /**
  * Card title edits and the file renames they trigger. Renames are serialized per card and
- * flushed on their own so a move never shares a commit batch entry with another edit.
+ * combine pending working-tree writes with the move when storage supports separate writes.
  */
 export class CardRenameOperations {
     private readonly context: CardOperationContext
@@ -83,7 +83,7 @@ export class CardRenameOperations {
         return this.renameCard(path, targetPath, (currentCard) => setCardHeaderFields(currentCard, { id }), saveReference)
     }
 
-    /** Commits pending work, then commits the rename on its own so no other change shares its batch entry. */
+    /** Saves pending work, then commits it with the rename when storage supports separate working-tree writes. */
     private async renameCard(
         path: string,
         targetPath: string,
@@ -91,24 +91,31 @@ export class CardRenameOperations {
         saveReference?: OpenDocumentSaveReference,
     ) {
         const { dependencies } = this.context
-        const { commitBatcher, config, project } = this.context.requireProject('rename a card')
+        const { commitBatcher, config, project, storage } = this.context.requireProject('rename a card')
 
-        await this.context.flushPendingCommits()
+        if (!storage.writeFiles) await this.context.flushPendingCommits()
+        const resumeAutomaticFlush = storage.writeFiles ? commitBatcher.deferAutomaticFlush() : null
 
-        const card = this.context.mutateCardPreservingOpenBody(path, mutation, config.workingFolder)
-        const cardInternalId = card.header.internalId
-        if (!cardInternalId) throw new Error(`Cannot rename a card without an internal ID: ${path}`)
-        const documentSaveReference = saveReference ?? this.context.findOpenCardDocument(path)?.createSaveReference()
-        commitBatcher.schedulePathChange(
-            project.branch,
-            { cardInternalId, kind: 'card', path, saveReference: documentSaveReference, targetPath },
-            `Rename ${path} to ${targetPath}`,
-            (fromPath, toPath) => this.reconcileCardPath(fromPath, toPath),
-        )
-        dependencies.dispatchChanged()
-        await this.context.flushPendingCommits()
+        try {
+            if (storage.writeFiles) await commitBatcher.writePending()
 
-        return markdownParsingService.serializeCard(card)
+            const card = this.context.mutateCardPreservingOpenBody(path, mutation, config.workingFolder)
+            const cardInternalId = card.header.internalId
+            if (!cardInternalId) throw new Error(`Cannot rename a card without an internal ID: ${path}`)
+            const documentSaveReference = saveReference ?? this.context.findOpenCardDocument(path)?.createSaveReference()
+            commitBatcher.schedulePathChange(
+                project.branch,
+                { cardInternalId, kind: 'card', path, saveReference: documentSaveReference, targetPath },
+                `Rename ${path} to ${targetPath}`,
+                (fromPath, toPath) => this.reconcileCardPath(fromPath, toPath),
+            )
+            dependencies.dispatchChanged()
+            await this.context.flushPendingCommits()
+
+            return markdownParsingService.serializeCard(card)
+        } finally {
+            resumeAutomaticFlush?.()
+        }
     }
 
     /** Moves local state onto the committed path and lets path-keyed callers follow the card. */

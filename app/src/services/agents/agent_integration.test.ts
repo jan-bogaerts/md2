@@ -829,6 +829,52 @@ describe('AgentIntegration', () => {
         expect(refreshWorktrees).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ['cancelled', { processedCount: 2, totalCount: 5 }],
+        ['completed', undefined],
+        ['failed', undefined],
+    ] as const)('stores the for-each position of a %s run only when cancelled', async (status, expectedProgress) => {
+        configService.init();
+        let listener: ((event: ActionRunEvent) => void) | null = null;
+        window.md2Actions = {
+            onActionRun: (callback: (event: ActionRunEvent) => void) => {
+                listener = callback;
+                return vi.fn();
+            },
+        } as unknown as typeof window.md2Actions;
+        const reference = 'design/activity/card__root-card.json#conversation=agent-1';
+        const running = { ...conversation(reference), completedAt: null, status: 'running' as const };
+        const otherConversation = { ...conversation('design/activity/card__root-card.json#conversation=agent-2'), id: 'agent-2' };
+        const cardFile = {
+            content: `---\nid: F-1\ninternalId: root-card\ntitle: Root\nstatus: active\nagents:\n  - ${reference}\n---\n\n# Root`,
+            path: 'design/F-1-root.md',
+        };
+        const storage = createStorage({
+            loadActivityConversations: vi.fn(async () => [running, otherConversation]),
+            loadProject: vi.fn(async () => ({ files: [cardFile], workingFolder: 'design' })),
+            loadProjectRoot: vi.fn(async () => ({ files: [cardFile], workingFolder: 'design' })),
+        });
+        const service = createDataService();
+        service.init({ storage });
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' });
+        const context = { cardInternalId: 'root-card', file: cardFile.path, kind: 'card' as const };
+        await service.listAgentConversations(context);
+        if (!listener) throw new Error('Action run callback not registered');
+        const emit = listener as (event: ActionRunEvent) => void;
+        const eventBase = { actionId: 'implement', context, phase: 'main' as const, rootActionId: 'implement', runId: 'run-1' };
+        const closed = { ...running, completedAt: '2026-01-01T00:02:00.000Z', status };
+        emit({ ...eventBase, status: 'running', type: 'run' });
+        emit({ ...eventBase, status: 'running', type: 'update', update: { conversation: running, kind: 'agentStarted' } });
+        emit({ ...eventBase, status: 'running', type: 'update', update: { kind: 'forEachProgress', processedCount: 2, totalCount: 5 } });
+        emit({ ...eventBase, status, type: 'update', update: { conversation: closed, kind: 'agentClosed', persisted: true } });
+
+        emit({ ...eventBase, status, type: 'run' });
+
+        const conversations = service.agents.getAgentConversations('root-card');
+        expect(conversations.find(({ id }) => id === running.id)?.forEachProgress).toEqual(expectedProgress);
+        expect(conversations.find(({ id }) => id === otherConversation.id)?.forEachProgress).toBeUndefined();
+    });
+
     it('does not refresh worktrees when the last live conversation finishes on primary', async () => {
         configService.init()
         const reference = 'design/activity/card__root-card.json#conversation=agent-1'
@@ -1532,6 +1578,81 @@ describe('AgentIntegration', () => {
         const conversations = service.getState().snapshot?.activeCards[0].agentConversations ?? []
         expect(conversations[0].status).toBe('failed')
         expect(cardAgentState(conversations)).toBe('idle')
+    })
+
+    it('keeps a completed conversation completed when the inactive-agent event follows agentClosed', async () => {
+        configService.init()
+        let actionRunCallback: ((event: ActionRunEvent) => void) | null = null
+        window.md2Actions = {
+            onActionRun: (callback: (event: ActionRunEvent) => void) => {
+                actionRunCallback = callback
+
+                return vi.fn()
+            },
+        } as unknown as typeof window.md2Actions
+        const service = createDataService()
+        service.init({ storage: createStorage() })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        if (!actionRunCallback) throw new Error('Action run callback not registered')
+        const emitActionRun = actionRunCallback as (event: ActionRunEvent) => void
+
+        const context = { cardInternalId: 'root-card', file: 'design/F-1-root.md', kind: 'card' as const }
+        const reference = 'design/activity/card__root-card.json#conversation=agent-1'
+        const runningConversation = { ...conversation(reference), actionId: 'implement', completedAt: null, status: 'running' as const }
+        const completedConversation = { ...runningConversation, completedAt: '2026-01-01T00:01:00.000Z', status: 'completed' as const }
+        const runEvent = {
+            actionId: 'implement', context, runId: 'action-1', phase: 'main' as const,
+            rootActionId: 'implement', status: 'running' as const,
+        }
+        emitActionRun({ ...runEvent, type: 'update', update: { conversation: runningConversation, kind: 'agentStarted' } })
+        emitActionRun({
+            ...runEvent, status: 'completed', type: 'update',
+            update: { conversation: completedConversation, kind: 'agentClosed', persisted: true },
+        })
+
+        emitActionRun({ ...runEvent, interactionReady: false, type: 'agentState' })
+
+        const conversationsAfterInactive = service.getState().snapshot?.activeCards[0].agentConversations ?? []
+        expect(conversationsAfterInactive[0].status).toBe('completed')
+        expect(cardAgentState(conversationsAfterInactive)).not.toBe('running')
+
+        emitActionRun({ ...runEvent, status: 'completed', type: 'run' })
+
+        const conversations = service.getState().snapshot?.activeCards[0].agentConversations ?? []
+        expect(conversations[0].status).toBe('completed')
+        expect(cardAgentState(conversations)).not.toBe('running')
+    })
+
+    it('applies a running agent state while the agent accepts interaction', async () => {
+        configService.init()
+        let actionRunCallback: ((event: ActionRunEvent) => void) | null = null
+        window.md2Actions = {
+            onActionRun: (callback: (event: ActionRunEvent) => void) => {
+                actionRunCallback = callback
+
+                return vi.fn()
+            },
+        } as unknown as typeof window.md2Actions
+        const service = createDataService()
+        service.init({ storage: createStorage() })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        if (!actionRunCallback) throw new Error('Action run callback not registered')
+        const emitActionRun = actionRunCallback as (event: ActionRunEvent) => void
+
+        const context = { cardInternalId: 'root-card', file: 'design/F-1-root.md', kind: 'card' as const }
+        const reference = 'design/activity/card__root-card.json#conversation=agent-1'
+        const runningConversation = { ...conversation(reference), actionId: 'implement', completedAt: null, status: 'running' as const }
+        const runEvent = {
+            actionId: 'implement', context, runId: 'action-1', phase: 'main' as const,
+            rootActionId: 'implement', status: 'running' as const,
+        }
+        emitActionRun({ ...runEvent, type: 'update', update: { conversation: runningConversation, kind: 'agentStarted' } })
+        emitActionRun({ ...runEvent, interactionReady: true, status: 'waitingForInput', type: 'agentState' })
+        expect(cardAgentState(service.getState().snapshot?.activeCards[0].agentConversations ?? [])).toBe('waiting for input')
+
+        emitActionRun({ ...runEvent, interactionReady: true, type: 'agentState' })
+
+        expect(cardAgentState(service.getState().snapshot?.activeCards[0].agentConversations ?? [])).toBe('running')
     })
 
     it('adopts the corrected activity record on a later load when no live run holds the conversation', async () => {

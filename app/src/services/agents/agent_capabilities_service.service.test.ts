@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { AgentModelCatalog } from '../../data/agent_model_catalog';
 import { mergeAgentProfiles } from '../../data/agent_profiles';
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge';
+import type { ElectronCodexRuntimeBridge } from '../../data/electron_codex_runtime_bridge';
+import { DialogService } from '../dialog_service';
 import { agentCatalogFixture } from '../../test/agent_catalog_fixture';
 import { AgentCapabilitiesService, agentCatalogChangedEvent, type AgentCapabilitiesProvider } from './agent_capabilities_service';
+import { CodexCliUpdateService } from './codex_cli_update_service';
 
 const profiles = mergeAgentProfiles([]);
 const codex = profiles[0];
@@ -18,6 +21,106 @@ function provider(overrides: Partial<AgentCapabilitiesProvider> = {}): AgentCapa
         ...overrides,
     };
 }
+
+function codexRuntimeBridge() {
+    const updateCodexCli = vi.fn(async (): Promise<void> => undefined);
+    const getCodexRateLimits = vi.fn(async () => null);
+    const runtime: ElectronCodexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
+        getCodexRateLimits,
+        onCodexRateLimits: vi.fn(() => vi.fn()),
+        updateCodexCli,
+    };
+
+    return { runtime, updateCodexCli };
+}
+
+/** Builds a capabilities service whose Codex updater uses a fake bridge and a spied dialog service. */
+function refreshFixture(overrides: Partial<AgentCapabilitiesProvider> = {}) {
+    const capabilities = provider(overrides);
+    const { runtime, updateCodexCli } = codexRuntimeBridge();
+    const dialogs = new DialogService();
+    const warning = vi.spyOn(dialogs, 'warning');
+    const error = vi.spyOn(dialogs, 'error');
+    const updater = new CodexCliUpdateService(() => runtime, dialogs);
+    const service = new AgentCapabilitiesService(capabilities, updater);
+
+    return { capabilities, error, service, updateCodexCli, warning };
+}
+
+function confirmUpdate(warning: MockInstance<DialogService['warning']>) {
+    const action = warning.mock.calls[0]?.[1]?.action;
+    if (!action) throw new Error('Expected Codex update action');
+
+    return action.callback();
+}
+
+describe('AgentCapabilitiesService refreshCatalog', () => {
+    it('asks to update Codex first and changes nothing until the update is confirmed', async () => {
+        const { capabilities, service, updateCodexCli, warning } = refreshFixture();
+
+        await service.refreshCatalog(codex, WORK_ACCOUNT_ID);
+
+        expect(warning).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ title: 'Update Codex before refresh' }));
+        expect(warning.mock.calls[0][1]?.action?.label).toBe('Update Codex');
+        expect(updateCodexCli).not.toHaveBeenCalled();
+        expect(capabilities.getModelCatalog).not.toHaveBeenCalled();
+    });
+
+    it('updates Codex once and then discovers the selected account catalog', async () => {
+        const getModelCatalog = vi.fn(async (profile: typeof codex, accountId: string | undefined) => (
+            agentCatalogFixture(profile, ['gpt-6.2-sol'], accountId)
+        ));
+        const { service, updateCodexCli, warning } = refreshFixture({ getModelCatalog });
+        await service.refreshCatalog(codex, WORK_ACCOUNT_ID);
+
+        await confirmUpdate(warning);
+
+        expect(updateCodexCli).toHaveBeenCalledOnce();
+        expect(getModelCatalog).toHaveBeenCalledExactlyOnceWith(codex, WORK_ACCOUNT_ID, true);
+        expect(service.getCatalogSnapshot('codex', WORK_ACCOUNT_ID).catalog?.models[0].id).toBe('gpt-6.2-sol');
+    });
+
+    it('keeps the previous catalog and skips discovery when the update fails', async () => {
+        const { capabilities, error, service, updateCodexCli, warning } = refreshFixture();
+        await service.loadCatalog(codex);
+        const previous = service.getCatalogSnapshot('codex');
+        updateCodexCli.mockRejectedValueOnce(new Error('permission denied'));
+        await service.refreshCatalog(codex);
+
+        await expect(confirmUpdate(warning)).rejects.toThrow('permission denied');
+
+        expect(error).toHaveBeenCalledWith(expect.any(Error), { fallbackMessage: 'Codex update failed' });
+        expect(capabilities.getModelCatalog).toHaveBeenCalledOnce();
+        expect(service.getCatalogSnapshot('codex')).toBe(previous);
+    });
+
+    it('does not start a second update or probe while the workflow is active', async () => {
+        let finishUpdate: () => void = () => undefined;
+        const { capabilities, service, updateCodexCli, warning } = refreshFixture();
+        updateCodexCli.mockImplementationOnce(() => new Promise<void>((resolve) => { finishUpdate = resolve; }));
+        await service.refreshCatalog(codex);
+        await service.refreshCatalog(codex);
+
+        const first = confirmUpdate(warning);
+        const duplicate = warning.mock.calls[1][1]?.action?.callback();
+        finishUpdate();
+        await Promise.all([first, duplicate]);
+
+        expect(updateCodexCli).toHaveBeenCalledOnce();
+        expect(capabilities.getModelCatalog).toHaveBeenCalledOnce();
+    });
+
+    it('refreshes Claude directly without a Codex update prompt', async () => {
+        const { capabilities, service, updateCodexCli, warning } = refreshFixture();
+
+        await service.refreshCatalog(claude);
+
+        expect(warning).not.toHaveBeenCalled();
+        expect(updateCodexCli).not.toHaveBeenCalled();
+        expect(capabilities.getModelCatalog).toHaveBeenCalledExactlyOnceWith(claude, undefined, true);
+    });
+});
 
 describe('AgentCapabilitiesService', () => {
     afterEach(() => {

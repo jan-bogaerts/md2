@@ -25,6 +25,12 @@ const { publishCodexRuntimeEvent } = require('./agent_runtime_usage');
 const { diagnoseCodexCacheError, isCodexCacheError } = require('./agent_codex_cache_diagnostic');
 const { logAgentEvent } = require('./agent_file_logger');
 const { recordProviderEvent } = require('./agent_provider_event');
+const {
+    AgentProviderForkProcess,
+    buildClaudeForkCommand,
+    forkClaudeProviderSession,
+    forkCodexProviderSession,
+} = require('./agent_provider_fork');
 const agentInteractions = require('./agent_run_interactions');
 const {
     attachRunProtocol,
@@ -127,6 +133,44 @@ class AgentRunnerService {
         this.handleFinishTimeout = this.handleFinishTimeout.bind(this);
         this.processes = new Map();
         this.runningConversationIds = new Set();
+    }
+
+    /** Creates one provider-owned session without creating or persisting an md2 conversation. */
+    async forkProviderSession(project, request) {
+        const rootPath = requireRootPath(project);
+        await assertGitRoot(rootPath);
+        const agent = requireString(request.agent, 'agent');
+        if (agent !== 'codex' && agent !== 'claude') throw new Error(`Provider session fork is unsupported for ${agent}`);
+        const command = requireCommand(request.command);
+        const account = await this.requireAvailableAccount(request.account, agent);
+        const environment = createAgentEnvironment(this.environment, agent, false, account);
+        const executable = await this.executableResolver.find(command[0], { cwd: rootPath, env: environment });
+        if (!executable) throw new Error(`Executable not found for ${agent}: ${command[0]}`);
+        const sourceConversationId = requireString(request.sourceConversationId, 'source provider session id');
+        const processCommand = agent === 'claude'
+            ? buildClaudeForkCommand(command, request.nativeFork ? sourceConversationId : null)
+            : command;
+        const forkProcess = new AgentProviderForkProcess(agent, {
+            spawn: this.spawn,
+            terminateProcessTree: this.terminateProcessTree,
+        });
+        forkProcess.start(executable, processCommand.slice(1), { cwd: rootPath, env: environment });
+        try {
+            if (agent === 'codex') {
+                const providerTurnId = requireString(request.providerTurnId, 'provider turn id');
+
+                return await forkCodexProviderSession(forkProcess, sourceConversationId, providerTurnId);
+            }
+            const contextInput = request.nativeFork ? '' : requireString(request.contextInput, 'provider fork context');
+
+            return await forkClaudeProviderSession(
+                forkProcess,
+                request.nativeFork ? sourceConversationId : null,
+                contextInput,
+            );
+        } finally {
+            await forkProcess.close();
+        }
     }
 
     async run(project, request, onEvent) {

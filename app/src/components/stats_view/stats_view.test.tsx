@@ -12,7 +12,9 @@ const hookState = vi.hoisted(() => ({
     viewMode: 'stats',
 }))
 
-vi.mock('../hooks/use_project_state', () => ({useProjectState: () => ({ project: hookState.project, snapshot: hookState.snapshot })}))
+vi.mock('../hooks/use_project_reference', () => ({ useProjectReference: () => hookState.project }))
+vi.mock('../hooks/use_active_cards', () => ({ useActiveCards: () => hookState.snapshot?.activeCards ?? [] }))
+vi.mock('../hooks/use_background_cards', () => ({ useBackgroundCards: () => hookState.snapshot?.backgroundCards ?? [] }))
 vi.mock('../hooks/use_workspace_view', () => ({useWorkspaceView: () => ({ viewMode: hookState.viewMode })}))
 vi.mock('./stats_content', () => ({ StatsContent: () => <div>Stats content</div> }))
 

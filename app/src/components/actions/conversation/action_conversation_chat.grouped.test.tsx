@@ -39,8 +39,11 @@ const commands: ActionConversationCommandOperations = {
     split: vi.fn(async () => undefined),
 }
 
+const RENDERED_ELEMENT_HEIGHT = 10
+
 let clientHeight = 100
 let scrollHeight = 300
+let contentHeightFollowsRender = false
 let scrollPositions = new WeakMap<HTMLElement, number>()
 let resizeObserverCallback: ResizeObserverCallback | null = null
 let disconnectedViewportObserverCount = 0
@@ -318,6 +321,27 @@ function restoreProperty(name: 'clientHeight' | 'scrollHeight' | 'scrollTop', de
     delete HTMLElement.prototype[name]
 }
 
+/** Derives mocked content height from committed DOM so height only changes after React renders. */
+function renderedContentHeight(element: HTMLElement) {
+    return element.querySelectorAll('*').length * RENDERED_ELEMENT_HEIGHT
+}
+
+function endScrollTop(viewport: HTMLElement) {
+    return viewport.scrollHeight - viewport.clientHeight
+}
+
+function rerenderChat(
+    rerender: (ui: ReactNode) => void,
+    value: TranscriptTestConversation | null,
+    status: PopupRunStatus = 'idle',
+) {
+    rerender(
+        <AppThemeProvider>
+            <ActionConversationChat conversation={value} status={status} />
+        </AppThemeProvider>,
+    )
+}
+
 function reportViewportResize() {
     if (!resizeObserverCallback) throw new Error('ResizeObserver callback was not registered')
 
@@ -328,20 +352,26 @@ describe('ActionConversationChat', () => {
     beforeEach(() => {
         clientHeight = 100
         scrollHeight = 300
+        contentHeightFollowsRender = false
         scrollPositions = new WeakMap<HTMLElement, number>()
         resizeObserverCallback = null
         disconnectedViewportObserverCount = 0
         observeViewport.mockClear()
         vi.stubGlobal('ResizeObserver', ControllableResizeObserver)
         Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => clientHeight })
-        Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, get: () => scrollHeight })
+        Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+            configurable: true,
+            get(this: HTMLElement) {
+                return contentHeightFollowsRender ? renderedContentHeight(this) : scrollHeight
+            },
+        })
         Object.defineProperty(HTMLElement.prototype, 'scrollTop', {
             configurable: true,
             get() {
                 return scrollPositions.get(this) ?? 0
             },
-            set(value: number) {
-                const maximumScrollTop = Math.max(0, scrollHeight - clientHeight)
+            set(this: HTMLElement, value: number) {
+                const maximumScrollTop = Math.max(0, this.scrollHeight - clientHeight)
                 scrollPositions.set(this, Math.max(0, Math.min(value, maximumScrollTop)))
             },
         })
@@ -789,6 +819,99 @@ describe('ActionConversationChat', () => {
 
         expect(reservedBlockCount()).toBe(1)
         expect(viewport.scrollTop).toBe(300)
+    })
+
+    describe('when rendered content height changes only after commit', () => {
+        beforeEach(() => {
+            contentHeightFollowsRender = true
+        })
+
+        it('stays at the end when stable groups grow', () => {
+            const first = conversation('first.json', [message('message-1', 'First')])
+            const { rerender } = renderChat(first)
+            const viewport = screen.getByLabelText('Conversation chat')
+            const initialScrollTop = viewport.scrollTop
+            const entries = [message('message-1', 'First'), message('message-2', 'Second'), message('message-3', 'Third')]
+
+            rerenderChat(rerender, conversation('first.json', entries))
+
+            expect(screen.getByText('Third')).toBeInTheDocument()
+            expect(viewport.scrollTop).toBeGreaterThan(initialScrollTop)
+            expect(viewport.scrollTop).toBe(endScrollTop(viewport))
+        })
+
+        it('stays at the end when evolving groups grow', () => {
+            const streaming = { ...message('message-1', 'Line one'), agent: 'codex' }
+            const { rerender } = renderChat(conversation('active.json', [streaming], 'codex'), 'running')
+            const viewport = screen.getByLabelText('Conversation chat')
+            const initialScrollTop = viewport.scrollTop
+            const grown = { ...streaming, content: 'Line one\n\nLine two\n\nLine three\n\nLine four' }
+
+            rerenderChat(rerender, conversation('active.json', [grown], 'codex'), 'running')
+
+            expect(screen.getByText('Line four')).toBeInTheDocument()
+            expect(viewport.scrollTop).toBeGreaterThan(initialScrollTop)
+            expect(viewport.scrollTop).toBe(endScrollTop(viewport))
+        })
+
+        it('stays at the end when reserved blocks are added', () => {
+            const value = conversation('active.json', [message('message-1', 'Start')])
+            const { rerender } = renderChat(value)
+            const viewport = screen.getByLabelText('Conversation chat')
+            const initialScrollTop = viewport.scrollTop
+
+            rerenderChat(rerender, value, 'running')
+
+            expect(reservedBlockCount()).toBe(1)
+            expect(viewport.scrollTop).toBeGreaterThan(initialScrollTop)
+            expect(viewport.scrollTop).toBe(endScrollTop(viewport))
+        })
+
+        it('opens another selected conversation at its end', () => {
+            const { rerender } = renderChat(conversation('first.json', [message('message-1', 'First')]))
+            const viewport = screen.getByLabelText('Conversation chat')
+            viewport.scrollTop = 0
+            fireEvent.scroll(viewport)
+            const entries = [message('message-2', 'Second'), message('message-3', 'Third'), message('message-4', 'Fourth')]
+
+            rerenderChat(rerender, conversation('second.json', entries))
+
+            expect(screen.getByText('Fourth')).toBeInTheDocument()
+            expect(viewport.scrollTop).toBeGreaterThan(0)
+            expect(viewport.scrollTop).toBe(endScrollTop(viewport))
+        })
+
+        it('does not move a user who scrolled up when content grows', () => {
+            const { rerender } = renderChat(conversation('first.json', [message('message-1', 'First')]))
+            const viewport = screen.getByLabelText('Conversation chat')
+            viewport.scrollTop = 0
+            fireEvent.scroll(viewport)
+            const entries = [message('message-1', 'First'), message('message-2', 'Second')]
+
+            rerenderChat(rerender, conversation('first.json', entries))
+
+            expect(screen.getByText('Second')).toBeInTheDocument()
+            expect(viewport.scrollTop).toBe(0)
+        })
+
+        it('resumes automatic scrolling after the user returns to the end', () => {
+            const first = conversation('first.json', [message('message-1', 'First')])
+            const { rerender } = renderChat(first)
+            const viewport = screen.getByLabelText('Conversation chat')
+            viewport.scrollTop = 0
+            fireEvent.scroll(viewport)
+            rerenderChat(rerender, conversation('first.json', [message('message-1', 'First'), message('message-2', 'Second')]))
+            viewport.scrollTop = endScrollTop(viewport)
+            fireEvent.scroll(viewport)
+            const returnedScrollTop = viewport.scrollTop
+            const entries = [message('message-1', 'First'), message('message-2', 'Second'), message('message-3', 'Third')]
+
+            rerenderChat(rerender, conversation('first.json', entries))
+
+            expect(screen.getByText('Third')).toBeInTheDocument()
+            expect(viewport.scrollTop).toBeGreaterThan(returnedScrollTop)
+            expect(viewport.scrollTop).toBe(endScrollTop(viewport))
+        })
     })
 
     it('opens web links outside the renderer', () => {

@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GithubUnauthorizedError } from '../../auth/github_api_client'
+import { agentConversationService } from '../agents/agent_conversation_service'
 import { configService } from '../config/config_service'
 import { actionService } from '../actions/action_service'
 import { projectPersistenceService } from '../project/project_persistence_service'
 import { GithubStorageService } from '../github/github_storage_service'
 import { openFilesService } from '../open_files_service'
 import { cardFieldChangedEvent } from './card_events';
+import { CARD_COLLECTIONS_CHANGED_EVENT, PROJECT_REFERENCE_CHANGED_EVENT } from './data_service';
 import {
     createDeferred,
     createDataService,
@@ -57,6 +59,30 @@ describe('DataService', () => {
         expect(worktreeChanged).toHaveBeenCalledOnce();
         expect(bodyChanged).not.toHaveBeenCalled();
         expect(service.getState().snapshot?.activeCards.find((card) => card.path === path)?.header.branch).toBe('feature/second');
+    });
+
+    it('publishes project-reference and card-collection events only when those references change', async () => {
+        configService.init();
+        const service = createDataService();
+        service.init({ storage: createStorage() });
+        const projectReferenceChanged = vi.fn();
+        const cardCollectionsChanged = vi.fn();
+        service.addEventListener(PROJECT_REFERENCE_CHANGED_EVENT, projectReferenceChanged);
+        service.addEventListener(CARD_COLLECTIONS_CHANGED_EVENT, cardCollectionsChanged);
+        const changed = vi.fn();
+        service.addEventListener('changed', changed);
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' });
+        expect(projectReferenceChanged).toHaveBeenCalledOnce();
+        expect(cardCollectionsChanged).toHaveBeenCalled();
+        projectReferenceChanged.mockClear();
+        cardCollectionsChanged.mockClear();
+        changed.mockClear();
+
+        agentConversationService.dispatchEvent(new CustomEvent('changed'));
+
+        expect(changed).toHaveBeenCalledOnce();
+        expect(cardCollectionsChanged).not.toHaveBeenCalled();
+        expect(projectReferenceChanged).not.toHaveBeenCalled();
     });
 
     it('routes project and card conversation lists through AgentIntegration loaders', async () => {

@@ -19,6 +19,7 @@ import { defaultPreparePrompt } from '../run/popup/action_popup_defaults'
 import { ActionPopupBottomRow } from '../run/popup/action_popup_bottom_row'
 import {
     answerRestoredConversationQuestions,
+    currentActionItemPromptDraft,
     currentActionPromptDraft,
     currentActionRun,
     dismissRestoredConversationQuestions,
@@ -26,11 +27,16 @@ import {
 } from '../run/popup/action_popup_operations'
 import { actionPopupRunDisabled } from '../run/popup/action_popup_run_disabled'
 import type { ActionPopupRuntime } from '../run/popup/action_popup_types'
+import { ActionPromptSplitter } from '../run/popup/action_prompt_splitter'
 import { ActionScheduleOwner } from '../run/schedule/action_schedule_owner'
 import { useActionRunSettings } from '../shared/use_action_run_settings'
 import { ActionAgentQuestionOwner, type RestoredAgentQuestions } from './action_agent_question_owner'
 
 const EMPTY_PROMPT_EDITOR_HEIGHT = 56;
+
+function setEditorAccessibleLabel(surface: HTMLElement | null, label: string) {
+    surface?.querySelector<HTMLElement>('.mdxeditor-content')?.setAttribute('aria-label', label)
+}
 
 interface ActionAgentPromptProps {
     action: ActionDefinition
@@ -65,13 +71,16 @@ function getRemoteConnectionStatus() {
 export function ActionAgentPrompt(props: ActionAgentPromptProps) {
     const { action, assignmentContext: context, questionsEnabled, runtime, scheduleContext } = props
     const {
-        agentLayoutStore, bindingStore, commandLayoutStore, conversationStore, historyStore, inputStore, resultStore,
-        runValidationError, scheduleStore, settingsStore,
+        agentLayoutStore, bindingStore, commandLayoutStore, conversationStore, historyStore, inputStore,
+        promptSplitLayoutStore, resultStore, runValidationError, scheduleStore, settingsStore,
     } = runtime
     // Agent layouts host questions; command input layouts never do.
     const layoutStore = questionsEnabled ? agentLayoutStore : commandLayoutStore
     const commandAction = action.type === 'command'
     const promptEditorRef = useRef<MarkdownEditorHandle>(null)
+    const itemPromptEditorRef = useRef<MarkdownEditorHandle>(null)
+    const promptEditorRegionRef = useRef<HTMLDivElement>(null)
+    const itemPromptEditorRegionRef = useRef<HTMLDivElement>(null)
     const boundRunId = useBoundRunId(bindingStore)
     const runStatus = useRunSelector(boundRunId, selectRunStatus)
     const activeActionType = useRunSelector(boundRunId, selectActiveActionType)
@@ -79,6 +88,7 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
     const question = useRunSelector(boundRunId, selectQuestion)
     const getSelectedConversation = useCallback(() => conversationStore.getSnapshot().selectedConversation, [conversationStore])
     const selectedConversation = useSyncExternalStore(conversationStore.subscribe, getSelectedConversation, getSelectedConversation)
+    const inputSnapshot = useSyncExternalStore(inputStore.subscribe, inputStore.getSnapshot, inputStore.getSnapshot)
     const getConversationLoading = useCallback(() => conversationStore.getSnapshot().loading, [conversationStore])
     const conversationLoading = useSyncExternalStore(conversationStore.subscribe, getConversationLoading, getConversationLoading)
     const getConvertMessage = useCallback(() => inputStore.getSnapshot().convertMessage, [inputStore])
@@ -91,6 +101,8 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
     const layout = useSyncExternalStore(layoutStore.subscribe, layoutStore.getSnapshot, layoutStore.getSnapshot);
     const settings = useActionRunSettings(action, settingsStore)
     const sessionActive = runStatus === 'queued' || runStatus === 'running' || runStatus === 'waitingForInput'
+    const forEach = selectedConversation?.forEach ?? inputSnapshot.forEachByAction[action.id] ?? null
+    const splitPrompt = action.type === 'agent' && !!forEach && !sessionActive
     const displayedConversationId = selectedConversation?.id ?? liveConversationId
     const restoredQuestionList = sessionActive ? null : pendingConversationQuestions(selectedConversation)
     const operationInput = {
@@ -115,17 +127,33 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
     const promptDraft = currentActionPromptDraft(
         action, context, bindingStore, conversationStore, newConversationDraft, commandInitialValue,
     )
+    const itemPromptDraft = currentActionItemPromptDraft(action, context, bindingStore, conversationStore)
     const promptEmpty = useSyncExternalStore(promptDraft.subscribe, promptDraft.getEmptySnapshot, promptDraft.getEmptySnapshot);
+    const itemPromptEmpty = useSyncExternalStore(
+        itemPromptDraft.subscribe,
+        itemPromptDraft.getEmptySnapshot,
+        itemPromptDraft.getEmptySnapshot,
+    );
     const getPreparationStatus = useCallback(() => promptDraft.getEditorSnapshot().preparationStatus, [promptDraft])
     const preparationStatus = useSyncExternalStore(promptDraft.subscribeEditor, getPreparationStatus, getPreparationStatus)
+    const promptSplitLayout = useSyncExternalStore(
+        promptSplitLayoutStore.subscribe,
+        promptSplitLayoutStore.getSnapshot,
+        promptSplitLayoutStore.getSnapshot,
+    )
 
     const hasQuestions = questionsEnabled && !!(question || restoredQuestionList)
     const questionIdentity = questionsEnabled
         ? question?.requestId ?? restoredQuestionList ?? null
         : null
     useLayoutEffect(() => {
-        layoutStore.setInput(promptEmpty, questionIdentity);
-    }, [layoutStore, promptEmpty, questionIdentity]);
+        layoutStore.setInput(promptEmpty && (!splitPrompt || itemPromptEmpty), questionIdentity);
+    }, [itemPromptEmpty, layoutStore, promptEmpty, questionIdentity, splitPrompt]);
+
+    useEffect(() => {
+        setEditorAccessibleLabel(promptEditorRegionRef.current, splitPrompt ? 'Start prompt' : 'Prompt')
+        if (splitPrompt) setEditorAccessibleLabel(itemPromptEditorRegionRef.current, 'Item prompt')
+    }, [splitPrompt])
 
     useEffect(() => {
         if (!prepare || promptDraft.hasLocalEdits()) return
@@ -133,7 +161,7 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         // An invalid worktree assignment is already displayed; the desktop would reject preparation.
         if (runValidationError) return
 
-        void promptDraft.prepare(() => defaultPreparePrompt(action, context)).catch((error: unknown) => {
+        void promptDraft.prepare(context, () => defaultPreparePrompt(action, context)).catch((error: unknown) => {
             reportActionError(error, { fallbackMessage: 'Could not prepare action prompt' })
         })
     }, [action, context, prepare, promptDraft, remoteStatus, runValidationError])
@@ -170,6 +198,9 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
     const handlePromptBlock = useCallback((surface: HTMLElement | null) => {
         layoutStore.attachPromptBlock(surface);
     }, [layoutStore]);
+    const handlePromptSplitContainer = useCallback((surface: HTMLElement | null) => {
+        promptSplitLayoutStore.attachContainer(surface)
+    }, [promptSplitLayoutStore])
     const handleQuestionsSurface = useCallback((surface: HTMLElement | null) => {
         layoutStore.attachQuestions(surface);
     }, [layoutStore]);
@@ -191,7 +222,7 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         if (actionPopupRunDisabled(
             action,
             runState,
-            promptDraft.getSnapshot(),
+            (splitPrompt ? itemPromptDraft : promptDraft).getSnapshot(),
             promptDraft.getEditorSnapshot().preparationStatus,
         )) return
 
@@ -203,13 +234,14 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         event.preventDefault()
         event.stopPropagation()
         promptEditorRef.current?.flush()
+        if (splitPrompt) itemPromptEditorRef.current?.flush()
         handleRunShortcut()
     }
 
     const activeBlockHeight = hasQuestions ? layout.blockHeight : null;
     // Automatic question layout: questions take their content height up to the cap, the prompt fills the rest.
     const automaticQuestions = hasQuestions && activeBlockHeight === null
-    const editorFills = !promptEmpty || automaticQuestions
+    const editorFills = splitPrompt || !promptEmpty || automaticQuestions
     const primaryRegion = layout.primaryRegion;
 
     return (
@@ -258,7 +290,10 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
                 >
                     <Box
                         data-testid="action-prompt-editor-region"
+                        ref={splitPrompt ? handlePromptSplitContainer : undefined}
                         sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
                             flex: editorFills ? 1 : '0 0 auto',
                             height: editorFills ? undefined : EMPTY_PROMPT_EDITOR_HEIGHT,
                             mb: editorFills ? 1 : -1.5,
@@ -267,20 +302,55 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
                             px: 1,
                         }}
                     >
-                        <MarkdownEditor
-                            attachmentHandler={attachmentHandler}
-                            draft={promptDraft.editorDraft}
-                            flushOnBlur
-                            hideAttachmentControl
-                            hideToolbar
-                            localTextSearch={false}
-                            monospace={commandAction}
-                            onLiveChange={handleLiveChange}
-                            placeholders={ACTION_PROMPT_PLACEHOLDERS}
-                            plainText={commandAction}
-                            readOnly={preparationStatus !== 'ready'}
-                            ref={promptEditorRef}
-                        />
+                        <Box
+                            aria-label={splitPrompt ? 'Start prompt' : undefined}
+                            data-testid={splitPrompt ? 'action-start-prompt-editor' : undefined}
+                            ref={promptEditorRegionRef}
+                            role={splitPrompt ? 'group' : undefined}
+                            sx={{
+                                flex: splitPrompt ? `0 1 ${promptSplitLayout.startFraction * 100}%` : 1,
+                                minHeight: 0,
+                                overflowY: 'auto',
+                            }}
+                        >
+                            <MarkdownEditor
+                                attachmentHandler={attachmentHandler}
+                                draft={promptDraft.editorDraft}
+                                flushOnBlur
+                                hideAttachmentControl
+                                hideToolbar
+                                localTextSearch={false}
+                                monospace={commandAction}
+                                onLiveChange={handleLiveChange}
+                                placeholders={ACTION_PROMPT_PLACEHOLDERS}
+                                plainText={commandAction}
+                                readOnly={preparationStatus !== 'ready'}
+                                ref={promptEditorRef}
+                            />
+                        </Box>
+                        {splitPrompt ? <ActionPromptSplitter store={promptSplitLayoutStore} /> : null}
+                        {splitPrompt ? (
+                            <Box
+                                aria-label="Item prompt"
+                                data-testid="action-item-prompt-editor"
+                                ref={itemPromptEditorRegionRef}
+                                role="group"
+                                sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
+                            >
+                                <MarkdownEditor
+                                    attachmentHandler={attachmentHandler}
+                                    draft={itemPromptDraft.editorDraft}
+                                    flushOnBlur
+                                    hideAttachmentControl
+                                    hideToolbar
+                                    localTextSearch={false}
+                                    onLiveChange={handleLiveChange}
+                                    placeholders={ACTION_PROMPT_PLACEHOLDERS}
+                                    readOnly={false}
+                                    ref={itemPromptEditorRef}
+                                />
+                            </Box>
+                        ) : null}
                     </Box>
                     {action.type === 'agent' ? <ActionPhraseButtonsOwner action={action} context={context} runtime={runtime} /> : null}
                     <ActionPopupBottomRow action={action} assignmentContext={context} embedded runtime={runtime} />

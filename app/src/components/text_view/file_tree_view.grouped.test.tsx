@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Card, ProjectSnapshot } from '../../data/data_types'
-import { dataService, type DataServiceState } from '../../services/data/data_service'
+import { CARD_COLLECTIONS_CHANGED_EVENT, dataService, type DataServiceState } from '../../services/data/data_service'
 import { openFilesService } from '../../services/open_files_service'
 import { AppThemeProvider } from '../../theme/theme_provider'
 import { FileTreeView } from './file_tree_view'
@@ -18,6 +18,8 @@ function card(path: string, title: string, status: string | null = null): Card {
     }
 }
 
+const EMPTY_REPOSITORY_FILES: string[] = []
+
 function snapshot(activeCards: Card[], backgroundCards: Card[] = [], repositoryFiles: string[] = [], workingFolder = 'design'): ProjectSnapshot {
     return { activeCards, backgroundCards, repositoryFiles, workingFolder }
 }
@@ -29,6 +31,7 @@ function renderTree(initialSnapshot: ProjectSnapshot | null, workingFolder = ini
         snapshot: initialSnapshot,
     }
     vi.spyOn(dataService, 'getState').mockImplementation(() => state)
+    vi.spyOn(dataService, 'getRepositoryFiles').mockImplementation(() => state.snapshot?.repositoryFiles ?? EMPTY_REPOSITORY_FILES)
     openFilesService.init({ actionService, agentInstructionsService, dataService })
     render(
         <AppThemeProvider>
@@ -48,9 +51,17 @@ function renderTree(initialSnapshot: ProjectSnapshot | null, workingFolder = ini
     )
 
     return {
+        updateRepositoryFiles(repositoryFiles: string[]) {
+            state = { ...state, snapshot: state.snapshot ? { ...state.snapshot, repositoryFiles } : null }
+            act(() => dataService.dispatchEvent(new Event('repositoryFilesChanged')))
+        },
         updateSnapshot(nextSnapshot: ProjectSnapshot) {
             state = { ...state, snapshot: nextSnapshot }
-            act(() => dataService.dispatchEvent(new Event('changed')))
+            act(() => {
+                dataService.dispatchEvent(new Event('repositoryFilesChanged'))
+                dataService.dispatchEvent(new Event('changed'))
+                dataService.dispatchEvent(new Event(CARD_COLLECTIONS_CHANGED_EVENT))
+            })
         },
     }
 }
@@ -152,6 +163,14 @@ describe('FileTreeView', () => {
 
         expect(treeItemForButton('todo 1')).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByRole('button', { name: 'Active' })).toBeInTheDocument()
+    })
+
+    it('updates repository-only tree rows through the scoped event', () => {
+        const tree = renderTree(snapshot([], [], ['design/README.md']))
+
+        tree.updateRepositoryFiles(['design/README.md', 'design/src/new.ts'])
+
+        expect(screen.getByRole('button', { name: 'src 0' })).toBeInTheDocument()
     })
 
     it('only mounts the rows inside the virtualized viewport', () => {

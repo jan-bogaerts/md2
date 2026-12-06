@@ -10,6 +10,7 @@ import { ActionPromptDraft } from '../../../../services/actions/action_prompt_dr
 import { actionRunRegistry } from '../../../../services/actions/action_run_registry';
 import { actionCompactService } from '../../../../services/actions/action_compact_service';
 import { attachFilesToCardMarkdown, attachFilesToOriginalMarkdown } from '../../../../services/attachments/attachment_workflow';
+import { cardPopupService, type JsonDataPopupEntry } from '../../../../services/card_popup_service';
 import { dialogService } from '../../../../services/dialog_service';
 import { AppThemeProvider } from '../../../../theme/theme_provider';
 import { ActionConversationStore } from '../../conversation/state/action_conversation_store';
@@ -60,6 +61,10 @@ function renderMenu(hasConversation = true, cardFile?: string, conversationId = 
     return { ...rendered, conversationStore, inputStore, promptDraft };
 }
 
+function openedJsonEntries() {
+    return cardPopupService.getSnapshot().filter((entry): entry is JsonDataPopupEntry => entry.kind === 'json-data');
+}
+
 beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(dialogService, 'error').mockReturnValue({ critical: false, id: 1, message: 'Failure', severity: 'error', title: 'Error' });
@@ -67,6 +72,7 @@ beforeEach(() => {
 
 afterEach(() => {
     cleanup();
+    cardPopupService.clear();
     setActionBridgeOverride(null);
     actionCompactService.connect();
     actionRunRegistry.stop();
@@ -74,6 +80,56 @@ afterEach(() => {
 });
 
 describe('ActionPromptMenu', () => {
+    it.each([
+        ['array', [{ name: 'first' }, 2]],
+        ['object', { items: [1, 2] }],
+        ['scalar', 'single'],
+    ])('views draft for-each %s data in a read-only managed JSON popup', async (_root, value) => {
+        const user = userEvent.setup();
+        const { inputStore } = renderMenu(false);
+        await user.upload(screen.getByLabelText('For-each JSON'), new File([JSON.stringify(value)], 'records.json', { type: 'application/json' }));
+        const configBefore = inputStore.getSnapshot().forEachByAction.review;
+        await user.click(await screen.findByRole('button', { name: 'For each: records.json' }));
+        const viewItem = await screen.findByRole('menuitem', { name: 'View' });
+        await user.click(viewItem);
+
+        const [entry] = openedJsonEntries();
+        expect(entry.anchorElement).toBe(viewItem);
+        expect(entry.document.path).toBe('records.json');
+        expect(entry.document.getDraft()).toEqual(value);
+        expect(entry.document.readOnly).toBe(true);
+        expect(entry.document.dirty).toBe(false);
+        expect(inputStore.getSnapshot().forEachByAction.review).toBe(configBefore);
+    });
+
+    it('views persisted-conversation for-each data without changing the conversation', async () => {
+        const forEach: ActionForEachConfig = {
+            failurePolicy: 'logAndContinue', fileName: 'saved.json', mode: 'addPrompt', recordsPerBatch: 1,
+            startIndex: 0, stepByStep: false, value: { items: [1] },
+        };
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        act(() => conversationStore.updateConversation({ ...conversation(), forEach }));
+        await user.click(await screen.findByRole('button', { name: 'For each: saved.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'View' }));
+
+        const [entry] = openedJsonEntries();
+        expect(entry.document.path).toBe('saved.json');
+        expect(entry.document.getDraft()).toBe(forEach.value);
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach).toBe(forEach);
+    });
+
+    it('reports a failed for-each popup creation', async () => {
+        vi.spyOn(cardPopupService, 'openJsonData').mockImplementation(() => { throw new Error('Popup failed'); });
+        const user = userEvent.setup();
+        renderMenu(false);
+        await user.upload(screen.getByLabelText('For-each JSON'), new File(['[1]'], 'records.json', { type: 'application/json' }));
+        await user.click(await screen.findByRole('button', { name: 'For each: records.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'View' }));
+
+        expect(dialogService.error).toHaveBeenCalledWith(expect.objectContaining({ message: 'Popup failed' }), { fallbackMessage: 'For-each data could not be opened' });
+    });
+
     it('attaches valid JSON to a new-conversation draft and keeps it when replacement is invalid', async () => {
         const user = userEvent.setup();
         const { inputStore } = renderMenu(false);
@@ -141,6 +197,54 @@ describe('ActionPromptMenu', () => {
         const saved = { ...forEach, dataPath: 'items', startIndex: 3 };
         await waitFor(() => expect(updateActionConversationForEach).toHaveBeenCalledWith('activity.json#conversation=conversation-1', saved));
         await waitFor(() => expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(saved));
+    });
+
+    it('exposes the submitted start index to Send before persistence resolves', async () => {
+        const forEach: ActionForEachConfig = {
+            failurePolicy: 'logAndContinue', fileName: 'saved.json', mode: 'newConversation', recordsPerBatch: 1,
+            startIndex: 0, stepByStep: false, value: [1, 2, 3],
+        };
+        const persistence = deferred<AgentConversation>();
+        const updateActionConversationForEach = vi.fn(async () => persistence.promise);
+        const bridge = { onActionRun: vi.fn(() => vi.fn()), updateActionConversationForEach } as unknown as ElectronActionBridge;
+        setActionBridgeOverride(bridge);
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        act(() => conversationStore.updateConversation({ ...conversation(), forEach }));
+        await user.click(await screen.findByRole('button', { name: 'For each: saved.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Setup' }));
+        await user.clear(await screen.findByRole('spinbutton', { name: 'Start index' }));
+        await user.type(screen.getByRole('spinbutton', { name: 'Start index' }), '2');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(updateActionConversationForEach).toHaveBeenCalled());
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach?.startIndex).toBe(2);
+        const saved = { ...forEach, startIndex: 2 };
+        await act(async () => persistence.resolve({ ...conversation(), forEach: saved }));
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(saved);
+    });
+
+    it('reports a failed for-each save and restores the persisted configuration', async () => {
+        const forEach: ActionForEachConfig = {
+            failurePolicy: 'logAndContinue', fileName: 'saved.json', mode: 'addPrompt', recordsPerBatch: 1,
+            startIndex: 1, stepByStep: false, value: [1, 2, 3],
+        };
+        const updateActionConversationForEach = vi.fn(async () => { throw new Error('Disk full'); });
+        const bridge = { onActionRun: vi.fn(() => vi.fn()), updateActionConversationForEach } as unknown as ElectronActionBridge;
+        setActionBridgeOverride(bridge);
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        act(() => conversationStore.updateConversation({ ...conversation(), forEach }));
+        await user.click(await screen.findByRole('button', { name: 'For each: saved.json' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Setup' }));
+        await user.clear(await screen.findByRole('spinbutton', { name: 'Start index' }));
+        await user.type(screen.getByRole('spinbutton', { name: 'Start index' }), '2');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(dialogService.error).toHaveBeenCalledWith(
+            expect.objectContaining({ message: 'Disk full' }), { fallbackMessage: 'For-each settings could not be saved' },
+        ));
+        expect(conversationStore.getSnapshot().selectedConversation?.forEach).toEqual(forEach);
     });
 
     it.each(['completed', 'failed'] as const)('disables Compact while running, then enables it after %s without a subline', async (state) => {

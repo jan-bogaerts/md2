@@ -18,7 +18,8 @@ const hookState = vi.hoisted(() => ({
 
 vi.mock('../hooks/use_actions', () => ({useActions: () => ({ actions: hookState.actions, error: null })}))
 
-vi.mock('../hooks/use_project_state', () => ({useProjectState: () => ({ project: hookState.project, runningAgents: [], snapshot: hookState.snapshot })}))
+vi.mock('../hooks/use_active_cards', () => ({ useActiveCards: () => hookState.snapshot?.activeCards ?? [] }))
+vi.mock('../hooks/use_background_cards', () => ({ useBackgroundCards: () => hookState.snapshot?.backgroundCards ?? [] }))
 
 function createConversation(overrides: Partial<AgentConversation> = {}): AgentConversation {
     return {

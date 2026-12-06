@@ -3,7 +3,8 @@ import PushPinOutlined from '@mui/icons-material/PushPinOutlined'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { formatConversationDateTime } from '../actions/conversation/picker/action_conversation_picker_data'
 import { useActions } from '../hooks/use_actions'
-import { useProjectState } from '../hooks/use_project_state'
+import { useActiveCards } from '../hooks/use_active_cards'
+import { useBackgroundCards } from '../hooks/use_background_cards'
 import { cardPopupService } from '../../services/card_popup_service'
 import { dataService } from '../../services/data/data_service'
 import { PinnedConversationsDetails, type PinnedConversationDetailsItem } from './pinned_conversations_details'
@@ -22,7 +23,8 @@ export function PinnedConversationsIndicator() {
         dataService.conversationPins.getSnapshot,
     )
     const { actions } = useActions()
-    const { snapshot } = useProjectState()
+    const activeCards = useActiveCards()
+    const backgroundCards = useBackgroundCards()
     const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null)
 
     useEffect(() => () => dataService.agents.setPinnedConversationsPopupOpen(false), [])
@@ -37,7 +39,7 @@ export function PinnedConversationsIndicator() {
 
     const items = useMemo(() => {
         const actionLabels = new Map(actions.map(({ id, label }) => [id, label]))
-        const cards = [...(snapshot?.activeCards ?? []), ...(snapshot?.backgroundCards ?? [])]
+        const cards = [...activeCards, ...backgroundCards]
 
         return conversations.map((conversation): PinnedConversationDetailsItem => {
             const card = conversation.cardInternalId
@@ -58,7 +60,7 @@ export function PinnedConversationsIndicator() {
                 unavailableReason,
             }
         })
-    }, [actions, conversations, snapshot])
+    }, [actions, activeCards, backgroundCards, conversations])
 
     const handleOpen = async (event: React.MouseEvent<HTMLElement>) => {
         const button = event.currentTarget

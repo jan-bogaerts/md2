@@ -109,6 +109,7 @@ const ACTION_METHODS = [
     'generateWorktreeFileDiff',
     'listActiveActionRuns',
     'listActiveSchedules',
+    'listCommitChanges',
     'listWorktreeChanges',
     'loadActionRunHistory',
     'loadActionRunRecoverySnapshot',
@@ -131,7 +132,6 @@ const ACTION_METHODS = [
     'startUnattendedAction',
     'updateActionConversationViewed',
     'updateActionConversationForEach',
-    'viewActionForEachData',
     'updateCardActionSettings',
 ];
 const AGENT_ACCOUNT_METHODS = [
@@ -144,7 +144,7 @@ const AGENT_ACCOUNT_METHODS = [
     'reselectAgentAccountDirectory',
 ];
 const EVENT_METHODS = new Set(['runSearchRegexpAgent']);
-const CODEX_RUNTIME_METHODS = ['getCodexRateLimits'];
+const CODEX_RUNTIME_METHODS = ['consumeCodexRateLimitResetCredit', 'getCodexRateLimits'];
 const CLAUDE_RUNTIME_METHODS = ['getClaudeRateLimits'];
 
 let nextEventId = 1;

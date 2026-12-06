@@ -6,6 +6,7 @@ import { CodexCliUpdateService } from './codex_cli_update_service'
 function bridge() {
     let updateListener: ((update: { cacheVersion: string, runningVersion: string }) => void) | null = null
     const value: ElectronCodexRuntimeBridge = {
+        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),
         getCodexRateLimits: vi.fn(async () => null),
         onCodexRateLimits: vi.fn(() => vi.fn()),
         onCodexUpdateRequired: vi.fn((listener) => {
@@ -87,5 +88,19 @@ describe('CodexCliUpdateService', () => {
         await warningMessages[0].action?.callback()
         expect(source.value.updateCodexCli).toHaveBeenCalledTimes(2)
         service.stop()
+    })
+
+    it('reports a missing updater without prompting or refreshing the catalog', () => {
+        const dialogs = new DialogService()
+        const warning = vi.spyOn(dialogs, 'warning')
+        const error = vi.spyOn(dialogs, 'error')
+        const refreshCatalog = vi.fn(async () => undefined)
+        const service = new CodexCliUpdateService(() => null, dialogs)
+
+        service.requestUpdateBeforeRefresh(refreshCatalog)
+
+        expect(error).toHaveBeenCalledWith(expect.any(Error), { fallbackMessage: 'Codex update failed' })
+        expect(warning).not.toHaveBeenCalled()
+        expect(refreshCatalog).not.toHaveBeenCalled()
     })
 })

@@ -22,8 +22,18 @@ function promptDraftContextIdentity(context: ActionContext) {
     return context.cardInternalId ? `card${DRAFT_KEY_SEPARATOR}${context.cardInternalId}` : actionContextIdentity(context)
 }
 
-function promptDraftKey(actionId: string, context: ActionContext, conversationId: string | null) {
-    return `${actionId}${DRAFT_KEY_SEPARATOR}${promptDraftContextIdentity(context)}${DRAFT_KEY_SEPARATOR}${conversationId ?? 'new'}`
+function promptDraftKey(actionId: string, context: ActionContext, conversationId: string | null, suffix?: string) {
+    const key = `${actionId}${DRAFT_KEY_SEPARATOR}${promptDraftContextIdentity(context)}${DRAFT_KEY_SEPARATOR}${conversationId ?? 'new'}`
+
+    return suffix ? `${key}${DRAFT_KEY_SEPARATOR}${suffix}` : key
+}
+
+function promptPreparationContextIdentity(context: ActionContext) {
+    const fields = Object.entries(context)
+        .filter((entry): entry is [string, string] => entry[1] !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+
+    return JSON.stringify(fields)
 }
 
 /** Stable prompt state shared by editor and prompt-dependent leaf controls. */
@@ -34,6 +44,7 @@ export class ActionPromptDraft {
     private editorSnapshot: ActionPromptDraftEditorSnapshot
     private locallyEdited = false
     readonly markdownDraft: MarkdownDraft
+    private preparationContextIdentity: string | null = null
     private preparationRequired: boolean
     private preparationStarted = false
     private revision = 0
@@ -97,6 +108,7 @@ export class ActionPromptDraft {
 
     clear() {
         this.diagramPath = null
+        this.preparationContextIdentity = null
         if (this.getSnapshot().length === 0 && this.editorSnapshot.preparationStatus === 'ready') {
             this.locallyEdited = false
             this.preparationRequired = true
@@ -117,10 +129,17 @@ export class ActionPromptDraft {
         this.preparationRequired = false
     }
 
-    async prepare(load: () => Promise<PreparedActionPrompt>) {
+    async prepare(context: ActionContext, load: () => Promise<PreparedActionPrompt>) {
+        const contextIdentity = promptPreparationContextIdentity(context)
+        if (
+            this.preparationContextIdentity !== null
+            && this.preparationContextIdentity !== contextIdentity
+            && !this.locallyEdited
+        ) this.clear()
         if (!this.preparationRequired || this.preparationStarted) return
 
         this.preparationStarted = true
+        this.preparationContextIdentity = contextIdentity
         this.setPreparationStatus('loading')
         const preparationRevision = this.revision
         try {
@@ -200,6 +219,15 @@ export class ActionPromptDraftService {
 
     getDraft(actionId: string, context: ActionContext, conversationId: string | null, options: ActionPromptDraftOptions) {
         const key = promptDraftKey(actionId, context, conversationId)
+        return this.getDraftByKey(key, options)
+    }
+
+    getItemDraft(actionId: string, context: ActionContext, conversationId: string | null) {
+        const key = promptDraftKey(actionId, context, conversationId, 'item')
+        return this.getDraftByKey(key, { prepare: false })
+    }
+
+    private getDraftByKey(key: string, options: ActionPromptDraftOptions) {
         const current = this.drafts.get(key)
         if (current) return current
 
@@ -219,8 +247,18 @@ export class ActionPromptDraftService {
 
     /** Gives a newly created conversation the draft used to start it. */
     attachNewConversation(actionId: string, context: ActionContext, conversationId: string) {
-        const newKey = promptDraftKey(actionId, context, null)
-        const conversationKey = promptDraftKey(actionId, context, conversationId)
+        this.moveNewConversationDraft(actionId, context, conversationId)
+        this.moveNewConversationDraft(actionId, context, conversationId, 'item')
+    }
+
+    private moveNewConversationDraft(
+        actionId: string,
+        context: ActionContext,
+        conversationId: string,
+        suffix?: string,
+    ) {
+        const newKey = promptDraftKey(actionId, context, null, suffix)
+        const conversationKey = promptDraftKey(actionId, context, conversationId, suffix)
         const draft = this.drafts.get(newKey)
         if (!draft || this.drafts.has(conversationKey)) return
         draft.requestFlush()

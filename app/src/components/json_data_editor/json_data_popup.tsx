@@ -54,6 +54,7 @@ function JsonDataPopupEntryView({ entry, stackPosition, visible }: JsonDataPopup
             onClose={handleClose}
             open={visible}
             paperSx={JSON_POPUP_PAPER_SX}
+            resizeFromAllSides
             resizeLabel="Resize JSON data popup"
             stackPosition={stackPosition}
             storageKey={JSON_POPUP_SIZE_KEY}

@@ -116,6 +116,10 @@ function commitDiffArguments(commit, filePath) {
     return [LITERAL_PATHSPEC_ARGUMENT, 'show', '--format=', '--find-renames', commit, ...pathArguments];
 }
 
+function commitManifestArguments(commit) {
+    return [LITERAL_PATHSPEC_ARGUMENT, 'show', '--format=', '--name-status', '-z', '--find-renames', commit, '--'];
+}
+
 /** Run Git directly for one commit, optionally limited to one file, and return normalized diff data. */
 async function generateDiff(project, request, runner = execFileAsync) {
     const rootPath = requireRootPath(project);
@@ -136,6 +140,26 @@ async function generateDiff(project, request, runner = execFileAsync) {
     }
 
     return { commit, files: parseUnifiedDiff(stdout), patch: stdout };
+}
+
+/** List one commit's changed paths from Git metadata without loading file contents or patch text. */
+async function listCommitChanges(project, request, runner = execFileAsync) {
+    const rootPath = requireRootPath(project);
+    if (!request || typeof request.commit !== 'string' || request.commit.length === 0) throw new Error('Missing diff commit hash');
+
+    let stdout;
+    try {
+        ({ stdout } = await runner('git', commitManifestArguments(request.commit), {
+            cwd: rootPath,
+            maxBuffer: GIT_OUTPUT_MAX_BUFFER_BYTES,
+            windowsHide: true,
+        }));
+    } catch (error) {
+        const detail = error && typeof error.stderr === 'string' && error.stderr.length > 0 ? error.stderr : error?.message;
+        throw new Error(`Git commit manifest failed: ${detail ?? 'unknown error'}`);
+    }
+
+    return parseNameStatus(stdout);
 }
 
 function parseNullSeparatedValues(output) {
@@ -411,6 +435,7 @@ module.exports = {
     buildEditorLaunch,
     generateDiff,
     generateWorktreeFileDiff,
+    listCommitChanges,
     listWorktreeChanges,
     openInEditor,
     openWithSystemApplication,

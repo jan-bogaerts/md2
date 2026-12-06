@@ -11,6 +11,7 @@ import type { ActionRunInputStore } from '../state/action_run_input_store'
 import type { ActionRunResultStore } from '../state/action_run_result_store'
 import type { ActionUsageValuesService } from './action_usage_values_service'
 import type { ActionInputLayoutStore } from './action_input_layout_store';
+import type { ActionPromptSplitLayoutStore } from './action_prompt_split_layout_store';
 import type { ActionPopupFocusRequest } from './action_popup_focus_request';
 import type { ActionVisibilityMode } from './action_visibility_mode_store';
 
@@ -44,6 +45,7 @@ export interface ActionPopupContentProps {
 export interface ActionPopupRuntime {
     commandLayoutStore: ActionInputLayoutStore;
     agentLayoutStore: ActionInputLayoutStore;
+    promptSplitLayoutStore: ActionPromptSplitLayoutStore;
     bindingStore: ActionRunBindingStore
     conversationSearchService: ActionConversationSearchService
     conversationStore: ActionConversationStore

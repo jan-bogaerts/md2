@@ -21,7 +21,12 @@ const context = { cardInternalId: 'card-1', kind: 'card' as const }
 
 function configureSources() {
     vi.mocked(useClaudeRateLimits).mockReturnValue({ receivedAt: null, snapshot: null, stale: false })
-    vi.mocked(useCodexRateLimits).mockReturnValue({ receivedAt: null, snapshot: null, stale: false })
+    vi.mocked(useCodexRateLimits).mockReturnValue({
+        receivedAt: null,
+        redemption: { activeCreditId: null, outcome: null, redeeming: false },
+        snapshot: null,
+        stale: false,
+    })
     vi.mocked(useProjectConfig).mockReturnValue(null)
     vi.spyOn(dataService, 'getState').mockReturnValue({ project: null, runningAgents: [], snapshot: null })
 }

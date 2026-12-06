@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useProjectState } from './hooks/use_project_state'
+import { useProjectReference } from './hooks/use_project_reference'
 import { projectName } from './shell/menu/project_name'
 import { dataService, type DataService } from '../services/data/data_service'
 import { dialogService } from '../services/dialog_service'
@@ -12,7 +12,7 @@ interface ProjectWindowTitleProps {
 
 /** Keeps the browser and Electron window title aligned with the active project. */
 export function ProjectWindowTitle({ service = dataService }: ProjectWindowTitleProps) {
-    const { project } = useProjectState(service)
+    const project = useProjectReference(service)
 
     useEffect(() => {
         document.title = DEFAULT_WINDOW_TITLE

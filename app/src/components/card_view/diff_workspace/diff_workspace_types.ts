@@ -3,7 +3,7 @@ import type { CardBodyDiff } from '../../../services/actions/card_commit_history
 
 /** One changed file listed by the `Files` tab; `path` is the tab key and selection reference. */
 export interface DiffWorkspaceEntry {
-    changeType?: DiffFile['changeType'];
+    changeType: NonNullable<DiffFile['changeType']>;
     oldPath?: string;
     path: string;
 }

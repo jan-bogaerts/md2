@@ -13,12 +13,13 @@ const {
 } = require('../../../../shared/agent_conversations.mjs');
 const { initialAgentAccountId, supportsAgentAccounts } = require('../../../../shared/agent_accounts.mjs');
 
-function createMessageEntry(id, role, content, timestamp, agent, sequence) {
+function createMessageEntry(id, role, content, timestamp, agent, sequence, providerTurnId) {
     return {
         ...(agent ? { agent } : {}),
         content,
         id,
         kind: 'message',
+        ...(providerTurnId ? { providerTurnId } : {}),
         role,
         ...(Number.isSafeInteger(sequence) ? { sequence } : {}),
         timestamp,
