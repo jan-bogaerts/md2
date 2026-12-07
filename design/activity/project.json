@@ -1402,6 +1402,24 @@
       "startedAt": "2026-12-07T09:06:24.590Z",
       "status": "cancelled",
       "rootConversationId": "agent-6f5249cf-b904-435a-b08f-c7ddfc55185d"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-07T09:12:36.857Z",
+      "conversationIds": [],
+      "details": {
+        "command": "powershell.exe -NoProfile -File \"C:\\Users\\janbo\\Documents\\dev\\md2\\scripts\\publish_release.ps1\"",
+        "output": "https://github.com/jan-bogaerts/md2/releases/tag/v1.0.0\r\nTo https://github.com/jan-bogaerts/md2.git\n * [new tag]             v1.0.0 -> v1.0.0\n",
+        "type": "command"
+      },
+      "runId": "action-e07d6fa3-5dd9-4455-8120-eb66e47344e0",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "8defd290-97ce-4caf-ad94-a25efbb61798",
+      "rootActionLabel": "publish",
+      "startedAt": "2026-12-07T09:11:54.248Z",
+      "status": "completed"
     }
   ],
   "version": 5
