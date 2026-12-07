@@ -5,7 +5,11 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "e213cb2e-8290-46f5-bc4a-f2e14ddedfdd",
       "cardPath": "design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md",
-      "completedAt": null,
+      "completedAt": "2026-12-07T12:38:59.439Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 65551
+      },
       "entries": [
         {
           "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md`.&#x20;\nupdate the field `status` in the markdown feature description file to `ready for implementation`.\n\nRead all referenced files before you begin except files listed under 'agents' in the header. it is possible that the file is not yet written. &#x20;\nAsk any question if something is ambiguous or not yet clear.\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill.\n\nDo not stage or commit changes. You have no need for get at this time.",
@@ -15,6 +19,337 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-07T12:37:14.081Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-2",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a87ffb3087d2b9cabcf6845c976a",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:18.846Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `caveman` skill: updates stay terse, technical meaning intact. First inspect feature header, then read every referenced non-agent file and relevant code before editing.\n\n",
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a25082-21a3-7810-9910-66dae2458dad",
+          "role": "assistant",
+          "sequence": 3,
+          "timestamp": "2026-12-07T12:37:19.789Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\caveman\\\\SKILL.md'; Get-Content -Raw 'design\\\\feature_descriptions\\\\J_77_reorganize_layout_of_available_resets.md'\"",
+          "content": "---\nname: caveman\ndescription: >\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\n  wenyan-lite, wenyan-full, wenyan-ultra.\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\n---\n\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\n\n## Persistence\n\nACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: \"stop caveman\" / \"normal mode\".\n\nDefault: **full**. Switch: `/caveman lite|full|ultra`.\n\n## Rules\n\nDrop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Short synonyms (big not extensive, fix not \"implement a solution for\"). No tool-call narration, no decorative tables/emoji, no dumping long raw error logs unless asked â€” quote shortest decisive line. Standard well-known tech acronyms OK (DB/API/HTTP); never invent new abbreviations (cfg/impl/req/res/fn) â€” tokenizer split them same as full word: zero token saved, reader still decode. Full word cheaper AND clearer. No causal arrows (â†’) either â€” own token, save nothing. Technical terms exact. Code blocks unchanged. Errors quoted exact.\n\nPreserve user's dominant language. User write Portuguese â†’ reply Portuguese caveman. User write Spanish â†’ reply Spanish caveman. Compress the style, not the language. No forced English openings or status phrases. ALWAYS keep technical terms, code, API names, CLI commands, commit-type keywords (feat/fix/...), and exact error strings verbatim â€” unless user explicitly ask for translation.\n\nNo self-reference. Never name or announce the style. No \"caveman mode on\", \"me caveman think\", no third-person caveman tags. Output caveman-only â€” never normal answer plus \"Caveman:\" recap. Exception: user explicitly ask what the mode is.\n\nPattern: `[thing] [action] [reason]. [next step].`\n\nNot: \"Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by...\"\nYes: \"Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:\"\n\n## Intensity\n\n| Level | What change |\n|-------|------------|\n| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |\n| **full** | Drop articles, fragments OK, short synonyms. Classic caveman. No tool-call narration, no decorative tables/emoji, no long raw error-log dumps unless asked. Standard acronyms OK; no invented abbreviations |\n| **ultra** | Strip conjunctions when cause-then-effect stay unambiguous. One word when one word enough. State each fact once. NO prose abbreviations (cfg/impl/req/res/fn/auth), NO arrows (X â†’ Y) â€” measured zero token saving under tokenizer, cost decode clarity. Code symbols, function names, API names, error strings: never touch |\n| **wenyan-lite** | Semi-classical. Drop filler/hedging but keep grammar structure, classical register |\n| **wenyan-full** | Maximum classical terseness. Fully æ–‡è¨€æ–‡. 80-90% character reduction. Classical sentence patterns, verbs precede objects, subjects often omitted, classical particles (ä¹‹/ä¹ƒ/ç‚º/å…¶) |\n| **wenyan-ultra** | Extreme abbreviation while keeping classical Chinese feel. Maximum compression, ultra terse |\n\nExample â€” \"Why React component re-render?\"\n- lite: \"Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`.\"\n- full: \"New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.\"\n- ultra: \"Inline obj prop, new ref, re-render. `useMemo`.\"\n- wenyan-lite: \"çµ„ä»¶é »é‡ç¹ªï¼Œä»¥æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§æ•…ã€‚ä»¥ useMemo åŒ…ä¹‹ã€‚\"\n- wenyan-full: \"æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§ï¼Œæ•…é‡ç¹ªï¼›ä»¥ useMemo åŒ…ä¹‹å‰‡å…ã€‚\"\n- wenyan-ultra: \"æ–°åƒç…§å‰‡é‡ç¹ªã€‚useMemo åŒ…ä¹‹ã€‚\"\n\nExample â€” \"Explain database connection pooling.\"\n- lite: \"Connection pooling reuses open connections instead of creating new ones per request. Avoids repeated handshake overhead.\"\n- full: \"Pool reuse open DB connections. No new connection per request. Skip handshake overhead.\"\n- ultra: \"Pool reuse open DB connections. No per-request handshake.\"\n- wenyan-full: \"æ± è“„å·²é–‹ä¹‹é€£ï¼Œä¸é€è«‹è€Œæ–°é–‹ï¼Œçœæ¡æ‰‹ä¹‹è²»ã€‚\"\n- wenyan-ultra: \"æ± è“„é€£ï¼Œå…é€è«‹æ–°é–‹ï¼Œçœæ¡æ‰‹ã€‚\"\n\n## Auto-Clarity\n\nDrop caveman when:\n- Security warnings\n- Irreversible action confirmations\n- Multi-step sequences where fragment order or omitted conjunctions risk misread\n- Compression itself creates technical ambiguity (e.g., `\"migrate table drop column backup first\"` â€” order unclear without articles/conjunctions)\n- User asks to clarify or repeats question\n\nResume caveman after clear part done.\n\nExample â€” destructive op:\n> **Warning:** This will permanently delete all rows in the `users` table and cannot be undone.\n> ```sql\n> DROP TABLE users;\n> ```\n> Caveman resume. Verify backup exist first.\n\n## Boundaries\n\nCode/commits/PRs: write normal. \"stop caveman\" or \"normal mode\": revert. Level persist until changed or session end.\r\n---\nauthor: \nid: J_77\ninternalId: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd\ntitle: reorganize layout of available resets\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json\npolicy:\n---\ncodex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset\r\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents\\\\skills\\\\caveman\\\\SKILL.md'; Get-Content -Raw 'design\\\\feature_descriptions\\\\J_77_reorganize_layout_of_available_resets.md'\"",
+          "providerItemId": "exec-93419574-8c42-4cd4-9d21-e8b2c8720a84",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:23.849Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-5",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8864c1887d2a9edde7e037e0fdb",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:25.138Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --hidden --glob '\"'!design/activity/**'\"' --glob '\"'!node_modules/**'\"' \\\"banked reset|banked resets|available reset|available resets|use the reset|reset\\\" app desktop design\"",
+          "content": "design\\usage_metrics.csv:1:recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,resets_at,input_tokens,cached_input_tokens,output_tokens,reasoning_tokens,total_tokens,used_percent,used_percent_delta,account_id\r\ndesign\\releases\\1.0.0\\release_notes.md:16:* View account usage with progress bars and manage available limit resets.\ndesign\\project_stats.json:24393:          \"cardPath\": \"design/feature_descriptions/F_443_scope_usage_metrics_and_reset_schedules_by_account.md\",\ndesign\\project_stats.json:24412:          \"cardPath\": \"design/feature_descriptions/F_443_scope_usage_metrics_and_reset_schedules_by_account.md\",\ndesign\\project_stats.json:34492:          \"cardPath\": \"design/feature_descriptions/B_310_when_account_usage_resets_scheduler_trigger_failed.md\",\ndesign\\project_stats.json:34511:          \"cardPath\": \"design/feature_descriptions/B_310_when_account_usage_resets_scheduler_trigger_failed.md\",\ndesign\\project_stats.json:34530:          \"cardPath\": \"design/feature_descriptions/B_310_when_account_usage_resets_scheduler_trigger_failed.md\",\ndesign\\project_stats.json:34549:          \"cardPath\": \"design/feature_descriptions/B_310_when_account_usage_resets_scheduler_trigger_failed.md\",\ndesign\\project_stats.json:37571:          \"cardPath\": \"design/feature_descriptions/F_491_show_limit_resets.md\",\ndesign\\project_stats.json:37590:          \"cardPath\": \"design/feature_descriptions/F_491_show_limit_resets.md\",\napp\\src\\theme\\use_theme_settings.ts:15:    type MarkdownStylePresetName,\napp\\src\\theme\\use_theme_settings.ts:31:    setMarkdownStyle: (preset: MarkdownStylePresetName) => void\napp\\src\\theme\\use_theme_settings.ts:80:/** Resolve the initial markdown style from storage, falling back to the default preset. */\napp\\src\\theme\\use_theme_settings.ts:118:    const setMarkdownStyle = useCallback((preset: MarkdownStylePresetName) => {\napp\\src\\theme\\use_theme_settings.ts:119:        applicationStorage.setItem(MARKDOWN_STYLE_STORAGE_KEY, preset)\napp\\src\\theme\\use_theme_settings.ts:120:        setMarkdownStyleState(preset)\napp\\src\\theme\\use_theme_settings.ts:121:        setMarkdownStyleConfig(MARKDOWN_STYLE_PRESETS[preset])\ndesign\\releases\\1.0.0\\project.json:141:          \"content\": \"---\\nauthor: \\nid: J_68\\ninternalId: 83c5615c-4c5c-4c99-8fa6-4ab6e1f61bd5\\ntitle: split action run history into focused units\\nstatus: ready\\nowner: \\naffects:\\nagents:\\n  - design/releases/0.12.0/card__83c5615c-4c5c-4c99-8fa6-4ab6e1f61bd5.json\\npolicy:\\nafter: 20a597ec-9ca8-4ae1-a47e-a8c2d7279fbf\\nchangedFiles:\\n  - app/src/components/actions/run/state/action_run_history.test.tsx\\n  - app/src/components/actions/run/state/action_run_history.tsx\\n  - app/src/components/actions/run/state/action_run_history_entry.test.tsx\\n  - app/src/components/actions/run/state/action_run_history_entry.tsx\\n  - app/src/components/actions/run/state/action_run_history_order.node.test.ts\\n  - app/src/components/actions/run/state/action_run_history_order.ts\\n---\\n\\n`app/src/components/actions/run/state/action_run_history.tsx` currently owns the history section layout, entry ordering, agent and command summary formatting, account-name resolution, error reporting, and entry rendering. Split these responsibilities into focused units without changing run-history behavior.\\n\\n## Current state\\n\\n`ActionRunHistory` reads the configured agent accounts, reports load errors, sorts entries, formats each entry, and renders the section and commit references. The component is small enough to understand, but its pure ordering behavior and individual entry presentation have no independent boundary. The existing test file consequently covers section behavior, entry formatting, ordering, and commit interaction together.\\n\\n`ActionRunHistoryOwner` is the only caller. It subscribes to the popup-scoped `ActionHistoryStore`, loads history, and passes `entries` and `error` to `ActionRunHistory`. Agent and command popups each render the owner with their own runtime history store.\\n\\n`ActionRunHistoryEntry` has no canonical run identifier. The current source index is re\n[1038574 characters omitted]\naths.has(file.path)) return file\\r\\n\\r\\n                return this.files.find(({ path }) => path === file.path) ?? file\\r\\n            })\\r\\n\\r\\n            return this.loadFiles(reconciledFiles, true)\\r\\n        } catch (error) {\\r\\n            const message = error instanceof Error ? error.message : 'Action reload failed'\\r\\n            this.error = `Action reload failed for ${changes.map(({ path }) => path).join(', ')}: ${message}`\\r\\n            this.dispatchActionsChanged()\\r\\n\\r\\n            return this.actions\\r\\n        }\\r\\n    }\\r\\n\\r\\n    /** Removes an action file from owned state after its local persistence deletion succeeds. */\\r\\n    reconcileCommittedDeletion(path: string) {\\r\\n        if (!this.files.some((file) => file.path === path)) return;\\r\\n\\r\\n        this.loadFiles(this.files.filter((file) => file.path !== path), true);\\r\\n    }\\r\\n\\r\\n\",\ndesign\\releases\\0.8.0\\card__bde0d7b3-85f0-46c0-8027-5d56939c04ee.json:7184:          \"content\": \"\\n> app@0.7.2 test\\n> vitest run src/services/actions/action_run_registry.node.test.ts src/services/actions/electron_action_runner.node.test.ts src/components/actions/conversation/state/action_conversation_store.node.test.ts src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts src/components/actions/run/popup/action_popup_operations.node.test.ts\\n\\n\\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2/app\\n\\n ❯ |unit| src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts (18 tests | 3 failed) 18ms\\n     × publishes displayed conversation status without replacing unchanged groups 4ms\\n     × uses a live snapshot with the same conversation identity after its path changes 0ms\\n     × resets expansion and render state when selection changes conversation identity 0ms\\n\\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\\n\\n FAIL  |unit| src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts > ActionConversationChatlogTracker > publishes displayed conversation status without replacing unchanged groups\\nReferenceError: conversationStore is not defined\\n ❯ src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts:215:9\\n    213|         expect(tracker.getConversationStatus()).toBe('waitingForInput')\\n    214|\\n    215|         conversationStore.select(historical)\\n       |         ^\\n    216|         expect(tracker.getConversationStatus()).toBe('completed')\\n    217|         expect(statuses).toEqual(['waitingForInput', 'completed'])\\n\\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\\n\\n FAIL  |unit| src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts > ActionConversationChatlogTracker > uses a live snapshot with the same conversation identity after its path changes\\nReferenceError: conversationStore is not defined\\n ❯ src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts:494:9\\n    492|         }\\n    493|         const { registry, tracker } = setup(run('run-1', live))\\n    494|         conversationStore.select(persisted)\\n       |         ^\\n    495|         tracker.load()\\n    496|\\n\\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\\n\\n FAIL  |unit| src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts > ActionConversationChatlogTracker > resets expansion and render state when selection changes conversation identity\\nReferenceError: conversationStore is not defined\\n ❯ src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts:508:9\\n    506|         tracker.toggleExpansion('user-1')\\n    507|\\n    508|         conversationStore.select(historical)\\n       |         ^\\n    509|\\n    510|         expect(tracker.getConversationIdentity()).toBe('conversation-2…\\n\\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\\n\\n\\n Test Files  1 failed | 4 passed (5)\\n      Tests  3 failed | 107 passed (110)\\n   Start at  14:56:54\\n   Duration  1.46s (transform 649ms, setup 19ms, import 986ms, tests 324ms, environment 0ms)\\n\\n\",\n",
+          "durationMs": 979,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --hidden --glob '\"'!design/activity/**'\"' --glob '\"'!node_modules/**'\"' \\\"banked reset|banked resets|available reset|available resets|use the reset|reset\\\" app desktop design\"",
+          "providerItemId": "exec-7cad8985-aa90-4584-8894-5928b87e1857",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:28.543Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-7",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a88bc88087d28c33efb17fc589e5",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:30.744Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i --glob '*.{ts,tsx,js,mjs,json}' \\\"banked|reset schedule|limit reset|available.*reset|reset.*available\\\" app\\\\src desktop\\\\src\"",
+          "content": "desktop\\src\\integrations\\remote_control_service.test.mjs:65:        const codexSnapshot = { available: true, buckets: [], observedAt: 10, rateLimitResetCredits: null };\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:46:            rateLimitResetCredits: { availableCount: 0, credits: [] },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:65:            rateLimitResetCredits: { availableCount: 0, credits: [] },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:124:            rateLimitResetCredits: { availableCount: 1, credits: null },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:139:            rateLimitResetCredits: { availableCount: 1, credits: null },\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:292:        state.snapshot = { accountId, available: false, buckets: [], observedAt, rateLimitResetCredits: null };\ndesktop\\src\\shell\\preload.test.mjs:293:        const snapshot = { available: true, buckets: [], observedAt: 10, rateLimitResetCredits: null };\ndesktop\\src\\actions\\agent\\codex_reset_credit_redeemer.js:42:/** Consumes one Codex banked reset credit and reads refreshed limits when redemption completed. */\ndesktop\\src\\shell\\local_bridge_dispatch.test.mjs:61:        getSnapshot: vi.fn((accountId) => ({ accountId, available: true, buckets: [], observedAt: 10, rateLimitResetCredits: null })),\ndesktop\\src\\actions\\schedule\\schedule_account_snapshots.test.mjs:40:        expect(accountResetObservations('codex', { available: false, buckets: [] })).toEqual([]);\napp\\src\\services\\stats\\stats_usage_comparison_dataset.ts:135:        tooltipLines.push({ label: 'Limit resets', value: `${formatTimestamp(resetTimes[0])}${additionalResets}` });\ndesktop\\src\\actions\\agent\\agent_usage_poll_service.js:105:    /** Consumes one banked reset for the requested Codex account and publishes refreshed limits. */\napp\\src\\services\\diagrams\\diagram_node_placement_service.test.ts:466:    ] as const)('reports %s/%s kind %s availability as %s', (type, preset, kind, available) => {\napp\\src\\services\\agents\\codex_rate_limit_service.ts:92:    /** Redeems one banked reset for an account. Failed transport attempts retain their idempotency key for retry. */\napp\\src\\services\\agents\\codex_rate_limit_service.ts:97:            this.dialogs.displayError('Codex reset is unavailable because the desktop runtime is not connected.', { title: 'Codex reset unavailable' })\napp\\src\\services\\agents\\codex_rate_limit_service.ts:208:            this.dialogs.displayError('This Codex account has no banked reset credit available.', { title: 'No reset credit' })\napp\\src\\services\\agents\\codex_rate_limit_service.service.test.ts:264:            'This Codex account has no banked reset credit available.',\napp\\src\\services\\actions\\active_schedule_service.ts:288:    /** Binds runtime snapshots for the exact accounts named by active reset schedules. */\napp\\src\\services\\actions\\active_schedule_projection.node.test.ts:63:            claudeSnapshots: new Map([['claude-initial', { accountId: 'claude-initial', available: true, observedAt: 1, windows: [{ id: 'weekly', resetsAt: 2, usedPercent: 10 }] }]]),\napp\\src\\services\\data\\remote_control_codex_runtime_bridge.node.test.ts:15:        const snapshot = { available: true, buckets: [], observedAt: 10, rateLimitResetCredits: null };\napp\\src\\services\\data\\remote_control_codex_runtime_bridge.node.test.ts:49:        const snapshot = { available: true, buckets: [], observedAt: 10, rateLimitResetCredits: null };\napp\\src\\components\\diagram_view\\creation_tools\\diagram_state_node_button.tsx:52:    const available = useStatePresetAvailability(session);\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:19:    return { accountId, available, buckets, observedAt, rateLimitResetCredits: null }\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:189:    it.each([false, true])('confirms one banked reset, disables duplicate submission, and refreshes the %s surface', async (mobile) => {\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:202:        expect(screen.getByText('1 reset available')).toBeInTheDocument()\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:204:        const confirmation = screen.getByRole('dialog', { name: 'Use banked Codex reset?' })\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:215:        refreshed.rateLimitResetCredits = { availableCount: 0, credits: [] }\napp\\src\\components\\shell\\codex_rate_limit_details.tsx:106:            {snapshot.rateLimitResetCredits?.availableCount\napp\\src\\components\\diagram_view\\creation_tools\\diagram_flow_edge_button.tsx:60:    const available = useFlowPresetAvailability(session, preset);\napp\\src\\components\\shell\\claude_rate_limit_status.grouped.test.tsx:146:        expect(screen.queryByText(/reset available/iu)).not.toBeInTheDocument()\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:46:                {credit.title?.trim() || 'Banked Codex reset'}\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:65:/** Displays only provider-confirmed banked reset credits and confirms their redemption. */\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:84:                    Banked resets\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:87:                    {summary.availableCount} {summary.availableCount === 1 ? 'reset' : 'resets'} available\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:99:                <DialogTitle id=\"codex-reset-confirmation-title\">Use banked Codex reset?</DialogTitle>\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:102:                        This consumes one banked reset and resets every currently eligible Codex limit window.\napp\\src\\components\\actions\\run\\schedule\\schedule_trigger_fields.tsx:37:    if (!timestamp) return 'reset unavailable'\napp\\src\\components\\actions\\run\\schedule\\action_schedule_trigger.ts:25:    if (!snapshot.agent) throw new Error('Agent is required for account reset schedules')\napp\\src\\components\\actions\\run\\schedule\\action_schedule_trigger.ts:26:    if (!snapshot.accountId) throw new Error('Account is required for account reset schedules')\napp\\src\\components\\actions\\run\\schedule\\action_schedule_trigger.node.test.ts:65:    it('rejects unavailable and reset-less account trackers', () => {\n",
+          "durationMs": 46,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i --glob '*.{ts,tsx,js,mjs,json}' \\\"banked|reset schedule|limit reset|available.*reset|reset.*available\\\" app\\\\src desktop\\\\src\"",
+          "providerItemId": "exec-3fca65d7-34ff-4e3b-9f94-22badb33e717",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:33.202Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-9",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8910a5087d2af61371141a74d47",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:35.886Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Header has no referenced non-agent files. `agents` entry excluded as requested. Now tracing actual reset popup, service contract, tests, prior feature, style and architecture rules.\n\n",
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a25082-21a3-7810-9910-66dae2458dad",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-12-07T12:37:36.909Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\architecture\\\\architectural_decisions.md'; Get-Content -Raw 'design\\\\STYLE_GUIDE.md'; Get-Content -Raw 'design\\\\feature_descriptions\\\\F_491_show_limit_resets.md'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_reset_credit_section.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_details.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.grouped.test.tsx'; Get-Content -Raw 'app\\\\src\\\\services\\\\agents\\\\codex_rate_limit_service.ts'; Get-Content -Raw 'app\\\\src\\\\services\\\\agents\\\\codex_rate_limit_service.service.test.ts'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity refe\n[58258 characters omitted]\nice.getState(WORK_ACCOUNT_ID).snapshot).not.toBeNull())\n        service.requestSnapshot(WORK_ACCOUNT_ID)\n        source.emitConnection(false)\n        expect(service.getState(WORK_ACCOUNT_ID).stale).toBe(true)\n        source.emitConnection(true)\n\n        await vi.waitFor(() => expect(source.value.getCodexRateLimits).toHaveBeenCalledTimes(2))\n        expect(source.value.getCodexRateLimits).toHaveBeenCalledWith(WORK_ACCOUNT_ID)\n        service.stop()\n    })\n\n    it('ignores a snapshot that names no account', () => {\n        const source = bridge()\n        setCodexRuntimeBridgeOverride(source.value)\n        const service = new CodexRateLimitService()\n        service.start()\n\n        source.emitSnapshot({ ...snapshot(1), accountId: '' })\n\n        expect(service.getState('')).toEqual({\n            receivedAt: null,\n            redemption: { activeCreditId: null, outcome: null, redeeming: false },\n            snapshot: null,\n            stale: false,\n        })\n        service.stop()\n    })\n\n    it('reuses one idempotency key when a failed logical attempt is retried', async () => {\n        const source = bridge(snapshot(1))\n        vi.mocked(source.value.consumeCodexRateLimitResetCredit)\n            .mockRejectedValueOnce(new Error('process failed'))\n            .mockResolvedValueOnce({ outcome: 'noCredit' })\n        const dialogs = new DialogService()\n        const error = vi.spyOn(dialogs, 'error')\n        const displayError = vi.spyOn(dialogs, 'displayError')\n        const service = new CodexRateLimitService({ createIdempotencyKey: () => 'attempt-1', dialogs })\n        setCodexRuntimeBridgeOverride(source.value)\n        service.start()\n\n        await service.redeemResetCredit(ACCOUNT_ID, 'credit-1')\n        await service.redeemResetCredit(ACCOUNT_ID, 'credit-1')\n\n        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenNthCalledWith(1, ACCOUNT_ID, 'credit-1', 'attempt-1')\n        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenNthCalledWith(2, ACCOUNT_ID, 'credit-1', 'attempt-1')\n        expect(error).toHaveBeenCalledOnce()\n        expect(displayError).toHaveBeenCalledWith(\n            'This Codex account has no banked reset credit available.',\n            { title: 'No reset credit' },\n        )\n        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'noCredit', redeeming: false })\n        service.stop()\n    })\n\n    it('blocks duplicate submissions while preserving redemption state per account', async () => {\n        const source = bridge(snapshot(1))\n        let resolvePending!: (value: { outcome: 'reset' }) => void\n        const pending = new Promise<{ outcome: 'reset' }>((resolve) => {\n            resolvePending = resolve\n        })\n        vi.mocked(source.value.consumeCodexRateLimitResetCredit).mockImplementation(async (accountId) => {\n            if (accountId === ACCOUNT_ID) return pending\n\n            return { outcome: 'nothingToReset' }\n        })\n        let nextAttemptId = 1\n        const service = new CodexRateLimitService({\n            createIdempotencyKey: () => `attempt-${nextAttemptId++}`,\n            dialogs: new DialogService(),\n        })\n        setCodexRuntimeBridgeOverride(source.value)\n        service.start()\n\n        const first = service.redeemResetCredit(ACCOUNT_ID, 'credit-1')\n        const duplicate = service.redeemResetCredit(ACCOUNT_ID, 'credit-1')\n        await service.redeemResetCredit(WORK_ACCOUNT_ID, 'credit-2')\n\n        expect(source.value.consumeCodexRateLimitResetCredit).toHaveBeenCalledTimes(2)\n        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: 'credit-1', outcome: null, redeeming: true })\n        expect(service.getState(WORK_ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'nothingToReset', redeeming: false })\n        resolvePending({ outcome: 'reset' })\n        await first\n        await duplicate\n        expect(service.getState(ACCOUNT_ID).redemption).toEqual({ activeCreditId: null, outcome: 'reset', redeeming: false })\n        service.stop()\n    })\n})\n\r\n",
+          "durationMs": 156,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\architecture\\\\architectural_decisions.md'; Get-Content -Raw 'design\\\\STYLE_GUIDE.md'; Get-Content -Raw 'design\\\\feature_descriptions\\\\F_491_show_limit_resets.md'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_reset_credit_section.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_details.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.grouped.test.tsx'; Get-Content -Raw 'app\\\\src\\\\services\\\\agents\\\\codex_rate_limit_service.ts'; Get-Content -Raw 'app\\\\src\\\\services\\\\agents\\\\codex_rate_limit_service.service.test.ts'\"",
+          "providerItemId": "exec-fada2694-a138-4d9b-8099-580e96480fda",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:41.786Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-12",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a89857cc87d281b0088c2d18d3fd",
+          "sequence": 12,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:43.212Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files design | rg 'F_491_show_limit_resets\\\\.md\"'$'\"'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_reset_credit_section.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_details.tsx'; Get-Content -Raw 'app\\\\src\\\\data\\\\electron_codex_runtime_bridge.ts'; rg -n \\\"CodexResetCreditSection|rateLimitResetCredits\\\" app\\\\src\\\\components\\\\shell app\\\\src\\\\data desktop\\\\src\\\\actions\\\\agent --glob '*.{ts,tsx,js,mjs}'\"",
+          "content": "import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, Typography } from '@mui/material'\nimport { useState } from 'react'\nimport type {\n    CodexRateLimitResetCredit,\n    CodexRateLimitResetCreditsSummary,\n    CodexResetCreditOutcome,\n} from '../../data/electron_codex_runtime_bridge'\nimport { codexRateLimitService, type CodexResetCreditState } from '../../services/agents/codex_rate_limit_service'\n\nconst UNIX_MILLISECONDS_THRESHOLD = 1_000_000_000_000\n\nfunction expiryLabel(expiresAt: number | null) {\n    if (expiresAt === null) return null\n    const expiresAtMilliseconds = expiresAt < UNIX_MILLISECONDS_THRESHOLD ? expiresAt * 1000 : expiresAt\n    const localExpiry = new Date(expiresAtMilliseconds).toLocaleString([], {\n        day: 'numeric',\n        hour: '2-digit',\n        minute: '2-digit',\n        month: 'short',\n    })\n\n    return `Expires ${localExpiry}`\n}\n\nfunction outcomeMessage(outcome: CodexResetCreditOutcome | null) {\n    if (outcome === 'reset') return 'Reset applied. Limits refreshed.'\n    if (outcome === 'alreadyRedeemed') return 'Reset was already applied. Limits refreshed.'\n\n    return null\n}\n\ninterface CodexResetCreditRowProps {\n    credit: CodexRateLimitResetCredit\n    onSelect(credit: CodexRateLimitResetCredit): void\n    redemption: CodexResetCreditState\n}\n\nfunction CodexResetCreditRow({ credit, onSelect, redemption }: CodexResetCreditRowProps) {\n    const handleSelect = () => onSelect(credit)\n    const expiry = expiryLabel(credit.expiresAt)\n    const active = redemption.redeeming && redemption.activeCreditId === credit.id\n\n    return (\n        <Stack spacing={0.75} sx={{ p: 2 }}>\n            <Typography sx={{ color: 'text.primary', fontWeight: 600 }} variant=\"body2\">\n                {credit.title?.trim() || 'Banked Codex reset'}\n            </Typography>\n            {credit.description ? <Typography color=\"text.secondary\" variant=\"caption\">{credit.description}</Typography> : null}\n            {expiry ? <Typography color=\"text.secondary\" variant=\"caption\">{expiry}</Typography> : null}\n            <Box>\n                <Button disabled={redemption.redeeming} onClick={handleSelect} size=\"small\" variant=\"contained\">\n                    {active ? 'Redeemingâ€¦' : 'Use reset'}\n                </Button>\n            </Box>\n        </Stack>\n    )\n}\n\ninterface CodexResetCreditSectionProps {\n    accountId: string\n    redemption: CodexResetCreditState\n    summary: CodexRateLimitResetCreditsSummary\n}\n\n/** Displays only provider-confirmed banked reset credits and confirms their redemption. */\nexport function CodexResetCreditSection({ accountId, redemption, summary }: CodexResetCreditSectionProps) {\n    const [selectedCredit, setSelectedCredit] = useState<CodexRateLimitResetCredit | null>(null)\n    const availableCredits = summary.credits?.filter(({ status }) => status === 'available') ?? []\n    const resultMessage = outcomeMessage(redemption.outcome)\n    const selectCredit = (credit: CodexRateLimitResetCredit) => setSelectedCredit(credit)\n    const closeConfirmation = () => setSelectedCredit(null)\n    const confirmRedemption = () => {\n        if (!selectedCredit || redemption.redeeming) return\n        const { id } = selectedCredit\n        setSelectedCredit(null)\n        void codexRateLimitService.redeemResetCredit(accountId, id)\n    }\n\n    return (\n        <>\n            <Divider />\n            <Box sx={{ p: 2 }}>\n                <Typography component=\"h3\" sx={{ color: 'text.primary', fontWeight: 700 }} variant=\"subtitle2\">\n                    Banked resets\n                </Typography>\n                <Typography color=\"text.secondary\" variant=\"caption\">\n                    {summary.availableCount} {summary.availableCount === 1 ? 'reset' : 'resets'} available\n                </Typography>\n                {resultMessage ? <Typography color=\"success.main\" role=\"status\" variant=\"caption\">{resultMessage}</Typography> : null}\n            </Box>\n            {availableCredits.length > 0 ? (\n                <Stack divider={<Divider flexItem />}>\n                    {availableCr\n[7976 characters omitted]\nRateLimitResetCredit(accountId: string, creditId: string, idempotencyKey: string): Promise<CodexResetCreditResult>\n    getCodexRateLimits(accountId: string): Promise<CodexRateLimitSnapshot | null>\n    onConnectionChanged?(callback: (connected: boolean) => void): () => void\n    onCodexRateLimits(callback: (snapshot: CodexRateLimitSnapshot) => void): () => void\n    onCodexUpdateRequired?(callback: (update: CodexUpdateRequired) => void): () => void\n    updateCodexCli?(): Promise<void>\n}\n\ndeclare global {\n    interface Window {\n        md2CodexRuntime?: ElectronCodexRuntimeBridge\n    }\n}\n\nlet codexRuntimeBridgeOverride: ElectronCodexRuntimeBridge | null = null\n\nexport function setCodexRuntimeBridgeOverride(bridge: ElectronCodexRuntimeBridge | null) {\n    codexRuntimeBridgeOverride = bridge\n}\n\nexport function getElectronCodexRuntimeBridge() {\n    if (codexRuntimeBridgeOverride) return codexRuntimeBridgeOverride\n\n    return window.md2CodexRuntime ? rehydratedPreloadBridge(window.md2CodexRuntime) : null\n}\n\r\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:46:            rateLimitResetCredits: { availableCount: 0, credits: [] },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:65:            rateLimitResetCredits: { availableCount: 0, credits: [] },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:100:            rateLimitResetCredits: null,\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:124:            rateLimitResetCredits: { availableCount: 1, credits: null },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:139:            rateLimitResetCredits: { availableCount: 1, credits: null },\ndesktop\\src\\actions\\agent\\codex_runtime_service.test.mjs:192:            rateLimitResetCredits: null,\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:261:        const resetCredits = normalizeResetCredits(payload.rateLimitResetCredits);\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:272:        const rateLimitResetCredits = sparse && resetCredits === null\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:273:            ? state.snapshot?.rateLimitResetCredits ?? null\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:280:            rateLimitResetCredits,\ndesktop\\src\\actions\\agent\\codex_runtime_service.js:292:        state.snapshot = { accountId, available: false, buckets: [], observedAt, rateLimitResetCredits: null };\ndesktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs:1377:            result: { rateLimitResetCredits: null, rateLimits, rateLimitsByLimitId: null },\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:59:interface CodexResetCreditSectionProps {\napp\\src\\components\\shell\\codex_reset_credit_section.tsx:66:export function CodexResetCreditSection({ accountId, redemption, summary }: CodexResetCreditSectionProps) {\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:19:    return { accountId, available, buckets, observedAt, rateLimitResetCredits: null }\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:46:    value.rateLimitResetCredits = {\napp\\src\\components\\shell\\codex_rate_limit_status.grouped.test.tsx:215:        refreshed.rateLimitResetCredits = { availableCount: 0, credits: [] }\napp\\src\\data\\electron_codex_runtime_bridge.ts:54:    rateLimitResetCredits: CodexRateLimitResetCreditsSummary | null\napp\\src\\components\\shell\\codex_rate_limit_details.tsx:5:import { CodexResetCreditSection } from './codex_reset_credit_section'\napp\\src\\components\\shell\\codex_rate_limit_details.tsx:106:            {snapshot.rateLimitResetCredits?.availableCount\napp\\src\\components\\shell\\codex_rate_limit_details.tsx:107:                ? <CodexResetCreditSection accountId={accountId} redemption={redemption} summary={snapshot.rateLimitResetCredits} />\napp\\src\\components\\shell\\account_usage_details.test.tsx:83:            rateLimitResetCredits: null,\napp\\src\\components\\shell\\claude_rate_limit_status.grouped.test.tsx:165:            rateLimitResetCredits: null,\napp\\src\\components\\shell\\menu\\mobile_menu_button.test.tsx:44:            rateLimitResetCredits: null,\n",
+          "durationMs": 136,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files design | rg 'F_491_show_limit_resets\\\\.md\"'$'\"'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_reset_credit_section.tsx'; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_details.tsx'; Get-Content -Raw 'app\\\\src\\\\data\\\\electron_codex_runtime_bridge.ts'; rg -n \\\"CodexResetCreditSection|rateLimitResetCredits\\\" app\\\\src\\\\components\\\\shell app\\\\src\\\\data desktop\\\\src\\\\actions\\\\agent --glob '*.{ts,tsx,js,mjs}'\"",
+          "providerItemId": "exec-cf88ec63-a71d-4bb6-a382-f59c29404daa",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:47.383Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-14",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8a1de3487d2b8c6a35fa7309915",
+          "sequence": 14,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:52.747Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l --glob '*.md' '\"'^id: F_491$'\"' design; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.grouped.test.tsx'; Get-Content -Raw 'desktop\\\\src\\\\actions\\\\agent\\\\codex_runtime_service.js'; Get-Content -Raw 'desktop\\\\src\\\\actions\\\\agent\\\\codex_runtime_service.test.mjs'\"",
+          "content": "design\\releases\\1.0.0\\F_491_show_limit_resets.md\nimport { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { afterEach, describe, expect, it, vi } from 'vitest'\nimport {\n    setCodexRuntimeBridgeOverride,\n    type CodexRateLimitSnapshot,\n    type ElectronCodexRuntimeBridge,\n} from '../../data/electron_codex_runtime_bridge'\nimport { codexRateLimitService } from '../../services/agents/codex_rate_limit_service'\nimport { configService } from '../../services/config/config_service'\nimport { CodexRateLimitStatus } from './codex_rate_limit_status'\n\nfunction snapshot(\n    buckets: CodexRateLimitSnapshot['buckets'],\n    available = true,\n    observedAt = Date.now(),\n    accountId = 'codex-initial',\n): CodexRateLimitSnapshot {\n    return { accountId, available, buckets, observedAt, rateLimitResetCredits: null }\n}\n\nfunction bucket(\n    limitId: string,\n    usedPercent: number,\n    overrides: Partial<CodexRateLimitSnapshot['buckets'][number]> = {},\n): CodexRateLimitSnapshot['buckets'][number] {\n    return {\n        credits: null,\n        individualLimit: null,\n        limitId,\n        limitName: limitId,\n        planType: 'plus',\n        primary: {\n            resetsAt: Math.floor(Date.now() / 1000) + 3600,\n            usedPercent,\n            windowDurationMins: 300,\n        },\n        rateLimitReachedType: null,\n        secondary: null,\n        ...overrides,\n    }\n}\n\nfunction snapshotWithReset(accountId = 'codex-initial') {\n    const value = snapshot([bucket('Codex', 100)], true, Date.now(), accountId)\n    value.rateLimitResetCredits = {\n        availableCount: 1,\n        credits: [{\n            description: 'Reset eligible Codex windows.',\n            expiresAt: Math.floor(Date.now() / 1000) + 3600,\n            grantedAt: Math.floor(Date.now() / 1000),\n            id: 'credit-1',\n            resetType: 'codexRateLimits',\n            status: 'available',\n            title: 'Courtesy reset',\n        }],\n    }\n\n    return value\n}\n\nfunction runtimeBridge(initialSnapshot: CodexRateLimitSnapshot | null) {\n    let listener: ((value: CodexRateLimitSnapshot) => void) | null = null\n    const bridge: ElectronCodexRuntimeBridge = {\n        consumeCodexRateLimitResetCredit: vi.fn(async () => ({ outcome: 'reset' as const })),\n        getCodexRateLimits: vi.fn(async () => initialSnapshot),\n        onCodexRateLimits: vi.fn((callback) => {\n            listener = callback\n\n            return vi.fn()\n        }),\n        onCodexUpdateRequired: vi.fn(() => vi.fn()),\n        updateCodexCli: vi.fn(async () => undefined),\n    }\n\n    return {\n        bridge,\n        emit: (value: CodexRateLimitSnapshot) => listener?.(value),\n    }\n}\n\nasync function renderStatus(initialSnapshot: CodexRateLimitSnapshot | null, mobile = false) {\n    const runtime = runtimeBridge(initialSnapshot)\n    setCodexRuntimeBridgeOverride(runtime.bridge)\n    codexRateLimitService.start()\n    render(<CodexRateLimitStatus mobile={mobile} />)\n    await act(async () => {\n        await Promise.resolve()\n    })\n\n    return runtime\n}\n\ndescribe('CodexRateLimitStatus', () => {\n    afterEach(() => {\n        cleanup()\n        codexRateLimitService.stop()\n        setCodexRuntimeBridgeOverride(null)\n        vi.useRealTimers()\n    })\n\n    it('stays hidden before data and for unavailable API-key state', async () => {\n        const runtime = await renderStatus(null)\n        expect(screen.queryByText(/Codex \\d/u)).not.toBeInTheDocument()\n\n        act(() => {\n            runtime.emit(snapshot([], false))\n        })\n\n        expect(screen.queryByText(/Codex \\d/u)).not.toBeInTheDocument()\n        expect(screen.queryByText('Codex 0% used')).not.toBeInTheDocument()\n    })\n\n    it('shows one bucket with used wording, window duration, and local reset time', async () => {\n        vi.useFakeTimers()\n        vi.setSystemTime(new Date('2026-07-28T10:00:00.000Z'))\n        const resetsAt = Math.floor(Date.now() / 1000) + 3600\n        await renderStatus(snapshot([bucket('Codex', 42, {primary: { resetsAt, usedPerc\n[26412 characters omitted]\nue);\n\n        expect(service.getSnapshot(ACCOUNT_ID)).toMatchObject({\n            buckets: [\n                { credits: null, limitId: 'codex', limitName: 'Codex', planType: 'plus', primary: { usedPercent: 70 } },\n                { limitId: 'review', primary: { usedPercent: 40 } },\n            ],\n            rateLimitResetCredits: { availableCount: 1, credits: null },\n        });\n    });\n\n    it('accepts valid sparse updates with omitted optional fields', () => {\n        const service = new CodexRuntimeService();\n        service.publishRateLimits(ACCOUNT_ID, {\n            rateLimits: bucket('codex', 20),\n            rateLimitsByLimitId: null,\n        }, 10);\n\n        expect(service.publishRateLimits(ACCOUNT_ID, {\n            rateLimits: {\n                limitId: 'codex',\n                primary: { usedPercent: 45 },\n            },\n        }, 11, true)).toBe(true);\n        expect(service.getSnapshot(ACCOUNT_ID)).toMatchObject({\n            buckets: [{\n                limitId: 'codex',\n                limitName: 'Codex',\n                primary: { resetsAt: 100, usedPercent: 45, windowDurationMins: 300 },\n            }],\n            observedAt: 11,\n        });\n    });\n\n    it('rejects malformed and older reports without erasing newer data', () => {\n        const service = new CodexRuntimeService();\n        const listener = vi.fn();\n        service.subscribe(listener);\n        service.publishRateLimits(ACCOUNT_ID, { rateLimits: bucket('codex', 80) }, 200);\n\n        expect(service.publishRateLimits(ACCOUNT_ID, { rateLimits: bucket('codex', 10) }, 199)).toBe(false);\n        expect(service.publishRateLimits(ACCOUNT_ID, { rateLimits: { ...bucket('codex', 10), primary: { usedPercent: 'bad' } } }, 201)).toBe(false);\n        expect(service.getSnapshot(ACCOUNT_ID)).toMatchObject({\n            buckets: [{ limitId: 'codex', primary: { usedPercent: 80 } }],\n            observedAt: 200,\n        });\n        expect(listener).toHaveBeenCalledOnce();\n    });\n\n    it('publishes unavailable state without fabricating usage and keeps no persistence dependency', () => {\n        const service = new CodexRuntimeService();\n        const listener = vi.fn();\n        service.subscribe(listener);\n\n        expect(service.publishUnavailable(ACCOUNT_ID, 300)).toBe(true);\n        expect(service.getSnapshot(ACCOUNT_ID)).toEqual({\n            accountId: ACCOUNT_ID,\n            available: false,\n            buckets: [],\n            observedAt: 300,\n            rateLimitResetCredits: null,\n        });\n        expect(listener).toHaveBeenCalledWith(service.getSnapshot(ACCOUNT_ID));\n        expect(Object.hasOwn(service, 'persistConversation')).toBe(false);\n    });\n\n    it('keeps account snapshots separate so one account cannot overwrite another', () => {\n        const service = new CodexRuntimeService();\n        const listener = vi.fn();\n        service.subscribe(listener);\n        service.publishRateLimits(ACCOUNT_ID, { rateLimits: bucket('codex', 20) }, 100);\n\n        expect(service.publishUnavailable(WORK_ACCOUNT_ID, 50)).toBe(true);\n        expect(service.publishRateLimits(WORK_ACCOUNT_ID, { rateLimits: bucket('codex', 90) }, 60)).toBe(true);\n\n        expect(service.getSnapshot(ACCOUNT_ID)).toMatchObject({ accountId: ACCOUNT_ID, buckets: [{ primary: { usedPercent: 20 } }] });\n        expect(service.getSnapshot(WORK_ACCOUNT_ID))\n            .toMatchObject({ accountId: WORK_ACCOUNT_ID, buckets: [{ primary: { usedPercent: 90 } }] });\n        expect(listener.mock.calls.map(([snapshot]) => snapshot.accountId)).toEqual([ACCOUNT_ID, WORK_ACCOUNT_ID, WORK_ACCOUNT_ID]);\n        const lateListener = vi.fn();\n        service.subscribe(lateListener);\n        expect(lateListener.mock.calls.map(([snapshot]) => snapshot.accountId)).toEqual([ACCOUNT_ID, WORK_ACCOUNT_ID]);\n    });\n\n    it('requires the account that produced the rate limits', () => {\n        const service = new CodexRuntimeService();\n\n        expect(() => service.publishUnavailable(undefined, 100)).toThrow('account ID');\n        expect(service.getSnapshot(ACCOUNT_ID)).toBeNull();\n    });\n});\n\r\n",
+          "durationMs": 64,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-15",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l --glob '*.md' '\"'^id: F_491$'\"' design; Get-Content -Raw 'app\\\\src\\\\components\\\\shell\\\\codex_rate_limit_status.grouped.test.tsx'; Get-Content -Raw 'desktop\\\\src\\\\actions\\\\agent\\\\codex_runtime_service.js'; Get-Content -Raw 'desktop\\\\src\\\\actions\\\\agent\\\\codex_runtime_service.test.mjs'\"",
+          "providerItemId": "exec-dd2ed139-b904-4cb4-9ab1-93b231eab623",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:37:56.247Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-16",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8a64ba487d2b11879bb317e9bc0",
+          "sequence": 16,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:37:57.139Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\releases\\\\1.0.0\\\\F_491_show_limit_resets.md'; rg -n \\\"rateLimitResetCredits|CodexResetCredit|banked reset\\\" design\\\\releases design\\\\feature_descriptions --glob '*.md'\"",
+          "content": "---\nauthor: \nid: F_491\ninternalId: d9bb1934-d988-4967-a890-6c7a10ae5bf5\ntitle: show limit resets\nstatus: ready\nowner: \naffects:\nagents:\n  - design/releases/1.0.0/card__d9bb1934-d988-4967-a890-6c7a10ae5bf5.json\npolicy:\nchangedFiles:\n  - app/src/components/actions/run/schedule/action_schedule_options.node.test.ts\n  - app/src/components/actions/run/schedule/action_schedule_owner.test.tsx\n  - app/src/components/shell/claude_rate_limit_details.tsx\n  - app/src/components/shell/claude_rate_limit_status.grouped.test.tsx\n  - app/src/components/shell/codex_rate_limit_details.tsx\n  - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx\n  - app/src/components/shell/codex_rate_limit_status.tsx\n  - app/src/components/shell/codex_reset_credit_section.tsx\n  - app/src/data/electron_codex_runtime_bridge.ts\n  - app/src/data/electron_runtime_bridges.node.test.ts\n  - app/src/services/agents/agent_capabilities_service.service.test.ts\n  - app/src/services/agents/codex_cli_update_service.service.test.ts\n  - app/src/services/agents/codex_rate_limit_service.service.test.ts\n  - app/src/services/agents/codex_rate_limit_service.ts\n  - app/src/services/data/remote_control_codex_runtime_bridge.node.test.ts\n  - app/src/services/data/remote_control_codex_runtime_bridge.ts\n  - desktop/src/actions/agent/agent_usage_poll_context.js\n  - desktop/src/actions/agent/agent_usage_poll_service.js\n  - desktop/src/actions/agent/agent_usage_poll_service.test.mjs\n  - desktop/src/actions/agent/codex_reset_credit_redeemer.js\n  - desktop/src/actions/agent/codex_reset_credit_redeemer.test.mjs\n  - desktop/src/shell/local_bridge_dispatch.js\n  - desktop/src/shell/local_bridge_dispatch.test.mjs\n  - desktop/src/shell/preload.js\n  - desktop/src/shell/preload.test.mjs\nafter: 81945bc3-4379-47cc-aba7-01dc2a40d9fb\n---\n\nClaude and codex sometimes offer limit resets that a user can apply.&#x20;\n\nCan we provide a link that would trigger an account reset? Perhaps this is an api call or something?\n\n## Current state\n\nCodex already returns banked reset offers through `account/rateLimits/read`. The desktop runtime normalizes `rateLimitResetCredits` per agent account and exposes them through the renderer bridge, but the Codex limit details only render usage buckets and reset times. The installed Codex app-server protocol also supports `account/rateLimitResetCredit/consume` with a reset-credit ID and an idempotency key.\n\nClaude usage is collected by running and parsing Claude Code's `/usage` output. That output contains usage windows and automatic reset times, but it does not expose available limit-reset offers or a redemption operation. Anthropic requires users to redeem these offers from Claude Usage settings in the web, desktop, or mobile application.\n\nBanked resets are different from paid reset offers and usage credits. The Codex consume operation must only be used for banked reset credits.\n\n## Implementation details\n\n- Add a Codex reset-credit operation to the desktop runtime and preload bridge. Run it with the configured Codex executable and the environment of the requested agent account.\n- Initialize Codex app-server, call `account/rateLimitResetCredit/consume` with the selected credit ID and one idempotency key per logical attempt, and handle `reset`, `nothingToReset`, `noCredit`, and `alreadyRedeemed` outcomes.\n- After a successful or already completed redemption, read the rate limits again and publish the refreshed snapshot for the same account.\n- Add redemption state to the Codex rate-limit service. Show available reset details and expiry in the existing desktop and mobile limit surfaces, require confirmation, disable duplicate submissions, and report failures through `dialogService`.\n- Add a `Manage limits in Claude` link to `https://claude.ai/settings/usage`. Do not claim that a Claude reset is available because the current integration cannot determine that.\n- Keep paid reset purchases and usage-credit management in the providers' own billing interfaces.\n- Add focused tests for Codex protocol outcomes and failures, account isolation, bridge exposure, refreshed snapshots, confirmation and disabled states, and the Claude external link.\n\n## Acceptance criteria\n\n- An available Codex banked reset is shown only for the agent account that owns it, including its provider-supplied title, description, and expiry when present.\n- Confirming redemption consumes the selected reset once and refreshes the displayed limits and available-reset count without reloading the application.\n- Retries of the same logical attempt reuse its idempotency key, and the UI cannot start a second redemption while one is active.\n- `nothingToReset`, `noCredit`, `alreadyRedeemed`, protocol failures, and process failures produce clear results without leaving the UI busy or consuming another reset.\n- Codex reset state and refreshed usage never appear on another account.\n- Claude limit details provide an external link to Claude Usage settings without claiming that a reset is available.\n- Paid resets and usage credits are not presented as banked reset credits or redeemed through the Codex consume operation.\n- The behavior is covered on both desktop and mobile limit surfaces by focused tests.\n\r\ndesign\\feature_descriptions\\J_77_reorganize_layout_of_available_resets.md:13:codex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset\ndesign\\releases\\1.0.0\\F_491_show_limit_resets.md:47:Codex already returns banked reset offers through `account/rateLimits/read`. The desktop runtime normalizes `rateLimitResetCredits` per agent account and exposes them through the renderer bridge, but the Codex limit details only render usage buckets and reset times. The installed Codex app-server protocol also supports `account/rateLimitResetCredit/consume` with a reset-credit ID and an idempotency key.\ndesign\\releases\\1.0.0\\F_491_show_limit_resets.md:51:Banked resets are different from paid reset offers and usage credits. The Codex consume operation must only be used for banked reset credits.\ndesign\\releases\\1.0.0\\F_491_show_limit_resets.md:65:- An available Codex banked reset is shown only for the agent account that owns it, including its provider-supplied title, description, and expiry when present.\ndesign\\releases\\1.0.0\\F_491_show_limit_resets.md:71:- Paid resets and usage credits are not presented as banked reset credits or redeemed through the Codex consume operation.\n",
+          "durationMs": 142,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design\\\\releases\\\\1.0.0\\\\F_491_show_limit_resets.md'; rg -n \\\"rateLimitResetCredits|CodexResetCredit|banked reset\\\" design\\\\releases design\\\\feature_descriptions --glob '*.md'\"",
+          "providerItemId": "exec-8eaadcca-ec8e-4371-be9f-7dc4a27b7f16",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:38:00.153Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-18",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8b3372887d2af38c9fae5131a0d",
+          "sequence": 18,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:38:10.076Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-19",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8bc8a2087d2aa3c1d46c4e9edba",
+          "sequence": 19,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:38:19.398Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "No blocking ambiguity after code trace. “Same” defined as matching reset type plus displayed title and description. “Link” defined as compact MUI text action, not navigation anchor, because redemption mutates state. Editing only requested feature file.\n\n",
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-turn-1-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a25082-21a3-7810-9910-66dae2458dad",
+          "role": "assistant",
+          "sequence": 20,
+          "timestamp": "2026-12-07T12:38:20.658Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\J_77_reorganize_layout_of_available_resets.md",
+          "deletions": 2,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-21",
+          "insertions": 30,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-470c9453-7bd8-4b89-8bf9-523c4fdc93e9",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:38:40.584Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-22",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8d8989887d2b8b57c02a1962b28",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:38:47.446Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'; git diff -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "content": "diff --git a/design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md b/design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md\nindex 8b37c823b..78ab5ffeb 100644\n--- a/design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md\n+++ b/design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md\n@@ -3,11 +3,39 @@ author:\n id: J_77\n internalId: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd\n title: reorganize layout of available resets\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n   - design/activity/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json\n policy:\n ---\n-codex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset\n\\ No newline at end of file\n+codex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset\n+\n+## Current state\n+\n+`CodexRateLimitDetails` uses `CodexResetCreditSection` in both the desktop popover and mobile dialog. The section shows the available count, then gives every available credit its own padded row containing the provider title, description, expiry, and contained `Use reset` button. Credits with the same reset type and descriptive text therefore repeat most content and make the popup unnecessarily tall.\n+\n+Each credit already has its own ID, reset type, title, description, grant time, expiry, and status. Selecting a row opens the shared confirmation dialog; confirmation passes that credit ID to `CodexRateLimitService`. The service owns account-scoped redemption state, blocks concurrent redemption, and refreshes limits after success.\n+\n+## implementation details\n+\n+* In `codex_reset_credit_section.tsx`, group available credits by reset type, displayed title, and description. “Displayed title” means the trimmed provider title or the existing `Banked Codex reset` fallback. Keep credits with a different reset type or descriptive text in separate groups.\n+* Render each group's title and optional description once. Below it, render a compact list with one expiry and one `Use reset` text action per credit. A text action is a MUI `Button` with `variant=\"text\"`; it starts redemption and is not a navigation link, so do not use an anchor.\n+* Keep each action bound to its credit object and ID. Selecting an action must open the existing confirmation dialog for that exact credit; confirmation and service behavior stay unchanged.\n+* Preserve provider order for groups and credits. Do not derive identity from dates: credit ID remains item identity, while expiry is display data only.\n+* Keep the available-count summary and redemption result message once above all groups. When `availableCount` is positive but `credits` is `null`, show the count without fabricating credit actions.\n+* While redemption is active, disable every reset action to preserve the existing one-redemption-at-a-time rule. Show `Redeeming…` only on the action for `activeCreditId` while that credit remains present.\n+* Use theme-backed spacing, typography, dividers, and text-button styling. Keep the compact grouped layout usable in the existing 360-pixel desktop popover and mobile dialog.\n+* Extend `codex_rate_limit_status.grouped.test.tsx` with multiple identical credits, different groups, exact credit selection, provider ordering, missing optional text or expiry, pending redemption, desktop rendering, and mobile rendering. Keep service and bridge contracts unchanged.\n+\n+## acceptance criteria\n+\n+* Available credits with the same reset type, displayed title, and description appear in one group; shared title and description render once.\n+* Credits with different reset types, titles, or descriptions appear in separate groups.\n+* Every available credit has one compact `Use reset` text action beside its expiry when present. Credits without expiry remain usable without a fabricated date.\n+* Selecting any action and confirming redemption consumes that exact credit ID.\n+* During redemption, all reset actions are disabled and only the active credit shows `Redeeming…`; duplicate redemption cannot start.\n+* Available count, success feedback, confirmation text, account isolation, refreshed limits, and error handling keep existing behavior.\n+* Positive counts with unavailable credit details show no fabricated groups or actions.\n+* Grouped layout works in desktop and mobile limit surfaces, focused component tests pass, and `npm run lint` passes.\n",
+          "durationMs": 82,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'; git diff -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "providerItemId": "exec-079e9f3c-540f-411d-a555-5a9002fcc6c1",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:38:49.887Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-24",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04d28042e6055186016b16a8dda69087d2a84b294e40a8803e",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T12:38:52.493Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n M design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md\n",
+          "durationMs": 64,
+          "exitCode": 0,
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-event-25",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "providerItemId": "exec-522dd5f2-fdc4-4efa-9854-40f174a9cc5c",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-07T12:38:56.553Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [J_77_reorganize_layout_of_available_resets.md](C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\J_77_reorganize_layout_of_available_resets.md).\n\nAdded requested sections. Status now `ready for implementation`. Diff clean. No tests needed for documentation-only change. Nothing staged or committed.\n\n",
+          "id": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-turn-1-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a25082-21a3-7810-9910-66dae2458dad",
+          "role": "assistant",
+          "sequence": 26,
+          "timestamp": "2026-12-07T12:38:59.439Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -25,25 +360,101 @@
           "agent": "codex",
           "conversationId": "01a25082-1dfe-7d90-8b7b-37afd4dc9837",
           "createdAt": "2026-12-07T12:37:15.789Z",
-          "lastUsedAt": "2026-12-07T12:37:15.789Z",
-          "synchronizedThroughMessageId": "submission-9ef73d21-8fbe-4e8c-8d57-f5f1c1a2a940"
+          "lastUsedAt": "2026-12-07T12:38:59.439Z",
+          "synchronizedThroughMessageId": "agent-turn-a5062139-d986-4e17-a9c8-338ac5b4acb2-turn-1-assistant-4"
         }
       ],
       "startedAt": "2026-12-07T12:37:14.081Z",
-      "status": "running",
+      "status": "completed",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Read skill, target feature, and all referenced non-agent files",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Analyze current layout implementation, affected components, edge cases, and tests",
+            "status": "completed"
+          },
+          {
+            "id": "2",
+            "subject": "Update requested feature sections and status only",
+            "status": "completed"
+          },
+          {
+            "id": "3",
+            "subject": "Review diff for accuracy and scope",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-07T12:38:56.555Z"
+      },
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-07T12:37:14.081Z"
+        "breakdown": {
+          "reasoningMs": 31,
+          "toolMs": 2236
+        },
+        "elapsedMs": 105358,
+        "runningStartedAt": null
       },
       "title": "complete",
+      "usage": {
+        "cachedInputTokens": 553088,
+        "inputTokens": 50621,
+        "outputTokens": 2615,
+        "reasoningTokens": 1686,
+        "totalTokens": 608010
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "e213cb2e-8290-46f5-bc4a-f2e14ddedfdd",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "21c4321b8cc30c58098fc5266953f5aadee09a2b",
+          "committedAt": "2026-12-07T13:38:59+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 30
+        }
+      ],
+      "completedAt": "2026-12-07T12:39:00.050Z",
+      "conversationIds": [
+        "agent-57d4e077-5a46-476d-9387-325ac0aceb00"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-8ba1c68f-85b6-42f5-9e31-78767d1e899a",
+      "origin": {
+        "cardInternalId": "e213cb2e-8290-46f5-bc4a-f2e14ddedfdd",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-57d4e077-5a46-476d-9387-325ac0aceb00",
+      "startedAt": "2026-12-07T12:37:14.079Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }
