@@ -11,17 +11,23 @@ policy:
 ---
 separate topics for:
 
-* cards:
+* cards. this topic should include:
   * configure types, states
   * what they are for
   * how to create new ones
   * manage cards: delete, move, drag around, change details like type,..
   * about the header
   * allow agents to auto create
-* actions:
+  * view diffs of work done for card
+* actions. this topic should include:
   * what they are for
   * how to create
-* sentry:
+  * different types of actions (for agents, to run commands, for diagrams)
+  * chaining actions
+  * inputs
+  * set default  or action specific account, agent, model, ...&#x20;
+  * everything about the action popup
+* sentry. this topic should include:
   * configure
   * import cards
-  * clear done
+  * clear done (click on a link, mark done in sentry)
