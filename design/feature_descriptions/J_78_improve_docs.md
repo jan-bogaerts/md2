@@ -31,3 +31,7 @@ separate topics for:
   * configure
   * import cards
   * clear done (click on a link, mark done in sentry)
+
+on the readme, currently some items are all as 1 bullet point. They should be split up so each has its own bullet point
+
+we also want an in-depth documentation page on each topic
