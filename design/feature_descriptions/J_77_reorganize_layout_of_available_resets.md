@@ -9,4 +9,4 @@ affects:
 agents:
 policy:
 ---
-
+codex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad.
