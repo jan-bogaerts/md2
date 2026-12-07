@@ -9,7 +9,6 @@ affects:
 agents:
 policy:
 ---
-
 separate topics for:
 
 * cards:
@@ -22,3 +21,7 @@ separate topics for:
 * actions:
   * what they are for
   * how to create
+* sentry:
+  * configure
+  * import cards
+  * clear done
