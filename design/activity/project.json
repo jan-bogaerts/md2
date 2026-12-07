@@ -5981,6 +5981,94 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": "2026-12-07T08:41:19.289Z",
+      "contextWindowUsage": {
+        "capacityTokens": 400000,
+        "usedTokens": 38106
+      },
+      "entries": [
+        {
+          "content": "are you online",
+          "id": "submission-8e84d06e-a2be-43b2-855a-6a1af37d602c",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-07T08:41:10.189Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-f86bd38e-39cb-47ff-b4dc-b9f19fe2adc2-event-2",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chn4pgNzSyp123WNMEAW8:thinking:0",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-07T08:41:12.461Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Yes, I'm online. What do you need?\n\nCaveman mode is on, but the status-line badge that shows it isn't set up yet. Want me to add it to `~/.claude/settings.json`?",
+          "id": "agent-turn-f86bd38e-39cb-47ff-b4dc-b9f19fe2adc2-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 3,
+          "timestamp": "2026-12-07T08:41:19.289Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-79508fbc-050d-486a-829a-71dcedc5461c",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "077d05e2-4567-49f4-84ea-4835fc06c1af",
+          "createdAt": "2026-12-07T08:41:12.297Z",
+          "lastUsedAt": "2026-12-07T08:41:19.289Z",
+          "synchronizedThroughMessageId": "agent-turn-f86bd38e-39cb-47ff-b4dc-b9f19fe2adc2-turn-1-assistant-1",
+          "usageBaseline": {
+            "costUsd": 0.1765764,
+            "resultId": "da0eac54-b82d-499d-8b74-4f2ed7162edf",
+            "tokens": {
+              "cachedInputTokens": 38050,
+              "inputTokens": 2,
+              "outputTokens": 91,
+              "reasoningTokens": 0,
+              "totalTokens": 38143
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-07T08:41:10.189Z",
+      "status": "completed",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 131,
+          "toolMs": 0
+        },
+        "elapsedMs": 3172,
+        "runningStartedAt": null
+      },
+      "title": "+",
+      "usage": {
+        "cachedInputTokens": 38050,
+        "inputTokens": 2,
+        "outputTokens": 91,
+        "reasoningTokens": 0,
+        "totalTokens": 38143,
+        "costUsd": 0.1765764
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -6355,6 +6443,30 @@
       "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
       "rootActionLabel": "build",
       "startedAt": "2026-12-03T18:01:50.540Z",
+      "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-07T08:41:19.303Z",
+      "conversationIds": [
+        "agent-79508fbc-050d-486a-829a-71dcedc5461c"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-d1d8530d-5eea-4528-ab9c-63398dc17d75",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-79508fbc-050d-486a-829a-71dcedc5461c",
+      "startedAt": "2026-12-07T08:41:10.186Z",
       "status": "completed"
     }
   ],
