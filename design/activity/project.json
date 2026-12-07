@@ -881,7 +881,7 @@
       "actionId": "65ad68d5-4ad3-4afe-b861-0bbb00d2505e",
       "cardInternalId": null,
       "cardPath": null,
-      "completedAt": null,
+      "completedAt": "2026-12-07T09:10:11.262Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 66425
@@ -1316,7 +1316,7 @@
           "providerTurnId": "01a24fc1-1de3-7903-8062-206ab814c20f",
           "role": "assistant",
           "sequence": 32,
-          "timestamp": "2026-12-07T09:07:57.079Z"
+          "timestamp": "2026-12-07T09:08:37.111Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1332,7 +1332,7 @@
         }
       ],
       "startedAt": "2026-12-07T09:06:24.592Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -1376,6 +1376,33 @@
   "origin": {
     "kind": "project"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-07T09:08:37.123Z",
+      "conversationIds": [
+        "agent-6f5249cf-b904-435a-b08f-c7ddfc55185d"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-ce8a4014-c0c5-4cff-bd94-3f6189e01e92",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "65ad68d5-4ad3-4afe-b861-0bbb00d2505e",
+      "rootActionLabel": "write release note",
+      "startedAt": "2026-12-07T09:06:24.590Z",
+      "status": "cancelled",
+      "rootConversationId": "agent-6f5249cf-b904-435a-b08f-c7ddfc55185d"
+    }
+  ],
   "version": 5
 }
