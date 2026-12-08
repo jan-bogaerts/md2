@@ -1179,7 +1179,7 @@
           "providerTurnId": "01a25087-204b-7282-afd7-3d920324b18d",
           "role": "assistant",
           "sequence": 83,
-          "timestamp": "2026-12-07T12:46:34.766Z"
+          "timestamp": "2026-12-07T14:27:21.374Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1233,13 +1233,41 @@
         "totalTokens": 1801732
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
     "cardInternalId": "3d489f9a-3992-4057-a81d-991600acb629",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-07T14:27:21.389Z",
+      "conversationIds": [
+        "agent-afd43995-aed4-40a4-b06c-52007ac167b3"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-34a79c8a-eee2-4288-bb48-b1b8fb1ea753",
+      "origin": {
+        "cardInternalId": "3d489f9a-3992-4057-a81d-991600acb629",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "startedAt": "2026-12-07T12:42:41.642Z",
+      "status": "cancelled",
+      "rootConversationId": "agent-afd43995-aed4-40a4-b06c-52007ac167b3"
+    }
+  ],
   "version": 5
 }
