@@ -2877,6 +2877,33 @@
       "startedAt": "2026-12-08T18:21:05.494Z",
       "status": "completed",
       "rootConversationId": "agent-5de43b82-dc08-499f-ab3c-085a5200bdf5"
+    },
+    {
+      "commits": [
+        {
+          "commit": "272d33e623c6fc36d1ee86968df060661d75bedb",
+          "committedAt": "2026-12-08T19:43:40+01:00",
+          "deletions": 14,
+          "filePaths": [
+            "desktop/src/actions/agent/agent_claude_streaming_adapter.js",
+            "desktop/src/actions/agent/agent_runner_service.js",
+            "desktop/src/actions/agent/agent_runner_state.test.mjs",
+            "desktop/src/actions/agent/agent_streaming_adapter.test.mjs",
+            "desktop/src/actions/agent/claude_usage_accounting.test.mjs",
+            "desktop/src/actions/agent/claude_usage_tracker.js"
+          ],
+          "filesChanged": 6,
+          "insertions": 395,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-08T19:43:40+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "8b91af72-0d24-4a3c-9223-f53ab1635053",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

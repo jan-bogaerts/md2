@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__8b91af72-0d24-4a3c-9223-f53ab1635053.json
 policy:
-branch: b_411_claude_end_not_always_detected
-worktree: 1
 changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_runner_service.js
