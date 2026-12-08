@@ -33,10 +33,10 @@ Step-by-step walkthroughs of one workflow each. They link to the reference pages
 
 | Page | What it covers |
 | --- | --- |
-| [Cards and files](concepts/cards-and-files.md) | Header fields, file names, card types, ordering |
+| [Cards and files](concepts/cards-and-files.md) | Complete card lifecycle: creation, properties, ordering, conversations, review, and recovery |
 | [Project layout](concepts/project-layout.md) | Project, working, actions, releases, archive, activity folders |
 | [Storage modes](concepts/storage-modes.md) | Desktop, remote control, GitHub — and what each can do |
-| [Actions and agents](concepts/actions-and-agents.md) | Why actions exist, one-shot versus streaming, where runs happen |
+| [Actions and agents](concepts/actions-and-agents.md) | Complete action workflow, inputs, settings, chains, conversations, popup, and examples |
 | [Usage and cost](concepts/usage-and-cost.md) | How time, tokens, account usage, and subscription-cost estimates are calculated |
 
 ## Using md²
@@ -51,6 +51,7 @@ Step-by-step walkthroughs of one workflow each. They link to the reference pages
 | [Search](guide/search.md) | Text and RegExp search, scopes, results |
 | [Git and commits](guide/git-and-commits.md) | Auto-save, commit, push, pull, per-card commit diffs |
 | [Worktrees](guide/worktrees.md) | Register worktrees, assign to cards, commit, integrate, resolve merge conflicts |
+| [Sentry import](guide/sentry.md) | Connect Sentry, import and deduplicate issues, resolve them, and troubleshoot |
 | [Remote control](guide/remote-control.md) | Drive the desktop app from a phone, and its security limits |
 | [Configuration](guide/configuration.md) | Every setting, and where it is stored |
 

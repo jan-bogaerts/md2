@@ -59,4 +59,10 @@ Choose a predefined Markdown style, or adjust font, size, weight, and color per 
 
 Light and dark mode toggle from the title bar. The desktop app reads the theme before creating its window, so the window buttons match from the first frame.
 
-See also: [Project layout](../concepts/project-layout.md), [Diagrams](diagrams.md), [Stats](stats.md), [How usage and cost are calculated](../concepts/usage-and-cost.md).
+## Sentry
+
+The **Sentry** section connects the open md² project to one Sentry organization, project, and environment. Connection settings and the Personal Auth Token are stored locally per md² project, not in `md2.config.json` or other project files. It also selects the target card type/state and controls manual or 15-minute automatic import.
+
+See [Sentry import](sentry.md) for setup, security, deduplication, and resolution limits.
+
+See also: [Cards and files](../concepts/cards-and-files.md), [Actions and agents](../concepts/actions-and-agents.md), [Worktrees](worktrees.md), [Git and commits](git-and-commits.md), [Sentry import](sentry.md), [Troubleshooting](../troubleshooting.md), [Project layout](../concepts/project-layout.md), [Diagrams](diagrams.md), [Stats](stats.md), [How usage and cost are calculated](../concepts/usage-and-cost.md).

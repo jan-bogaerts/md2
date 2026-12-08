@@ -65,4 +65,4 @@ Actions with an assignment use that worktree even without `needsWorkTree`. Unass
 
 md² never creates, assigns, commits, merges, or cherry-picks on its own during a run. Moving code between worktree and project is something you do from the card menu or through explicit actions you defined.
 
-See also: [Git and commits](git-and-commits.md), [Action definition](../actions/action-definition.md).
+See also: [Cards and files](../concepts/cards-and-files.md), [Actions and agents](../concepts/actions-and-agents.md), [Git and commits](git-and-commits.md), [Sentry import](sentry.md), [Action definition](../actions/action-definition.md), [Troubleshooting](../troubleshooting.md).

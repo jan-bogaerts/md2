@@ -40,4 +40,4 @@ Without a desktop app, commits go through the GitHub API instead of local Git. T
 
 md² preserves the line ending style of the file it is editing, so working across Windows and Linux does not produce whole-file diffs.
 
-See also: [Worktrees](worktrees.md), [Storage modes](../concepts/storage-modes.md), [Troubleshooting](../troubleshooting.md).
+See also: [Cards and files](../concepts/cards-and-files.md), [Actions and agents](../concepts/actions-and-agents.md), [Worktrees](worktrees.md), [Sentry import](sentry.md), [Storage modes](../concepts/storage-modes.md), [Troubleshooting](../troubleshooting.md).

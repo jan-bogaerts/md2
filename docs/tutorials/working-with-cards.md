@@ -2,6 +2,8 @@
 
 Take one feature from idea to release: create, describe, design, implement, review, release. Each step is a card edit, an action run, or a drag between columns.
 
+This page is the guided workflow. [Cards and files](../concepts/cards-and-files.md) is the complete card reference.
+
 Before you start: an open project ([Getting started](getting-started.md)) and at least one agent CLI.
 
 ## The standard process
