@@ -3,12 +3,13 @@ author:
 id: J_78
 internalId: 3d489f9a-3992-4057-a81d-991600acb629
 title: improve docs
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
   - design/activity/card__3d489f9a-3992-4057-a81d-991600acb629.json
 policy:
+after: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd
 ---
 ## Goal
 

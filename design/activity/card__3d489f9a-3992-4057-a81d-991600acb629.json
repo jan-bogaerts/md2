@@ -5,7 +5,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "3d489f9a-3992-4057-a81d-991600acb629",
       "cardPath": "design/feature_descriptions/J_78_improve_docs.md",
-      "completedAt": null,
+      "completedAt": "2026-12-08T10:50:10.838Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 137023
@@ -1195,7 +1195,7 @@
         }
       ],
       "startedAt": "2026-12-07T12:42:41.644Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
