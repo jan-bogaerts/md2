@@ -68,6 +68,16 @@ class ClaudeUsageTracker {
         return usage;
     }
 
+    /**
+     * Counts a turn completed without a `result` frame into the token baseline, so the next cumulative
+     * result does not report that turn again. A late `result` still replaces the baseline with its own figure.
+     */
+    recordFallbackUsage(usage) {
+        const { tokens } = this.usageBaseline;
+        if (!tokens) return;
+        this.usageBaseline = { ...this.usageBaseline, tokens: sumAgentTokenUsage([tokens, usage]) };
+    }
+
     modelUsageIncrement(tokens, event, fallbackUsage) {
         const baseline = this.usageBaseline.tokens;
         if (!baseline) {

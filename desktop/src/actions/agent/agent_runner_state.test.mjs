@@ -13,6 +13,7 @@ const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
 const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
+const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 
 const WORK_ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 const CLAUDE_ACCOUNT_ID = '22222222-2222-4222-8222-222222222222';
@@ -2710,5 +2711,95 @@ describe('AgentRunnerService state handling', () => {
 
         expect(run.conversation.status).toBe('waitingForInput');
         expect(run.pendingApprovals.has(41)).toBe(true);
+    });
+});
+
+describe('AgentRunnerService Claude turn-end fallback', () => {
+    const RESUMED_SESSION_ID = 'session-resumed';
+    const END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };
+
+    function endTurnAssistant(messageId) {
+        return { message: { content: [{ text: 'done', type: 'text' }], id: messageId, stop_reason: 'end_turn', usage: END_TURN_USAGE }, type: 'assistant' };
+    }
+
+    /** A resumed streaming Claude run wired to a real adapter that feeds the service's event handlers. */
+    function resumedClaudeRun() {
+        const persistConversationCheckpoint = vi.fn(async () => undefined);
+        const usageMetricsService = { recordTokenUsage: vi.fn(async () => true) };
+        const service = new AgentRunnerService({ persistConversationCheckpoint, usageMetricsService });
+        const run = acknowledgedTurnRun(service, 'claude');
+        const writes = [];
+        run.providerConversationId = RESUMED_SESSION_ID;
+        run.claudeUsageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);
+        run.streamingAdapter = createAgentStreamingAdapter(
+            'claude',
+            (message) => writes.push(message),
+            (event) => service.handleStreamingEvent(run.id, event),
+            'C:/repo',
+            RESUMED_SESSION_ID,
+            vi.fn(),
+            {},
+            run.claudeUsageTracker,
+        );
+
+        return { persistConversationCheckpoint, run, service, usageMetricsService, writes };
+    }
+
+    function emittedEvents(run, type) {
+        return run.onEvent.mock.calls.map(([event]) => event).filter((event) => event.type === type);
+    }
+
+    it('persists waitingForInput once and ignores a late result after the grace period', async () => {
+        vi.useFakeTimers();
+        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { persistConversationCheckpoint, run, service, usageMetricsService } = resumedClaudeRun();
+            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));
+            expect(run.conversation.status).toBe('running');
+
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(run.conversation.status).toBe('waitingForInput');
+            expect(persistConversationCheckpoint).toHaveBeenLastCalledWith(expect.objectContaining({conversation: expect.objectContaining({ status: 'waitingForInput' })}));
+            const checkpointsAfterFallback = persistConversationCheckpoint.mock.calls.length;
+
+            await run.streamingAdapter.handleMessage({session_id: RESUMED_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: END_TURN_USAGE, uuid: 'result-1'});
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(1);
+            expect(emittedEvents(run, 'state').filter(({ state }) => state === 'waitingForInput')).toHaveLength(1);
+            expect(persistConversationCheckpoint).toHaveBeenCalledTimes(checkpointsAfterFallback);
+            expect(usageMetricsService.recordTokenUsage).toHaveBeenCalledOnce();
+            expect(run.conversation.usage).toMatchObject({ inputTokens: 4, outputTokens: 2, totalTokens: 6 });
+            expect(service.isWaitingForInput(run.id)).toBe(true);
+        } finally {
+            consoleWarn.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+
+    it('accepts the next user turn on the same streaming session after fallback', async () => {
+        vi.useFakeTimers();
+        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { run, service, writes } = resumedClaudeRun();
+            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            await service.sendMessage(run.id, 'Next request', 'user-2');
+            await run.streamingAdapter.handleMessage(endTurnAssistant('message-2'));
+
+            expect(writes).toContainEqual({ message: { content: 'Next request', role: 'user' }, type: 'user' });
+            expect(run.conversation.status).toBe('running');
+            expect(run.turnActive).toBe(true);
+
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(2);
+            expect(run.conversation.status).toBe('waitingForInput');
+        } finally {
+            consoleWarn.mockRestore();
+            vi.useRealTimers();
+        }
     });
 });

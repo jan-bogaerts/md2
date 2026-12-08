@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AGENT_RESULT_MAX_LENGTH } from '../../../../shared/agent_conversations.mjs';
 
 const require = createRequire(import.meta.url);
+const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
 const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
@@ -582,7 +583,7 @@ describe('ClaudeStreamingAdapter', () => {
         });
         await adapter.handleMessage({
             message: { content: [{ content: 'written', tool_use_id: 'tool-1', type: 'tool_result' }] },
-            tool_use_result: { structuredPatch: [{ lines: ['+first', '+second'] }] },
+            tool_use_result: { structuredPatch: [{ lines: ['+first', '+second'] }], type: 'update' },
             type: 'user',
         });
 
@@ -1262,6 +1263,172 @@ describe('ClaudeStreamingAdapter', () => {
             type: 'event',
         });
         expect(events.some(({ type }) => type === 'assistantCompleted')).toBe(false);
+    });
+});
+
+const RESUMED_CLAUDE_SESSION_ID = 'session-resumed';
+const CLAUDE_END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };
+
+function claudeEndTurnAssistant(messageId, content = [{ text: 'done', type: 'text' }], parentToolUseId = null) {
+    return {
+        message: { content, id: messageId, stop_reason: 'end_turn', usage: CLAUDE_END_TURN_USAGE },
+        ...(parentToolUseId ? { parent_tool_use_id: parentToolUseId } : {}),
+        type: 'assistant',
+    };
+}
+
+function claudeResult(uuid) {
+    return { session_id: RESUMED_CLAUDE_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: CLAUDE_END_TURN_USAGE, uuid };
+}
+
+function turnCompletedEvents(events) {
+    return events.filter(({ type }) => type === 'turnCompleted');
+}
+
+function contextUsageRequestCount(writes) {
+    return writes.filter(({ request, type }) => type === 'control_request' && request?.subtype === 'get_context_usage').length;
+}
+
+const CLAUDE_QUESTION_REQUEST = {
+    request: { input: { questions: [{ question: 'Proceed?' }] }, subtype: 'can_use_tool', tool_name: 'AskUserQuestion', tool_use_id: 'tool-question' },
+    request_id: 'question-1',
+    type: 'control_request',
+};
+const CLAUDE_APPROVAL_REQUEST = {
+    request: { input: { command: 'npm test' }, subtype: 'can_use_tool', tool_name: 'Bash', tool_use_id: 'tool-bash' },
+    request_id: 'approval-1',
+    type: 'control_request',
+};
+
+describe('ClaudeStreamingAdapter turn-end fallback', () => {
+    it('completes a resumed turn whose end_turn message is never followed by a result', async () => {
+        vi.useFakeTimers();
+        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.sendMessage('continue');
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS - 1);
+            expect(turnCompletedEvents(events)).toEqual([]);
+
+            await vi.advanceTimersByTimeAsync(1);
+
+            expect(turnCompletedEvents(events)).toEqual([{
+                error: null,
+                missingSession: false,
+                type: 'turnCompleted',
+                usage: { cachedInputTokens: 0, inputTokens: 4, outputTokens: 2, reasoningTokens: 0, totalTokens: 6 },
+            }]);
+            expect(consoleWarn).toHaveBeenCalledWith('[agent:claude-turn-fallback]', expect.objectContaining({providerConversationId: RESUMED_CLAUDE_SESSION_ID}));
+        } finally {
+            consoleWarn.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps the result frame as the turn boundary when it arrives in time', async () => {
+        vi.useFakeTimers();
+        try {
+            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await adapter.handleMessage(claudeResult('result-1'));
+            await answerClaudeContextUsage(adapter, writes);
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(turnCompletedEvents(events)).toHaveLength(1);
+            expect(turnCompletedEvents(events)[0]).toMatchObject({
+                contextWindowUsage: { capacityTokens: 258_400, usedTokens: 42_000 },
+                usage: { inputTokens: 4, outputTokens: 2 },
+            });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it.each([
+        ['a tool-use message', [claudeEndTurnAssistant('message-1', [{ id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' }])]],
+        ['a sub-agent message', [claudeEndTurnAssistant('message-1', undefined, SUB_AGENT_TOOL_USE_ID)]],
+        ['a pending question', [CLAUDE_QUESTION_REQUEST, claudeEndTurnAssistant('message-1')]],
+        ['a pending approval', [CLAUDE_APPROVAL_REQUEST, claudeEndTurnAssistant('message-1')]],
+        ['later provider activity', [
+            claudeEndTurnAssistant('message-1'),
+            claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }),
+        ]],
+    ])('does not fall back after %s', async (_label, messages) => {
+        vi.useFakeTimers();
+        try {
+            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            for (const message of messages) await adapter.handleMessage(message);
+
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(turnCompletedEvents(events)).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('ignores a late result after fallback without a second boundary or usage', async () => {
+        vi.useFakeTimers();
+        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+            const requestsBeforeLateResult = contextUsageRequestCount(writes);
+
+            await adapter.handleMessage(claudeResult('result-1'));
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(turnCompletedEvents(events)).toHaveLength(1);
+            expect(contextUsageRequestCount(writes)).toBe(requestsBeforeLateResult);
+        } finally {
+            consoleWarn.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+
+    it('accepts a subsequent user turn that completes through its own result', async () => {
+        vi.useFakeTimers();
+        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            await adapter.sendMessage('next');
+            await adapter.handleMessage(claudeEndTurnAssistant('message-2'));
+            await adapter.handleMessage(claudeResult('result-2'));
+            await answerClaudeContextUsage(adapter, writes);
+
+            expect(writes).toContainEqual({ message: { content: 'next', role: 'user' }, type: 'user' });
+            expect(events.filter(({ type }) => type === 'turnStarted')).toHaveLength(2);
+            expect(turnCompletedEvents(events)).toHaveLength(2);
+            // Only the result path samples the context window at the boundary, so this proves the second
+            // turn ended through its own result rather than through another fallback.
+            expect(turnCompletedEvents(events)[1]).toMatchObject({
+                contextWindowUsage: { capacityTokens: 258_400, usedTokens: 42_000 },
+                error: null,
+            });
+        } finally {
+            consoleWarn.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+
+    it('stops the grace period when the adapter is disposed', async () => {
+        vi.useFakeTimers();
+        try {
+            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+
+            adapter.dispose();
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+
+            expect(turnCompletedEvents(events)).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 
