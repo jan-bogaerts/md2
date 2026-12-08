@@ -1292,10 +1292,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "8b91af72-0d24-4a3c-9223-f53ab1635053",
       "cardPath": "design/feature_descriptions/B_411_claude_end_not_always_detected.md",
-      "completedAt": null,
+      "completedAt": "2026-12-08T18:35:45.458Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 126597
+        "usedTokens": 171743
       },
       "entries": [
         {
@@ -1715,6 +1715,1035 @@
           "role": "user",
           "sequence": 34,
           "timestamp": "2026-12-08T18:31:20.731Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-35",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjdpXNZybehiQRgtpwB:thinking:0",
+          "sequence": 35,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:31:23.441Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Plan approved. Leaving `message_delta` out because that question wasn't answered, so I'm sticking to the spec.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 36,
+          "timestamp": "2026-12-08T18:31:23.774Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-37",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chpje4evk3S5rwHS41oPM:thinking:0",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:31:44.573Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-38",
+          "insertions": 4,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Mw4jqbFub83jz4f3tEEDBC",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:57.709Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-39",
+          "insertions": 15,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01BtRQgTvqzpvzb7ygJ1SsFB",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:57.789Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-40",
+          "insertions": 4,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01FcgLpCxmUmiPXSbM4pmSoN",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:57.856Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-41",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01RmyEwjR87MQi7qMb8htupC",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:57.907Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-42",
+          "insertions": 2,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01JaMSf55hn95jnHrqTp1nz9",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:57.972Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-43",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01As9fvcv3maCe1FXunedXeh",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:58.043Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-44",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Lcw7okuJDgzAogD8R26HR7",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:31:58.083Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nNow rework `handleResult` around the shared reset and add the fallback methods.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 45,
+          "timestamp": "2026-12-08T18:31:59.199Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 13,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-46",
+          "insertions": 8,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_012mBfCcgDSs6PSJhjUXivdv",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:12.655Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-47",
+          "insertions": 65,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01FuroYQ4U1Nvx7q4QnnmWRJ",
+          "sequence": 47,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:12.707Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-48",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjhdoK7vjNwhHMiKTKw:thinking:0",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:32:14.908Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\claude_usage_tracker.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-49",
+          "insertions": 11,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\claude_usage_tracker.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01BQDR47NRbahUMi6eHYv4Ng",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:18.154Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-50",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chpji2r9eVpqLoMT2YKdz:thinking:0",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:32:20.085Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"function sumAgentTokenUsage\" -A 25 shared/agent_usage_math.mjs",
+          "content": "62:export function sumAgentTokenUsage(usages) {\n63-    const total = { cachedInputTokens: 0, inputTokens: 0, outputTokens: 0, reasoningTokens: 0, totalTokens: 0 }\n64-    let hasReportedCost = false\n65-    let hasLegacyTotal = false\n66-\n67-    for (const usage of usages) {\n68-        if (!usage) continue\n69-\n70-        total.cachedInputTokens += usage.cachedInputTokens\n71-        total.inputTokens += usage.inputTokens\n72-        total.outputTokens += usage.outputTokens\n73-        total.reasoningTokens += usage.reasoningTokens\n74-        total.totalTokens += usage.totalTokens\n75-        if (usage.legacyTotalTokens !== undefined) {\n76-            total.legacyTotalTokens = (total.legacyTotalTokens ?? 0) + usage.legacyTotalTokens\n77-            hasLegacyTotal = true\n78-        }\n79-        if (usage.costUsd !== undefined) {\n80-            total.costUsd = (total.costUsd ?? 0) + usage.costUsd\n81-            hasReportedCost = true\n82-        }\n83-    }\n84-    if (!hasReportedCost) delete total.costUsd\n85-    if (!hasLegacyTotal) delete total.legacyTotalTokens\n86-\n87-    return total",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-51",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"function sumAgentTokenUsage\" -A 25 shared/agent_usage_math.mjs",
+          "providerItemId": "toolu_01WF4Nu7BUNw1qWZSonDp4RY",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:21.066Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nFallback usage carries no cost, so drop the destructuring.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 52,
+          "timestamp": "2026-12-08T18:32:22.484Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\claude_usage_tracker.js",
+          "deletions": 2,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-53",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\claude_usage_tracker.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Wuo63m3ASkHY4aZaDgUcNJ",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:28.888Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_service.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-54",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_service.js has been updated successfully.",
+          "providerItemId": "toolu_011H3Fuq8JiEM83YLyrftGxQ",
+          "sequence": 54,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:28.989Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_service.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-55",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_service.js has been updated successfully.",
+          "providerItemId": "toolu_01G7mdvNq2RYKuwCpLBR6LJ4",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:29.088Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.js",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-56",
+          "insertions": 5,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01RaaesnpYGwge6KP8nsJrem",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:29.123Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-57",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjiqhTPfKcmK4AGJtQo:thinking:0",
+          "sequence": 57,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:32:31.932Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop\\\\src\\\\actions\\\\agent\\\\agent_streaming_adapter.test.mjs\",\"offset\":1195,\"limit\":75}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-58",
+          "kind": "event",
+          "label": "Read",
+          "output": "1195\t    });\n1196\t\n1197\t    it('ignores a sub-agent result frame so only the main agent ends the turn', async () => {\n1198\t        const { adapter, events, writes } = harness('claude');\n1199\t\n1200\t        await adapter.handleMessage({ message: { content: [{ text: 'plan', type: 'text' }], id: 'message-1' }, type: 'assistant' });\n1201\t        await adapter.handleMessage({\n1202\t            parent_tool_use_id: SUB_AGENT_TOOL_USE_ID,\n1203\t            total_cost_usd: 0.5,\n1204\t            type: 'result',\n1205\t            usage: { input_tokens: 9, output_tokens: 9 },\n1206\t        });\n1207\t\n1208\t        expect(events.some(({ type }) => type === 'turnCompleted')).toBe(false);\n1209\t        // The only request so far is the root message's live sample; the sub-agent result adds no\n1210\t        // turn-boundary request of its own.\n1211\t        expect(writes.filter(({ type }) => type === 'control_request')).toHaveLength(1);\n1212\t\n1213\t        await adapter.handleMessage({\n1214\t            total_cost_usd: 0.01,\n1215\t            type: 'result',\n1216\t            usage: { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 },\n1217\t        });\n1218\t        await answerClaudeContextUsage(adapter, writes);\n1219\t\n1220\t        expect(events.at(-1)).toMatchObject({ error: null, type: 'turnCompleted' });\n1221\t        expect(events.at(-1).usage).toMatchObject({ inputTokens: 4, outputTokens: 2 });\n1222\t    });\n1223\t\n1224\t    it('attaches a nested sub agent to the Agent call inside its own parent sub agent', async () => {\n1225\t        const { adapter, events } = harness('claude');\n1226\t        const nestedToolUseId = 'tool-nested-agent';\n1227\t\n1228\t        await adapter.handleMessage({\n1229\t            message: {\n1230\t                content: [{ id: nestedToolUseId, input: { subagent_type: 'Plan' }, name: 'Agent', type: 'tool_use' }],\n1231\t                id: 'message-sub',\n1232\t            },\n1233\t            parent_tool_use_id: SUB_AGENT_TOOL_USE_ID,\n1234\t            type: 'assistant',\n1235\t        });\n1236\t        await adapter.handleMessage({\n1237\t            message: { content: [{ text: 'nested output', type: 'text' }], id: 'message-nested' },\n1238\t            parent_tool_use_id: nestedToolUseId,\n1239\t            type: 'assistant',\n1240\t        });\n1241\t\n1242\t        expect(events).toContainEqual({\n1243\t            event: {\n1244\t                content: JSON.stringify({ subagent_type: 'Plan' }),\n1245\t                label: 'Agent',\n1246\t                parentItemId: SUB_AGENT_TOOL_USE_ID,\n1247\t                providerItemId: nestedToolUseId,\n1248\t                status: 'inProgress',\n1249\t                type: 'tool.Agent',\n1250\t            },\n1251\t            type: 'event',\n1252\t        });\n1253\t        expect(events).toContainEqual({\n1254\t            event: {\n1255\t                content: 'nested output',\n1256\t                label: 'Plan',\n1257\t                parentItemId: nestedToolUseId,\n1258\t                providerItemId: `${nestedToolUseId}:message-nested:text:0`,\n1259\t                status: 'completed',\n1260\t                type: 'agentMessage',\n1261\t            },\n1262\t            type: 'event',\n1263\t        });\n1264\t        expect(events.some(({ type }) => type === 'assistantCompleted')).toBe(false);\n1265\t    });\n1266\t});\n1267\t\n1268\tdescribe('CodexStreamingAdapter', () => {\n1269\t    it('dismisses Codex questions with a valid empty answers map', async () => {",
+          "providerItemId": "toolu_01Jr8fMH3RzdueAE8sjgfvs8",
+          "sequence": 58,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:33.678Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-59",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjjBFwm3euRqj6sqqvb:thinking:0",
+          "sequence": 59,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:32:41.586Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i 's/^module.exports = { ClaudeStreamingAdapter };/module.exports = { CLAUDE_TURN_END_GRACE_MS, ClaudeStreamingAdapter };/' agent_claude_streaming_adapter.js; tail -1 agent_claude_streaming_adapter.js; grep -rn \"require('./agent_claude_streaming_adapter')\" --include=*.js --include=*.mjs . ",
+          "content": "module.exports = { CLAUDE_TURN_END_GRACE_MS, ClaudeStreamingAdapter };\n./agent_streaming_adapter.js:3:const { ClaudeStreamingAdapter } = require('./agent_claude_streaming_adapter');\n[This command modified 1 file you've previously read: agent_claude_streaming_adapter.js. Call Read before editing.]",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-60",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i 's/^module.exports = { ClaudeStreamingAdapter };/module.exports = { CLAUDE_TURN_END_GRACE_MS, ClaudeStreamingAdapter };/' agent_claude_streaming_adapter.js; tail -1 agent_claude_streaming_adapter.js; grep -rn \"require('./agent_claude_streaming_adapter')\" --include=*.js --include=*.mjs . ",
+          "providerItemId": "toolu_01B4tub99YJLYUBRZQQP4xVB",
+          "sequence": 60,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:32:43.988Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAdding adapter tests.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-4",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-08T18:32:45.389Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-62",
+          "insertions": 163,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_01DfWjtpUCdK3hVjoEttUTq1",
+          "sequence": 62,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:08.949Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 0,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-63",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_01TrpsBNFWDGb7uAPfSX6rje",
+          "sequence": 63,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:09.000Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-64",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjmnM8NbVTAhHck23j7:thinking:0",
+          "sequence": 64,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:10.344Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; grep -ln \"new ClaudeUsageTracker\" *.test.mjs; grep -n \"^describe\\|^    it(\\|modelUsage\" claude_usage_accounting.test.mjs | head -30; sed -n 1,40p claude_usage_accounting.test.mjs",
+          "content": "agent_runner_state.test.mjs\n55:        modelUsage: {\n71:describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution', (mode) => {\n72:    it('includes subagent tokens even when main-agent result usage is complete', async () => {\n87:    it('emits only new tokens and spending from successive cumulative results', async () => {\n100:    it('round trips the raw provider baseline and excludes restored spend on resume', async () => {\n123:    it('seeds an unmeasured resumed session without counting its historical subtree or cost again', async () => {\n135:    it('counts new models and merges both cache buckets without adding thinking twice', async () => {\n139:        second.modelUsage.additional = {\n159:    it('starts a new baseline after a conversation reset even when the previous counters were larger', async () => {\n164:        delete reset.modelUsage.child;\n178:    it('does not reset the parent baseline when a child result has its own session id', async () => {\n188:    it('ignores repeated completion ids before emitting another turn boundary', async () => {\n200:    it('keeps the previous baseline when a crash reports zeroed counters', async () => {\n204:            is_error: true, modelUsage: {}, session_id: 'session-1', subtype: 'error_during_execution',\n213:    it('retains per-turn token usage while differencing cumulative cost when model counters are absent', async () => {\n217:        delete first.modelUsage;\n218:        delete second.modelUsage;\n227:    it('rejects malformed whole-tree counters instead of falling back to main-agent counts', async () => {\n230:        result.modelUsage.child.cacheCreationInputTokens = -1;\n231:        result.modelUsage.child.cacheReadInputTokens = 10;\n236:    it('rejects counter regression within a session without replacing its last valid baseline', async () => {\nimport { createRequire } from 'node:module';\nimport { describe, expect, it, vi } from 'vitest';\nimport { parseAgentConversation } from '../../../../shared/agent_conversations.mjs';\n\nconst require = createRequire(import.meta.url);\nconst { attachRunProtocol } = require('./agent_run_state');\nconst { updateProviderSession } = require('./agent_conversation');\n\nfunction completeWrite(_message, callback) {\n    callback();\n}\n\nfunction accountingHarness(mode, conversation = null, providerConversationId = null) {\n    const onEvent = vi.fn();\n    const writeLine = vi.fn(completeWrite);\n    const run = {\n        accountId: 'claude-initial',\n        agent: 'claude',\n        child: { stdin: { write: writeLine } },\n        conversation: conversation ?? {entries: [], id: 'conversation-1', providerSessions: [], startedAt: '2026-10-04T00:00:00.000Z', status: 'running'},\n        request: {},\n        streaming: mode === 'streaming',\n    };\n    attachRunProtocol(run, {\n        onCodexRuntimeEvent: vi.fn(),\n        onMalformedOutput: vi.fn(),\n        onProviderEvent: onEvent,\n        onStreamingEvent: onEvent,\n        onStreamingLine: vi.fn(),\n        providerConversationId,\n        rootPath: '/repo',\n    });\n\n    return { instance: run.streamingAdapter ?? run.parser, mode, onEvent, run, writeLine };\n}\n\nasync function deliver(harness, message) {\n    if (harness.mode === 'one-shot') {\n        harness.instance.push(`${JSON.stringify(message)}\\n`);\n        return;",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-65",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; grep -ln \"new ClaudeUsageTracker\" *.test.mjs; grep -n \"^describe\\|^    it(\\|modelUsage\" claude_usage_accounting.test.mjs | head -30; sed -n 1,40p claude_usage_accounting.test.mjs",
+          "providerItemId": "toolu_01A9LnzZiTY6LHAksXjFjxdB",
+          "sequence": 65,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:11.624Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-66",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjmyXadx8snsgGJmEte:thinking:0",
+          "sequence": 66,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:13.631Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop\\\\src\\\\actions\\\\agent\\\\claude_usage_accounting.test.mjs\",\"offset\":40,\"limit\":60}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-67",
+          "kind": "event",
+          "label": "Read",
+          "output": "40\t        return;\n41\t    }\n42\t    await harness.instance.handleMessage(message);\n43\t    if (message.type !== 'result' || message.is_error || message.parent_tool_use_id) return;\n44\t    const request = harness.writeLine.mock.calls.map(([value]) => JSON.parse(value))\n45\t        .findLast(({ request }) => request?.subtype === 'get_context_usage');\n46\t    if (!request) return;\n47\t    await harness.instance.handleMessage({\n48\t        response: { request_id: request.request_id, response: { maxTokens: 100_000, totalTokens: 100 }, subtype: 'success' },\n49\t        type: 'control_response',\n50\t    });\n51\t}\n52\t\n53\tfunction resultMessage(mainInputTokens, mainOutputTokens, costUsd, uuid) {\n54\t    return {\n55\t        modelUsage: {\n56\t            main: { cacheCreationInputTokens: 0, cacheReadInputTokens: 0, inputTokens: mainInputTokens, outputTokens: mainOutputTokens },\n57\t            child: { cacheCreationInputTokens: 0, cacheReadInputTokens: 0, inputTokens: 200, outputTokens: 30 },\n58\t        },\n59\t        session_id: 'session-1',\n60\t        total_cost_usd: costUsd,\n61\t        type: 'result',\n62\t        usage: { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 100, output_tokens: 20 },\n63\t        uuid,\n64\t    };\n65\t}\n66\t\n67\tfunction reportedUsages(harness) {\n68\t    return harness.onEvent.mock.calls.map(([event]) => event.usage).filter((usage) => !!usage);\n69\t}\n70\t\n71\tdescribe.each(['one-shot', 'streaming'])('Claude accounting through %s execution', (mode) => {\n72\t    it('includes subagent tokens even when main-agent result usage is complete', async () => {\n73\t        const harness = accountingHarness(mode);\n74\t\n75\t        await deliver(harness, resultMessage(100, 20, 0.10, 'result-1'));\n76\t\n77\t        expect(reportedUsages(harness)).toEqual([{\n78\t            cachedInputTokens: 0,\n79\t            costUsd: 0.10,\n80\t            inputTokens: 300,\n81\t            outputTokens: 50,\n82\t            reasoningTokens: 0,\n83\t            totalTokens: 350,\n84\t        }]);\n85\t    });\n86\t\n87\t    it('emits only new tokens and spending from successive cumulative results', async () => {\n88\t        const harness = accountingHarness(mode);\n89\t\n90\t        await deliver(harness, resultMessage(100, 20, 0.10, 'result-1'));\n91\t        await deliver(harness, resultMessage(200, 40, 0.25, 'result-2'));\n92\t\n93\t        const usages = reportedUsages(harness);\n94\t        expect(usages.map(({ costUsd }) => costUsd)).toEqual([0.10, 0.15]);\n95\t        expect(usages.map(({ totalTokens }) => totalTokens)).toEqual([350, 120]);\n96\t        expect(usages.reduce((total, { costUsd }) => total + costUsd, 0)).toBe(0.25);\n97\t    });\n98\t\n99\t",
+          "providerItemId": "toolu_013Q2dRWBVtNYqxfnGE5N7JD",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:14.539Z",
+          "type": "tool.Read"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nAdding a tracker test at the end of that file.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-5",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 68,
+          "timestamp": "2026-12-08T18:33:15.852Z"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; tail -5 claude_usage_accounting.test.mjs",
+          "content": "        await expect(deliver(harness, resultMessage(10, 2, 0.04, 'regressed'))).rejects.toThrow('Invalid provider token usage');\n\n        expect(harness.run.claudeUsageTracker.usageBaseline.costUsd).toBe(0.10);\n    });\n});",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-69",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; tail -5 claude_usage_accounting.test.mjs",
+          "providerItemId": "toolu_01Qbgyqav3EhMHpp6XbneaCS",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:16.718Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; cat >> claude_usage_accounting.test.mjs <<'EOF'\n\ndescribe('ClaudeUsageTracker fallback usage', () => {\n    it('counts a turn completed without a result only once in the next cumulative result', () => {\n        const tracker = new ClaudeUsageTracker();\n        tracker.read(resultMessage(100, 20, 0.10, 'result-1'));\n        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };\n\n        tracker.recordFallbackUsage(fallbackUsage);\n        const nextUsage = tracker.read(resultMessage(200, 40, 0.25, 'result-3'));\n\n        expect(nextUsage).toMatchObject({ costUsd: 0.15, inputTokens: 50, outputTokens: 10, totalTokens: 60 });\n    });\n\n    it('leaves an unmeasured resumed baseline untouched', () => {\n        const tracker = new ClaudeUsageTracker('session-1');\n        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };\n\n        tracker.recordFallbackUsage(fallbackUsage);\n\n        expect(tracker.usageBaseline).toEqual({});\n    });\n});\nEOF\nsed -i \"s#^const { updateProviderSession } = require('./agent_conversation');#const { updateProviderSession } = require('./agent_conversation');\\nconst { ClaudeUsageTracker } = require('./claude_usage_tracker');#\" claude_usage_accounting.test.mjs; sed -n 5,9p claude_usage_accounting.test.mjs",
+          "content": "const require = createRequire(import.meta.url);\nconst { attachRunProtocol } = require('./agent_run_state');\nconst { updateProviderSession } = require('./agent_conversation');\nconst { ClaudeUsageTracker } = require('./claude_usage_tracker');\n[This command modified 1 file you've previously read: claude_usage_accounting.test.mjs. Call Read before editing.]",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-70",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; cat >> claude_usage_accounting.test.mjs <<'EOF'\n\ndescribe('ClaudeUsageTracker fallback usage', () => {\n    it('counts a turn completed without a result only once in the next cumulative result', () => {\n        const tracker = new ClaudeUsageTracker();\n        tracker.read(resultMessage(100, 20, 0.10, 'result-1'));\n        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };\n\n        tracker.recordFallbackUsage(fallbackUsage);\n        const nextUsage = tracker.read(resultMessage(200, 40, 0.25, 'result-3'));\n\n        expect(nextUsage).toMatchObject({ costUsd: 0.15, inputTokens: 50, outputTokens: 10, totalTokens: 60 });\n    });\n\n    it('leaves an unmeasured resumed baseline untouched', () => {\n        const tracker = new ClaudeUsageTracker('session-1');\n        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };\n\n        tracker.recordFallbackUsage(fallbackUsage);\n\n        expect(tracker.usageBaseline).toEqual({});\n    });\n});\nEOF\nsed -i \"s#^const { updateProviderSession } = require('./agent_conversation');#const { updateProviderSession } = require('./agent_conversation');\\nconst { ClaudeUsageTracker } = require('./claude_usage_tracker');#\" claude_usage_accounting.test.mjs; sed -n 5,9p claude_usage_accounting.test.mjs",
+          "providerItemId": "toolu_01W7MAHanjKywnr7szx87RgH",
+          "sequence": 70,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:22.716Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-71",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjnoDjzazPwEA1q4oz8:thinking:0",
+          "sequence": 71,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:26.139Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nNow the runner test; checking an existing Claude usage runner test for wiring.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-6",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-08T18:33:26.140Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop\\\\src\\\\actions\\\\agent\\\\agent_runner_state.test.mjs\",\"offset\":1250,\"limit\":100}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-73",
+          "kind": "event",
+          "label": "Read",
+          "output": "1250\t    it('replaces live turn usage and commits the latest snapshot once at turn completion', async () => {\n1251\t        const persistConversationCheckpoint = vi.fn(async () => undefined);\n1252\t        const usageMetricsService = { recordTokenUsage: vi.fn(async () => true) };\n1253\t        const service = new AgentRunnerService({ persistConversationCheckpoint, usageMetricsService });\n1254\t        const onEvent = vi.fn();\n1255\t        const persistedUsage = {\n1256\t            cachedInputTokens: 1,\n1257\t            inputTokens: 4,\n1258\t            outputTokens: 3,\n1259\t            reasoningTokens: 2,\n1260\t            totalTokens: 10,\n1261\t        };\n1262\t        const firstSnapshot = {\n1263\t            cachedInputTokens: 0,\n1264\t            inputTokens: 3,\n1265\t            outputTokens: 2,\n1266\t            reasoningTokens: 0,\n1267\t            totalTokens: 5,\n1268\t        };\n1269\t        const latestSnapshot = { ...firstSnapshot, inputTokens: 5, totalTokens: 7 };\n1270\t        const run = {\n1271\t            agent: 'codex',\n1272\t            conversation: {\n1273\t                entries: [{ content: 'Done', id: 'assistant-1', kind: 'message', role: 'assistant', timestamp: 'now' }],\n1274\t                providerSessions: [],\n1275\t                status: 'running',\n1276\t                usage: persistedUsage,\n1277\t            },\n1278\t            currentAssistantMessageId: 'assistant-1',\n1279\t            finishing: false,\n1280\t            id: 'run-1',\n1281\t            liveTurnUsage: null,\n1282\t            missingSession: false,\n1283\t            nextSequence: 2,\n1284\t            onEvent,\n1285\t            pendingApprovals: new Map(),\n1286\t            persistence: Promise.resolve(),\n1287\t            providerConversationId: 'provider-1',\n1288\t            request: {},\n1289\t            streaming: true,\n1290\t            turnActive: true,\n1291\t            turnIndex: 1,\n1292\t            waitingForQuestion: false,\n1293\t        };\n1294\t        service.processes.set('run-1', run);\n1295\t\n1296\t        const firstContextWindowUsage = { capacityTokens: 100_000, usedTokens: 5_000 };\n1297\t        const latestContextWindowUsage = { capacityTokens: 258_400, usedTokens: 42_000 };\n1298\t        await service.handleStreamingEvent('run-1', {\n1299\t            contextWindowUsage: firstContextWindowUsage,\n1300\t            type: 'usage',\n1301\t            usage: firstSnapshot,\n1302\t        });\n1303\t        await service.handleStreamingEvent('run-1', {\n1304\t            contextWindowUsage: latestContextWindowUsage,\n1305\t            type: 'usage',\n1306\t            usage: latestSnapshot,\n1307\t        });\n1308\t\n1309\t        expect(run.conversation.usage).toEqual(persistedUsage);\n1310\t        // Context usage is not turn usage: each sample lands on the conversation right away.\n1311\t        expect(run.conversation.contextWindowUsage).toEqual(latestContextWindowUsage);\n1312\t        expect(onEvent).toHaveBeenNthCalledWith(1, expect.objectContaining({\n1313\t            contextWindowUsage: firstContextWindowUsage,\n1314\t            type: 'usage',\n1315\t            usage: expect.objectContaining({ totalTokens: 15 }),\n1316\t        }));\n1317\t        expect(onEvent).toHaveBeenNthCalledWith(2, expect.objectContaining({\n1318\t            contextWindowUsage: latestContextWindowUsage,\n1319\t            type: 'usage',\n1320\t            usage: expect.objectContaining({ totalTokens: 17 }),\n1321\t        }));\n1322\t\n1323\t        await service.handleStreamingEvent('run-1', {\n1324\t            contextWindowUsage: latestContextWindowUsage,\n1325\t            type: 'turnCompleted',\n1326\t            usage: latestSnapshot,\n1327\t        });\n1328\t\n1329\t        expect(run.conversation.usage).toEqual(expect.objectContaining({ totalTokens: 17 }));\n1330\t        expect(run.conversation.contextWindowUsage).toEqual(latestContextWindowUsage);\n1331\t        expect(onEvent).toHaveBeenCalledWith(expect.objectContaining({\n1332\t            contextWindowUsage: latestContextWindowUsage,\n1333\t            type: 'usage',\n1334\t            usage: expect.objectContaining({ totalTokens: 17 }),\n1335\t        }));\n1336\t        const expectedConversation = expect.objectContaining({\n1337\t            contextWindowUsage: latestContextWindowUsage,\n1338\t            usage: expect.objectContaining({ totalTokens: 17 }),\n1339\t        });\n1340\t        expect(persistConversationCheckpoint).toHaveBeenCalledWith(expect.objectContaining({ conversation: expectedConversation }));\n1341\t        expect(usageMetricsService.recordTokenUsage).toHaveBeenCalledWith(\n1342\t            'codex',\n1343\t            'codex-initial',\n1344\t            latestSnapshot,\n1345\t            expect.any(Number),\n1346\t        );\n1347\t    });\n1348\t\n1349\t    it('does not persist an unconfirmed live snapshot when the streaming turn fails', async () => {",
+          "providerItemId": "toolu_01LaG7keqQBPrge76oCMsxjD",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:27.015Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-74",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chpjo7JvZrZz1REz2RDdm:thinking:0",
+          "sequence": 74,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:29.515Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -n 913,935p agent_runner_service.js; grep -n \"claudeUsageTracker\" agent_conversation.js agent_runner_service.js agent_run_interactions.js | head; sed -n 1,40p agent_run_interactions.js",
+          "content": "    }\n\n    persistCheckpoint(run) {\n        const snapshot = { ...run, conversation: snapshotConversation(run.conversation) };\n        const write = run.persistence.then(() => this.persistConversationCheckpoint(snapshot));\n        run.persistence = write.catch(() => undefined);\n\n        return write;\n    }\n\n    persistSuccessfulTurn(run) {\n        const snapshot = { ...run, conversation: snapshotConversation(run.conversation) };\n        const write = run.persistence.then(() => this.persistSuccessfulConversationTurn(snapshot));\n        run.persistence = write.catch(() => undefined);\n\n        return write;\n    }\n\n    requireStreamingRun(runId) {\n        const run = this.requireRun(runId);\n        if (!run.streaming) throw new Error(`Agent run is not streaming: ${runId}`);\n\n        return run;\nagent_conversation.js:197:    const usageBaseline = run.claudeUsageTracker?.conversationId === conversationId ? run.claudeUsageTracker.usageBaseline : null;\nconst { createEventEntry, createMessageEntry, transitionConversationStatus } = require('./agent_conversation');\nconst { emitRunEvent, hasPendingInteraction } = require('./agent_run_state');\nconst { lastMessageEntry, nextRunSequence } = require('./agent_run_transcript');\nconst { requireString } = require('./agent_run_validation');\nconst { redactSecrets, secretAnswerValues } = require('./agent_secret_redaction');\n\n/** Serializes writes to the agent's stdin so a message and an answer can never interleave on the wire. */\nfunction queueInteractionWrite(run, operation) {\n    run.interactionWrites ??= Promise.resolve();\n    const write = run.interactionWrites.then(operation);\n    run.interactionWrites = write.catch(() => undefined);\n\n    return write;\n}\n\nasync function sendStreamingMessage(service, run, content, submissionId) {\n    const message = requireString(content, 'message');\n    try {\n        await run.streamingAdapter.sendMessage(message);\n    } catch (error) {\n        console.error('[agent:interaction]', run.id, redactSecrets(String(error), run.secretValues));\n        throw error;\n    }\n    const timestamp = new Date().toISOString();\n    if (run.conversation.status === 'waitingForInput') run.turnIndex += 1;\n    const messageId = submissionId ?? `${run.id}-user-${run.conversation.entries.length}`;\n    run.conversation.entries.push(createMessageEntry(messageId, 'user', message, timestamp, undefined, nextRunSequence(run)));\n    const userMessage = lastMessageEntry(run.conversation);\n    const state = hasPendingInteraction(run) ? 'waitingForInput' : 'running';\n    transitionConversationStatus(run.conversation, state, timestamp, run.phases);\n    run.turnActive = true;\n    emitRunEvent(run, { type: 'userMessage', userMessage });\n    emitRunEvent(run, { state, type: 'state' });\n    await service.persistCheckpoint(run);\n}\n\nfunction sendMessage(service, run, content, submissionId) {\n    if (typeof content !== 'string' || content.trim().length === 0) throw new Error('Agent message is required');\n\n    return queueInteractionWrite(run, async () => {",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-75",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -n 913,935p agent_runner_service.js; grep -n \"claudeUsageTracker\" agent_conversation.js agent_runner_service.js agent_run_interactions.js | head; sed -n 1,40p agent_run_interactions.js",
+          "providerItemId": "toolu_017Rf56MXCvFzG8uMqfu6kFm",
+          "sequence": 75,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:30.909Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-76",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjoPt5GpMZqC1MrdXHG:thinking:0",
+          "sequence": 76,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:32.734Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop\\\\src\\\\actions\\\\agent\\\\agent_runner_service.js\",\"offset\":108,\"limit\":30}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-77",
+          "kind": "event",
+          "label": "Read",
+          "output": "108\tclass AgentRunnerService {\n109\t    constructor(dependencies = {}) {\n110\t        this.claudeRuntimeService = dependencies.claudeRuntimeService ?? null;\n111\t        this.codexRuntimeService = dependencies.codexRuntimeService ?? null;\n112\t        this.agentAccountService = dependencies.agentAccountService ?? null;\n113\t        this.usageMetricsService = dependencies.usageMetricsService ?? null;\n114\t        this.persistConversation = dependencies.persistConversation\n115\t            ?? dependencies.persistTerminalConversation\n116\t            ?? persistConversation;\n117\t        this.persistConversationCheckpoint = dependencies.persistConversationCheckpoint\n118\t            ?? persistConversationCheckpoint;\n119\t        this.persistSuccessfulConversationTurn = dependencies.persistSuccessfulConversationTurn\n120\t            ?? dependencies.persistConversation\n121\t            ?? dependencies.persistConversationCheckpoint\n122\t            ?? persistConversation;\n123\t        this.spawn = dependencies.spawn ?? crossSpawn;\n124\t        this.fileSystem = dependencies.fileSystem ?? fs.promises;\n125\t        this.environment = dependencies.environment ?? process.env;\n126\t        this.executableResolver = dependencies.executableResolver ?? new AgentExecutableResolver();\n127\t        this.clearTimeout = dependencies.clearTimeout ?? clearTimeout;\n128\t        this.setTimeout = dependencies.setTimeout ?? setTimeout;\n129\t        this.terminateProcessTree = dependencies.terminateProcessTree ?? terminateProcessTree;\n130\t        this.usagePollService = dependencies.usagePollService ?? null;\n131\t        this.diagnoseCodexCacheError = dependencies.diagnoseCodexCacheError ?? diagnoseCodexCacheError;\n132\t        this.now = dependencies.now ?? Date.now;\n133\t        this.handleFinishTimeout = this.handleFinishTimeout.bind(this);\n134\t        this.processes = new Map();\n135\t        this.runningConversationIds = new Set();\n136\t    }\n137\t",
+          "providerItemId": "toolu_016Who9nzTiBR3T1fght2Yb9",
+          "sequence": 77,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:33.571Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-78",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjobPNiBkFVLvt516xG:thinking:0",
+          "sequence": 78,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:37.930Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; cat >> agent_runner_state.test.mjs <<'EOF'\n\ndescribe('AgentRunnerService Claude turn-end fallback', () => {\n    const RESUMED_SESSION_ID = 'session-resumed';\n    const END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };\n\n    function endTurnAssistant(messageId) {\n        return { message: { content: [{ text: 'done', type: 'text' }], id: messageId, stop_reason: 'end_turn', usage: END_TURN_USAGE }, type: 'assistant' };\n    }\n\n    /** A resumed streaming Claude run wired to a real adapter that feeds the service's event handlers. */\n    function resumedClaudeRun() {\n        const persistConversationCheckpoint = vi.fn(async () => undefined);\n        const usageMetricsService = { recordTokenUsage: vi.fn(async () => true) };\n        const service = new AgentRunnerService({ persistConversationCheckpoint, usageMetricsService });\n        const run = acknowledgedTurnRun(service, 'claude');\n        const writes = [];\n        run.providerConversationId = RESUMED_SESSION_ID;\n        run.claudeUsageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);\n        run.streamingAdapter = createAgentStreamingAdapter(\n            'claude',\n            (message) => writes.push(message),\n            (event) => service.handleStreamingEvent(run.id, event),\n            'C:/repo',\n            RESUMED_SESSION_ID,\n            vi.fn(),\n            {},\n            run.claudeUsageTracker,\n        );\n\n        return { persistConversationCheckpoint, run, service, usageMetricsService, writes };\n    }\n\n    function emittedEvents(run, type) {\n        return run.onEvent.mock.calls.map(([event]) => event).filter((event) => event.type === type);\n    }\n\n    it('persists waitingForInput once and ignores a late result after the grace period', async () => {\n        vi.useFakeTimers();\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\n        try {\n            const { persistConversationCheckpoint, run, service, usageMetricsService } = resumedClaudeRun();\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\n            expect(run.conversation.status).toBe('running');\n\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(run.conversation.status).toBe('waitingForInput');\n            expect(persistConversationCheckpoint).toHaveBeenLastCalledWith(expect.objectContaining({\n                conversation: expect.objectContaining({ status: 'waitingForInput' }),\n            }));\n            const checkpointsAfterFallback = persistConversationCheckpoint.mock.calls.length;\n\n            await run.streamingAdapter.handleMessage({\n                session_id: RESUMED_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: END_TURN_USAGE, uuid: 'result-1',\n            });\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(1);\n            expect(emittedEvents(run, 'state').filter(({ state }) => state === 'waitingForInput')).toHaveLength(1);\n            expect(persistConversationCheckpoint).toHaveBeenCalledTimes(checkpointsAfterFallback);\n            expect(usageMetricsService.recordTokenUsage).toHaveBeenCalledOnce();\n            expect(run.conversation.usage).toMatchObject({ inputTokens: 4, outputTokens: 2, totalTokens: 6 });\n            expect(service.isWaitingForInput(run.id)).toBe(true);\n        } finally {\n            consoleWarn.mockRestore();\n            vi.useRealTimers();\n        }\n    });\n\n    it('accepts the next user turn on the same streaming session after fallback', async () => {\n        vi.useFakeTimers();\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\n        try {\n            const { run, service, writes } = resumedClaudeRun();\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            await service.sendMessage(run.id, 'Next request', 'user-2');\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-2'));\n\n            expect(writes).toContainEqual({ message: { content: 'Next request', role: 'user' }, type: 'user' });\n            expect(run.conversation.status).toBe('running');\n            expect(run.turnActive).toBe(true);\n\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(2);\n            expect(run.conversation.status).toBe('waitingForInput');\n        } finally {\n            consoleWarn.mockRestore();\n            vi.useRealTimers();\n        }\n    });\n});\nEOF\nsed -i \"s#^const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');#&\\nconst { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');#\" agent_runner_state.test.mjs; sed -n 14,17p agent_runner_state.test.mjs",
+          "content": "const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');\nconst { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');\nconst { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');\n[This command modified 1 file you've previously read: agent_runner_state.test.mjs. Call Read before editing.]",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-79",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; cat >> agent_runner_state.test.mjs <<'EOF'\n\ndescribe('AgentRunnerService Claude turn-end fallback', () => {\n    const RESUMED_SESSION_ID = 'session-resumed';\n    const END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };\n\n    function endTurnAssistant(messageId) {\n        return { message: { content: [{ text: 'done', type: 'text' }], id: messageId, stop_reason: 'end_turn', usage: END_TURN_USAGE }, type: 'assistant' };\n    }\n\n    /** A resumed streaming Claude run wired to a real adapter that feeds the service's event handlers. */\n    function resumedClaudeRun() {\n        const persistConversationCheckpoint = vi.fn(async () => undefined);\n        const usageMetricsService = { recordTokenUsage: vi.fn(async () => true) };\n        const service = new AgentRunnerService({ persistConversationCheckpoint, usageMetricsService });\n        const run = acknowledgedTurnRun(service, 'claude');\n        const writes = [];\n        run.providerConversationId = RESUMED_SESSION_ID;\n        run.claudeUsageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);\n        run.streamingAdapter = createAgentStreamingAdapter(\n            'claude',\n            (message) => writes.push(message),\n            (event) => service.handleStreamingEvent(run.id, event),\n            'C:/repo',\n            RESUMED_SESSION_ID,\n            vi.fn(),\n            {},\n            run.claudeUsageTracker,\n        );\n\n        return { persistConversationCheckpoint, run, service, usageMetricsService, writes };\n    }\n\n    function emittedEvents(run, type) {\n        return run.onEvent.mock.calls.map(([event]) => event).filter((event) => event.type === type);\n    }\n\n    it('persists waitingForInput once and ignores a late result after the grace period', async () => {\n        vi.useFakeTimers();\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\n        try {\n            const { persistConversationCheckpoint, run, service, usageMetricsService } = resumedClaudeRun();\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\n            expect(run.conversation.status).toBe('running');\n\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(run.conversation.status).toBe('waitingForInput');\n            expect(persistConversationCheckpoint).toHaveBeenLastCalledWith(expect.objectContaining({\n                conversation: expect.objectContaining({ status: 'waitingForInput' }),\n            }));\n            const checkpointsAfterFallback = persistConversationCheckpoint.mock.calls.length;\n\n            await run.streamingAdapter.handleMessage({\n                session_id: RESUMED_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: END_TURN_USAGE, uuid: 'result-1',\n            });\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(1);\n            expect(emittedEvents(run, 'state').filter(({ state }) => state === 'waitingForInput')).toHaveLength(1);\n            expect(persistConversationCheckpoint).toHaveBeenCalledTimes(checkpointsAfterFallback);\n            expect(usageMetricsService.recordTokenUsage).toHaveBeenCalledOnce();\n            expect(run.conversation.usage).toMatchObject({ inputTokens: 4, outputTokens: 2, totalTokens: 6 });\n            expect(service.isWaitingForInput(run.id)).toBe(true);\n        } finally {\n            consoleWarn.mockRestore();\n            vi.useRealTimers();\n        }\n    });\n\n    it('accepts the next user turn on the same streaming session after fallback', async () => {\n        vi.useFakeTimers();\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\n        try {\n            const { run, service, writes } = resumedClaudeRun();\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            await service.sendMessage(run.id, 'Next request', 'user-2');\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-2'));\n\n            expect(writes).toContainEqual({ message: { content: 'Next request', role: 'user' }, type: 'user' });\n            expect(run.conversation.status).toBe('running');\n            expect(run.turnActive).toBe(true);\n\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\n\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(2);\n            expect(run.conversation.status).toBe('waitingForInput');\n        } finally {\n            consoleWarn.mockRestore();\n            vi.useRealTimers();\n        }\n    });\n});\nEOF\nsed -i \"s#^const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');#&\\nconst { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');#\" agent_runner_state.test.mjs; sed -n 14,17p agent_runner_state.test.mjs",
+          "providerItemId": "toolu_017bscjvsgr3uVi568LKykBY",
+          "sequence": 79,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:33:49.479Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "{\"command\":\"cd desktop; npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs src/actions/agent/agent_compact.test.mjs src/actions/agent/agent_streaming_event_publisher.test.mjs 2>&1 | Select-Object -Last 60\",\"description\":\"Run related desktop tests\",\"timeout\":300000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-80",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\ncd : Cannot find path 'C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\desktop' because it \r\ndoes not exist.\r\nAt line:1 char:302\r\n+ ... tyle.OutputRendering = 'PlainText' } catch {} } }; cd desktop; npm ru ...\r\n+                                                        ~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\Users\\janbo\\...s\\agent\\desktop:String) [Set-Location], ItemNotFoundE \r\n   xception\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand\r\n \r\n- Expected\r\n+ Received\r\n@@ -2,10 +2,9 @@\r\n    \"contextWindowUsage\": {\r\n      \"capacityTokens\": 258400,\r\n      \"usedTokens\": 42000,\r\n    },\r\n    \"usage\": {\r\n-     \"costUsd\": 0.01,\r\n      \"inputTokens\": 4,\r\n      \"outputTokens\": 2,\r\n    },\r\n  }\r\n ❯ src/actions/agent/agent_streaming_adapter.test.mjs:1341:52\r\n    1339|\r\n    1340|             expect(turnCompletedEvents(events)).toHaveLength(1);\r\n    1341|             expect(turnCompletedEvents(events)[0]).toMatchObject({\r\n       |                                                    ^\r\n    1342|                 contextWindowUsage: { capacityTokens: 258_400, usedTok…\r\n    1343|                 usage: { costUsd: 0.01, inputTokens: 4, outputTokens: …\r\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\r\n FAIL  src/actions/agent/agent_streaming_adapter.test.mjs > ClaudeStreamingAdapter turn-end fallback > accepts a \r\nsubsequent user turn that completes through its own result\r\nAssertionError: expected { error: null, …(4) } to match object { error: null, …(1) }\r\n(10 matching properties omitted from actual)\r\n- Expected\r\n+ Received\r\n  {\r\n    \"error\": null,\r\n    \"usage\": {\r\n-     \"costUsd\": 0.01,\r\n+     \"cachedInputTokens\": 0,\r\n+     \"inputTokens\": 4,\r\n+     \"outputTokens\": 2,\r\n+     \"reasoningTokens\": 0,\r\n+     \"totalTokens\": 6,\r\n    },\r\n  }\r\n ❯ src/actions/agent/agent_streaming_adapter.test.mjs:1409:52\r\n    1407|             expect(events.filter(({ type }) => type === 'turnStarted')…\r\n    1408|             expect(turnCompletedEvents(events)).toHaveLength(2);\r\n    1409|             expect(turnCompletedEvents(events)[1]).toMatchObject({ err…\r\n       |                                                    ^\r\n    1410|         } finally {\r\n    1411|             consoleWarn.mockRestore();\r\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\r\n\r\n Test Files  1 failed | 4 passed (5)\r\n      Tests  3 failed | 248 passed (251)\r\n   Start at  19:33:54\r\n   Duration  1.05s (transform 339ms, setup 0ms, import 845ms, tests 799ms, environment 0ms)",
+          "providerItemId": "toolu_01QmuTpvm5Jjpt7aVMg1ZSr2",
+          "sequence": 80,
+          "status": "failed",
+          "timestamp": "2026-12-08T18:33:55.770Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-81",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjqEByEFqcbe6X7Yvfa:thinking:0",
+          "sequence": 81,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:33:58.427Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs 2>&1 | Select-String -Pattern \\\"FAIL|AssertionError\\\" | Select-Object -First 10\",\"description\":\"List failing tests\",\"timeout\":200000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-82",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\n ❯ src/actions/agent/agent_streaming_adapter.test.mjs (110 tests | 3 failed) 67ms\r\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\r\n FAIL  src/actions/agent/agent_streaming_adapter.test.mjs > ClaudeStreamingAdapter > maps root-confined file changes \r\nand tool lifecycle events\r\nAssertionError: expected [ { type: 'turnStarted' }, …(3) ] to deep equally contain { event: ObjectContaining{…}, …(1) }\r\n FAIL  src/actions/agent/agent_streaming_adapter.test.mjs > ClaudeStreamingAdapter turn-end fallback > keeps the \r\nresult frame as the turn boundary when it arrives in time\r\nAssertionError: expected { error: null, …(4) } to match object { contextWindowUsage: { …(2) }, …(1) }\r\n FAIL  src/actions/agent/agent_streaming_adapter.test.mjs > ClaudeStreamingAdapter turn-end fallback > accepts a \r\nsubsequent user turn that completes through its own result\r\nAssertionError: expected { error: null, …(4) } to match object { error: null, …(1) }\r\n Test Files  1 failed (1)\r\n      Tests  3 failed | 107 passed (110)",
+          "providerItemId": "toolu_01LrRZhFgVhdLQ9GfPXQifj6",
+          "sequence": 82,
+          "status": "failed",
+          "timestamp": "2026-12-08T18:34:01.169Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nTwo failures are wrong cost assumptions in my tests; one existing test broke — inspecting it.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-7",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 83,
+          "timestamp": "2026-12-08T18:34:02.485Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop\\\\src\\\\actions\\\\agent\\\\agent_streaming_adapter.test.mjs\",\"offset\":571,\"limit\":37}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-84",
+          "kind": "event",
+          "label": "Read",
+          "output": "571\t    it('maps root-confined file changes and tool lifecycle events', async () => {\n572\t        const { adapter, events } = harness('claude');\n573\t\n574\t        await adapter.handleMessage({\n575\t            message: {\n576\t                content: [\n577\t                    { id: 'tool-1', input: { file_path: 'design\\\\feature.md' }, name: 'Write', type: 'tool_use' },\n578\t                    { id: 'tool-2', input: { file_path: 'C:\\\\outside\\\\secret.md' }, name: 'Edit', type: 'tool_use' },\n579\t                ],\n580\t                id: 'message-1',\n581\t            },\n582\t            type: 'assistant',\n583\t        });\n584\t        await adapter.handleMessage({\n585\t            message: { content: [{ content: 'written', tool_use_id: 'tool-1', type: 'tool_result' }] },\n586\t            tool_use_result: { structuredPatch: [{ lines: ['+first', '+second'] }] },\n587\t            type: 'user',\n588\t        });\n589\t\n590\t        expect(events).toContainEqual({\n591\t            event: expect.objectContaining({content: 'design\\\\feature.md', paths: ['design/feature.md'], providerItemId: 'tool-1', type: 'fileChange'}),\n592\t            type: 'event',\n593\t        });\n594\t        expect(events).toContainEqual({\n595\t            event: expect.objectContaining({\n596\t                deletions: 0,\n597\t                insertions: 2,\n598\t                output: 'written',\n599\t                paths: ['design/feature.md'],\n600\t                providerItemId: 'tool-1',\n601\t                status: 'completed',\n602\t            }),\n603\t            type: 'event',\n604\t        });\n605\t    });\n606\t\n607\t    it('normalizes equivalent streaming and one-shot Claude file results identically', async () => {",
+          "providerItemId": "toolu_01CKGQNzvTnwEVrnLSt9v3Ns",
+          "sequence": 84,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:03.414Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-85",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjqntyjAyw9Lvkifaxb:thinking:0",
+          "sequence": 85,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:34:05.452Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs -t \\\"maps root-confined\\\" 2>&1 | Select-Object -First 80\",\"description\":\"Show detail for file change test failure\",\"timeout\":200000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-86",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\n> desktop@1.0.0 test\r\n> vitest run src/actions/agent/agent_streaming_adapter.test.mjs maps root-confined\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\r\n\r\n ❯ src/actions/agent/agent_streaming_adapter.test.mjs (110 tests | 3 failed) 97ms\r\n     × maps root-confined file changes and tool lifecycle events 26ms\r\n     × keeps the result frame as the turn boundary when it arrives in time 3ms\r\n     × accepts a subsequent user turn that completes through its own result 3ms\r\nnode.exe : \r\nAt C:\\Program Files\\nodejs\\npm.ps1:29 char:3\r\n+   & $NODE_EXE $NPM_CLI_JS $args\r\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\r\n FAIL  src/actions/agent/agent_streaming_adapter.test.mjs > ClaudeStreamingAdapter > maps root-confined file changes \r\nand tool lifecycle events\r\nAssertionError: expected [ { type: 'turnStarted' }, …(3) ] to deep equally contain { event: ObjectContaining{…}, …(1) }\r\n- Expected:\r\n{\r\n  \"event\": ObjectContaining {\r\n    \"deletions\": 0,\r\n    \"insertions\": 2,\r\n    \"output\": \"written\",\r\n    \"paths\": [\r\n      \"design/feature.md\",\r\n    ],\r\n    \"providerItemId\": \"tool-1\",\r\n    \"status\": \"completed\",\r\n  },\r\n  \"type\": \"event\",\r\n}\r\n+ Received:\r\n[\r\n  {\r\n    \"type\": \"turnStarted\",\r\n  },\r\n  {\r\n    \"event\": {\r\n      \"content\": \"design\\\\feature.md\",\r\n      \"label\": \"Write\",\r\n      \"paths\": [\r\n        \"design/feature.md\",\r\n      ],\r\n      \"providerItemId\": \"tool-1\",\r\n      \"status\": \"inProgress\",\r\n      \"type\": \"fileChange\",\r\n    },\r\n    \"type\": \"event\",\r\n  },\r\n  {\r\n    \"event\": {\r\n      \"content\": \"C:\\\\outside\\\\secret.md\",\r\n      \"label\": \"Edit\",\r\n      \"paths\": [],\r\n      \"providerItemId\": \"tool-2\",\r\n      \"status\": \"inProgress\",\r\n      \"type\": \"fileChange\",\r\n    },\r\n    \"type\": \"event\",\r\n  },\r\n  {\r\n    \"event\": {\r\n      \"content\": \"design\\\\feature.md\",\r\n      \"label\": \"Write\",\r\n      \"output\": \"written\",\r\n      \"paths\": [\r\n        \"design/feature.md\",\r\n      ],\r\n      \"providerItemId\": \"tool-1\",\r\n      \"status\": \"completed\",\r\n      \"type\": \"fileChange\",\r\n    },\r\n    \"type\": \"event\",\r\n  },\r\n]\r\n ❯ src/actions/agent/agent_streaming_adapter.test.mjs:594:24\r\n    592|             type: 'event',\r\n    593|         });",
+          "providerItemId": "toolu_013Svu2NAjddbZ7xXPY7vAyu",
+          "sequence": 86,
+          "status": "failed",
+          "timestamp": "2026-12-08T18:34:08.833Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-87",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjrC5VwQBLVRbuAhYFX:thinking:0",
+          "sequence": 87,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:34:12.524Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; git status --short; git log -3 --format='%h %ad %s' --date=short -- desktop/src/actions/agent/agent_claude_events.js; git log -3 --format='%h %ad %s' --date=short -L '/maps root-confined file changes/,+5:desktop/src/actions/agent/agent_streaming_adapter.test.mjs' | grep -E '^[0-9a-f]{9} '",
+          "content": " M desktop/src/actions/agent/agent_claude_streaming_adapter.js\n M desktop/src/actions/agent/agent_runner_service.js\n M desktop/src/actions/agent/agent_runner_state.test.mjs\n M desktop/src/actions/agent/agent_streaming_adapter.js\n M desktop/src/actions/agent/agent_streaming_adapter.test.mjs\n M desktop/src/actions/agent/claude_usage_accounting.test.mjs\n M desktop/src/actions/agent/claude_usage_tracker.js\n43e352d59 2026-12-03 Integrate into project\nd8114e170 2026-10-16 Integrate into project\n9da74dacb 2026-10-04 fix: correct Claude token and cost accounting\nd7f719bb8 2026-08-03 Integrate into project\n84e823726 2026-07-27 Save project changes before worktree synchronization\n613f4eb17 2026-07-27 fixes",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-88",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; git status --short; git log -3 --format='%h %ad %s' --date=short -- desktop/src/actions/agent/agent_claude_events.js; git log -3 --format='%h %ad %s' --date=short -L '/maps root-confined file changes/,+5:desktop/src/actions/agent/agent_streaming_adapter.test.mjs' | grep -E '^[0-9a-f]{9} '",
+          "providerItemId": "toolu_01D5nr3Cd1rThchwAL5996wW",
+          "sequence": 88,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:14.704Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; git show 43e352d59 -- desktop/src/actions/agent/agent_claude_events.js | head -80",
+          "content": "commit 43e352d59da66523c30b76f608c55cf9864ae9db\nAuthor: Jan Bogaerts <jb@elastetic.com>\nDate:   Thu Dec 3 14:38:39 2026 +0100\n\n    Integrate into project\n\ndiff --git a/desktop/src/actions/agent/agent_claude_events.js b/desktop/src/actions/agent/agent_claude_events.js\nindex 8f2a4e692..ccd487496 100644\n--- a/desktop/src/actions/agent/agent_claude_events.js\n+++ b/desktop/src/actions/agent/agent_claude_events.js\n@@ -1,11 +1,11 @@\n const { sumAgentTokenUsage, validateAgentTokenUsage } = require('../../../../shared/agent_usage_math.mjs');\n const { boundedAgentResult } = require('../../../../shared/agent_conversations.mjs');\n const { normalizeChangedPaths, normalizedContent } = require('./agent_event_utils');\n-const { countLineChanges, countPatchLines } = require('./agent_file_change');\n+const { countFileContentLines, countLineChanges, countPatchLines } = require('./agent_file_change');\n const { isClaudeTaskToolName } = require('./claude_task_list_decoder');\n \n const CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);\n-const CLAUDE_PATCH_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'Write']);\n+const CLAUDE_PATCH_FILE_TOOLS = new Set(['Edit', 'MultiEdit']);\n \n function claudeFilePath(block) {\n     if (!block || !CLAUDE_FILE_TOOLS.has(block.name)) return null;\n@@ -51,9 +51,25 @@ function countNotebookEdit(result) {\n     return null;\n }\n \n+function countWrite(result) {\n+    if (result.type === 'create') {\n+        const insertions = countFileContentLines(result.content);\n+\n+        return insertions === null ? null : { deletions: 0, insertions };\n+    }\n+    if (result.type !== 'update') return null;\n+    const completeContentUsage = countLineChanges(result.originalFile, result.content);\n+    if (completeContentUsage) return completeContentUsage;\n+    if (!Array.isArray(result.structuredPatch) || result.structuredPatch.length === 0) return null;\n+\n+    return countStructuredPatch(result.structuredPatch);\n+}\n+\n function claudeFileResultUsage(toolName, result) {\n     if (!result || typeof result !== 'object' || Array.isArray(result)) return null;\n+    if (result.staged === true) return { deletions: 0, insertions: 0 };\n     if (CLAUDE_PATCH_FILE_TOOLS.has(toolName)) return countStructuredPatch(result.structuredPatch);\n+    if (toolName === 'Write') return countWrite(result);\n     if (toolName === 'NotebookEdit') return countNotebookEdit(result);\n \n     return null;\n@@ -107,6 +123,7 @@ class ClaudeFileResultDecoder {\n         if (output !== null) fileEvent.output = boundedAgentResult(output);\n         if (status !== 'completed') return fileEvent;\n         const usage = claudeFileResultUsage(tool.name, appliedResult);\n+        if (appliedResult?.staged === true) fileEvent.paths = [];\n \n         return usage ? { ...fileEvent, ...usage } : fileEvent;\n     }",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-89",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1; git show 43e352d59 -- desktop/src/actions/agent/agent_claude_events.js | head -80",
+          "providerItemId": "toolu_01NvwSL4nxY8F4AZjFgy7ANS",
+          "sequence": 89,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:17.016Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-90",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chpjro2h1RCDg8oGL244P:thinking:0",
+          "sequence": 90,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:34:20.822Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nPre-existing failure: commit 43e352d59 made Claude `Write` counting require `type: 'update'`/`'create'`; the fixture lacks `type`, so the test is stale. Fixing fixture plus my two cost assumptions.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-8",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 91,
+          "timestamp": "2026-12-08T18:34:20.823Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 1,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-92",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_01EaoLhyqnj5cKPdZcP4zwZL",
+          "sequence": 92,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:26.710Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 1,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-93",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_01AgK7KEre8XQsKPtVqvBnc4",
+          "sequence": 93,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:26.768Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 1,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-94",
+          "insertions": 6,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs has been updated successfully.",
+          "providerItemId": "toolu_016z8y4ntpwsLoWDGFpKxdjs",
+          "sequence": 94,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:26.852Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop; npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs src/actions/agent/agent_compact.test.mjs src/actions/agent/agent_streaming_event_publisher.test.mjs src/actions/action/action_run.test.mjs 2>&1 | Select-String -Pattern \\\"FAIL|Error|Test Files|Tests  \\\" | Select-Object -First 30\",\"description\":\"Rerun related tests\",\"timeout\":300000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-95",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " Test Files  6 passed (6)\r\n      Tests  349 passed (349)",
+          "providerItemId": "toolu_01GPsVTo7Tuwq9PuBa4NXDbg",
+          "sequence": 95,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:34.141Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/actions/agent/agent_claude_streaming_adapter.js src/actions/agent/agent_streaming_adapter.js src/actions/agent/agent_runner_service.js src/actions/agent/claude_usage_tracker.js src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs\",\"description\":\"Lint changed desktop files\",\"timeout\":200000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-96",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_state.test.mjs\n  2763:100  error  Unexpected line break after this opening brace   object-curly-newline\n  2765:13   error  Unexpected line break before this closing brace  object-curly-newline\n  2768:54   error  Unexpected line break after this opening brace   object-curly-newline\n  2770:13   error  Unexpected line break before this closing brace  object-curly-newline\n\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.js\n  992:5  error  Expected 'this' to be used by class method 'dispose'  class-methods-use-this\n\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs\n  1322:110  error  Unexpected line break after this opening brace   object-curly-newline\n  1324:13   error  Unexpected line break before this closing brace  object-curly-newline\n\n✖ 7 problems (7 errors, 0 warnings)\n  6 errors and 0 warnings potentially fixable with the `--fix` option.",
+          "providerItemId": "toolu_014p9sHnNh2WnVzEaCeFskoo",
+          "sequence": 96,
+          "status": "failed",
+          "timestamp": "2026-12-08T18:34:43.120Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-97",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Chpjtim241LfmGDuCZyCw:thinking:0",
+          "sequence": 97,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:34:48.641Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint rejects the empty Codex `dispose`. Instead: drop it and have the runner dispose only Claude adapters (only they hold the timer).",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-9",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 98,
+          "timestamp": "2026-12-08T18:34:48.641Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.js",
+          "deletions": 5,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-99",
+          "insertions": 0,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.js has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01HxtQ42XtJzZ6JvXrQZYg1J",
+          "sequence": 99,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:50.818Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; grep -n \"streamingAdapter?.dispose\" agent_runner_service.js",
+          "content": "767:        run.streamingAdapter?.dispose();\n807:                run.streamingAdapter?.dispose();",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-100",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; grep -n \"streamingAdapter?.dispose\" agent_runner_service.js",
+          "providerItemId": "toolu_01KGbd1mnubUYHvFnr4Tb4st",
+          "sequence": 100,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:50.846Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-101",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjuHgg76n6se8o4Y64f:thinking:0",
+          "sequence": 101,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:34:52.802Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i \"s/^        run.streamingAdapter?.dispose();/        if (run.agent === 'claude') run.streamingAdapter.dispose();/; s/^                run.streamingAdapter?.dispose();/                if (run.agent === 'claude') run.streamingAdapter.dispose();/\" agent_runner_service.js; grep -n \"streamingAdapter.dispose\" agent_runner_service.js; cd ../../..; npx eslint --fix src/actions/agent/agent_runner_state.test.mjs src/actions/agent/agent_streaming_adapter.test.mjs; npx eslint src/actions/agent/agent_claude_streaming_adapter.js src/actions/agent/agent_streaming_adapter.js src/actions/agent/agent_runner_service.js src/actions/agent/claude_usage_tracker.js src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs && echo LINT_OK",
+          "content": "767:        if (run.agent === 'claude') run.streamingAdapter.dispose();\n807:                if (run.agent === 'claude') run.streamingAdapter.dispose();\nLINT_OK\n[This command modified 3 files you've previously read: src\\actions\\agent\\agent_streaming_adapter.test.mjs, src\\actions\\agent\\agent_runner_service.js, src\\actions\\agent\\agent_runner_state.test.mjs. Call Read before editing.]",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-102",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i \"s/^        run.streamingAdapter?.dispose();/        if (run.agent === 'claude') run.streamingAdapter.dispose();/; s/^                run.streamingAdapter?.dispose();/                if (run.agent === 'claude') run.streamingAdapter.dispose();/\" agent_runner_service.js; grep -n \"streamingAdapter.dispose\" agent_runner_service.js; cd ../../..; npx eslint --fix src/actions/agent/agent_runner_state.test.mjs src/actions/agent/agent_streaming_adapter.test.mjs; npx eslint src/actions/agent/agent_claude_streaming_adapter.js src/actions/agent/agent_streaming_adapter.js src/actions/agent/agent_runner_service.js src/actions/agent/claude_usage_tracker.js src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs && echo LINT_OK",
+          "providerItemId": "toolu_01QB4YSpA5hUCzk54bEevJvn",
+          "sequence": 102,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:34:59.682Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-103",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjuxHPohUS9rhYCeEyT:thinking:0",
+          "sequence": 103,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:35:02.321Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; grep -rlE \"handleClose|failStreamingRun|handleError\\(|stop\\(|new AgentRunnerService\" --include=*.test.mjs src | tr '\\n' ' '",
+          "content": "src/actions/action/action_compact_queue.test.mjs src/actions/action/action_runner_service.test.mjs src/actions/agent/agent_account_service.test.mjs src/actions/agent/agent_compact.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/agent_usage_poll_service.test.mjs src/actions/agent/claude_usage_poller.test.mjs src/actions/agent/codex_usage_poller.test.mjs src/actions/schedule/sequence_worktree_execution.test.mjs src/integrations/remote_control_service.test.mjs src/shell/local_bridge_dispatch.test.mjs",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-104",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop; grep -rlE \"handleClose|failStreamingRun|handleError\\(|stop\\(|new AgentRunnerService\" --include=*.test.mjs src | tr '\\n' ' '",
+          "providerItemId": "toolu_01RVs8zmHandAA9BKmzZq95z",
+          "sequence": 104,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:35:03.593Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs src/actions/agent/agent_compact.test.mjs src/actions/agent/agent_streaming_event_publisher.test.mjs src/actions/action/action_run.test.mjs src/actions/action/action_compact_queue.test.mjs src/actions/action/action_runner_service.test.mjs src/actions/agent/agent_account_service.test.mjs src/actions/agent/agent_usage_poll_service.test.mjs src/actions/agent/claude_usage_poller.test.mjs 2>&1 | Select-String -Pattern \\\"FAIL|Error:|Test Files|Tests  \\\" | Select-Object -First 30\",\"description\":\"Run related tests incl. close/fail paths\",\"timeout\":300000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-105",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\n ❯ src/actions/agent/agent_runner_state.test.mjs (93 tests | 4 failed) 651ms\r\n     × fails a streaming Claude turn and confirms the account immediately 14ms\r\n     × persists earlier transcript and concrete failure after provider turn starts 0ms\r\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯\r\n FAIL  src/actions/agent/agent_runner_state.test.mjs > Claude authentication failure > fails a streaming Claude turn \r\nand confirms the account immediately\r\nTypeError: Cannot read properties of undefined (reading 'dispose')\r\n ❯ AgentRunnerService.failStreamingRun src/actions/agent/agent_runner_service.js:767:58\r\n ❯ AgentRunnerService.handleClaudeAuthenticationFailure src/actions/agent/agent_runner_service.js:682:14\r\n    167|             error: CLAUDE_AUTHENTICATION_FAILURE,\r\n FAIL  src/actions/agent/agent_runner_state.test.mjs > AgentRunnerService state handling > persists acknowledged \r\nclaude session before a cancelled terminal conversation\r\nAssertionError: expected \"vi.fn()\" to be called with arguments: [ ObjectContaining{…} ]\r\n FAIL  src/actions/agent/agent_runner_state.test.mjs > AgentRunnerService state handling > does not persist claude \r\nsession before provider turn acknowledgement\r\nAssertionError: expected \"vi.fn()\" to be called with arguments: [ ObjectContaining{…} ]\r\n FAIL  src/actions/agent/agent_runner_state.test.mjs > AgentRunnerService state handling > persists earlier transcript \r\nand concrete failure after provider turn starts\r\nAssertionError: expected \"vi.fn()\" to be called with arguments: [ ObjectContaining{…} ]\r\n Test Files  1 failed | 10 passed (11)\r\n      Tests  4 failed | 473 passed (477)",
+          "providerItemId": "toolu_01UKzhPi24Z3Kvj4S9vriSYC",
+          "sequence": 105,
+          "status": "failed",
+          "timestamp": "2026-12-08T18:35:10.342Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-106",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjvjLJpbcVQxyC7mQkt:thinking:0",
+          "sequence": 106,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:35:15.422Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nExisting runner fixtures build Claude streaming runs without an attached adapter (same reason the neighbouring `streamingEventPublisher?.dispose()` uses `?.`). Matching that pattern.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-10",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 107,
+          "timestamp": "2026-12-08T18:35:15.423Z"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i \"s/if (run.agent === 'claude') run.streamingAdapter.dispose();/if (run.agent === 'claude') run.streamingAdapter?.dispose();/\" agent_runner_service.js; grep -n \"streamingAdapter?.dispose\" agent_runner_service.js",
+          "content": "767:        if (run.agent === 'claude') run.streamingAdapter?.dispose();\n807:                if (run.agent === 'claude') run.streamingAdapter?.dispose();\n[This command modified 1 file you've previously read: agent_runner_service.js. Call Read before editing.]",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-108",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev1/desktop/src/actions/agent; sed -i \"s/if (run.agent === 'claude') run.streamingAdapter.dispose();/if (run.agent === 'claude') run.streamingAdapter?.dispose();/\" agent_runner_service.js; grep -n \"streamingAdapter?.dispose\" agent_runner_service.js",
+          "providerItemId": "toolu_01KtiywPQLYj5n3D5CTzUGQX",
+          "sequence": 108,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:35:17.219Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop; npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs src/actions/agent/agent_runner_state.test.mjs src/actions/agent/claude_usage_accounting.test.mjs src/actions/agent/agent_compact.test.mjs src/actions/agent/agent_streaming_event_publisher.test.mjs src/actions/action/action_run.test.mjs src/actions/action/action_compact_queue.test.mjs src/actions/action/action_runner_service.test.mjs src/actions/agent/agent_account_service.test.mjs src/actions/agent/agent_usage_poll_service.test.mjs src/actions/agent/claude_usage_poller.test.mjs 2>&1 | Select-String -Pattern \\\"FAIL|Error:|Test Files|Tests  \\\" | Select-Object -First 30; npx eslint src/actions/agent/agent_runner_service.js src/actions/agent/agent_streaming_adapter.js\",\"description\":\"Rerun related tests and lint\",\"timeout\":300000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-109",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " Test Files  11 passed (11)\r\n      Tests  477 passed (477)",
+          "providerItemId": "toolu_01U79QJBdJerGs9wwpJBoRBw",
+          "sequence": 109,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:35:25.323Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-110",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011ChpjwqJFnXkJy4mXKaJhJ:thinking:0",
+          "sequence": 110,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-08T18:35:27.069Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"command\":\"git diff --stat; npm run lint 2>&1 | Select-Object -Last 15\",\"description\":\"Show diff stat and run desktop lint\",\"timeout\":300000}",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-111",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " .../agent/agent_claude_streaming_adapter.js        | 114 ++++++++++++--\n desktop/src/actions/agent/agent_runner_service.js  |   2 +\n .../src/actions/agent/agent_runner_state.test.mjs  |  91 +++++++++++\n .../actions/agent/agent_streaming_adapter.test.mjs | 169 ++++++++++++++++++++-\n .../actions/agent/claude_usage_accounting.test.mjs |  23 +++\n desktop/src/actions/agent/claude_usage_tracker.js  |  10 ++\n 6 files changed, 395 insertions(+), 14 deletions(-)\n\r\n> desktop@1.0.0 lint\r\n> eslint .",
+          "providerItemId": "toolu_01Dro4sUTHPFZgX6qqUpA8sP",
+          "sequence": 111,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:35:31.893Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nLint clean. Updating spec status.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-11",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 112,
+          "timestamp": "2026-12-08T18:35:33.045Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_411_claude_end_not_always_detected.md",
+          "deletions": 1,
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-event-113",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_411_claude_end_not_always_detected.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01Fxc8LEKHcYfitrFNTDWFKz",
+          "sequence": 113,
+          "status": "completed",
+          "timestamp": "2026-12-08T18:35:34.447Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nFix done. A resumed Claude turn that never gets its root `result` frame now moves to `waitingForInput` 5 seconds after its root `end_turn` message, and that state is persisted. 11 related test files pass (477 tests), desktop `npm run lint` is clean, and the spec status is now `ready`.\n\n**How it works (`agent_claude_streaming_adapter.js`)**\n- **When the timer starts:** a root assistant message with `stop_reason: \"end_turn\"` that has no `tool_use` block starts a 5-second grace period (`CLAUDE_TURN_END_GRACE_MS`). It does not start for sub-agent messages, while a question or approval is pending, or during compaction.\n- **What cancels it:** the real `result`, or any frame showing the turn is still going: a new message or content block, an assistant frame, a tool-result frame, or a question/approval request.\n- **When it fires:** it logs `[agent:claude-turn-fallback]` as the diagnostic and clears the turn state. The cleanup is now one method, `resetTurnState()`, shared with the normal `result` path. It then emits one `turnCompleted` with the token usage summed from the assistant messages. The existing handler then persists and announces `waitingForInput`, so no other code changed for that.\n- **Late `result`:** if one arrives before the next turn starts, it only updates the usage baseline. It produces no second completion, no extra context-usage request and no double-counted tokens. Once a new turn starts, that turn's own `result` completes it as usual.\n- **Next turn:** works on the same streaming session, covered by a test.\n- **Cleanup:** the timer is cleared by `dispose()` and by a root `conversation_reset`.\n\n**Other changes**\n- **`claude_usage_tracker.js`:** new `recordFallbackUsage` adds the fallback turn's tokens to the baseline. Without it, the next turn's cumulative result would count the fallback turn's tokens again.\n- **`agent_runner_service.js`:** `handleClose` and `failStreamingRun` now dispose Claude adapters. The no-op `dispose()` I planned for the Codex adapter failed lint, so I removed it and the runner now disposes only Claude adapters. Codex code is unchanged.\n- **Tests:** new adapter, tracker and runner tests cover each acceptance criterion.\n\n**Things to know**\n- **Stale test fixed:** `maps root-confined file changes and tool lifecycle events` was already failing before my change. Commit 43e352d59 made `Write` line counting require `type: 'update'` or `'create'`, and the fixture had no `type`. I added `type: 'update'` to the fixture; the decoder is unchanged.\n- **`?.` on the dispose call:** existing runner test fixtures build Claude streaming runs with no adapter attached, so the call is `run.streamingAdapter?.dispose()`. This matches the existing `streamingEventPublisher?.dispose()` on the line next to it.\n- **Possible gap:** following the spec, only the aggregated `assistant` frame starts the timer, not a root `message_delta` stream event with `stop_reason: \"end_turn\"`. If Claude sends that frame with `stop_reason: null`, the fallback will not fire. You didn't answer that question, so it's left out. It's easy to add if the bug still shows up.",
+          "id": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-12",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 114,
+          "timestamp": "2026-12-08T18:35:45.458Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1725,71 +2754,71 @@
           "agent": "claude",
           "conversationId": "9f12508d-7032-4547-bc13-552d5249db5c",
           "createdAt": "2026-12-08T18:21:08.354Z",
-          "lastUsedAt": "2026-12-08T18:31:22.856Z",
-          "synchronizedThroughMessageId": "submission-43fc0c83-2ea5-4200-8228-cfb0e1af8f0c",
+          "lastUsedAt": "2026-12-08T18:35:45.458Z",
+          "synchronizedThroughMessageId": "agent-turn-929b4de9-fb46-4cf0-aa93-272a2e63c3ef-turn-2-assistant-12",
           "usageBaseline": {
-            "costUsd": 1.3440701999999998,
-            "resultId": "05978ed8-2daa-4430-9688-2d83083d202c",
+            "costUsd": 3.3086248000000005,
+            "resultId": "f7e7de24-5916-4daa-baa1-4d5262b782ae",
             "tokens": {
-              "cachedInputTokens": 1494529,
-              "inputTokens": 32,
-              "outputTokens": 9961,
+              "cachedInputTokens": 6865703,
+              "inputTokens": 104,
+              "outputTokens": 36257,
               "reasoningTokens": 0,
-              "totalTokens": 1504522
+              "totalTokens": 6902064
             }
           }
         }
       ],
       "startedAt": "2026-12-08T18:21:06.275Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: Claude adapter fallback turn completion",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Implementing adapter fallback completion"
           },
           {
             "id": "2",
             "subject": "Block 2: Usage tracker baseline advance on fallback",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Updating usage tracker"
           },
           {
             "id": "3",
             "subject": "Block 3: Runner disposes adapter on close/fail",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Wiring adapter dispose"
           },
           {
             "id": "4",
             "subject": "Block 4: Tests, lint, status update",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Testing and linting"
           }
         ],
-        "updatedAt": "2026-12-08T18:22:32.112Z"
+        "updatedAt": "2026-12-08T18:35:34.347Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 52538,
-          "toolMs": 18028
+          "reasoningMs": 110682,
+          "toolMs": 171721
         },
-        "elapsedMs": 100987,
-        "runningStartedAt": "2026-12-08T18:31:20.731Z"
+        "elapsedMs": 365714,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 1494529,
-        "inputTokens": 32,
-        "outputTokens": 9961,
+        "cachedInputTokens": 6865703,
+        "inputTokens": 104,
+        "outputTokens": 36257,
         "reasoningTokens": 0,
-        "totalTokens": 1504522,
-        "costUsd": 1.3440701999999998
+        "totalTokens": 6902064,
+        "costUsd": 3.3086248000000005
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1823,6 +2852,31 @@
       "startedAt": "2026-12-08T14:34:39.206Z",
       "status": "completed",
       "rootConversationId": "agent-8d2300bb-1254-444c-b675-591b2ed0909f"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-08T18:35:45.472Z",
+      "conversationIds": [
+        "agent-5de43b82-dc08-499f-ab3c-085a5200bdf5"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-99b6bda0-6f71-4e4f-b8c6-27f3612b04fe",
+      "origin": {
+        "cardInternalId": "8b91af72-0d24-4a3c-9223-f53ab1635053",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-08T18:21:05.494Z",
+      "status": "completed",
+      "rootConversationId": "agent-5de43b82-dc08-499f-ab3c-085a5200bdf5"
     }
   ],
   "version": 5
