@@ -1420,6 +1420,24 @@
       "rootActionLabel": "publish",
       "startedAt": "2026-12-07T09:11:54.248Z",
       "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-09T15:55:29.316Z",
+      "conversationIds": [],
+      "details": {
+        "command": "npm run build:windows",
+        "output": "",
+        "type": "command"
+      },
+      "runId": "action-c7be1979-9585-4180-bf87-113b4f5a1697",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
+      "rootActionLabel": "build",
+      "startedAt": "2026-12-09T15:55:05.261Z",
+      "status": "failed"
     }
   ],
   "version": 5
