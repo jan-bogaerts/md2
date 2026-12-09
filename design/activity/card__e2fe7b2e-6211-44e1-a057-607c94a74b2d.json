@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "e2fe7b2e-6211-44e1-a057-607c94a74b2d",
       "cardPath": "design/feature_descriptions/F_495_output_capture_of_command_actions.md",
-      "completedAt": null,
+      "completedAt": "2026-12-09T16:03:25.496Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 70003
+        "usedTokens": 78511
       },
       "entries": [
         {
@@ -423,6 +423,254 @@
           "role": "assistant",
           "sequence": 30,
           "timestamp": "2026-12-09T15:59:36.607Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/F_495_output_capture_of_command_actions.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-ee2016c2-ea51-4c47-8c6e-bbcffad23969",
+          "kind": "message",
+          "providerTurnId": "01a25b8a-92a1-7c41-8588-03bfa87d5f28",
+          "role": "user",
+          "sequence": 31,
+          "timestamp": "2026-12-09T16:02:17.888Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-32",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197b8e755887d29213e703bc480a18",
+          "sequence": 32,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:02:22.199Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll update only F_495. I’ll first align the wording with the project’s architecture-document conventions, then add the three requested sections and change the status.\n\n",
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a25b8a-92a1-7c41-8588-03bfa87d5f28",
+          "role": "assistant",
+          "sequence": 33,
+          "timestamp": "2026-12-09T16:02:23.039Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n",
+          "durationMs": 0,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-34",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "providerItemId": "exec-6a5d7232-c27d-44c0-a475-454b836aee64",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:02:29.591Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_495_output_capture_of_command_actions.md'\"",
+          "content": "---\nauthor: \nid: F_495\ninternalId: e2fe7b2e-6211-44e1-a057-607c94a74b2d\ntitle: output capture of command actions\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__e2fe7b2e-6211-44e1-a057-607c94a74b2d.json\npolicy:\n---\n\nWe can run command actions that open a command window instead of running it as a sub process.\n\nThe issue is: when they fail, we do capture that the command failed, but the window is already closed, so we don't know what the failure actually was.\n\n2 options:\n\n* capture the output somehow and show it in the popup\n* or don't close the command window when done, but leave it open so user can see what happened\r\n",
+          "durationMs": 47,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_495_output_capture_of_command_actions.md'\"",
+          "providerItemId": "exec-0230640c-a866-4d0f-91d3-5c6f428a1149",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:02:29.758Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions | Select-Object -First 5'",
+          "content": "design/feature_descriptions\\J_77_reorganize_layout_of_available_resets.md\r\ndesign/feature_descriptions\\diagram_edit_refactor\\transaction_context.md\r\ndesign/feature_descriptions\\diagram_edit_refactor\\structure_editor.md\r\ndesign/feature_descriptions\\F_381_check_for_codex_cli_updates_at_startup.md\r\ndesign/feature_descriptions\\F_180_add_extra_event_logging.md\r\n",
+          "durationMs": 66,
+          "exitCode": 1,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions | Select-Object -First 5'",
+          "providerItemId": "exec-1e00a35b-6d29-4c6c-91e6-c0c6302bb0a3",
+          "sequence": 36,
+          "status": "failed",
+          "timestamp": "2026-12-09T16:02:30.022Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-37",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197b981b5087d28ab07f9410f69e70",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:02:31.041Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197b9dc52887d292a420727b16c255",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:02:36.824Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_381_check_for_codex_cli_updates_at_startup.md'\"",
+          "content": "---\nid: F_381\ntitle: check for Codex CLI updates at startup\nstatus: new\ninternalId: 567ff5d6-ed2a-4bad-85bc-902c21642604\nafter: 630757d3-c37f-4fa9-99f8-7b2fa20fbf97\n---\n\nAt startup, check asynchronously whether the Codex CLI used by MDÂ² has a newer version available. When it can be updated, show the existing **Update Codex** snackbar action and use the existing update command.\n\n## Current state\n\n- [F_178](../releases/0_3_0/F_178_handle_codex_version_errors_better.md) added an update warning only after a Codex run reports a model-cache error and the running CLI version differs from the cache version. A newer published release alone produces no warning.\n- `CodexCliUpdateService.start()` subscribes to that mismatch event during renderer startup. Its snackbar action calls the dedicated Electron `updateCodexCli()` bridge method, which runs `npm install --global @openai/codex@latest`.\n- Codex commands come from agent profiles, so a configured executable may differ from the global npm installation that this command updates.\n\n## Required behavior\n\n- Start one background check when the desktop app starts, after the renderer subscribes to Codex update notifications. Do not delay startup, project loading, or agent use while checking. Browser mode has no check.\n- In Electron, determine the version of the Codex executable that MDÂ² would run and the latest available version of `@openai/codex`. Compare versions numerically, including prerelease semantics; offer an update only when the published version is newer.\n- Offer the existing npm update action only when the executable being checked is the global npm Codex installation that the action will update. If the executable is missing, its version cannot be read, the latest version cannot be obtained, or its installation source cannot be confirmed, do not claim that an update is available.\n- Reuse the existing `CodexCliUpdateService` snackbar and `updateCodexCli()` bridge action. Refactor the warning payload and presentation as needed so a release update says **installed version â†’ available version**, while a model-cache mismatch keeps its distinct explanation. Deduplicate warnings if both checks identify the same needed update.\n- Keep the existing model-cache diagnostic and its update warning. A failed startup check must not prevent that path from working. Keep the update button's current pending, success, failure, and retry behavior.\n\n## Implementation and verification\n\n- Add a bounded, asynchronous version query in the Electron Codex update path and expose only the resulting update status through the dedicated bridge. Keep command execution out of the renderer.\n- Extend renderer startup to trigger the check after the update subscription is active. Keep the result in the existing update service rather than component state.\n- Test newer, equal, older, and prerelease versions; missing or unconfirmed npm installation; unavailable version source; startup remaining usable while the check runs; and deduplication with the cache-mismatch warning. Verify that both warning sources invoke the same fixed update command.\n\r\n",
+          "durationMs": 29,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-39",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_381_check_for_codex_cli_updates_at_startup.md'\"",
+          "providerItemId": "exec-2e426217-dd1f-4375-ad16-89e8400ee6e1",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:02:40.058Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_180_add_extra_event_logging.md'\"",
+          "content": "---\nauthor: \nid: F_180\ninternalId: 96236df6-2c3a-4846-9d52-f29b7ee9041d\ntitle: add extra event logging\nstatus: new\nowner: \naffects:\nagents:\n  - design/activity/card__96236df6-2c3a-4846-9d52-f29b7ee9041d.json\npolicy:\nafter: 567ff5d6-ed2a-4bad-85bc-902c21642604\n---\nwe currently only appear to log start and end of app. other things we can log:\n\n* create card\n* create action\n* add worktree\n* Release\n\n## Current state\n\n`TelemetryService` in `app/src/services/telemetry/telemetry_service.ts` owns renderer telemetry. It holds a `TelemetryEventName` union and a matching `TELEMETRY_EVENTS` set; `trackEvent` throws on any name absent from that set, then forwards the name plus a `runtime` field (`react_web` or `react_electron`) to Aptabase. No other payload leaves the app, so events carry no card, path, or project detail.\n\nRenderer events that already exist: `react_start`, `react_stop`, `create_project`, `open_project`, `create_card`, `external_file_import`, `remarkable_import`, `navigation`, `complete_release`. The Electron main process has its own separate, smaller list in `desktop/src/integrations/telemetry.js`: `electron_starting` and `electron_stop`.\n\nAgainst the five bullets above:\n\n* **create card** â€” already covered. `CardOperations.createCard` fires `create_card` in `app/src/services/data/card_operations.ts:113`, after the new file is committed.\n* **Release** â€” already covered by `complete_release`, fired in `app/src/services/release_operations.ts:308`.\n* **run action** â€” deliberately out of scope for this feature; no run telemetry is added here.\n* **create action** â€” missing. Two paths create an action file. `handleCreateAction` in `app/src/components/shell/menu/app_menu.tsx:300` calls `actionService.createDefinition` (which only builds an in-memory draft) and then `actionService.saveDefinition` to persist it; the mobile menu reaches the same handler through the `onCreateAction` prop of `MobileCreateMenu`. `defaultConvertPromptToAction` in `app/src/components/actions/run/popup/action_popup_defaults.ts:115` builds a definition from an existing prompt and writes it through `dataService.cards.saveProjectFile`.\n* **add worktree** â€” missing. `WorktreeService.applyDraft` in `app/src/services/project/worktree_service.ts:417` applies the staged worktree draft: it performs the staged removals, then calls `storage.addWorktree(project, folderPath)` once per staged addition. Its only production caller is `handleSaveClick` in `app/src/components/config/config_page.tsx:182`.\n\n## Implementation details\n\n* Define **action creation** as writing a new action definition file for the first time. This excludes every later save of an existing action, so the event must not be fired from `ActionService.saveDefinition`, which serves both creation and edits.\n* Define **worktree addition** as one successful `storage.addWorktree` call, that is, one worktree actually registered on disk. Staging an addition in the draft is not an addition; a draft the user abandons produces no event.\n* Add `create_action` and `add_worktree` to both the `TelemetryEventName` union and the `TELEMETRY_EVENTS` set in `telemetry_service.ts`. Keep both lists alphabetically sorted, as they are today. Change nothing in `desktop/src/integrations/telemetry.js`: both flows start in the renderer, and the renderer already reports its own runtime.\n* Fire `create_action` in `handleCreateAction` in `app_menu.tsx`, after `actionService.saveDefinition` resolves and before the view switches to the new file. The mobile menu needs no change; it delegates to this same handler. Because the call sits after the awaited save, a failed save reaches the existing `dialogService.error` branch and emits nothing.\n* Fire `create_action` in `defaultConvertPromptToAction` in `action_popup_defaults.ts`, after `saveProjectFile` resolves and before the function returns. The occupied-path guard throws earlier, so a rejected conversion emits nothing.\n* Fire `add_worktree` inside the additions loop of `WorktreeService.applyDraft`, immediately after each `await storage.addWorktree(...)` resolves. Placing it in the service, not in `config_page.tsx`, keeps counts correct when a draft stages several worktrees at once and when a later addition throws: each worktree that was really created is counted exactly once, and the ones after the failure are not.\n* Keep telemetry non-blocking and failure-proof at the call sites, matching the `create_card` precedent: call `trackEvent` directly and never `await` it or wrap it in a `try`. `trackEvent` already swallows its own errors and is a no-op when no Aptabase key is configured.\n* Test coverage, following the existing spy pattern (`vi.spyOn(telemetryService, 'trackEvent')`) used in `app/src/services/data/card_operations.test.ts`: assert `create_action` on both creation paths, assert no `create_action` on a plain re-save of an existing action, assert one `add_worktree` per applied addition, assert no `add_worktree` for a staged-then-discarded addition, and assert additions applied before a mid-loop failure still emit while the later ones do not. Extend the event-name coverage in `app/src/services/telemetry/telemetry_service.service.test.ts` so both new names are accepted by `trackEvent`.\n\n## Acceptance criteria\n\n* `TelemetryEventName` and `TELEMETRY_EVENTS` both contain `create_action` and `add_worktree`, and `trackEvent` accepts both without throwing.\n* Creating an action from the app menu emits exactly one `create_action`. Creating one from the mobile create menu does the same, through the same handler.\n* Converting a prompt into an action from the action popup emits exactly one `create_action`.\n* Saving an edit to an existing action emits no `create_action`.\n* An action creation that fails to persist emits no `create_action`; the existing error dialog still appears.\n* Applying a worktree draft emits one `add_worktree` per worktree successfully added. A draft with three additions emits three events.\n* Staging a worktree addition and then removing it from the draft, or leaving the config page without saving, emits no `add_worktree`.\n* When one addition in a draft fails, the additions that succeeded before it still emitted their events, and the failure still propagates to the existing error handling with the worktree refresh intact.\n* No event payload gains any new field: every event still carries only its name and `runtime`.\n* With no Aptabase key configured, all new call sites are silent no-ops and change no behavior.\n* `desktop/src/integrations/telemetry.js` is unchanged; `electron_starting` and `electron_stop` remain its only events.\n* Existing telemetry, card-operations, action-service, worktree-service, and config-page tests still pass, plus the new assertions above.\r\n",
+          "durationMs": 31,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-40",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_180_add_extra_event_logging.md'\"",
+          "providerItemId": "exec-ed3e811b-4e6c-49ca-86e4-ffd4c3c6cb8e",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:02:40.614Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "content": "---\nauthor: \nid: J_77\ninternalId: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd\ntitle: reorganize layout of available resets\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json\npolicy:\nchangedFiles:\n  - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx\n  - app/src/components/shell/codex_reset_credit_section.tsx\n---\ncodex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset\n\n## Current state\n\n`CodexRateLimitDetails` uses `CodexResetCreditSection` in both the desktop popover and mobile dialog. The section shows the available count, then gives every available credit its own padded row containing the provider title, description, expiry, and contained `Use reset` button. Credits with the same reset type and descriptive text therefore repeat most content and make the popup unnecessarily tall.\n\nEach credit already has its own ID, reset type, title, description, grant time, expiry, and status. Selecting a row opens the shared confirmation dialog; confirmation passes that credit ID to `CodexRateLimitService`. The service owns account-scoped redemption state, blocks concurrent redemption, and refreshes limits after success.\n\n## implementation details\n\n* In `codex_reset_credit_section.tsx`, group available credits by reset type, displayed title, and description. â€œDisplayed titleâ€ means the trimmed provider title or the existing `Banked Codex reset` fallback. Keep credits with a different reset type or descriptive text in separate groups.\n* Render each group's title and optional description once. Below it, render a compact list with one expiry and one `Use reset` text action per credit. A text action is a MUI `Button` with `variant=\"text\"`; it starts redemption and is not a navigation link, so do not use an anchor.\n* Keep each action bound to its credit object and ID. Selecting an action must open the existing confirmation dialog for that exact credit; confirmation and service behavior stay unchanged.\n* Preserve provider order for groups and credits. Do not derive identity from dates: credit ID remains item identity, while expiry is display data only.\n* Keep the available-count summary and redemption result message once above all groups. When `availableCount` is positive but `credits` is `null`, show the count without fabricating credit actions.\n* While redemption is active, disable every reset action to preserve the existing one-redemption-at-a-time rule. Show `Redeemingâ€¦` only on the action for `activeCreditId` while that credit remains present.\n* Use theme-backed spacing, typography, dividers, and text-button styling. Keep the compact grouped layout usable in the existing 360-pixel desktop popover and mobile dialog.\n* Extend `codex_rate_limit_status.grouped.test.tsx` with multiple identical credits, different groups, exact credit selection, provider ordering, missing optional text or expiry, pending redemption, desktop rendering, and mobile rendering. Keep service and bridge contracts unchanged.\n\n## acceptance criteria\n\n* Available credits with the same reset type, displayed title, and description appear in one group; shared title and description render once.\n* Credits with different reset types, titles, or descriptions appear in separate groups.\n* Every available credit has one compact `Use reset` text action beside its expiry when present. Credits without expiry remain usable without a fabricated date.\n* Selecting any action and confirming redemption consumes that exact credit ID.\n* During redemption, all reset actions are disabled and only the active credit shows `Redeemingâ€¦`; duplicate redemption cannot start.\n* Available count, success feedback, confirmation text, account isolation, refreshed limits, and error handling keep existing behavior.\n* Positive counts with unavailable credit details show no fabricated groups or actions.\n* Grouped layout works in desktop and mobile limit surfaces, focused component tests pass, and `npm run lint` passes.\n\r\n",
+          "durationMs": 35,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md'\"",
+          "providerItemId": "exec-376f126b-d912-4729-a991-cdcc3c6c790e",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:02:41.202Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197ba394c887d2b5f24150b6759889",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:02:51.441Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197bacd0e487d2acc63b689a03f477",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:02:58.074Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The existing architecture already separates visible-window execution in `runCommandInWindow`, so the design can stay narrowly scoped there. I’m documenting a temporary Windows command wrapper that pauses only after failure and preserves the original exit code; no popup or history contract changes are needed.\n\n",
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a25b8a-92a1-7c41-8588-03bfa87d5f28",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-12-09T16:02:59.240Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_495_output_capture_of_command_actions.md",
+          "deletions": 2,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-45",
+          "insertions": 29,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-3d17f819-8f2b-42d1-a360-5688c8da3db9",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:03:12.519Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197bc351ec87d294b840d50bb1b443",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:03:14.000Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/F_495_output_capture_of_command_actions.md'\"",
+          "content": "diff --git a/design/feature_descriptions/F_495_output_capture_of_command_actions.md b/design/feature_descriptions/F_495_output_capture_of_command_actions.md\nindex 33aa75ec4..b5d17e14f 100644\n--- a/design/feature_descriptions/F_495_output_capture_of_command_actions.md\n+++ b/design/feature_descriptions/F_495_output_capture_of_command_actions.md\n@@ -3,7 +3,7 @@ author:\n id: F_495\n internalId: e2fe7b2e-6211-44e1-a057-607c94a74b2d\n title: output capture of command actions\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -18,4 +18,31 @@ The issue is: when they fail, we do capture that the command failed, but the win\n 2 options:\n \n * capture the output somehow and show it in the popup\n-* or don't close the command window when done, but leave it open so user can see what happened\n\\ No newline at end of file\n+* or don't close the command window when done, but leave it open so user can see what happened\n+\n+## Current state\n+\n+`showCommandWindow: true` selects `runCommandInWindow` in `desktop/src/actions/action/action_command_executor.js`. It starts a detached process with a visible Windows console and inherited standard streams, waits for that process to close, and returns its exit code with empty `stdout` and `stderr` values.\n+\n+The visible runner therefore reports success or failure but deliberately captures no output. The action popup receives only the exit code, and command history persists an empty output value. When a failing command exits, Windows closes its console before the user can read the failure details. The `build` action currently uses this execution mode.\n+\n+## implementation details\n+\n+* Keep output capture unchanged. A visible command continues writing directly to its console and continues returning empty `stdout` and `stderr` values.\n+* Change only `runCommandInWindow`. Create a temporary `.cmd` wrapper that runs the resolved command, stores its exit code immediately afterward, calls `pause` only when that exit code is non-zero, and exits with the stored code.\n+* Launch the wrapper in the existing detached, visible Windows console. Successful commands close normally. Failed commands remain visible at the `pause` prompt until the user presses a key, after which the action completes with the original failure exit code.\n+* Keep the existing cancellation behavior. Cancelling the action must terminate the visible process tree even while the wrapper is paused.\n+* Remove the temporary wrapper after success, failure, cancellation, or a spawn error. Do not write it into the repository or worktree.\n+* Keep action events, popup rendering, history persistence, placeholder resolution, Git-root validation, and hidden command execution unchanged.\n+* Extend `action_command_executor.test.mjs` with successful, failed, cancelled, and spawn-error visible commands. Verify conditional pausing, original exit-code preservation, process-tree termination, and temporary-file cleanup.\n+\n+## acceptance criteria\n+\n+* A visible command that exits with code `0` closes its command window without pausing and completes successfully.\n+* A visible command that exits with a non-zero code remains open and shows its existing console output plus a pause prompt.\n+* After the user dismisses the pause prompt, the command window closes and the action reports the command's original non-zero exit code.\n+* Cancelling a paused command terminates its process tree and reports the action as cancelled.\n+* Temporary wrapper files are removed after every terminal path, including spawn failure and cancellation.\n+* Hidden command actions retain their current streamed output and history behavior. Visible command actions continue to persist no captured output.\n+* Placeholder resolution, Git-root validation, action chaining, and the existing generic popup status remain unchanged.\n+* Focused command-executor tests pass, and `npm run lint` passes.\n",
+          "durationMs": 158,
+          "exitCode": 0,
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-47",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/F_495_output_capture_of_command_actions.md'\"",
+          "providerItemId": "exec-feac0702-fc07-434f-b271-a099563bab33",
+          "sequence": 47,
+          "status": "completed",
+          "timestamp": "2026-12-09T16:03:17.749Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-event-48",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07563d85671a3416016b197bc8d8b887d281401b5b68a7b1c1",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-09T16:03:20.791Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [F_495_output_capture_of_command_actions.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_495_output_capture_of_command_actions.md) with:\n\n- Status: `ready for implementation`\n- `Current state`\n- `implementation details`\n- `acceptance criteria`\n\nNo other files were changed. Tests were not run because this was documentation-only.\n\n",
+          "id": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a25b8a-92a1-7c41-8588-03bfa87d5f28",
+          "role": "assistant",
+          "sequence": 49,
+          "timestamp": "2026-12-09T16:03:25.496Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -433,56 +681,84 @@
           "agent": "codex",
           "conversationId": "01a25b87-0dda-7e00-b60c-e95b062eb78e",
           "createdAt": "2026-12-09T15:58:28.112Z",
-          "lastUsedAt": "2026-12-09T15:59:36.607Z",
-          "synchronizedThroughMessageId": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-09T16:03:25.496Z",
+          "synchronizedThroughMessageId": "agent-turn-c005583a-85bc-4c97-a420-c16332129215-turn-2-assistant-3"
         }
       ],
       "startedAt": "2026-12-09T15:58:26.962Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the claimed behavior",
+            "subject": "Review architecture guidance and nearby feature-document structure",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace relevant command execution and output capture code, including call sites",
+            "subject": "Update F_495 with current state, implementation details, acceptance criteria, and status",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Summarize findings and propose a focused solution",
+            "subject": "Verify the resulting diff is limited to the requested document",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-09T15:59:31.578Z"
+        "updatedAt": "2026-12-09T16:03:22.914Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 18498,
-          "toolMs": 1573
+          "reasoningMs": 37160,
+          "toolMs": 2708
         },
-        "elapsedMs": 69645,
+        "elapsedMs": 137253,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 296064,
-        "inputTokens": 68966,
-        "outputTokens": 1384,
-        "reasoningTokens": 1014,
-        "totalTokens": 367428
+        "cachedInputTokens": 812672,
+        "inputTokens": 75978,
+        "outputTokens": 3110,
+        "reasoningTokens": 2065,
+        "totalTokens": 893825
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "e2fe7b2e-6211-44e1-a057-607c94a74b2d",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-09T16:03:25.514Z",
+      "conversationIds": [
+        "agent-3c35d1d7-ecee-4098-94f9-ca79fe684e90"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-d9d2f381-4dcd-4514-823d-6d23f484109d",
+      "origin": {
+        "cardInternalId": "e2fe7b2e-6211-44e1-a057-607c94a74b2d",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-09T15:58:26.961Z",
+      "status": "completed",
+      "rootConversationId": "agent-3c35d1d7-ecee-4098-94f9-ca79fe684e90"
+    }
+  ],
   "version": 5
 }
