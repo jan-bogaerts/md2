@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json
 policy:
-branch: j_77_reorganize_layout_of_available_resets
-worktree: 1
 changedFiles:
   - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx
   - app/src/components/shell/codex_reset_credit_section.tsx

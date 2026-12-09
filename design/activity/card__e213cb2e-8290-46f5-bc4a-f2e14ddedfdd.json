@@ -1346,6 +1346,29 @@
       "startedAt": "2026-12-09T13:17:44.110Z",
       "status": "completed",
       "rootConversationId": "agent-3d16cd35-e9b3-45cc-94e1-274a1a8f622d"
+    },
+    {
+      "commits": [
+        {
+          "commit": "eb40ff87c924c7b3706de3b584e38c98995371bd",
+          "committedAt": "2026-12-09T16:35:04+01:00",
+          "deletions": 31,
+          "filePaths": [
+            "app/src/components/shell/codex_rate_limit_status.grouped.test.tsx",
+            "app/src/components/shell/codex_reset_credit_section.tsx"
+          ],
+          "filesChanged": 2,
+          "insertions": 133,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-09T16:35:04+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "e213cb2e-8290-46f5-bc4a-f2e14ddedfdd",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
