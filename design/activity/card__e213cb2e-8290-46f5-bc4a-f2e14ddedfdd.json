@@ -408,7 +408,45 @@
         "totalTokens": 608010
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "e213cb2e-8290-46f5-bc4a-f2e14ddedfdd",
+      "cardPath": "design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/J_77_reorganize_layout_of_available_resets.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-e5f11f47-0cfd-4ff6-a479-daf8643ae2f9",
+          "kind": "message",
+          "providerTurnId": "01a25af3-ef26-7a03-9ebb-90aa606e192d",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-09T13:17:45.086Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-3d16cd35-e9b3-45cc-94e1-274a1a8f622d",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a25af3-ee40-79b0-9fd2-25cf7dc40dfe",
+          "createdAt": "2026-12-09T13:17:45.921Z",
+          "lastUsedAt": "2026-12-09T13:17:45.921Z",
+          "synchronizedThroughMessageId": "submission-e5f11f47-0cfd-4ff6-a479-daf8643ae2f9"
+        }
+      ],
+      "startedAt": "2026-12-09T13:17:45.086Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-09T13:17:45.086Z"
+      },
+      "title": "implement",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -435,14 +473,14 @@
         "agent-57d4e077-5a46-476d-9387-325ac0aceb00"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-8ba1c68f-85b6-42f5-9e31-78767d1e899a",
       "origin": {
@@ -451,9 +489,9 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-57d4e077-5a46-476d-9387-325ac0aceb00",
       "startedAt": "2026-12-07T12:37:14.079Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-57d4e077-5a46-476d-9387-325ac0aceb00"
     }
   ],
   "version": 5
