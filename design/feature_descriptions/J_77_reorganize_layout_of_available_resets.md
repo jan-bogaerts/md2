@@ -3,7 +3,7 @@ author:
 id: J_77
 internalId: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd
 title: reorganize layout of available resets
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: j_77_reorganize_layout_of_available_resets
 worktree: 1
+changedFiles:
+  - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx
+  - app/src/components/shell/codex_reset_credit_section.tsx
 ---
 codex provides banked resets, we show this in the popup, but we create a large space for each reset, all of which is identical text, just the date differs. looks bad. Instead, we should group them together: all of the same in 1 group, for each item a link to use the reset
 
