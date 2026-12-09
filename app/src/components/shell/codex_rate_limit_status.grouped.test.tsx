@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
     setCodexRuntimeBridgeOverride,
+    type CodexRateLimitResetCredit,
     type CodexRateLimitSnapshot,
     type ElectronCodexRuntimeBridge,
 } from '../../data/electron_codex_runtime_bridge'
@@ -41,19 +42,24 @@ function bucket(
     }
 }
 
-function snapshotWithReset(accountId = 'codex-initial') {
+function resetCredit(id: string, overrides: Partial<CodexRateLimitResetCredit> = {}): CodexRateLimitResetCredit {
+    return {
+        description: 'Reset eligible Codex windows.',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        grantedAt: Math.floor(Date.now() / 1000),
+        id,
+        resetType: 'codexRateLimits',
+        status: 'available',
+        title: 'Courtesy reset',
+        ...overrides,
+    }
+}
+
+function snapshotWithReset(accountId = 'codex-initial', credits = [resetCredit('credit-1')]) {
     const value = snapshot([bucket('Codex', 100)], true, Date.now(), accountId)
     value.rateLimitResetCredits = {
-        availableCount: 1,
-        credits: [{
-            description: 'Reset eligible Codex windows.',
-            expiresAt: Math.floor(Date.now() / 1000) + 3600,
-            grantedAt: Math.floor(Date.now() / 1000),
-            id: 'credit-1',
-            resetType: 'codexRateLimits',
-            status: 'available',
-            title: 'Courtesy reset',
-        }],
+        availableCount: credits.length,
+        credits,
     }
 
     return value
@@ -186,30 +192,54 @@ describe('CodexRateLimitStatus', () => {
         expect(screen.getByRole('progressbar', { name: 'Codex primary usage' })).toHaveAttribute('aria-valuenow', '20')
     })
 
-    it.each([false, true])('confirms one banked reset, disables duplicate submission, and refreshes the %s surface', async (mobile) => {
+    it.each([false, true])('groups banked resets and redeems the selected credit on the %s surface', async (mobile) => {
         const user = userEvent.setup()
         let resolvePending!: (value: { outcome: 'reset' }) => void
         const pending = new Promise<{ outcome: 'reset' }>((resolve) => {
             resolvePending = resolve
         })
-        const runtime = await renderStatus(snapshotWithReset(), mobile)
+        const credits = [
+            resetCredit('credit-1', { title: ' Courtesy reset ' }),
+            resetCredit('credit-3', { resetType: 'otherResetType' }),
+            resetCredit('credit-2', { expiresAt: null }),
+            resetCredit('credit-4', { title: 'Provider reset' }),
+            resetCredit('credit-5', { description: 'Different reset rules.' }),
+            resetCredit('credit-6', { description: null, expiresAt: null, title: null }),
+        ]
+        const runtime = await renderStatus(snapshotWithReset('codex-initial', credits), mobile)
         vi.mocked(runtime.bridge.consumeCodexRateLimitResetCredit).mockReturnValue(pending)
         await user.click(screen.getByRole('button', { name: 'Codex usage 100% used, limit reached' }))
 
-        expect(screen.getByText('Courtesy reset')).toBeInTheDocument()
-        expect(screen.getByText('Reset eligible Codex windows.')).toBeInTheDocument()
-        expect(screen.getByText(/Expires/u)).toBeInTheDocument()
-        expect(screen.getByText('1 reset available')).toBeInTheDocument()
-        await user.click(screen.getByRole('button', { name: 'Use reset' }))
+        expect(screen.getAllByText('Courtesy reset')).toHaveLength(3)
+        expect(screen.getAllByText('Reset eligible Codex windows.')).toHaveLength(3)
+        expect(screen.getByText('Provider reset')).toBeInTheDocument()
+        expect(screen.getByText('Different reset rules.')).toBeInTheDocument()
+        expect(screen.getByText('Banked Codex reset')).toBeInTheDocument()
+        expect(screen.getAllByText(/Expires/u)).toHaveLength(4)
+        expect(screen.getByText('6 resets available')).toBeInTheDocument()
+        const groupTitles = screen.getAllByText(/^(Banked Codex reset|Courtesy reset|Provider reset)$/u)
+        expect(groupTitles.map(({ textContent }) => textContent)).toEqual([
+            'Courtesy reset',
+            'Courtesy reset',
+            'Provider reset',
+            'Courtesy reset',
+            'Banked Codex reset',
+        ])
+        const resetActions = screen.getAllByRole('button', { name: 'Use reset' })
+        expect(resetActions).toHaveLength(6)
+        await user.click(resetActions[1])
         const confirmation = screen.getByRole('dialog', { name: 'Use banked Codex reset?' })
         await user.click(within(confirmation).getByRole('button', { name: 'Use reset' }))
 
         expect(runtime.bridge.consumeCodexRateLimitResetCredit).toHaveBeenCalledWith(
             'codex-initial',
-            'credit-1',
+            'credit-2',
             expect.any(String),
         )
         expect(screen.getByRole('button', { hidden: true, name: 'Redeeming…' })).toBeDisabled()
+        screen.getAllByRole('button', { hidden: true, name: 'Use reset' }).forEach((action) => {
+            expect(action).toBeDisabled()
+        })
 
         const refreshed = snapshot([bucket('Codex', 0)])
         refreshed.rateLimitResetCredits = { availableCount: 0, credits: [] }
@@ -220,6 +250,18 @@ describe('CodexRateLimitStatus', () => {
         expect(screen.getByRole('button', { hidden: true, name: 'Codex usage 0% used' })).toBeInTheDocument()
         expect(screen.queryByText('Courtesy reset')).not.toBeInTheDocument()
         expect(runtime.bridge.consumeCodexRateLimitResetCredit).toHaveBeenCalledOnce()
+    })
+
+    it('shows a positive available count without fabricating actions when credit details are unavailable', async () => {
+        const value = snapshot([bucket('Codex', 20)])
+        value.rateLimitResetCredits = { availableCount: 2, credits: null }
+        await renderStatus(value)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Codex usage 20% used' }))
+
+        expect(screen.getByText('2 resets available')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Use reset' })).not.toBeInTheDocument()
+        expect(screen.queryByText('Banked Codex reset')).not.toBeInTheDocument()
     })
 
     it('does not show a reset owned by another account', async () => {
