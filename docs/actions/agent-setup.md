@@ -14,10 +14,12 @@ The **Run** tab of the application menu sets the defaults used by every agent ac
 | Default account | `desktop.agentSelection.settingsByAgent.<agent>.accountId` (empty = initial account) |
 | Default model | `desktop.agentSelection.settingsByAgent.<agent>.model` (empty = the profile's default) |
 | Default reasoning level | `desktop.agentSelection.settingsByAgent.<agent>.thinkingLevel` |
+| Default permission mode | `desktop.agentSelection.settingsByAgent.<agent>.permissionMode` when supported |
+| Default speed | `desktop.agentSelection.settingsByAgent.<agent>.speedMode` for Codex |
 
 The selectors are disabled when there is no desktop backend.
 
-An individual action can override the agent, account, model, and reasoning level (`agent`, `accountId`, `model`, `thinkingLevel`), and the action popup can override them again for a single run. Run settings take precedence over the action, then the desktop defaults, then the selected provider's initial account.
+An individual action can override agent, account, model, reasoning, permission, and speed. The action popup can override supported values again for one draft or run. Popup settings take precedence over the action, then desktop defaults, then profile defaults and the selected provider's **Initial** account.
 
 ## Accounts
 

@@ -1,5 +1,5 @@
 import type { BranchReference, ProjectReference, RepositoryReference } from '../../data/data_types'
-import { NOT_A_GIT_REPOSITORY_ERROR } from '../../../../shared/bridge_errors.mjs'
+import { GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR } from '../../../../shared/bridge_errors.mjs'
 import { unwrapBridgeResult } from '../../data/bridge_error_rehydration'
 import { getElectronDataBridge } from '../../data/electron_data_bridge'
 import {
@@ -11,6 +11,7 @@ import { toProjectFolderRelativePath, toRepositoryRelativePath } from '../../dat
 import type { StorageType } from '../../data/project_session'
 import { dialogService } from '../dialog_service'
 import { register } from '../service_injector'
+import { telemetryService } from '../telemetry/telemetry_service'
 import {
     projectSessionService,
     type ProjectFolderSetupResolution,
@@ -19,7 +20,7 @@ import {
 } from './project_session_service'
 
 export type ProjectOpenSource = 'local' | 'personal' | 'public'
-export type ProjectOpenPhase = 'closed' | 'selecting' | 'loading' | 'folder-setup' | 'git-initialization'
+export type ProjectOpenPhase = 'closed' | 'selecting' | 'loading' | 'folder-setup' | 'git-initialization' | 'git-unavailable'
 
 export type ProjectOpenRequest =
     | { source: 'local'; rootPath: string }
@@ -36,6 +37,7 @@ export interface ProjectOpenFlowState {
     recentLocalRepositories: string[]
     isGithubAuthenticated: boolean
     gitInitializationRootPath: string | null
+    gitUnavailableRootPath: string | null
 }
 
 interface ProjectOpenEntry {
@@ -55,10 +57,11 @@ function folderSetupOf(resolution: ProjectOpenResolution | null): ProjectFolderS
         : null
 }
 
-function notGitRepositoryRootPath(error: unknown) {
+/** Selected root path carried by a typed local Git error with the given code, or null for any other error. */
+function localGitErrorRootPath(error: unknown, code: string) {
     if (!error || typeof error !== 'object') return null
     const localGitError = error as { code?: unknown; rootPath?: unknown }
-    if (localGitError.code !== NOT_A_GIT_REPOSITORY_ERROR || typeof localGitError.rootPath !== 'string') return null
+    if (localGitError.code !== code || typeof localGitError.rootPath !== 'string') return null
 
     return localGitError.rootPath
 }
@@ -88,6 +91,7 @@ export class ProjectOpenFlowService extends EventTarget {
         recentLocalRepositories: [],
         isGithubAuthenticated: false,
         gitInitializationRootPath: null,
+        gitUnavailableRootPath: null,
     }
 
     getSnapshot() {
@@ -127,6 +131,7 @@ export class ProjectOpenFlowService extends EventTarget {
             repositories: [],
             recentLocalRepositories: readRecentLocalRepositories(),
             gitInitializationRootPath: null,
+            gitUnavailableRootPath: null,
         })
         if (this.isGithubAuthenticated && !folderSetup) void this.loadRepositories()
     }
@@ -134,13 +139,14 @@ export class ProjectOpenFlowService extends EventTarget {
     close() {
         this.gitInitializationEntry = null
         this.pendingLocalRootPath = null
-        this.update({ phase: 'closed', resolution: null, folderValues: null, gitInitializationRootPath: null })
+        const closedState = { phase: 'closed' as const, resolution: null, folderValues: null }
+        this.update({ ...closedState, gitInitializationRootPath: null, gitUnavailableRootPath: null })
         projectSessionService.setError(null)
     }
 
     setSource(source: ProjectOpenSource) {
         this.gitInitializationEntry = null
-        this.update({ source, branches: [], resolution: null, gitInitializationRootPath: null })
+        this.update({ source, branches: [], resolution: null, gitInitializationRootPath: null, gitUnavailableRootPath: null })
     }
 
     setFolderValues(values: ProjectFolderValues) {
@@ -202,6 +208,7 @@ export class ProjectOpenFlowService extends EventTarget {
             if (project) await this.openResolvedProject('local', project)
         } catch (error) {
             if (this.offerGitInitialization(error, 'dialog')) return
+            if (this.showGitUnavailable(error)) return
 
             dialogService.error(error, { fallbackMessage: 'Local project selection failed' })
         }
@@ -312,6 +319,7 @@ export class ProjectOpenFlowService extends EventTarget {
             await this.openResolvedStartupProject(project)
         } catch (error) {
             if (this.offerGitInitialization(error, 'startup')) return
+            if (this.showGitUnavailable(error)) return
 
             dialogService.error(error, { fallbackMessage: 'Could not open project folder' })
             this.show({ source: 'local' })
@@ -349,6 +357,11 @@ export class ProjectOpenFlowService extends EventTarget {
         this.update({ phase: 'selecting', source: 'local', gitInitializationRootPath: null })
     }
 
+    /** Leaves the Git-required explanation and returns to local project selection without opening the folder. */
+    dismissGitUnavailable() {
+        this.update({ phase: 'selecting', source: 'local', gitUnavailableRootPath: null })
+    }
+
     discardGithubPendingCommits(project: ProjectReference) {
         projectSessionService.discardGithubPendingCommits(project, this.accessToken)
     }
@@ -367,6 +380,7 @@ export class ProjectOpenFlowService extends EventTarget {
             await this.openResolvedProject('local', project)
         } catch (error) {
             if (this.offerGitInitialization(error, 'dialog')) return
+            if (this.showGitUnavailable(error)) return
 
             dialogService.error(error, { fallbackMessage: 'Local project selection failed' })
             this.update({ phase: 'closed' })
@@ -374,11 +388,21 @@ export class ProjectOpenFlowService extends EventTarget {
     }
 
     private offerGitInitialization(error: unknown, entry: 'dialog' | 'startup') {
-        const rootPath = notGitRepositoryRootPath(error)
+        const rootPath = localGitErrorRootPath(error, NOT_A_GIT_REPOSITORY_ERROR)
         if (rootPath === null) return false
 
         this.gitInitializationEntry = entry
         this.update({ phase: 'git-initialization', source: 'local', gitInitializationRootPath: rootPath })
+
+        return true
+    }
+
+    private showGitUnavailable(error: unknown) {
+        const rootPath = localGitErrorRootPath(error, GIT_UNAVAILABLE_ERROR)
+        if (rootPath === null) return false
+
+        telemetryService.trackEvent('git_unavailable')
+        this.update({ phase: 'git-unavailable', source: 'local', gitUnavailableRootPath: rootPath })
 
         return true
     }

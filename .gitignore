@@ -152,3 +152,6 @@ vite.config.ts.timestamp-*
 # GitHub Pages local build
 docs/_site/
 .jekyll-cache/
+
+/.codex-schema-temp/
+/.playwright-cli/

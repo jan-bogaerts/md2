@@ -5,6 +5,7 @@ import { parseAgentConversation } from '../../../../shared/agent_conversations.m
 const require = createRequire(import.meta.url);
 const { attachRunProtocol } = require('./agent_run_state');
 const { updateProviderSession } = require('./agent_conversation');
+const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 
 function completeWrite(_message, callback) {
     callback();
@@ -240,5 +241,27 @@ describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution
         await expect(deliver(harness, resultMessage(10, 2, 0.04, 'regressed'))).rejects.toThrow('Invalid provider token usage');
 
         expect(harness.run.claudeUsageTracker.usageBaseline.costUsd).toBe(0.10);
+    });
+});
+
+describe('ClaudeUsageTracker fallback usage', () => {
+    it('counts a turn completed without a result only once in the next cumulative result', () => {
+        const tracker = new ClaudeUsageTracker();
+        tracker.read(resultMessage(100, 20, 0.10, 'result-1'));
+        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };
+
+        tracker.recordFallbackUsage(fallbackUsage);
+        const nextUsage = tracker.read(resultMessage(200, 40, 0.25, 'result-3'));
+
+        expect(nextUsage).toMatchObject({ costUsd: 0.15, inputTokens: 50, outputTokens: 10, totalTokens: 60 });
+    });
+
+    it('leaves an unmeasured resumed baseline untouched', () => {
+        const tracker = new ClaudeUsageTracker('session-1');
+        const fallbackUsage = { cachedInputTokens: 0, inputTokens: 50, outputTokens: 10, reasoningTokens: 0, totalTokens: 60 };
+
+        tracker.recordFallbackUsage(fallbackUsage);
+
+        expect(tracker.usageBaseline).toEqual({});
     });
 });

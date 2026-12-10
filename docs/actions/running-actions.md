@@ -1,5 +1,7 @@
 # Running actions
 
+This page is the detailed execution reference for entry points, chains, schedules, and card sequences. Start with [Actions and agents](../concepts/actions-and-agents.md) for the complete workflow and popup tour.
+
 ![Board with a card popup and the action popup open](../screenshots/Screenshot%202026-07-23%20180206.jpg)
 
 ## Entry points
@@ -108,4 +110,4 @@ A sequence runs one action on several cards, one card at a time. Open it with **
 
 Running requires a desktop execution backend. In web-only GitHub mode the run controls are disabled with an explanation; editing definitions still works. A browser connected through remote control does have a backend — the desktop machine's.
 
-See also: [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Agent setup](agent-setup.md), [Worktrees](../guide/worktrees.md).
+See also: [Actions and agents](../concepts/actions-and-agents.md), [Cards and files](../concepts/cards-and-files.md), [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Agent setup](agent-setup.md), [Worktrees](../guide/worktrees.md), [Git and commits](../guide/git-and-commits.md), [Troubleshooting](../troubleshooting.md).

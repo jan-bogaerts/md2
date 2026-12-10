@@ -14,6 +14,10 @@ const CLAUDE_CONTEXT_USAGE_TIMEOUT_MS = 1_000;
 // The turn-boundary request withholds `turnCompleted` behind it, so it gives up after a second. A live
 // sample withholds nothing; its timeout only releases the single-flight slot when Claude never answers.
 const CLAUDE_LIVE_CONTEXT_USAGE_TIMEOUT_MS = 10_000;
+// Claude can end a turn with a root `end_turn` assistant message and never send the `result` frame.
+// The adapter waits this long for that `result` before it completes the turn itself.
+const CLAUDE_TURN_END_GRACE_MS = 5_000;
+const CLAUDE_TURN_ACTIVITY_STREAM_EVENTS = new Set(['message_start', 'content_block_start']);
 const CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);
 const CLAUDE_QUESTION_TOOL = 'AskUserQuestion';
 const CLAUDE_SUB_AGENT_TOOL = 'Agent';
@@ -179,6 +183,21 @@ function isClaudeMissingSessionResult(event, providerConversationId) {
     return event.errors.includes(`No conversation found with session ID: ${providerConversationId}`);
 }
 
+/** A root assistant message that ends the turn without a tool call is a fallback turn-end candidate. */
+function isClaudeTurnEndMessage(event, streamKey) {
+    if (streamKey !== null || event.message?.stop_reason !== 'end_turn' || !Array.isArray(event.message.content)) return false;
+
+    return !event.message.content.some((block) => block?.type === 'tool_use');
+}
+
+/** Frames that prove the provider is still working on the turn, so a pending fallback must not fire. */
+function isClaudeTurnActivity(event) {
+    if (event.type === 'assistant' || event.type === 'user') return true;
+    if (event.type === 'control_request') return event.request?.subtype === 'can_use_tool';
+
+    return event.type === 'stream_event' && CLAUDE_TURN_ACTIVITY_STREAM_EVENTS.has(event.event?.type);
+}
+
 function eventBase(providerItemId, type, label, status = 'inProgress') {
     return { content: '', label, providerItemId, status, type };
 }
@@ -252,6 +271,10 @@ class ClaudeStreamingAdapter {
         this.claudeUsageTracker = claudeUsageTracker ?? new ClaudeUsageTracker(providerConversationId);
         this.turnStarted = false;
         this.compaction = null;
+        this.turnEndFallbackTimeout = null;
+        // Set after a fallback completion until the next turn starts: a late `result` then only
+        // updates the usage baseline instead of completing the turn a second time.
+        this.awaitingLateResult = false;
     }
 
     streamState(streamKey) {
@@ -358,6 +381,7 @@ class ClaudeStreamingAdapter {
             await this.handleContextUsageResponse(event);
             return;
         }
+        if (isClaudeTurnActivity(event)) this.cancelTurnEndFallback();
         const questionRequest = claudeQuestionRequest(event);
         if (questionRequest) {
             if (this.pendingQuestions.has(questionRequest.requestId)) {
@@ -397,6 +421,8 @@ class ClaudeStreamingAdapter {
         this.claudeUsageTracker.observe(event);
         if (event.type === 'conversation_reset') {
             if (event.parent_tool_use_id) return;
+            this.cancelTurnEndFallback();
+            this.awaitingLateResult = false;
             this.messageUsages.clear();
             await this.onEvent({ conversationId: event.new_conversation_id, type: 'sessionStarted' });
             return;
@@ -428,6 +454,7 @@ class ClaudeStreamingAdapter {
         }
         if (event.type === 'assistant') {
             await this.handleAssistantCompletion(event, streamKey);
+            if (isClaudeTurnEndMessage(event, streamKey)) this.scheduleTurnEndFallback();
             return;
         }
         if (event.type === 'user') {
@@ -450,6 +477,7 @@ class ClaudeStreamingAdapter {
 
     async ensureTurnStarted() {
         if (this.turnStarted) return;
+        this.awaitingLateResult = false;
         this.turnStarted = true;
         await this.onEvent({ type: 'turnStarted' });
     }
@@ -673,6 +701,13 @@ class ClaudeStreamingAdapter {
     }
 
     async handleResult(event) {
+        this.cancelTurnEndFallback();
+        if (this.awaitingLateResult && !this.turnStarted) {
+            // The fallback already completed this turn; the late result only refreshes the usage baseline.
+            this.awaitingLateResult = false;
+            this.claudeUsageTracker.read(event);
+            return;
+        }
         const error = event.is_error === true
             ? String(event.error ?? event.result ?? event.message ?? event.errors?.join('\n') ?? 'Claude turn failed')
             : null;
@@ -680,19 +715,7 @@ class ClaudeStreamingAdapter {
             isClaudeMissingSessionResult(event, this.providerConversationId)
             || isMissingSession('claude', event, this.turnStarted)
         );
-        for (const requestId of this.pendingApprovals.keys()) {
-            this.pendingApprovals.delete(requestId);
-            await this.onEvent({ requestId, type: 'approvalResolved' });
-        }
-        this.streamStates.clear();
-        this.subAgentLabels.clear();
-        this.toolBlocks.clear();
-        this.fileResultDecoder.reset();
-        this.taskListDecoder.reset();
-        this.streamedTextItems.clear();
-        this.pendingQuestions.clear();
-        this.clearLiveContextUsageRequest();
-        this.turnStarted = false;
+        await this.resetTurnState();
         const usage = this.claudeUsageTracker.read(event, accumulatedClaudeUsage(this.messageUsages));
         this.messageUsages.clear();
         const compaction = this.compaction;
@@ -706,6 +729,71 @@ class ClaudeStreamingAdapter {
             return;
         }
         await this.requestContextWindowUsage(turnCompletedEvent);
+    }
+
+    /** Clears every per-turn record; shared by the `result` completion and the fallback completion. */
+    async resetTurnState() {
+        for (const requestId of this.pendingApprovals.keys()) {
+            this.pendingApprovals.delete(requestId);
+            await this.onEvent({ requestId, type: 'approvalResolved' });
+        }
+        this.streamStates.clear();
+        this.subAgentLabels.clear();
+        this.toolBlocks.clear();
+        this.fileResultDecoder.reset();
+        this.taskListDecoder.reset();
+        this.streamedTextItems.clear();
+        this.pendingQuestions.clear();
+        this.clearLiveContextUsageRequest();
+        this.turnStarted = false;
+    }
+
+    /**
+     * Starts the grace period after a root `end_turn` message. Pending questions, approvals and
+     * compaction keep the turn open, so they never start it.
+     */
+    scheduleTurnEndFallback() {
+        if (!this.turnStarted || this.compaction) return;
+        if (this.pendingQuestions.size > 0 || this.pendingApprovals.size > 0) return;
+        this.cancelTurnEndFallback();
+        this.turnEndFallbackTimeout = setTimeout(async () => {
+            try {
+                await this.completeTurnFromFallback();
+            } catch (error) {
+                console.error('[agent:claude-turn-fallback]', String(error));
+            }
+        }, CLAUDE_TURN_END_GRACE_MS);
+    }
+
+    cancelTurnEndFallback() {
+        if (!this.turnEndFallbackTimeout) return;
+        clearTimeout(this.turnEndFallbackTimeout);
+        this.turnEndFallbackTimeout = null;
+    }
+
+    /**
+     * Completes a turn whose `result` frame never arrived, using the usage accumulated from its
+     * assistant messages. State is settled before the first await so a `result` handled meanwhile
+     * is treated as late instead of completing the turn twice.
+     */
+    async completeTurnFromFallback() {
+        this.turnEndFallbackTimeout = null;
+        this.awaitingLateResult = true;
+        const usage = accumulatedClaudeUsage(this.messageUsages);
+        this.messageUsages.clear();
+        if (usage) this.claudeUsageTracker.recordFallbackUsage(usage);
+        console.warn('[agent:claude-turn-fallback]', {
+            graceMs: CLAUDE_TURN_END_GRACE_MS,
+            providerConversationId: this.claudeUsageTracker.conversationId,
+        });
+        await this.resetTurnState();
+        const turnCompletedEvent = { error: null, missingSession: false, type: 'turnCompleted', usage };
+        await this.onEvent(turnCompletedEvent);
+    }
+
+    /** Stops the fallback timer when the session ends. */
+    dispose() {
+        this.cancelTurnEndFallback();
     }
 
     async requestContextWindowUsage(turnCompletedEvent) {
@@ -791,4 +879,4 @@ class ClaudeStreamingAdapter {
     }
 }
 
-module.exports = { ClaudeStreamingAdapter };
+module.exports = { CLAUDE_TURN_END_GRACE_MS, ClaudeStreamingAdapter };

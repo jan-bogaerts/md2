@@ -28,6 +28,7 @@ One JSON file per action, stored in the project's actions folder. Edit them thro
 | `type` | yes | `agent` or `command`. |
 | `prompt` | agent only | Markdown prompt. Not allowed on command actions. |
 | `command` | command only | Command line. Not allowed on agent actions. |
+| `showCommandWindow` | no | Command actions only. Opens a visible command window when supported. |
 | `userInput` | no | `{ "type": "version" }` asks once before a run starts. Optional `prompt` changes the dialog question. Both action types support it; linked actions share the answer. |
 | `icon` | no | Icon shown by entry points. |
 | `appliesTo` | no | Filters deciding where the action appears. See below. |
@@ -44,6 +45,8 @@ One JSON file per action, stored in the project's actions folder. Edit them thro
 | `accountId` | no | Codex or Claude account override. Requires an explicit built-in `agent`; omitted means that agent's configured default, then its Initial account. |
 | `model` | no | Model override. Requires `agent`. |
 | `thinkingLevel` | no | `none`, `low`, `medium`, `high`, or `max`. Requires `agent` and `model`. |
+| `permissionMode` | no | Agent permission override. Requires an explicit agent that supports the selected mode. |
+| `speedMode` | no | Agent speed override. Explicit non-default speed requires a Codex agent action. |
 | `phrases` | no | Named snippets (`title` + `text`) offered as quick buttons while running the action. |
 
 Unknown fields are rejected at load time rather than silently ignored.
@@ -97,10 +100,10 @@ Definitions are validated when they load and again before they are saved. md² r
 - missing `id`, `label`, `description`, or `type`;
 - duplicate or normalization-colliding ids;
 - `prompt` on a command action, `command` on an agent action;
-- `streaming`, `autoFinish`, or `trackFileChanges` on a command action;
+- `streaming`, `autoFinish`, or `trackFileChanges` on a command action, or `showCommandWindow` on an agent action;
 - `autoFinish` without `streaming`, or an `autoFinish.state` that is not a configured column;
 - diagram output without diagram applicability, or a `diagram-created` auto-finish trigger without diagram output;
-- `accountId` or `model` without `agent`, `thinkingLevel` without both;
+- `accountId`, `model`, or `permissionMode` without `agent`; `thinkingLevel` without both agent and model; unsupported speed settings;
 - an account that does not belong to the selected built-in agent;
 - an unknown agent profile or a model the profile does not list;
 - an invalid regular expression in an `on` condition;

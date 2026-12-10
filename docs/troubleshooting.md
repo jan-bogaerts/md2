@@ -42,6 +42,18 @@ See [Worktrees](guide/worktrees.md).
 - The card's `status` must match a configured column. A card whose status matches nothing is not shown.
 - Check that `project.projectFolder` and `project.workingFolder` point where you think they do.
 
+See [Cards and files](concepts/cards-and-files.md) for card classification and recovery.
+
+## Sentry import fails or creates no cards
+
+- Confirm the project is editable and the configured target card type and card state still exist.
+- Use a Personal Auth Token with `event:read`; do not use a DSN or Organization Auth Token.
+- Match the organization slug, project slug, and environment exactly.
+- A `401` requires reconnecting with a valid token. A `403` means the token or user lacks access. For `429`, wait for Sentry's retry period.
+- Already imported issues are skipped across active, archived, and released cards. Existing cards are not refreshed.
+
+See [Sentry import](guide/sentry.md) for the full setup and edge cases.
+
 ## An agent edited a card's status but nothing triggered
 
 `onState` triggers are detected in the running app. Status changes written directly to a file by an external process or another agent do not fire actions.
@@ -70,5 +82,7 @@ Stats uses saved activity plus the optional timestamped history in `<projectFold
 - Malformed account-usage observations can be skipped with a warning. Invalid required activity or token history can make Stats unavailable rather than display misleading partial totals. The source files remain unchanged for inspection.
 
 See [Stats](guide/stats.md) and [How usage and cost are calculated](concepts/usage-and-cost.md) for the complete definitions.
+
+See also: [Cards and files](concepts/cards-and-files.md), [Actions and agents](concepts/actions-and-agents.md), [Configuration](guide/configuration.md), [Worktrees](guide/worktrees.md), [Git and commits](guide/git-and-commits.md), [Sentry import](guide/sentry.md).
 
 Still stuck? Open an issue with what you did, what happened, and which mode you were in (desktop, remote, GitHub).

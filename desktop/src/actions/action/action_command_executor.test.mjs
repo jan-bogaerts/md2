@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -25,6 +25,10 @@ function createChild() {
     child.stdout = new EventEmitter();
 
     return child;
+}
+
+async function expectTemporaryWrapperRemoved(wrapperPath) {
+    await expect(readFile(wrapperPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 }
 
 afterEach(async () => {
@@ -116,11 +120,16 @@ describe('runCommand', () => {
 });
 
 describe('runCommandInWindow', () => {
-    it('waits for the visible launcher without capturing output', async () => {
+    it('runs a conditional-pause wrapper and removes it after success', async () => {
         const project = await createGitProject();
         const child = createChild();
         const onOutput = vi.fn();
-        const spawnCommand = vi.fn(() => child);
+        let wrapperPath;
+        const spawnCommand = vi.fn((command) => {
+            wrapperPath = command;
+
+            return child;
+        });
         const completion = runCommandInWindow(
             project,
             'powershell.exe -File ask.ps1',
@@ -129,23 +138,56 @@ describe('runCommandInWindow', () => {
             { spawnCommand },
         );
         await vi.waitFor(() => expect(child.listenerCount('close')).toBe(1));
+        const wrapper = await readFile(wrapperPath, 'utf8');
         child.emit('close', 0);
 
-        await expect(completion).resolves.toEqual({command: 'powershell.exe -File ask.ps1', exitCode: 0, stderr: '', stdout: ''});
+        await expect(completion).resolves.toEqual({ command: 'powershell.exe -File ask.ps1', exitCode: 0, stderr: '', stdout: '' });
+        expect(wrapper).toBe([
+            '@echo off',
+            'call powershell.exe -File ask.ps1',
+            'set "MD2_COMMAND_EXIT_CODE=%ERRORLEVEL%"',
+            'if not "%MD2_COMMAND_EXIT_CODE%"=="0" pause',
+            'exit /b %MD2_COMMAND_EXIT_CODE%',
+            '',
+        ].join('\r\n'));
         expect(onOutput).not.toHaveBeenCalled();
         expect(spawnCommand).toHaveBeenCalledWith(
-            'powershell.exe -File ask.ps1',
-            {cwd: project.rootPath, detached: true, shell: true, stdio: 'inherit', windowsHide: false},
+            wrapperPath,
+            { cwd: project.rootPath, detached: true, shell: true, stdio: 'inherit', windowsHide: false },
         );
+        await expectTemporaryWrapperRemoved(wrapperPath);
     });
 
-    it('terminates the visible command tree when cancelled', async () => {
+    it('preserves a failed command exit code and removes its wrapper after pause closes', async () => {
+        const project = await createGitProject();
+        const child = createChild();
+        let wrapperPath;
+        const completion = runCommandInWindow(project, 'cmd /c exit 7', new AbortController().signal, vi.fn(), {
+            spawnCommand: (command) => {
+                wrapperPath = command;
+
+                return child;
+            },
+        });
+        await vi.waitFor(() => expect(child.listenerCount('close')).toBe(1));
+        child.emit('close', 7);
+
+        await expect(completion).resolves.toEqual({ command: 'cmd /c exit 7', exitCode: 7, stderr: '', stdout: '' });
+        await expectTemporaryWrapperRemoved(wrapperPath);
+    });
+
+    it('terminates a paused visible command tree and removes its wrapper when cancelled', async () => {
         const project = await createGitProject();
         const child = createChild();
         const controller = new AbortController();
         const terminateProcessTree = vi.fn(async () => undefined);
+        let wrapperPath;
         const completion = runCommandInWindow(project, 'pause', controller.signal, vi.fn(), {
-            spawnCommand: () => child,
+            spawnCommand: (command) => {
+                wrapperPath = command;
+
+                return child;
+            },
             terminateProcessTree,
         });
         await vi.waitFor(() => expect(child.listenerCount('close')).toBe(1));
@@ -154,6 +196,25 @@ describe('runCommandInWindow', () => {
 
         await expect(completion).rejects.toBeInstanceOf(ActionCancellationError);
         expect(terminateProcessTree).toHaveBeenCalledWith(child);
+        await expectTemporaryWrapperRemoved(wrapperPath);
+    });
+
+    it('removes its wrapper after a visible command spawn error', async () => {
+        const project = await createGitProject();
+        const child = createChild();
+        let wrapperPath;
+        const completion = runCommandInWindow(project, 'missing-command', new AbortController().signal, vi.fn(), {
+            spawnCommand: (command) => {
+                wrapperPath = command;
+
+                return child;
+            },
+        });
+        await vi.waitFor(() => expect(child.listenerCount('error')).toBe(1));
+        child.emit('error', new Error('spawn failed'));
+
+        await expect(completion).rejects.toThrow('spawn failed');
+        await expectTemporaryWrapperRemoved(wrapperPath);
     });
 });
 

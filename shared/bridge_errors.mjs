@@ -10,6 +10,7 @@
 const BRIDGE_ERROR_ENVELOPE_KEY = '__md2BridgeError'
 const BRIDGE_ERROR_FIELDS = ['rootPath', 'workingFolder']
 const NOT_A_GIT_REPOSITORY_ERROR = 'not-a-git-repository'
+const GIT_UNAVAILABLE_ERROR = 'git-unavailable'
 
 function errorFields(error) {
     const fields = {}
@@ -59,4 +60,4 @@ export function bridgeErrorPayload(value) {
     return value[BRIDGE_ERROR_ENVELOPE_KEY]
 }
 
-export { BRIDGE_ERROR_ENVELOPE_KEY, BRIDGE_ERROR_FIELDS, NOT_A_GIT_REPOSITORY_ERROR }
+export { BRIDGE_ERROR_ENVELOPE_KEY, BRIDGE_ERROR_FIELDS, GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR }

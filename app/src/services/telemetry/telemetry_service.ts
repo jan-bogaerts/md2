@@ -12,6 +12,7 @@ export type TelemetryEventName =
     | 'create_card'
     | 'create_project'
     | 'external_file_import'
+    | 'git_unavailable'
     | 'navigation'
     | 'open_project'
     | 'react_start'
@@ -24,6 +25,7 @@ const TELEMETRY_EVENTS = new Set<TelemetryEventName>([
     'create_card',
     'create_project',
     'external_file_import',
+    'git_unavailable',
     'navigation',
     'open_project',
     'react_start',

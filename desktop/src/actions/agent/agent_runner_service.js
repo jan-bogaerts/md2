@@ -764,6 +764,7 @@ class AgentRunnerService {
         const message = redactSecrets(error.message, run.secretValues);
         const timestamp = new Date().toISOString();
         run.streamingFailure = new Error(message);
+        if (run.agent === 'claude') run.streamingAdapter?.dispose();
         run.streamingEventPublisher?.dispose();
         this.settleCompact(run, message);
         transitionConversationStatus(run.conversation, 'failed', timestamp, run.phases);
@@ -803,6 +804,7 @@ class AgentRunnerService {
             run.protocolLines?.finish();
             await run.protocolHandling;
             if (run.streaming) {
+                if (run.agent === 'claude') run.streamingAdapter?.dispose();
                 if (run.finishing && !run.cancelled && !run.streamingFailure && !run.suspended) {
                     await run.streamingEventPublisher?.flush();
                 }

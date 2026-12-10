@@ -16,14 +16,21 @@ md² starts the [Codex CLI](https://github.com/openai/codex) and [Claude Code CL
 
 ## Features
 
-- [Cards and board view](https://jan-bogaerts.github.io/md2/guide/board-view.html) — Organize Markdown-backed feature cards in configurable columns while keeping their specifications beside the work.
-- [Agents, actions, and conversations](https://jan-bogaerts.github.io/md2/concepts/actions-and-agents.html) — Run reusable Codex, Claude, or command actions and keep every conversation attached to its card.
-- [Git worktrees](https://jan-bogaerts.github.io/md2/guide/worktrees.html) and [commits](https://jan-bogaerts.github.io/md2/guide/git-and-commits.html) — Give parallel work its own card-linked branch and worktree, then review, commit, and integrate the result.
-- [Scheduling, sequences, and automation](https://jan-bogaerts.github.io/md2/actions/running-actions.html#scheduling) — Trigger actions by time, account reset, card state, action chain, or an ordered card sequence.
-- [For-each actions](https://jan-bogaerts.github.io/md2/actions/for-each.html) and [JSON data](https://jan-bogaerts.github.io/md2/guide/json-data-editor.html) — Apply one agent action across selected JSON records with progress, batching, and failure controls.
+- [Cards](https://jan-bogaerts.github.io/md2/concepts/cards-and-files.html) — Keep each specification, conversation, worktree, and result in one Markdown-backed unit of work.
+- [Board view](https://jan-bogaerts.github.io/md2/guide/board-view.html) — Move and order cards through configurable workflow columns.
+- [Agents and accounts](https://jan-bogaerts.github.io/md2/actions/agent-setup.html) — Use Codex, Claude, or custom profiles with separate local accounts and models.
+- [Reusable actions and conversations](https://jan-bogaerts.github.io/md2/concepts/actions-and-agents.html) — Run versioned prompts or commands and keep their history with the target.
+- [Git worktrees](https://jan-bogaerts.github.io/md2/guide/worktrees.html) — Give parallel card work its own branch and checkout.
+- [Commits and diffs](https://jan-bogaerts.github.io/md2/guide/git-and-commits.html) — Save, review, push, and compare the work recorded for a card.
+- [Scheduling](https://jan-bogaerts.github.io/md2/actions/running-actions.html#scheduling) — Start an action by time, account reset, or another card's state.
+- [Card sequences](https://jan-bogaerts.github.io/md2/actions/running-actions.html#card-sequences) — Run one action across ordered cards with a ready-state gate.
+- [For-each actions](https://jan-bogaerts.github.io/md2/actions/for-each.html) — Apply one agent action across JSON records with progress and failure controls.
+- [JSON data editing](https://jan-bogaerts.github.io/md2/guide/json-data-editor.html) — Edit linked objects and tables without leaving the feature context.
 - [Diagrams and mindmaps](https://jan-bogaerts.github.io/md2/guide/diagrams.html) — Create, explore, edit, and review architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams.
 - [Usage, performance, and cost statistics](https://jan-bogaerts.github.io/md2/guide/stats.html) — Compare time, tokens, tool calls, account usage, performance, and estimated subscription cost.
-- [Search](https://jan-bogaerts.github.io/md2/guide/search.html) and [list view](https://jan-bogaerts.github.io/md2/guide/text-view.html) — Search project content and work with files, editors, and conversations in a tabbed list view.
+- [Search](https://jan-bogaerts.github.io/md2/guide/search.html) — Find text or regular expressions across project content.
+- [List view](https://jan-bogaerts.github.io/md2/guide/text-view.html) — Work with files, editors, properties, and conversations in tabs.
+- [Sentry import](https://jan-bogaerts.github.io/md2/guide/sentry.html) — Turn unresolved Sentry issue groups into deduplicated cards.
 - [Mobile remote control](https://jan-bogaerts.github.io/md2/guide/remote-control.html) — Use a phone, tablet, or another computer to control the desktop app over a trusted network.
 
 ## Getting started

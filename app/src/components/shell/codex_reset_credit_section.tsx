@@ -8,6 +8,7 @@ import type {
 import { codexRateLimitService, type CodexResetCreditState } from '../../services/agents/codex_rate_limit_service'
 
 const UNIX_MILLISECONDS_THRESHOLD = 1_000_000_000_000
+const FALLBACK_RESET_TITLE = 'Banked Codex reset'
 
 function expiryLabel(expiresAt: number | null) {
     if (expiresAt === null) return null
@@ -41,17 +42,70 @@ function CodexResetCreditRow({ credit, onSelect, redemption }: CodexResetCreditR
     const active = redemption.redeeming && redemption.activeCreditId === credit.id
 
     return (
-        <Stack spacing={0.75} sx={{ p: 2 }}>
-            <Typography sx={{ color: 'text.primary', fontWeight: 600 }} variant="body2">
-                {credit.title?.trim() || 'Banked Codex reset'}
-            </Typography>
-            {credit.description ? <Typography color="text.secondary" variant="caption">{credit.description}</Typography> : null}
-            {expiry ? <Typography color="text.secondary" variant="caption">{expiry}</Typography> : null}
-            <Box>
-                <Button disabled={redemption.redeeming} onClick={handleSelect} size="small" variant="contained">
-                    {active ? 'Redeeming…' : 'Use reset'}
-                </Button>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0, py: 0.25 }}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+                {expiry ? <Typography color="text.secondary" variant="caption">{expiry}</Typography> : null}
             </Box>
+            <Button disabled={redemption.redeeming} onClick={handleSelect} size="small" sx={{ flexShrink: 0 }} variant="text">
+                {active ? 'Redeeming…' : 'Use reset'}
+            </Button>
+        </Stack>
+    )
+}
+
+interface CodexResetCreditGroup {
+    credits: CodexRateLimitResetCredit[]
+    description: string | null
+    resetType: string
+    title: string
+}
+
+function displayedTitle(credit: CodexRateLimitResetCredit) {
+    return credit.title?.trim() || FALLBACK_RESET_TITLE
+}
+
+function groupAvailableCredits(credits: CodexRateLimitResetCredit[]) {
+    const groups: CodexResetCreditGroup[] = []
+
+    for (const credit of credits) {
+        const title = displayedTitle(credit)
+        const group = groups.find((candidate) => (
+            candidate.resetType === credit.resetType
+            && candidate.title === title
+            && candidate.description === credit.description
+        ))
+        if (group) {
+            group.credits.push(credit)
+            continue
+        }
+        groups.push({ credits: [credit], description: credit.description, resetType: credit.resetType, title })
+    }
+
+    return groups
+}
+
+interface CodexResetCreditGroupProps {
+    group: CodexResetCreditGroup
+    onSelect(credit: CodexRateLimitResetCredit): void
+    redemption: CodexResetCreditState
+}
+
+function CodexResetCreditGroup({ group, onSelect, redemption }: CodexResetCreditGroupProps) {
+    return (
+        <Stack spacing={1} sx={{ p: 2 }}>
+            <Box>
+                <Typography sx={{ color: 'text.primary', fontWeight: 600 }} variant="body2">
+                    {group.title}
+                </Typography>
+                {group.description
+                    ? <Typography color="text.secondary" variant="caption">{group.description}</Typography>
+                    : null}
+            </Box>
+            <Stack divider={<Divider flexItem />}>
+                {group.credits.map((credit) => (
+                    <CodexResetCreditRow credit={credit} key={credit.id} onSelect={onSelect} redemption={redemption} />
+                ))}
+            </Stack>
         </Stack>
     )
 }
@@ -66,6 +120,7 @@ interface CodexResetCreditSectionProps {
 export function CodexResetCreditSection({ accountId, redemption, summary }: CodexResetCreditSectionProps) {
     const [selectedCredit, setSelectedCredit] = useState<CodexRateLimitResetCredit | null>(null)
     const availableCredits = summary.credits?.filter(({ status }) => status === 'available') ?? []
+    const creditGroups = groupAvailableCredits(availableCredits)
     const resultMessage = outcomeMessage(redemption.outcome)
     const selectCredit = (credit: CodexRateLimitResetCredit) => setSelectedCredit(credit)
     const closeConfirmation = () => setSelectedCredit(null)
@@ -88,10 +143,15 @@ export function CodexResetCreditSection({ accountId, redemption, summary }: Code
                 </Typography>
                 {resultMessage ? <Typography color="success.main" role="status" variant="caption">{resultMessage}</Typography> : null}
             </Box>
-            {availableCredits.length > 0 ? (
+            {creditGroups.length > 0 ? (
                 <Stack divider={<Divider flexItem />}>
-                    {availableCredits.map((credit) => (
-                        <CodexResetCreditRow credit={credit} key={credit.id} onSelect={selectCredit} redemption={redemption} />
+                    {creditGroups.map((group) => (
+                        <CodexResetCreditGroup
+                            group={group}
+                            key={JSON.stringify([group.resetType, group.title, group.description])}
+                            onSelect={selectCredit}
+                            redemption={redemption}
+                        />
                     ))}
                 </Stack>
             ) : null}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { invokeWithErrorEnvelope } from './bridge_invoke.js';
-import { bridgeErrorPayload } from '../../../shared/bridge_errors.mjs';
+import { GIT_UNAVAILABLE_ERROR, bridgeErrorPayload } from '../../../shared/bridge_errors.mjs';
 
 function createMissingWorkingFolderError(workingFolder) {
     const error = new Error(`Working folder is missing: ${workingFolder}`);
@@ -49,6 +49,21 @@ describe('invokeWithErrorEnvelope', () => {
 
         expect(bridgeErrorPayload(result)).toMatchObject({
             code: 'not-a-git-repository',
+            fields: { rootPath: 'C:/folder' },
+        });
+    });
+
+    it('keeps the Git unavailable code with the selected root path', async () => {
+        const result = await invokeWithErrorEnvelope(() => {
+            const error = new Error('Git is not available to open local project: C:/folder');
+            error.code = GIT_UNAVAILABLE_ERROR;
+            error.rootPath = 'C:/folder';
+
+            throw error;
+        });
+
+        expect(bridgeErrorPayload(result)).toMatchObject({
+            code: GIT_UNAVAILABLE_ERROR,
             fields: { rootPath: 'C:/folder' },
         });
     });
