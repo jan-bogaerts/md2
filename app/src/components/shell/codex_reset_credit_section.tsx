@@ -42,7 +42,7 @@ function CodexResetCreditRow({ credit, onSelect, redemption }: CodexResetCreditR
     const active = redemption.redeeming && redemption.activeCreditId === credit.id
 
     return (
-        <Stack alignItems="center" direction="row" spacing={1} sx={{ minWidth: 0, py: 0.25 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0, py: 0.25 }}>
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 {expiry ? <Typography color="text.secondary" variant="caption">{expiry}</Typography> : null}
             </Box>
