@@ -3,7 +3,7 @@ author:
 id: F_495
 internalId: e2fe7b2e-6211-44e1-a057-607c94a74b2d
 title: output capture of command actions
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: f_495_output_capture_of_command_actions
 worktree: 2
+changedFiles:
+  - desktop/src/actions/action/action_command_executor.js
+  - desktop/src/actions/action/action_command_executor.test.mjs
 ---
 
 We can run command actions that open a command window instead of running it as a sub process.
