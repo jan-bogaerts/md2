@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { NOT_A_GIT_REPOSITORY_ERROR, serializeBridgeError } from '../../../../shared/bridge_errors.mjs'
+import { GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR, serializeBridgeError } from '../../../../shared/bridge_errors.mjs'
 import { dialogService } from '../dialog_service'
 import type { ElectronDataBridge } from '../../data/electron_data_bridge'
 import { RECENT_LOCAL_REPOSITORIES_STORAGE_KEY } from '../../data/recent_local_repositories'
@@ -17,6 +17,17 @@ function notGitRepositoryFailure(rootPath: string) {
         rootPath?: string
     }
     error.code = NOT_A_GIT_REPOSITORY_ERROR
+    error.rootPath = rootPath
+
+    return serializeBridgeError(error)
+}
+
+function gitUnavailableFailure(rootPath: string) {
+    const error = new Error(`Git is not available to open local project: ${rootPath}`) as Error & {
+        code?: string
+        rootPath?: string
+    }
+    error.code = GIT_UNAVAILABLE_ERROR
     error.rootPath = rootPath
 
     return serializeBridgeError(error)
@@ -102,6 +113,52 @@ describe('ProjectOpenFlowService', () => {
             expect(openProject).not.toHaveBeenCalled()
         },
     )
+
+    it.each(['picker', 'typed', 'recent', 'startup'] as const)(
+        'explains that Git is required for a Git-unavailable result from the %s flow without reporting it',
+        async (source) => {
+            const rootPath = `C:/${source}`
+            const failure = gitUnavailableFailure(rootPath)
+            window.md2Data = {
+                openProjectFolder: vi.fn(async () => failure),
+                resolveProject: vi.fn(async () => failure),
+            } as unknown as ElectronDataBridge
+            const openProject = vi.spyOn(projectSessionService, 'openProject')
+            const reportError = vi.spyOn(dialogService, 'error')
+            const captureError = vi.spyOn(telemetryService, 'captureError')
+            const trackEvent = vi.spyOn(telemetryService, 'trackEvent').mockImplementation(() => undefined)
+            const service = new ProjectOpenFlowService()
+            service.show({ source: 'local' })
+
+            if (source === 'picker') await service.chooseLocalFolder()
+            else if (source === 'typed') await service.submit({ source: 'local', rootPath })
+            else if (source === 'recent') await service.openRecentLocal(rootPath)
+            else await service.openStartupProject(rootPath)
+
+            expect(trackEvent).toHaveBeenCalledWith('git_unavailable')
+            expect(service.getPhase()).toBe('git-unavailable')
+            expect(service.getValue('gitUnavailableRootPath')).toBe(rootPath)
+            expect(service.getValue('gitInitializationRootPath')).toBeNull()
+            expect(reportError).not.toHaveBeenCalled()
+            expect(captureError).not.toHaveBeenCalled()
+            expect(openProject).not.toHaveBeenCalled()
+        },
+    )
+
+    it('dismisses the Git-required explanation back to local project selection', async () => {
+        window.md2Data = {resolveProject: vi.fn(async () => gitUnavailableFailure('C:/repo'))} as unknown as ElectronDataBridge
+        const openProject = vi.spyOn(projectSessionService, 'openProject')
+        const service = new ProjectOpenFlowService()
+        service.show({ source: 'personal' })
+
+        await service.submit({ source: 'local', rootPath: 'C:/repo' })
+        service.dismissGitUnavailable()
+
+        expect(service.getPhase()).toBe('selecting')
+        expect(service.getValue('source')).toBe('local')
+        expect(service.getValue('gitUnavailableRootPath')).toBeNull()
+        expect(openProject).not.toHaveBeenCalled()
+    })
 
     it('initializes the confirmed folder and continues the existing project-open flow', async () => {
         const initializeLocalProject = vi.fn(async () => LOCAL_PROJECT)

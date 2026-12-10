@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { NOT_A_GIT_REPOSITORY_ERROR, serializeBridgeError } from '../../../../../shared/bridge_errors.mjs'
+import { GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR, serializeBridgeError } from '../../../../../shared/bridge_errors.mjs'
 import type { ElectronDataBridge } from '../../../data/electron_data_bridge'
 import { RECENT_LOCAL_REPOSITORIES_STORAGE_KEY } from '../../../data/recent_local_repositories'
 import { REMOTE_CONTROL_ENDPOINT_KEY } from '../../../data/remote_control_connection'
@@ -26,7 +26,7 @@ interface DialogOptions {
 function ProjectOpenDialogHost() {
     const phase = useProjectOpenPhase()
 
-    return phase === 'selecting' || phase === 'folder-setup' || phase === 'git-initialization'
+    return phase === 'selecting' || phase === 'folder-setup' || phase === 'git-initialization' || phase === 'git-unavailable'
         ? <ProjectOpenDialog key={phase} />
         : null
 }
@@ -55,6 +55,17 @@ function notGitRepositoryFailure(rootPath: string) {
         rootPath?: string
     }
     error.code = NOT_A_GIT_REPOSITORY_ERROR
+    error.rootPath = rootPath
+
+    return serializeBridgeError(error)
+}
+
+function gitUnavailableFailure(rootPath: string) {
+    const error = new Error(`Git is not available to open local project: ${rootPath}`) as Error & {
+        code?: string
+        rootPath?: string
+    }
+    error.code = GIT_UNAVAILABLE_ERROR
     error.rootPath = rootPath
 
     return serializeBridgeError(error)
@@ -235,6 +246,40 @@ describe('ProjectOpenDialog', () => {
 
         expect(await screen.findByRole('dialog', { name: 'Open project' })).toBeInTheDocument()
         expect(initializeLocalProject).not.toHaveBeenCalled()
+        expect(openProject).not.toHaveBeenCalled()
+    })
+
+    it('explains that Git is required for the selected folder and links to the Git for Windows download', async () => {
+        const openProjectFolder = (
+            vi.fn(async () => gitUnavailableFailure('C:/empty folder'))
+        ) as unknown as ElectronDataBridge['openProjectFolder']
+        setDesktopBridge({ openProjectFolder })
+        renderDialog()
+        fireEvent.click(screen.getByRole('button', { name: 'Choose local repository folder' }))
+
+        const explanation = await screen.findByRole('dialog', { name: 'Git is required' })
+        expect(within(explanation).getByText('C:/empty folder')).toBeInTheDocument()
+        expect(within(explanation).getByText(/restart MD²/u)).toBeInTheDocument()
+        const installLink = within(explanation).getByRole('link', { name: 'Install Git' })
+        expect(installLink).toHaveAttribute('href', 'https://git-scm.com/download/win')
+        expect(installLink).toHaveAttribute('target', '_blank')
+    })
+
+    it('returns to local selection without opening the folder when the user cancels the Git-required dialog', async () => {
+        const resolveProject = (
+            vi.fn(async () => gitUnavailableFailure('C:/empty folder'))
+        ) as unknown as ElectronDataBridge['resolveProject']
+        setDesktopBridge({ resolveProject })
+        const openProject = vi.spyOn(projectSessionService, 'openProject')
+        renderDialog()
+        await userEvent.type(screen.getByRole('textbox', { name: 'Local repository folder' }), 'C:/empty folder')
+        fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+        const explanation = await screen.findByRole('dialog', { name: 'Git is required' })
+        fireEvent.click(within(explanation).getByRole('button', { name: 'Cancel' }))
+
+        expect(await screen.findByRole('dialog', { name: 'Open project' })).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Local repository folder' })).toBeInTheDocument()
         expect(openProject).not.toHaveBeenCalled()
     })
 

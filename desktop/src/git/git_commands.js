@@ -2,7 +2,7 @@ const { exec } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { promisify } = require('node:util');
-const { NOT_A_GIT_REPOSITORY_ERROR } = require('../../../shared/bridge_errors.mjs');
+const { GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR } = require('../../../shared/bridge_errors.mjs');
 
 const execAsync = promisify(exec);
 const { checkoutOwnershipService } = require('./checkout_ownership_service');
@@ -199,6 +199,15 @@ function notGitRepositoryError(rootPath, cause) {
     return error;
 }
 
+/** `runGit` only passes a raw spawn ENOENT through after confirming the working directory exists. */
+function gitUnavailableError(rootPath, cause) {
+    const error = new Error(`Git is not available to open local project: ${rootPath}`, { cause });
+    error.code = GIT_UNAVAILABLE_ERROR;
+    error.rootPath = rootPath;
+
+    return error;
+}
+
 /** Resolve a selected path to its Git work-tree root and checked-out branch. */
 async function resolveLocalProject(selectedPath) {
     if (typeof selectedPath !== 'string' || selectedPath.length === 0) throw new Error('Missing selected project folder');
@@ -213,6 +222,7 @@ async function resolveLocalProject(selectedPath) {
         return { branch, id: rootPath, rootPath };
     } catch (error) {
         if (isNotGitRepositoryError(error)) throw notGitRepositoryError(selectedPath, error);
+        if (isSpawnEnoentError(error)) throw gitUnavailableError(selectedPath, error);
 
         throw new Error(`Local Git project validation failed for "${selectedPath}": ${gitErrorMessage(error)}`, { cause: error });
     }

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NOT_A_GIT_REPOSITORY_ERROR } from '../../../shared/bridge_errors.mjs';
+import { GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR } from '../../../shared/bridge_errors.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -68,6 +68,39 @@ describe('local project validation', () => {
                 rootPath: folderPath,
             });
         } finally {
+            await rm(folderPath, { force: true, recursive: true });
+        }
+    }, 30_000);
+
+    it('marks an existing folder with its root path when the Git executable is unavailable', async () => {
+        const folderPath = await mkdtemp(join(tmpdir(), 'md2-no-git-'));
+        const originalPath = process.env.PATH;
+        process.env.PATH = '';
+
+        try {
+            await expect(resolveLocalProject(folderPath)).rejects.toMatchObject({
+                code: GIT_UNAVAILABLE_ERROR,
+                rootPath: folderPath,
+            });
+        } finally {
+            process.env.PATH = originalPath;
+            await rm(folderPath, { force: true, recursive: true });
+        }
+    }, 30_000);
+
+    it('reports a missing selected folder as a missing working directory when Git is unavailable', async () => {
+        const folderPath = await mkdtemp(join(tmpdir(), 'md2-no-git-missing-'));
+        const missingPath = join(folderPath, 'gone');
+        const originalPath = process.env.PATH;
+        process.env.PATH = '';
+
+        try {
+            const failure = await resolveLocalProject(missingPath).catch((error) => error);
+
+            expect(failure.message).toMatch(/Git working directory does not exist/u);
+            expect(failure.code).toBeUndefined();
+        } finally {
+            process.env.PATH = originalPath;
             await rm(folderPath, { force: true, recursive: true });
         }
     }, 30_000);

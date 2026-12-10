@@ -446,7 +446,7 @@ export function AppMenu(props: AppMenuProps) {
                 </Box>
             ) : null}
             {projectOpenPhase === 'selecting' || projectOpenPhase === 'folder-setup'
-                || projectOpenPhase === 'git-initialization' ? (
+                || projectOpenPhase === 'git-initialization' || projectOpenPhase === 'git-unavailable' ? (
                     <ProjectOpenDialog key={projectOpenPhase} />
                 ) : null}
             {dialogMode === 'schedules' ? (

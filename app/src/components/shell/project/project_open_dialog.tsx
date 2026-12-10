@@ -43,6 +43,8 @@ import { RecentProjectFolderList } from './recent_project_folder_list'
 
 type ProjectKind = 'folder' | 'repository'
 
+const GIT_FOR_WINDOWS_DOWNLOAD_URL = 'https://git-scm.com/download/win'
+
 function folderValuesError(values: ProjectFolderValues) {
     try {
         requireProjectFolderValues(values)
@@ -77,6 +79,7 @@ export function ProjectOpenDialog() {
     const selectedSource = useProjectOpenValue('source')
     const folderValuesState = useProjectOpenValue('folderValues')
     const gitInitializationRootPath = useProjectOpenValue('gitInitializationRootPath')
+    const gitUnavailableRootPath = useProjectOpenValue('gitUnavailableRootPath')
     const isGithubAuthenticated = useProjectOpenValue('isGithubAuthenticated')
     const { isLoading, pendingGithubConflictProject } = useProjectSession()
     const isDesktopMode = isDesktopProjectMode()
@@ -226,11 +229,43 @@ export function ProjectOpenDialog() {
         projectOpenFlowService.declineGitInitialization()
     }
 
+    const handleDismissGitUnavailable = () => {
+        projectOpenFlowService.dismissGitUnavailable()
+    }
+
     /** The folder-setup step holds unsaved multi-field input, so only Esc and Cancel may dismiss it. */
     const handleDialogClose = (_event: object, reason: string) => {
         if (projectFolderSetup && reason === 'backdropClick') return
 
         handleClose()
+    }
+
+    if (gitUnavailableRootPath !== null) {
+        return (
+            <Dialog fullWidth maxWidth="sm" onClose={handleDismissGitUnavailable} open>
+                <DialogTitle>Git is required</DialogTitle>
+                <DialogContent>
+                    <Stack spacing={2} sx={{ pt: 1 }}>
+                        <Typography>
+                            Git is not installed or could not be found, so this local project cannot be opened.
+                            Local projects need Git.
+                        </Typography>
+                        <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }} variant="body2">
+                            {gitUnavailableRootPath}
+                        </Typography>
+                        <Typography>
+                            Install Git, then restart MD² so it can find Git.
+                        </Typography>
+                    </Stack>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleDismissGitUnavailable} variant="outlined">Cancel</Button>
+                    <Button href={GIT_FOR_WINDOWS_DOWNLOAD_URL} rel="noreferrer" target="_blank" variant="contained">
+                        Install Git
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        )
     }
 
     if (gitInitializationRootPath !== null) {
