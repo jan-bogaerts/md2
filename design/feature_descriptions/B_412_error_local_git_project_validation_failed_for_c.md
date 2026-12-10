@@ -3,7 +3,7 @@ author:
 id: B_412
 internalId: 770732bf-197c-4cd2-bc83-fb0625ead140
 title: Error: Local Git project validation failed for "C:
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
