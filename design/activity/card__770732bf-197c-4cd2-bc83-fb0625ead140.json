@@ -1654,12 +1654,12 @@
         "agent-53f64b6a-8b07-4d87-85b7-c1a3fc462159"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-a4080228-cd93-40ce-80a0-5ccead060f27",
       "origin": {
@@ -1668,9 +1668,41 @@
       },
       "rootActionId": "5c6ec911-a3e8-46d3-8500-46875d67b78d",
       "rootActionLabel": "fix bug",
-      "rootConversationId": "agent-53f64b6a-8b07-4d87-85b7-c1a3fc462159",
       "startedAt": "2026-12-10T10:33:21.729Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-53f64b6a-8b07-4d87-85b7-c1a3fc462159"
+    },
+    {
+      "commits": [
+        {
+          "commit": "64980ec179b474b5408764819ef2bd54926b6a59",
+          "committedAt": "2026-12-10T13:38:21+01:00",
+          "deletions": 15,
+          "filePaths": [
+            "app/src/components/shell/menu/app_menu.tsx",
+            "app/src/components/shell/project/project_open_dialog.test.tsx",
+            "app/src/components/shell/project/project_open_dialog.tsx",
+            "app/src/services/project/project_open_flow_service.test.ts",
+            "app/src/services/project/project_open_flow_service.ts",
+            "app/src/services/telemetry/telemetry_service.ts",
+            "desktop/src/git/git_commands.js",
+            "desktop/src/git/git_commands.test.mjs",
+            "desktop/src/shell/bridge_invoke.test.mjs",
+            "shared/bridge_errors.d.mts",
+            "shared/bridge_errors.mjs"
+          ],
+          "filesChanged": 11,
+          "insertions": 238,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-10T13:38:21+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "770732bf-197c-4cd2-bc83-fb0625ead140",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
