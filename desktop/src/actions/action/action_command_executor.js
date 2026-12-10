@@ -1,4 +1,7 @@
 const { spawn } = require('node:child_process');
+const { mkdtemp, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { assertGitRoot, requireRootPath } = require('../../git/git_commands');
 const { terminateProcessTree } = require('../process_tree');
 const { ActionCancellationError } = require('./action_cancellation_error');
@@ -58,6 +61,10 @@ async function waitForVisibleCommand(child, signal, terminate = terminateProcess
     });
 }
 
+function visibleCommandWrapper(command) {
+    return `@echo off\r\ncall ${command}\r\nset "MD2_COMMAND_EXIT_CODE=%ERRORLEVEL%"\r\nif not "%MD2_COMMAND_EXIT_CODE%"=="0" pause\r\nexit /b %MD2_COMMAND_EXIT_CODE%\r\n`;
+}
+
 /** Opens a separate Windows command window and resolves only after that window closes. */
 async function runCommandInWindow(project, command, signal, _onOutput, dependencies = {}) {
     const rootPath = requireRootPath(project);
@@ -66,16 +73,24 @@ async function runCommandInWindow(project, command, signal, _onOutput, dependenc
 
     const spawnCommand = dependencies.spawnCommand ?? spawn;
     const terminate = dependencies.terminateProcessTree ?? terminateProcessTree;
-    const child = spawnCommand(command, {
-        cwd: rootPath,
-        detached: true,
-        shell: true,
-        stdio: 'inherit',
-        windowsHide: false,
-    });
-    const exitCode = await waitForVisibleCommand(child, signal, terminate);
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), 'md2-command-window-'));
+    const wrapperPath = join(temporaryDirectory, 'command.cmd');
+    try {
+        await writeFile(wrapperPath, visibleCommandWrapper(command), 'utf8');
+        if (signal.aborted) throw new ActionCancellationError('Action cancelled');
+        const child = spawnCommand(wrapperPath, {
+            cwd: rootPath,
+            detached: true,
+            shell: true,
+            stdio: 'inherit',
+            windowsHide: false,
+        });
+        const exitCode = await waitForVisibleCommand(child, signal, terminate);
 
-    return { command, exitCode, stderr: '', stdout: '' };
+        return { command, exitCode, stderr: '', stdout: '' };
+    } finally {
+        await rm(temporaryDirectory, { force: true, recursive: true });
+    }
 }
 
 function executeCommandAction(input) {
