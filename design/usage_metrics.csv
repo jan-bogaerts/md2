@@ -16892,3 +16892,13 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-10T11:55:47.843Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,28,0,claude-initial
 2026-12-10T11:57:47.851Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,28,0,claude-initial
 2026-12-10T12:25:47.920Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,28,0,claude-initial
+2026-12-10T12:37:47.955Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,28,0,claude-initial
+2026-12-10T12:39:47.969Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,29,1,claude-initial
+2026-12-10T12:53:48.027Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T12:55:48.043Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T13:07:48.091Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T13:09:48.093Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T13:13:48.101Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T13:15:48.113Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,29,0,claude-initial
+2026-12-10T13:19:48.126Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,30,1,claude-initial
+2026-12-10T13:27:12.151Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,1,1,codex-initial

@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "cf4b2996-457a-46ac-8121-58d3fb500cd8",
+      "cardPath": "design/feature_descriptions/B_409_error_active_card_element_was_not_found_design_f.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_409_error_active_card_element_was_not_found_design_f.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.\n\nnot certain if this is still valid, it is from a previous version",
+          "id": "submission-6f3f8c3d-3189-44a1-b94f-d76bc64b034e",
+          "kind": "message",
+          "providerTurnId": "01a26022-ee4d-7841-b446-36691a0747dd",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-10T13:27:11.256Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-7db48646-64af-4691-877d-00b8c14c02d0",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a26022-eddb-7900-8408-75ebf2006c40",
+          "createdAt": "2026-12-10T13:27:12.179Z",
+          "lastUsedAt": "2026-12-10T13:27:12.179Z",
+          "synchronizedThroughMessageId": "submission-6f3f8c3d-3189-44a1-b94f-d76bc64b034e"
+        }
+      ],
+      "startedAt": "2026-12-10T13:27:11.256Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-10T13:27:11.256Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "cf4b2996-457a-46ac-8121-58d3fb500cd8",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}

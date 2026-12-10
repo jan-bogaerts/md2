@@ -3,15 +3,15 @@ author:
 id: B_409
 internalId: cf4b2996-457a-46ac-8121-58d3fb500cd8
 title: Error: Active card element was not found: design/f
-status: new
+status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__cf4b2996-457a-46ac-8121-58d3fb500cd8.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 165067286
 sentryOrganization: elastetic
-after: 823cde62-291f-4a91-8aa1-da1996f7d47d
 ---
 
 ## Sentry issue
