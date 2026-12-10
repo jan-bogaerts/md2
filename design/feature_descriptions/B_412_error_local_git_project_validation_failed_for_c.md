@@ -14,6 +14,7 @@ sentryIssueId: 167080650
 sentryOrganization: elastetic
 branch: b_412_error_local_git_project_validation_failed_for_c
 worktree: 1
+after: e2fe7b2e-6211-44e1-a057-607c94a74b2d
 ---
 ## Sentry issue
 

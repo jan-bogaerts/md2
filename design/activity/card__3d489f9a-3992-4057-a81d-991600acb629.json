@@ -1239,7 +1239,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "3d489f9a-3992-4057-a81d-991600acb629",
       "cardPath": "design/feature_descriptions/J_78_improve_docs.md",
-      "completedAt": null,
+      "completedAt": "2026-12-10T10:35:33.390Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 229628
@@ -3891,7 +3891,7 @@
         }
       ],
       "startedAt": "2026-12-08T10:51:23.390Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -3976,14 +3976,14 @@
         "agent-ea815720-05d8-4e72-a6be-be4e81aaf16e"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-e8152221-2298-4bdc-8e99-7ec2861f1c34",
       "origin": {
@@ -3992,9 +3992,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-ea815720-05d8-4e72-a6be-be4e81aaf16e",
       "startedAt": "2026-12-08T10:51:23.381Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-ea815720-05d8-4e72-a6be-be4e81aaf16e"
     }
   ],
   "version": 5
