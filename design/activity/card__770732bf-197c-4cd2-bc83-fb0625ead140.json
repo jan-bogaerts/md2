@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "770732bf-197c-4cd2-bc83-fb0625ead140",
       "cardPath": "design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md",
-      "completedAt": "2026-12-10T10:26:59.970Z",
+      "completedAt": "2026-12-10T10:29:07.392Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 96395
+        "usedTokens": 113206
       },
       "entries": [
         {
@@ -559,6 +559,248 @@
           "summary": [],
           "timestamp": "2026-12-10T10:26:58.684Z",
           "type": "reasoning"
+        },
+        {
+          "content": "i stopped you. perhaps a simpler solution would be to let the user know that git is needed and offer him to install it?",
+          "id": "submission-020e2ebe-371f-4bc7-91ce-dfbf23f82b1e",
+          "kind": "message",
+          "providerTurnId": "01a25f7e-9497-7a80-82f2-c9d9b3b56053",
+          "role": "user",
+          "sequence": 42,
+          "timestamp": "2026-12-10T10:27:40.142Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7ea2108887d295eabcf4a360f9fe",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:27:47.932Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Yes. That is much simpler and matches the current architecture: local projects fundamentally depend on Git for loading, persistence, commits, and worktrees.\n\nThe solution should:\n\n- Detect `spawn git ENOENT` as “Git is not installed or unavailable on PATH.”\n- Show a clear dialog explaining that Git is required.\n- Provide an “Install Git” button linking to the official Git for Windows download page.\n- Provide “Cancel” and “Retry” actions.\n- Explain that md2 may need restarting after installation because the running process may not receive the updated `PATH`.\n\nSupporting non-Git projects would require a separate filesystem storage backend and broad persistence changes. That should be a separate feature if desired.\n\nNo files were changed.\n\n",
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a25f7e-9497-7a80-82f2-c9d9b3b56053",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-12-10T10:27:50.668Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-d5df953e-d3bc-4eca-abd4-b20f9126d940",
+          "kind": "message",
+          "providerTurnId": "01a25f7e-ef46-7a71-9eeb-6eba801b3c1d",
+          "role": "user",
+          "sequence": 45,
+          "timestamp": "2026-12-10T10:28:04.037Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7eb6d3c087d29ce03e920fcf6542",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:28:09.176Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m applying the technical-writer skill to document the simpler, architecture-aligned solution: Git remains required, and the app detects its absence and directs the user to install it.\n\n",
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a25f7e-ef46-7a71-9eeb-6eba801b3c1d",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-10T10:28:10.109Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"openExternal|open external|externalUrl|https://git-scm.com|shell\\\\.openExternal\\\" app/src desktop/src shared --glob '\"'!**/*.test.*'\"'; rg -n \\\"NOT_A_GIT_REPOSITORY_ERROR|bridge_errors|offerGitInitialization|git-initialization\\\" app/src desktop/src shared --glob '\"'!**/*.test.*'\"'\"",
+          "content": "desktop/src\\shell\\renderer_security.js:49:function handleFrameNavigation(trustedLocation, openExternal, details) {\ndesktop/src\\shell\\renderer_security.js:54:    if (isApprovedExternalUrl(url)) void openExternal(url);\ndesktop/src\\shell\\renderer_security.js:57:function handleWindowOpen(openExternal, { url }) {\ndesktop/src\\shell\\renderer_security.js:58:    if (isApprovedExternalUrl(url)) void openExternal(url);\ndesktop/src\\shell\\renderer_security.js:63:function registerNavigationGuards(webContents, trustedLocation, openExternal) {\ndesktop/src\\shell\\renderer_security.js:64:    webContents.on('will-frame-navigate', handleFrameNavigation.bind(null, trustedLocation, openExternal));\ndesktop/src\\shell\\renderer_security.js:65:    webContents.setWindowOpenHandler(handleWindowOpen.bind(null, openExternal));\nshared\\bridge_errors.mjs:12:const NOT_A_GIT_REPOSITORY_ERROR = 'not-a-git-repository'\nshared\\bridge_errors.mjs:62:export { BRIDGE_ERROR_ENVELOPE_KEY, BRIDGE_ERROR_FIELDS, NOT_A_GIT_REPOSITORY_ERROR }\nshared\\bridge_errors.d.mts:3:export const NOT_A_GIT_REPOSITORY_ERROR: 'not-a-git-repository'\ndesktop/src\\shell\\bridge_invoke.js:1:const { serializeBridgeError } = require('../../../shared/bridge_errors.mjs');\napp/src\\data\\bridge_error_rehydration.ts:1:import { bridgeErrorPayload, type BridgeErrorPayload } from '../../../shared/bridge_errors.mjs'\ndesktop/src\\integrations\\remote_control_service.js:7:const { BRIDGE_ERROR_ENVELOPE_KEY, serializeBridgeError } = require('../../../shared/bridge_errors.mjs');\ndesktop/src\\git\\git_commands.js:5:const { NOT_A_GIT_REPOSITORY_ERROR } = require('../../../shared/bridge_errors.mjs');\ndesktop/src\\git\\git_commands.js:196:    error.code = NOT_A_GIT_REPOSITORY_ERROR;\napp/src\\services\\project\\project_open_flow_service.ts:2:import { NOT_A_GIT_REPOSITORY_ERROR } from '../../../../shared/bridge_errors.mjs'\napp/src\\services\\project\\project_open_flow_service.ts:22:export type ProjectOpenPhase = 'closed' | 'selecting' | 'loading' | 'folder-setup' | 'git-initialization'\napp/src\\services\\project\\project_open_flow_service.ts:61:    if (localGitError.code !== NOT_A_GIT_REPOSITORY_ERROR || typeof localGitError.rootPath !== 'string') return null\napp/src\\services\\project\\project_open_flow_service.ts:204:            if (this.offerGitInitialization(error, 'dialog')) return\napp/src\\services\\project\\project_open_flow_service.ts:314:            if (this.offerGitInitialization(error, 'startup')) return\napp/src\\services\\project\\project_open_flow_service.ts:369:            if (this.offerGitInitialization(error, 'dialog')) return\napp/src\\services\\project\\project_open_flow_service.ts:376:    private offerGitInitialization(error: unknown, entry: 'dialog' | 'startup') {\napp/src\\services\\project\\project_open_flow_service.ts:381:        this.update({ phase: 'git-initialization', source: 'local', gitInitializationRootPath: rootPath })\napp/src\\services\\data\\remote_control_client.ts:2:import type { BridgeErrorPayload } from '../../../../shared/bridge_errors.mjs';\napp/src\\components\\shell\\menu\\app_menu.tsx:449:                || projectOpenPhase === 'git-initialization' ? (\n",
+          "durationMs": 732,
+          "exitCode": 0,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"openExternal|open external|externalUrl|https://git-scm.com|shell\\\\.openExternal\\\" app/src desktop/src shared --glob '\"'!**/*.test.*'\"'; rg -n \\\"NOT_A_GIT_REPOSITORY_ERROR|bridge_errors|offerGitInitialization|git-initialization\\\" app/src desktop/src shared --glob '\"'!**/*.test.*'\"'\"",
+          "providerItemId": "exec-1ad6c2ad-7e38-41b5-b293-79304684b507",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:28:16.696Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-49",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7ec3514087d2a8924c4e2386723f",
+          "sequence": 49,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:28:18.021Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"target=\\\\\\\"_blank\\\\\\\"|href=\\\\{?['\\\\\\\"]https://|component=\\\\\\\"a\\\\\\\"\\\" app/src --glob '\"'!**/*.test.*'\"' | Select-Object -First 100; Get-Content -Raw 'shared/bridge_errors.mjs'; Get-Content -Raw 'desktop/src/shell/renderer_security.js'\"",
+          "content": "The string is missing the terminator: \".\r\n    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString\r\n \r\n",
+          "durationMs": 827,
+          "exitCode": 1,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-50",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"target=\\\\\\\"_blank\\\\\\\"|href=\\\\{?['\\\\\\\"]https://|component=\\\\\\\"a\\\\\\\"\\\" app/src --glob '\"'!**/*.test.*'\"' | Select-Object -First 100; Get-Content -Raw 'shared/bridge_errors.mjs'; Get-Content -Raw 'desktop/src/shell/renderer_security.js'\"",
+          "providerItemId": "exec-e9a08396-f0f5-4125-8cf2-031a22706e6a",
+          "sequence": 50,
+          "status": "failed",
+          "timestamp": "2026-12-10T10:28:22.138Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7ec91dfc87d2bd32d67953bf0c04",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:28:23.977Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'target=\\\"_blank\\\"|component=\\\"a\\\"|href=' app/src --glob '\"'!**/*.test.*'\"' | Select-Object -First 100\"",
+          "content": "app/src\\components\\github_auth_panel.tsx:71:                                <Link href={user.htmlUrl} rel=\"noreferrer\" target=\"_blank\" variant=\"body2\">\r\napp/src\\components\\github_auth_panel.tsx:104:                                <Link href=\"https://github.com/settings/personal-access-tokens/new\" rel=\"noreferrer\" target=\"_blank\">\r\napp/src\\components\\config\\config_page.tsx:282:                <Tab component=\"a\" href={`#/config/${section.id}`} key={section.id} label={section.label} value={section.id} />\r\napp/src\\components\\shell\\claude_rate_limit_details.tsx:70:                <Link href=\"https://claude.ai/settings/usage\" rel=\"noreferrer\" target=\"_blank\" variant=\"body2\">\r\napp/src\\components\\actions\\conversation\\messages\\action_conversation_link.tsx:60:            href={href}\r\n",
+          "durationMs": 956,
+          "exitCode": 0,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-52",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'target=\\\"_blank\\\"|component=\\\"a\\\"|href=' app/src --glob '\"'!**/*.test.*'\"' | Select-Object -First 100\"",
+          "providerItemId": "exec-6a8b9cde-314a-4809-8406-1f9633ecad8e",
+          "sequence": 52,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:28:27.054Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/shell/renderer_security.js'\"",
+          "content": "const path = require('node:path');\nconst { pathToFileURL } = require('node:url');\nconst { resolveAppUrl } = require('./config');\n\nconst APPROVED_EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);\nconst PACKAGED_RENDERER_DIRECTORY = 'renderer';\nconst PACKAGED_RENDERER_ENTRY = 'index.html';\n\nfunction resolveRendererTarget(isPackaged, appDirectory = __dirname, env = process.env) {\n    if (isPackaged) {\n        const filePath = path.join(appDirectory, PACKAGED_RENDERER_DIRECTORY, PACKAGED_RENDERER_ENTRY);\n\n        return { filePath, trustedLocation: pathToFileURL(filePath).href, type: 'file' };\n    }\n\n    const url = resolveAppUrl(env);\n\n    return { trustedLocation: url, type: 'url', url };\n}\n\n/** Directory holding the bundled React build, served over http by the remote-control server (F-045). */\nfunction resolveRendererStaticDir(isPackaged, appDirectory = __dirname) {\n    return isPackaged\n        ? path.join(appDirectory, PACKAGED_RENDERER_DIRECTORY)\n        : path.join(appDirectory, '..', 'app', 'dist');\n}\n\nfunction isTrustedRendererLocation(candidateUrl, trustedLocation) {\n    try {\n        const candidate = new URL(candidateUrl);\n        const trusted = new URL(trustedLocation);\n        candidate.hash = '';\n        trusted.hash = '';\n\n        return candidate.href === trusted.href;\n    } catch {\n        return false;\n    }\n}\n\nfunction isApprovedExternalUrl(candidateUrl) {\n    try {\n        return APPROVED_EXTERNAL_PROTOCOLS.has(new URL(candidateUrl).protocol);\n    } catch {\n        return false;\n    }\n}\n\nfunction handleFrameNavigation(trustedLocation, openExternal, details) {\n    const { isMainFrame, url } = details;\n    if (!isMainFrame || isTrustedRendererLocation(url, trustedLocation)) return;\n\n    details.preventDefault();\n    if (isApprovedExternalUrl(url)) void openExternal(url);\n}\n\nfunction handleWindowOpen(openExternal, { url }) {\n    if (isApprovedExternalUrl(url)) void openExternal(url);\n\n    return { action: 'deny' };\n}\n\nfunction registerNavigationGuards(webContents, trustedLocation, openExternal) {\n    webContents.on('will-frame-navigate', handleFrameNavigation.bind(null, trustedLocation, openExternal));\n    webContents.setWindowOpenHandler(handleWindowOpen.bind(null, openExternal));\n}\n\nmodule.exports = {\n    isApprovedExternalUrl,\n    isTrustedRendererLocation,\n    registerNavigationGuards,\n    resolveRendererStaticDir,\n    resolveRendererTarget,\n};\n\r\n",
+          "durationMs": 901,
+          "exitCode": 0,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/shell/renderer_security.js'\"",
+          "providerItemId": "exec-e7f27573-c277-41ef-b4e6-322b68c69f43",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:28:32.357Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/bridge_errors.mjs'\"",
+          "content": "/**\n * Error transport for remote boundaries (Electron IPC, remote-control WebSocket).\n *\n * Both boundaries reduce a rejected call to its message text, which destroys the marker properties\n * that the renderer uses to recognise recoverable conditions such as a missing working folder.\n * The main process therefore resolves with an envelope instead of rejecting, and the renderer\n * rebuilds a typed error from it.\n */\n\nconst BRIDGE_ERROR_ENVELOPE_KEY = '__md2BridgeError'\nconst BRIDGE_ERROR_FIELDS = ['rootPath', 'workingFolder']\nconst NOT_A_GIT_REPOSITORY_ERROR = 'not-a-git-repository'\n\nfunction errorFields(error) {\n    const fields = {}\n\n    for (const field of BRIDGE_ERROR_FIELDS) {\n        const value = error[field]\n        if (typeof value === 'string') fields[field] = value\n    }\n\n    return fields\n}\n\n/** Build the transport payload for an error, keeping its `code` and declared extra fields. */\nexport function serializeBridgeError(error) {\n    if (!(error instanceof Error)) {\n        return { [BRIDGE_ERROR_ENVELOPE_KEY]: { fields: {}, message: String(error), name: 'Error' } }\n    }\n\n    const payload = { fields: errorFields(error), message: error.message, name: error.name }\n    if (typeof error.code === 'string') payload.code = error.code\n\n    return { [BRIDGE_ERROR_ENVELOPE_KEY]: payload }\n}\n\n/** True when a resolved bridge result actually carries a failure. */\nexport function isBridgeErrorEnvelope(value) {\n    if (!value || typeof value !== 'object') return false\n\n    const payload = value[BRIDGE_ERROR_ENVELOPE_KEY]\n\n    return !!payload\n        && typeof payload === 'object'\n        && (payload.code === undefined || typeof payload.code === 'string')\n        && !!payload.fields\n        && typeof payload.fields === 'object'\n        && !Array.isArray(payload.fields)\n        && Object.values(payload.fields).every((field) => typeof field === 'string')\n        && typeof payload.message === 'string'\n        && typeof payload.name === 'string'\n}\n\n/** Read the payload out of an envelope, or null when the value is an ordinary result. */\nexport function bridgeErrorPayload(value) {\n    if (!value || typeof value !== 'object' || !Object.hasOwn(value, BRIDGE_ERROR_ENVELOPE_KEY)) return null\n    if (!isBridgeErrorEnvelope(value)) throw new Error('Invalid bridge error envelope')\n\n    return value[BRIDGE_ERROR_ENVELOPE_KEY]\n}\n\nexport { BRIDGE_ERROR_ENVELOPE_KEY, BRIDGE_ERROR_FIELDS, NOT_A_GIT_REPOSITORY_ERROR }\n\r\n",
+          "durationMs": 895,
+          "exitCode": 0,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-54",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/bridge_errors.mjs'\"",
+          "providerItemId": "exec-28a1049d-7635-49d6-86db-f38ddb8d141c",
+          "sequence": 54,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:28:32.472Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-55",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7ed325c487d288c256e291260059",
+          "sequence": 55,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:28:41.625Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_412_error_local_git_project_validation_failed_for_c.md",
+          "deletions": 2,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-56",
+          "insertions": 26,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-703c0f2e-a80e-40ed-8548-3858602c5cbe",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:28:55.601Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-57",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7eea5b9c87d29451ed774ea6db95",
+          "sequence": 57,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:28:56.708Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md'; git diff -- 'design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md b/design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md\nindex 5d30ddc62..1d44f3124 100644\n--- a/design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md\n+++ b/design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md\n@@ -3,7 +3,7 @@ author:\n id: B_412\n internalId: 770732bf-197c-4cd2-bc83-fb0625ead140\n title: Error: Local Git project validation failed for \"C:\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -45,4 +45,28 @@ The app ran on a fairly clean pc. git was not installed, no agents were installe\n \n This error happened when trying to open a newly created (empty) folder. I think the system tried to run a git command which failed.\n \n-If so, we should strengthen the application: it should still work even if git is not available, similar like opening a project that is not a git repository. Features that are not possible, like worktrees, should be disabled.\n\\ No newline at end of file\n+If so, we should strengthen the application: it should still work even if git is not available, similar like opening a project that is not a git repository. Features that are not possible, like worktrees, should be disabled.\n+\n+## Current state\n+\n+Opening a local folder always runs Git to resolve the repository root and branch. A folder outside a Git repository produces a typed error and the application offers to initialize it, but a missing Git executable produces `spawn git ENOENT`. That error is reported as a generic local project validation failure.\n+\n+Local project storage depends on Git for repository file discovery, persistence, branches, and worktrees. Running a local project without Git is therefore not supported.\n+\n+## Implementation details\n+\n+* Add a typed `GIT_UNAVAILABLE_ERROR` bridge error. Classify `spawn git ENOENT` as Git unavailable only after confirming that the selected working directory exists. Keep the existing missing-directory diagnostic when the working directory does not exist.\n+* Preserve the error code and selected `rootPath` across Electron IPC through the shared bridge error envelope.\n+* Handle the typed error in `ProjectOpenFlowService` for folder selection, entered paths, recent projects, and startup restoration. Retain the selected path so the dialog can explain which project could not be opened.\n+* Add a dedicated project-open dialog state explaining that Git is required for local projects. Provide an **Install Git** action that opens `https://git-scm.com/download/win` in the system browser, plus a cancel action. Tell the user to restart MD² after installing Git so the desktop process receives the updated `PATH`.\n+* Keep the existing Git initialization flow unchanged when Git is available but the selected folder is not a repository. Do not add a filesystem-only storage mode or disable individual Git features as part of this change.\n+* Add focused tests for missing-Git classification, bridge error transport, each local project entry path, the installation dialog, and the external installation link. Existing non-repository and missing-directory behavior must remain covered.\n+\n+## Acceptance criteria\n+\n+* Selecting or entering a local folder while Git is unavailable shows a clear Git-required dialog instead of `Local Git project validation failed` or `spawn git ENOENT`.\n+* Opening a recent local project or restoring the startup project while Git is unavailable shows the same dialog.\n+* The dialog identifies the selected folder, opens the official Git for Windows download page through the existing external-link handling, and tells the user to restart MD² after installation.\n+* Cancelling the dialog returns to local project selection without opening or modifying the folder.\n+* A missing selected folder is still reported as a missing working directory, not as a missing Git installation.\n+* When Git is installed, a non-repository folder still offers the existing Git initialization flow, and a valid repository opens normally.\n",
+          "durationMs": 1184,
+          "exitCode": 0,
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-58",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md'; git diff -- 'design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md'\"",
+          "providerItemId": "exec-52e61d9b-70e3-4c8d-941a-cfaa9651a3dc",
+          "sequence": 58,
+          "status": "completed",
+          "timestamp": "2026-12-10T10:29:00.755Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-event-59",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0c3918a0b65a2e2d016b1a7eef605887d2b12b97f16386209d",
+          "sequence": 59,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-10T10:29:02.663Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_412](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_412_error_local_git_project_validation_failed_for_c.md) with:\n\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n- Status changed to `ready for implementation`\n\nThe design now requires Git and offers the official installer when Git is unavailable. `git diff --check` passes.\n\n",
+          "id": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a25f7e-ef46-7a71-9eeb-6eba801b3c1d",
+          "role": "assistant",
+          "sequence": 60,
+          "timestamp": "2026-12-10T10:29:07.392Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -569,50 +811,50 @@
           "agent": "codex",
           "conversationId": "01a25f76-30d2-7e21-8438-4f3eead6cb32",
           "createdAt": "2026-12-10T10:18:31.654Z",
-          "lastUsedAt": "2026-12-10T10:26:26.412Z",
-          "synchronizedThroughMessageId": "submission-ada97677-873a-4647-8ed1-f4ee7bdb0c07"
+          "lastUsedAt": "2026-12-10T10:29:07.392Z",
+          "synchronizedThroughMessageId": "agent-turn-beaa9064-8bdd-4788-938e-580a4d7bb10d-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-10T10:18:30.559Z",
-      "status": "cancelled",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Recheck the target document and repository state",
-            "status": "inProgress"
+            "subject": "Verify the existing external-link and project-open error paths",
+            "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Add the requested design sections and update status",
-            "status": "pending"
+            "subject": "Add Current state, Implementation details, and Acceptance criteria; update status",
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Review the final diff for scope and accuracy",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-10T10:26:39.087Z"
+        "updatedAt": "2026-12-10T10:29:04.673Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 29978,
-          "toolMs": 15030
+          "reasoningMs": 47368,
+          "toolMs": 21751
         },
-        "elapsedMs": 147032,
+        "elapsedMs": 220913,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 985216,
-        "inputTokens": 93672,
-        "outputTokens": 2579,
-        "reasoningTokens": 994,
-        "totalTokens": 1082461
+        "cachedInputTokens": 2072448,
+        "inputTokens": 103339,
+        "outputTokens": 4386,
+        "reasoningTokens": 1949,
+        "totalTokens": 2182122
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -627,14 +869,14 @@
         "agent-7ee64bcf-c316-41a8-902c-c6de7c91283a"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-6fdd0b06-8226-481d-b1bc-9357643c308e",
       "origin": {
@@ -643,9 +885,36 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-7ee64bcf-c316-41a8-902c-c6de7c91283a",
       "startedAt": "2026-12-10T10:18:30.557Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-7ee64bcf-c316-41a8-902c-c6de7c91283a"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-10T10:29:07.410Z",
+      "conversationIds": [
+        "agent-7ee64bcf-c316-41a8-902c-c6de7c91283a"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-355d07ff-c560-49c4-8bc1-021bd97d9c72",
+      "origin": {
+        "cardInternalId": "770732bf-197c-4cd2-bc83-fb0625ead140",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-10T10:27:40.139Z",
+      "status": "completed",
+      "rootConversationId": "agent-7ee64bcf-c316-41a8-902c-c6de7c91283a"
     }
   ],
   "version": 5
