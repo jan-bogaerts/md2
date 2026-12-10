@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__e2fe7b2e-6211-44e1-a057-607c94a74b2d.json
 policy:
+branch: f_495_output_capture_of_command_actions
+worktree: 2
 ---
 
 We can run command actions that open a command window instead of running it as a sub process.
