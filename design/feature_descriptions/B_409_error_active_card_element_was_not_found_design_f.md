@@ -3,7 +3,7 @@ author:
 id: B_409
 internalId: cf4b2996-457a-46ac-8121-58d3fb500cd8
 title: Error: Active card element was not found: design/f
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,12 @@ sentryIssueId: 165067286
 sentryOrganization: elastetic
 branch: b_409_error_active_card_element_was_not_found_design_f
 worktree: 1
+changedFiles:
+  - app/src/components/project/card_status_resolution_dialog.test.tsx
+  - app/src/components/project/card_status_resolution_dialog.tsx
+  - app/src/services/project/card_status_resolution_service.test.ts
+  - app/src/services/project/card_status_resolution_service.ts
+  - app/src/services/project/project_loading_card_status.test.ts
 ---
 
 ## Sentry issue
