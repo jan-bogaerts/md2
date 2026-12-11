@@ -9,9 +9,11 @@ const {
     APP_ID,
     DEFAULT_RFC3161_TIMESTAMP_SERVER,
     EXECUTABLE_NAME,
+    LINUX_ARTIFACT_NAME,
     PRODUCT_NAME,
     SIGNING_SECRETS_PATH,
     createBuilderConfig,
+    createLinuxBuilderConfig,
     createSigntoolOptions,
     loadSigningSecrets,
 } = require('./builder_config');
@@ -43,6 +45,41 @@ describe('electron-builder configuration', () => {
         expect(config.files).toContainEqual(expect.objectContaining({ from: '../app/dist', to: 'desktop/renderer' }));
         expect(config.files).toContainEqual(expect.objectContaining({ from: '../shared', to: 'shared' }));
         expect(config.extraResources).toEqual([{ from: '.env', to: '.env' }]);
+    });
+
+    it('defines an unsigned Ubuntu x64 deb package with the same bundled runtime inputs', () => {
+        const linuxConfig = createLinuxBuilderConfig();
+        const windowsConfig = createBuilderConfig({ certificateSubjectName: 'Example Certificate' });
+
+        expect(linuxConfig).toMatchObject({
+            appId: APP_ID,
+            asar: true,
+            beforeBuild: expect.any(Function),
+            extraMetadata: {
+                main: 'desktop/main.js',
+                desktopName: `${EXECUTABLE_NAME}.desktop`,
+                homepage: expect.stringMatching(/^https:\/\//u),
+            },
+            productName: PRODUCT_NAME,
+            linux: {
+                artifactName: LINUX_ARTIFACT_NAME,
+                executableName: EXECUTABLE_NAME,
+                icon: 'build/md2-icon.png',
+                maintainer: expect.any(String),
+                syncDesktopName: true,
+                target: [{ arch: ['x64'], target: 'deb' }],
+            },
+            deb: { packageName: EXECUTABLE_NAME },
+        });
+        expect(linuxConfig).not.toHaveProperty('forceCodeSigning');
+        expect(linuxConfig).not.toHaveProperty('win');
+        expect(linuxConfig.files).toContain('!node_modules/node-pty/prebuilds/win32-x64/**');
+        expect(linuxConfig.files).toEqual(expect.arrayContaining(windowsConfig.files));
+        expect(linuxConfig.extraResources).toEqual(windowsConfig.extraResources);
+    });
+
+    it('builds the Linux configuration without a signing identity', () => {
+        expect(() => createLinuxBuilderConfig()).not.toThrow();
     });
 
     it('selects a certificate-store identity only when configured', () => {
