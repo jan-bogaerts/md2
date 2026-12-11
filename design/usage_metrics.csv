@@ -16978,3 +16978,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-11T09:10:25.762Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,36,0,claude-initial
 2026-12-11T09:14:25.768Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,36,0,claude-initial
 2026-12-11T09:18:25.786Z,account_usage,claude,default,weekly,10080,2026-12-13T16:59:00.000Z,,,,,,36,0,claude-initial
+2026-12-11T09:20:30.953Z,token_usage,claude,,,,,34,1396134,8673,0,1404841,,,claude-initial
