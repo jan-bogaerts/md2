@@ -5,10 +5,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "2fbc2499-c1ce-43d4-9ac6-d6a0634e9846",
       "cardPath": "design/feature_descriptions/J_79_clean_up_card_context_menu.md",
-      "completedAt": null,
+      "completedAt": "2026-12-11T10:13:19.878Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 61760
+        "usedTokens": 67021
       },
       "entries": [
         {
@@ -378,6 +378,132 @@
           "role": "assistant",
           "sequence": 27,
           "timestamp": "2026-12-10T14:18:58.425Z"
+        },
+        {
+          "content": "ok",
+          "id": "submission-d43902b1-62b3-4d3a-a92a-98cb5ebcfeb3",
+          "kind": "message",
+          "providerTurnId": "01a26497-40b7-7e72-a993-9671cb65bb6f",
+          "role": "user",
+          "sequence": 28,
+          "timestamp": "2026-12-11T10:12:43.830Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-29",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0a310d8196249267016b1bcc9ea5b087d28f5d44a82a065870",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-11T10:12:48.930Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Grouping confirmed. Writing design details now; `caveman` keeps wording short while preserving behavior, timing, and cause.\n\n",
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a26497-40b7-7e72-a993-9671cb65bb6f",
+          "role": "assistant",
+          "sequence": 30,
+          "timestamp": "2026-12-11T10:12:49.780Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\J_79_clean_up_card_context_menu.md",
+          "deletions": 2,
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-31",
+          "insertions": 26,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-44446094-8baa-42ff-8ae2-7f4d027bb9e3",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-11T10:13:05.017Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-32",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0a310d8196249267016b1bccb30cb087d2a48a5f865250b5fd",
+          "sequence": 32,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-11T10:13:07.057Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "content": "diff --git a/design/feature_descriptions/J_79_clean_up_card_context_menu.md b/design/feature_descriptions/J_79_clean_up_card_context_menu.md\nindex ce8947566..26efce75a 100644\n--- a/design/feature_descriptions/J_79_clean_up_card_context_menu.md\n+++ b/design/feature_descriptions/J_79_clean_up_card_context_menu.md\n@@ -3,7 +3,7 @@ author:\n id: J_79\n internalId: 2fbc2499-c1ce-43d4-9ac6-d6a0634e9846\n title: clean up card context menu\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -11,4 +11,28 @@ agents:\n policy:\n ---\n * remove the actions from the menu list\n-* group the menu commands in a meaningful way, put a divider between them\n\\ No newline at end of file\n+* group the menu commands in a meaningful way, put a divider between them\n+\n+## Current state\n+\n+`CardViewContent` renders one MUI `Menu` for both the card's three-dot button and desktop right-click. The menu currently mixes matching agent actions, policy toggles, path-copy commands, open commands, title editing, and destructive commands without dividers. Matching actions come from `ActionEntryPoints`; the card also keeps the separate inline `Run` button.\n+\n+Local projects show `Copy path`, `Copy relative path`, and `Open in file explorer`. Remote projects omit commands that require a local root path. Read-only projects keep viewing and copying commands available but disable policy changes, title editing, archive, and delete. Selecting a command closes the menu before its existing operation or dialog continues.\n+\n+## implementation details\n+\n+* In `project_card_view.tsx`, remove the menu's `ActionEntryPoints` entry and unused action-selection handler and import. Keep `CardRunButton` and its action-selection popup unchanged.\n+* Order remaining commands into four groups: open (`Open body`, then `Open in file explorer`), copy (`Copy path`, then `Copy relative path`), edit (policy toggles, then `Edit title`), and destructive (`Archive`, then `Delete`).\n+* Render a horizontal MUI `Divider` between adjacent non-empty groups. A hidden optional command or empty policy list must not create a leading, trailing, or duplicate divider.\n+* Preserve one shared menu for three-dot and right-click entry points. Keep command handlers, dialogs, menu-closing behavior, local-versus-remote visibility, read-only disabling, and card identity unchanged.\n+* Update focused `card_view.test.tsx` coverage to verify dynamic actions are absent from both menu entry points, command order and dividers match the four groups, optional groups do not leave stray dividers, and existing commands still work. Run that test file and `npm run lint` during implementation.\n+\n+## acceptance criteria\n+\n+* Neither three-dot nor right-click card menu lists matching agent actions; inline `Run` remains available and opens existing action selection.\n+* Menu order is open commands, copy commands, edit commands, then destructive commands.\n+* One divider separates each adjacent non-empty group; no divider appears at menu start or end, and optional missing commands produce no duplicate divider.\n+* `Archive` remains directly above `Delete` in final group.\n+* Local and remote projects keep existing path-command visibility. Read-only projects keep existing disabled states.\n+* Both menu entry points run same commands, close at same time as before, and preserve existing dialogs and error handling.\n+* Focused card-view tests pass and `npm run lint` passes.\n",
+          "durationMs": 72,
+          "exitCode": 0,
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "providerItemId": "exec-93366990-d1c0-46c1-9302-c3600eca507f",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-11T10:13:11.372Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "content": "",
+          "durationMs": 60,
+          "exitCode": 0,
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-34",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "providerItemId": "exec-4d8f81f1-e50e-43a5-b0c3-57ba63a93664",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-11T10:13:12.004Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n M design/feature_descriptions/J_79_clean_up_card_context_menu.md\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/J_79_clean_up_card_context_menu.md'",
+          "providerItemId": "exec-9a2b592d-9d09-407b-9605-b43743cef9ac",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-11T10:13:12.622Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-event-36",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0a310d8196249267016b1bccba246887d281677c56875727a5",
+          "sequence": 36,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-11T10:13:15.089Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [J_79_clean_up_card_context_menu.md](C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\J_79_clean_up_card_context_menu.md).\n\nAdded requested sections and set status to `ready for implementation`. Diff check clean. Nothing staged or committed. Tests skipped; documentation-only change.\n\n",
+          "id": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a26497-40b7-7e72-a993-9671cb65bb6f",
+          "role": "assistant",
+          "sequence": 37,
+          "timestamp": "2026-12-11T10:13:19.878Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -388,12 +514,12 @@
           "agent": "codex",
           "conversationId": "01a26051-2413-71f0-a002-678dd7acffd3",
           "createdAt": "2026-12-10T14:17:40.499Z",
-          "lastUsedAt": "2026-12-10T14:18:58.425Z",
-          "synchronizedThroughMessageId": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-11T10:13:19.878Z",
+          "synchronizedThroughMessageId": "agent-turn-f0adbc66-a65a-4e87-9241-4baa11817ae4-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-10T14:17:39.864Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -404,36 +530,36 @@
           {
             "id": "1",
             "subject": "Read references and analyze current implementation",
-            "status": "inProgress"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Update requested sections and status",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Verify resulting diff",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-10T14:17:59.026Z"
+        "updatedAt": "2026-12-11T10:13:17.370Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 13199,
-          "toolMs": 10525
+          "reasoningMs": 18287,
+          "toolMs": 12277
         },
-        "elapsedMs": 78561,
+        "elapsedMs": 114609,
         "runningStartedAt": null
       },
       "title": "complete",
       "usage": {
-        "cachedInputTokens": 275328,
-        "inputTokens": 48922,
-        "outputTokens": 1686,
-        "reasoningTokens": 757,
-        "totalTokens": 326693
+        "cachedInputTokens": 473088,
+        "inputTokens": 115082,
+        "outputTokens": 2860,
+        "reasoningTokens": 1044,
+        "totalTokens": 592074
       },
       "usageSchemaVersion": 1,
       "viewed": false
@@ -443,6 +569,46 @@
     "cardInternalId": "2fbc2499-c1ce-43d4-9ac6-d6a0634e9846",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "d86a785bec67c6df8af0f392749e490b4158e0fe",
+          "committedAt": "2026-12-11T11:13:20+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/J_79_clean_up_card_context_menu.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 26
+        }
+      ],
+      "completedAt": "2026-12-11T10:13:20.349Z",
+      "conversationIds": [
+        "agent-20a51243-367a-4505-a1d6-b8135381fb29"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-5a35a2c8-d29e-4f40-b380-c6009e7792ed",
+      "origin": {
+        "cardInternalId": "2fbc2499-c1ce-43d4-9ac6-d6a0634e9846",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-20a51243-367a-4505-a1d6-b8135381fb29",
+      "startedAt": "2026-12-10T14:17:39.862Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }
