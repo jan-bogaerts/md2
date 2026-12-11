@@ -12,6 +12,8 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 165067286
 sentryOrganization: elastetic
+branch: b_409_error_active_card_element_was_not_found_design_f
+worktree: 1
 ---
 
 ## Sentry issue
