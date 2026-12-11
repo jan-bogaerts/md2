@@ -17004,3 +17004,15 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-11T10:19:22.288Z,token_usage,codex,,,,,45102,546176,2001,1189,594468,,,codex-initial
 2026-12-11T13:00:26.757Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,39,1,claude-initial
 2026-12-11T14:48:27.252Z,account_usage,claude,default,weekly,10080,2026-12-13T17:00:00.000Z,,,,,,40,1,claude-initial
+2026-12-11T15:58:07.109Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,2,0,codex-initial
+2026-12-11T15:58:37.225Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,2,0,codex-initial
+2026-12-11T15:59:31.671Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,2,0,codex-initial
+2026-12-11T15:59:35.089Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,2,0,codex-initial
+2026-12-11T16:00:08.947Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,2,0,codex-initial
+2026-12-11T16:00:43.753Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,3,1,codex-initial
+2026-12-11T16:01:16.886Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,3,0,codex-initial
+2026-12-11T16:02:10.626Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,3,0,codex-initial
+2026-12-11T16:02:33.218Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,3,0,codex-initial
+2026-12-11T16:03:45.157Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:39.000Z,,,,,,3,0,codex-initial
+2026-12-11T16:03:54.713Z,account_usage,codex,codex,primary,10080,2026-12-17T10:18:38.000Z,,,,,,3,0,codex-initial
+2026-12-11T16:03:59.030Z,token_usage,codex,,,,,63027,1297152,5636,1899,1367714,,,codex-initial

@@ -3,7 +3,7 @@ author:
 id: J_79
 internalId: 2fbc2499-c1ce-43d4-9ac6-d6a0634e9846
 title: clean up card context menu
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: j_79_clean_up_card_context_menu
 worktree: 3
+changedFiles:
+  - app/src/components/card_view/card_view.test.tsx
+  - app/src/components/card_view/project_card_view.tsx
 ---
 * remove the actions from the menu list
 * group the menu commands in a meaningful way, put a divider between them
