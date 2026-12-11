@@ -2,6 +2,7 @@
   "name": "md2",
   "private": true,
   "scripts": {
+    "build:linux": "node desktop/packaging/build_linux.js",
     "build:windows": "node desktop/packaging/build_windows.js",
     "dev": "concurrently -k -n APP,DESKTOP -c blue,green \"npm:dev:app\" \"npm:dev:desktop\"",
     "dev:app": "npm run dev --prefix app",
