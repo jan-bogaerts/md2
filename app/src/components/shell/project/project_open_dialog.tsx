@@ -292,7 +292,7 @@ export function ProjectOpenDialog() {
 
     return (
         <Dialog fullWidth maxWidth="sm" onClose={handleDialogClose} open>
-            <DialogTitle>{projectFolderSetup ? 'Project folders' : 'Open project'}</DialogTitle>
+            <DialogTitle>{projectFolderSetup ? 'Project folders' : 'Open folder'}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{ pt: 1 }}>
                     {pendingGithubConflictProject ? (

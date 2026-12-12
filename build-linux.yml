@@ -1,0 +1,59 @@
+# .github/workflows/build-linux.yml
+# Builds the Ubuntu/Debian .deb on GitHub's Linux runners.
+# - Push a tag like v1.0.1  -> builds and attaches the .deb to that GitHub Release
+#   (creates the release if it doesn't exist yet, otherwise adds to it).
+# - "Run workflow" button   -> builds and keeps the .deb as a downloadable workflow artifact.
+
+name: Build Linux
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to upload to releases
+
+jobs:
+  deb:
+    # Oldest supported Ubuntu runner = oldest glibc = .deb runs on the widest range of distros.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      # electron-builder copies desktop/.env into the package (extraResources).
+      # It is not in Git, so recreate it from a repository secret (empty file if unset).
+      - name: Create desktop/.env
+        env:
+          MD2_DESKTOP_ENV: ${{ secrets.MD2_DESKTOP_ENV }}
+        run: printf '%s' "$MD2_DESKTOP_ENV" > desktop/.env
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm run install:all
+
+      - name: Build .deb
+        run: npm run build:linux
+
+      - name: Keep .deb as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: md2-linux-deb
+          path: release/*.deb
+          if-no-files-found: error
+
+      - name: Attach .deb to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/*.deb --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.deb --title "MD² ${GITHUB_REF_NAME#v}" --generate-notes
+          fi

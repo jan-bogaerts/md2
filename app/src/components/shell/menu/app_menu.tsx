@@ -313,7 +313,7 @@ export function AppMenu(props: AppMenuProps) {
                         </>
                     ) : null}
                     <Section label="Project">
-                        <MenuIconButton label="Open project" onClick={handleOpenProject}>
+                        <MenuIconButton label="Open folder" onClick={handleOpenProject}>
                             <FolderOpen fontSize="small" />
                         </MenuIconButton>
                         <BranchMenuSelect

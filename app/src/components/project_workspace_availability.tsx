@@ -28,9 +28,9 @@ export function ProjectWorkspaceAvailability({ children }: ProjectWorkspaceAvail
         >
             <Typography component="h2" variant="h6">No project open</Typography>
             <Typography color="text.secondary" variant="body2">
-                Open a GitHub repository or local folder to work with project cards.
+                Create a new project or open an existing one to access the workspace.
             </Typography>
-            <Button onClick={openProjectDialog} variant="contained">Open project...</Button>
+            <Button onClick={openProjectDialog} variant="contained">Click here...</Button>
         </Stack>
     )
 }
