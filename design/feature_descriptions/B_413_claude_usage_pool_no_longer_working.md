@@ -3,7 +3,7 @@ author:
 id: B_413
 internalId: e8185fb1-e77d-4372-b182-873f23cb32fb
 title: claude usage pool no longer working
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,19 @@ agents:
 policy:
 branch: b_413_claude_usage_pool_no_longer_working
 worktree: 1
+changedFiles:
+  - desktop/src/actions/agent/claude_usage_diagnostics.js
+  - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs
+  - desktop/src/actions/agent/claude_usage_parsing.js
+  - desktop/src/actions/agent/claude_usage_parsing.test.mjs
+  - desktop/src/actions/agent/claude_usage_poller.js
+  - desktop/src/actions/agent/claude_usage_poller.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal.js
+  - desktop/src/actions/agent/claude_usage_terminal.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal_host.js
+  - desktop/src/actions/agent/claude_usage_terminal_worker.js
+  - desktop/src/integrations/telemetry.js
+  - desktop/src/integrations/telemetry.test.mjs
 ---
 
 There is no usage report in the application, yet we got this log in the debugger:
