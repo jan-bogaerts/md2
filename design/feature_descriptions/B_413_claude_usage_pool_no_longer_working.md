@@ -3,7 +3,7 @@ author:
 id: B_413
 internalId: e8185fb1-e77d-4372-b182-873f23cb32fb
 title: claude usage pool no longer working
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
@@ -39,3 +39,28 @@ things to do:
 * find cause
 * fix issue
 * add a sentry error if we have a result but a parse error
+
+## Current state
+
+Claude now adds descriptive text between each usage percentage and its reset clause. The reported lines contain `1h 31m of 5h` for the current session and `day 6 of 7` for the current week.
+
+`parseClaudeUsageOutput` only accepts the older compact format, where `% used` is followed immediately by the reset clause or the line ends. It therefore returns `null` for the complete report shown above. Both the stdout poll and PTY fallback use this parser, so neither can publish a usage snapshot and the application shows no Claude usage.
+
+Current tests cover the compact and boxed terminal formats but not the new descriptive segments. Parse failures are reduced to `null` and console warnings; complete unparseable reports are not sent to Sentry.
+
+## implementation details
+
+* Update `claude_usage_parsing.js` to parse the percentage and reset clause independently. Allow optional provider-owned descriptive segments between them without storing those descriptions. Preserve compact lines, lines without reset information, boxed terminal output, repeated reports, percentage validation, and timezone conversion.
+* Distinguish incomplete or unrelated output from a complete Claude usage report that contains both expected usage windows but cannot be parsed. Partial PTY redraws must remain inconclusive rather than becoming errors.
+* Send one Sentry error on the first complete but unparseable usage report during an application run. Suppress the same error from every later poll, account, and stdout or PTY attempt until the application restarts. Include the first failing attempt and bounded screen excerpt, and keep telemetry failures from affecting polling.
+* Keep existing stdout-to-PTY fallback behavior, cooldowns, process deadlines, account-scoped runtime events, usage payload shape, and renderer services unchanged.
+* Add the reported output to `claude_usage_parsing.test.mjs`. Extend focused poller and terminal tests for successful publication, incomplete output, complete parse failure, Sentry deduplication, and bounded diagnostic content.
+
+## acceptance criteria
+
+* The reported Claude output produces `five_hour` usage of 19 percent and `weekly` usage of 45 percent with the correct reset timestamps.
+* A successfully parsed stdout or PTY report publishes the existing usage snapshot and appears in the application.
+* Compact reports, boxed terminal reports, reports without reset information, whole-hour reset times, repeated reports, and mojibake separators retain their current behavior.
+* Incomplete or unrelated output does not create a Sentry error.
+* The first complete usage report that cannot be parsed creates one Sentry error with the attempt and a bounded excerpt. Later parse failures during the same application run create no additional Sentry errors and do not interrupt later polls.
+* Focused Claude usage parsing, poller, and terminal tests pass, and `npm run lint` passes in `desktop`.
