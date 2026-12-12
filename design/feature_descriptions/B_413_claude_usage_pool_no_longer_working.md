@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__e8185fb1-e77d-4372-b182-873f23cb32fb.json
 policy:
+branch: b_413_claude_usage_pool_no_longer_working
+worktree: 1
 ---
 
 There is no usage report in the application, yet we got this log in the debugger:
