@@ -1688,6 +1688,29 @@
       "startedAt": "2026-12-11T10:17:53.276Z",
       "status": "completed",
       "rootConversationId": "agent-fd95d5cd-85a5-40fa-9583-8642695c52bf"
+    },
+    {
+      "commits": [
+        {
+          "commit": "913087c7b9465a6112b1f4a563e2f601d39087f1",
+          "committedAt": "2026-12-12T14:52:19+01:00",
+          "deletions": 31,
+          "filePaths": [
+            "app/src/components/card_view/card_view.test.tsx",
+            "app/src/components/card_view/project_card_view.tsx"
+          ],
+          "filesChanged": 2,
+          "insertions": 71,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-12T14:52:19+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "2fbc2499-c1ce-43d4-9ac6-d6a0634e9846",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

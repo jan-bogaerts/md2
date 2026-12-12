@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__2fbc2499-c1ce-43d4-9ac6-d6a0634e9846.json
 policy:
-branch: j_79_clean_up_card_context_menu
-worktree: 3
 changedFiles:
   - app/src/components/card_view/card_view.test.tsx
   - app/src/components/card_view/project_card_view.tsx
