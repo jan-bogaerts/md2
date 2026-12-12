@@ -2707,6 +2707,35 @@
       "startedAt": "2026-12-11T09:19:08.860Z",
       "status": "completed",
       "rootConversationId": "agent-eb593797-8386-4d44-b205-7c099e2ef2f5"
+    },
+    {
+      "commits": [
+        {
+          "commit": "0ef0dc55b69698909d1eab5c23721323b43227bf",
+          "committedAt": "2026-12-12T14:52:08+01:00",
+          "deletions": 0,
+          "filePaths": [
+            "app/src/components/project/card_status_resolution_dialog.test.tsx",
+            "app/src/components/project/card_status_resolution_dialog.tsx",
+            "app/src/components/project_workspace.tsx",
+            "app/src/components/project_workspace_rendering.test.tsx",
+            "app/src/services/project/card_status_resolution_service.test.ts",
+            "app/src/services/project/card_status_resolution_service.ts",
+            "app/src/services/project/project_loading.ts",
+            "app/src/services/project/project_loading_card_status.test.ts"
+          ],
+          "filesChanged": 8,
+          "insertions": 756,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-12T14:52:08+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "cf4b2996-457a-46ac-8121-58d3fb500cd8",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
