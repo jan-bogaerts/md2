@@ -6,6 +6,10 @@
       "cardInternalId": "e8185fb1-e77d-4372-b182-873f23cb32fb",
       "cardPath": "design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md",
       "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 68287
+      },
       "entries": [
         {
           "content": "read design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
@@ -15,6 +19,370 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-12T15:23:48.005Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-2",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6707ddd887d2ab7392bffbd6d46d",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:23:52.817Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll trace the feature description against the current usage-pool implementation and its call sites, then report the failure mechanism and a focused fix. I will not change files.\n\n",
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a26ada-6ad8-7ef0-9b47-3c1d83e65077",
+          "role": "assistant",
+          "sequence": 3,
+          "timestamp": "2026-12-12T15:23:53.750Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md'\"",
+          "content": "---\nauthor: \nid: B_413\ninternalId: e8185fb1-e77d-4372-b182-873f23cb32fb\ntitle: claude usage pool no longer working\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__e8185fb1-e77d-4372-b182-873f23cb32fb.json\npolicy:\n---\n\nThere is no usage report in the application, yet we got this log in the debugger:\n\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2774,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-12-12T15:21:10.500Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 19% used Â· 1h 31m of 5h Â· resets Dec 12, 7:50pm (Europe/Brussels)\\n' +\r\n> 'Current week (all models): 45% used Â· day 6 of 7 Â· resets Dec 13, 6pm (Europe/Brussels)\\n' +\r\n> \"What's contributing to your usage?\\n\" +\r\n> 'Approximate Â· sessions on this machine only Â· shares overlap\\n' +\r\n> 'Last 24h Â· 81 requests Â· 3 sessions\\n' +\r\n> '  69%  Start fresh when you switch tasks Â· run /clear\\n' +\r\n> '  14%  Compact before you step away Â· run /compact\\n' +\r\n> 'Last 7d Â· 1433 requests Â· 29 sessions\\n' +\r\n> '  49%  Start fresh when you switch tasks Â· run /clear'\r\n> }\n\nso we did get some value, but it seems we were not able to read it correctly perhaps?\n\nthings to do:\n\n* find cause\n* fix issue\n* add a sentry error if we have a result but a parse error\r\n",
+          "durationMs": 30,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md'\"",
+          "providerItemId": "exec-3c378e4a-2366-4da9-822b-4d335c129e8c",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:23:57.712Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-5",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d670ddd5487d2ad925b3490598bf5",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:23:58.597Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --hidden --glob '\"'!node_modules'\"' \\\"usage-poll|stdout-unparsed|screenExcerpt|Claude.*usage|claude.*usage\\\" .\"",
+          "content": ".\\.git\\COMMIT_EDITMSG:1:Create design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md\n.\\design\\releases\\1.0.0\\project.json:104:          \"content\": \"design/releases/0.12.0\\\\project.json\\ndesign/releases/0.12.0\\\\pasted-image-ad7ac880-bdd1-4553-8478-29976ba36fc3.png\\ndesign/releases/0.12.0\\\\J_74_uncommitted_project_changes_dialog_improvements.md\\ndesign/releases/0.12.0\\\\J_73_replace_diff_viewer_and_add_inline_comments.md\\ndesign/releases/0.12.0\\\\J_72_restore_readable_sentry_production_stack_traces.md\\ndesign/releases/0.12.0\\\\J_71_refactor_remote_control_storage_service.md\\ndesign/releases/0.12.0\\\\J_70_improve_json_list_editor.md\\ndesign/releases/0.12.0\\\\J_69_poor_object_editor_behaviour.md\\ndesign/releases/0.12.0\\\\J_68_split_action_run_history_into_focused_units.md\\ndesign/releases/0.12.0\\\\F_477_check_typing_trace.md\\ndesign/releases/0.12.0\\\\F_476_integrate_into_project_dialog_feedback.md\\ndesign/releases/0.12.0\\\\F_475_worktree_assignment_improvements.md\\ndesign/releases/0.12.0\\\\F_474_custom_size_for_cards_showing_code_diff.md\\ndesign/releases/0.12.0\\\\F_473_tabbed_lazy_file_diff_workspace.md\\ndesign/releases/0.12.0\\\\F_472_no_filters_on_actions_for_released_cards.md\\ndesign/releases/0.12.0\\\\F_471_improve_design_json_editor_card.md\\ndesign/releases/0.12.0\\\\F_470_for_each_stopped_keeps_track_of_position.md\\ndesign/releases/0.12.0\\\\F_469_add_support_to_email_links.md\\ndesign/releases/0.12.0\\\\F_468_for_each_step_by_step_option.md\\ndesign/releases/0.12.0\\\\F_467_json_data_editor.md\\ndesign/releases/0.12.0\\\\F_466_for_each_loop_allow_compact_every_x_records.md\\ndesign/releases/0.12.0\\\\F_465_add_data_full_record_placeholder.md\\ndesign/releases/0.12.0\\\\F_464_for_each_user_can_set_start_index.md\\ndesign/releases/0.12.0\\\\F_463_for_each_show_progress.md\\ndesign/releases/0.12.0\\\\F_462_foreach_use_selector_for_loop_data.md\\ndesign/releases/0.12.0\\\\F_461_add_option_to_exclude_design_folder_from_git.md\\ndesign/releases/0.12.0\\\\F_459_update_docs_for_10.md\\ndesign/releases/0.12.0\\\\F_449_config_dialog_for_diagram_items.md\\ndesign/releases/0.12.0\\\\card__fecd4bcd-90cc-417a-acc4-7f240de40d71.json\\ndesign/releases/0.12.0\\\\card__f5778432-59ae-4f09-a254-7b450bf873a1.json\\ndesign/releases/0.12.0\\\\card__f3b7a6f7-0cc4-4d30-994b-026f9d5d8092.json\\ndesign/releases/0.12.0\\\\card__e624b075-cb06-452d-a838-dc64137918d8.json\\ndesign/releases/0.12.0\\\\card__da4aee5d-5816-4fa9-ae35-cdd114954868.json\\ndesign/releases/0.12.0\\\\card__d9488ddc-6774-41c7-a7cc-eb4aa3283e20.json\\ndesign/releases/0.12.0\\\\card__d7e5d777-7f5b-4caf-8593-dd962594bae0.json\\ndesign/releases/0.12.0\\\\card__d5f63dfb-c3f3-41f4-b300-0db72fc93f21.json\\ndesign/releases/0.12.0\\\\card__d2e9440e-e79e-4abe-9092-d786540e29d3.json\\ndesign/releases/0.12.0\\\\card__d09dffff-8eaf-40b4-a7b4-2a25c28f9923.json\\ndesign/releases/0.12.0\\\\card__cfb5544b-315c-4a57-ac8c-cbcad60d6a65.json\\ndesign/releases/0.12.0\\\\card__cf8beb58-a0c5-4116-a93f-a3d52a377175.json\\ndesign/releases/0.12.0\\\\card__ccfe3916-896c-4754-b38a-584d9fbfe3dd.json\\ndesign/releases/0.12.0\\\\card__c8fdbf7f-e685-4590-8532-4103d2d68287.json\\ndesign/releases/0.12.0\\\\card__c7fa6216-d134-4237-8f14-c494ac314c01.json\\ndesign/releases/0.12.0\\\\card__bc624c64-1eb8-49f0-b352-5bea1077c5a6.json\\ndesign/releases/0.12.0\\\\card__ba21cf2c-06f9-4210-aeb5-203d3d6c934d.json\\ndesign/releases/0.12.0\\\\card__ba0c496e-89f0-4041-953e-958d2f53c23f.json\\ndesign/releases/0.12.0\\\\card__b93ea5b8-ac54-4402-ba40-b259824fc10a.json\\ndesign/releases/0.12.0\\\\card__b19d82f8-c32a-40a4-9312-9e139dd06ce2.json\\ndesign/releases/0.12.0\\\\card__ae5e8eda-0616-4f77-9fc9-c756450dcd7e.json\\ndesign/releases/0.12.0\\\\card__ab825e36-710b-4c16-bd2c-59dad2825fb4.json\\ndesign/releases/0.12.0\\\\card__a7d96183-9b8a-4c2e-a51a-925f7ca9aded.json\\ndesign/releases/0.12.0\\\\card__a1bb555a-bf8b-4111-a211-23e18445fe00.json\\ndesign/releases/0.12.0\\\\card__a06f0f67-81e6-428d-85bb-d90688e44d4c.json\\ndesign/releases/0.12.0\\\\card__9ee3f856-14a9-495a-88f7-a06cca186ac6.json\\ndesign/releases/0.12.0\\\\card__985eabb4-1032-49e3-9523-580c67467696.json\\ndesign/releases/0.12.0\\\\card__9700b31c-8ed5-4ec1-bf04-01\n[1040229 characters omitted]\ns-638-                ...next,\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts:639:                approvals,\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts:640:                status: next.question || approvals.length > 0 ? 'waitingForInput' : event.status,\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-641-            }\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-642-        }\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-643-        if (\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-644-            event.type === 'update'\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-645-            && (event.update.kind === 'agentUserMessage' || event.update.kind === 'agentQuestionAnswer')\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\n--\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-650-                conversation: {\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_registry.ts-651-                    ...next.conversation,\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\napp\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\src\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\services\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\actions\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\action_run_regi\",\n.\\app\\src\\components\\actions\\agent\\action_agent_approval.grouped.test.tsx:162:            command: 'npm test -- src/actions/agent/claude_usage\\n--runInBand',\n.\\app\\src\\components\\actions\\agent\\action_agent_approval.grouped.test.tsx:163:            description: 'Run claude usage tests',\n",
+          "durationMs": 2121,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --hidden --glob '\"'!node_modules'\"' \\\"usage-poll|stdout-unparsed|screenExcerpt|Claude.*usage|claude.*usage\\\" .\"",
+          "providerItemId": "exec-765b5f47-07a0-489a-9a64-8f424404cbba",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:03.324Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-7",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d67145c7887d284bd1d4427990866",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:05.342Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --glob '*.js' --glob '*.ts' --glob '*.tsx' --glob '*.md' \\\"usage-poll|stdout-unparsed|screenExcerpt\\\" desktop app design/architecture design/feature_descriptions design/releases\"",
+          "content": "design/feature_descriptions\\B_413_claude_usage_pool_no_longer_working.md:16:> \\[claude:usage-poll] {\r\ndesign/feature_descriptions\\B_413_claude_usage_pool_no_longer_working.md:21:> reason: 'stdout-unparsed',\r\ndesign/feature_descriptions\\B_413_claude_usage_pool_no_longer_working.md:23:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesktop\\src\\actions\\agent\\claude_usage_terminal_worker.js:13:        const { payload, reason, screenExcerpt } = await runTerminalUsagePoll(request);\ndesktop\\src\\actions\\agent\\claude_usage_terminal_worker.js:15:        return { payload, reason, screenExcerpt, unavailable: false };\ndesktop\\src\\actions\\agent\\claude_usage_terminal_worker.js:23:            screenExcerpt: error?.screenExcerpt ?? '',\ndesktop\\src\\actions\\agent\\claude_usage_terminal_host.js:16:        screenExcerpt: '',\ndesktop\\src\\actions\\agent\\claude_usage_terminal_host.js:23: * `{ payload, reason, screenExcerpt, unavailable }` result, or an inconclusive one carrying the\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:126:            screenExcerpt: usageScreenExcerpt(screen ?? ''),\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:137:                logUsagePollStage('report-deadline', { hasPayload: Boolean(payload), screenExcerpt: usageScreenExcerpt(screen) });\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:140:                if (payload) finish({ payload, reason: null, screenExcerpt: '' });\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:179:            finish({ payload, reason: null, screenExcerpt: '' });\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:194:                error.screenExcerpt = usageScreenExcerpt(screen);\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:199:                finish({ payload, reason: null, screenExcerpt: '' });\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:229:            logUsagePollStage('ready-deadline', { commandSent, screenExcerpt: usageScreenExcerpt(screen) });\ndesktop\\src\\actions\\agent\\claude_usage_terminal.js:251: * Drives one `/usage` poll through a real pty and resolves with `{ payload, reason, screenExcerpt }`.\ndesktop\\src\\actions\\agent\\claude_usage_poller.js:143:    reportFailure(request, startedAt, { attempt, error, reason, screenExcerpt }) {\ndesktop\\src\\actions\\agent\\claude_usage_poller.js:151:            screenExcerpt,\ndesktop\\src\\actions\\agent\\claude_usage_poller.js:178:                screenExcerpt: fallback.screenExcerpt,\ndesktop\\src\\actions\\agent\\claude_usage_poller.js:207:                screenExcerpt: usageScreenExcerpt(stdout),\ndesktop\\src\\actions\\agent\\claude_usage_diagnostics.js:3:const CLAUDE_USAGE_LOG_TAG = '[claude:usage-poll]';\ndesktop\\src\\actions\\agent\\claude_usage_diagnostics.js:21:    stdoutUnparsed: 'stdout-unparsed',\ndesktop\\src\\actions\\agent\\claude_usage_diagnostics.js:61:function logUsagePollFailure({ attempt, cwd, elapsedMs, error, executable, reason, screenExcerpt }) {\ndesktop\\src\\actions\\agent\\claude_usage_diagnostics.js:71:    if (screenExcerpt) record.screenExcerpt = screenExcerpt;\ndesktop\\src\\actions\\agent\\agent_usage_poll_service.js:20:        void context.stop().catch((error) => console.error('[agent:usage-poll-stop]', context.account.id, error));\ndesktop\\src\\actions\\agent\\agent_usage_poll_service.js:96:            void context.start().catch((error) => console.error('[agent:usage-poll-start]', key, error));\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:17:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:22:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:24:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:28:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:36:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:41:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6\n[2030 characters omitted]\n_0\\B_225_polling_claude_not_working_correctly.md:123:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:131:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:136:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:138:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:142:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:150:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:155:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:157:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:161:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:169:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:174:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:176:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:180:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:188:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:193:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:195:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:199:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:207:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:212:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:214:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:218:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:226:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:231:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:233:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:237:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:245:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:250:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:252:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:256:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:264:> \\[claude:usage-poll] {\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:269:> reason: 'stdout-unparsed',\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:271:> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\ndesign/releases\\0_6_0\\B_225_polling_claude_not_working_correctly.md:275:> \\[claude:usage-poll] {\r\ndesign/releases\\0.10.0\\F_442_scope_agent_catalogs_and_runtime_usage_by_account.md:42:* Replace the single usage-poll state with a finite collection of poll contexts keyed by `(agent, accountId)`. Each context uses that account's resolved process environment.\n",
+          "durationMs": 39,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n --glob '*.js' --glob '*.ts' --glob '*.tsx' --glob '*.md' \\\"usage-poll|stdout-unparsed|screenExcerpt\\\" desktop app design/architecture design/feature_descriptions design/releases\"",
+          "providerItemId": "exec-bdf904d9-3920-41c4-9fa5-040d86ae5abb",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:08.149Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-9",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6719a74087d28452a83caf1cf1b9",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:10.694Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/actions/agent/claude_usage_poller.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parser.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_diagnostics.js'; Get-Content -Raw 'design/releases/0_6_0/B_225_polling_claude_not_working_correctly.md'\"",
+          "content": "const crossSpawn = require('cross-spawn');\nconst { CLAUDE_USAGE_POLL_REASONS, logUsagePollFailure, usageScreenExcerpt } = require('./claude_usage_diagnostics');\nconst { parseClaudeUsageOutput } = require('./claude_usage_parsing');\nconst { createUtilityProcessTerminalPoll } = require('./claude_usage_terminal_host');\n\nconst CLAUDE_USAGE_POLL_COOLDOWN_MS = 120_000;\nconst CLAUDE_USAGE_MAX_OUTPUT_CHARS = 1_000_000;\n// Claude with piped, non-TTY stdin does not run a slash command the way an interactive session\n// does, so this attempt is a cheap long shot and gets a budget to match. The pty fallback carries\n// the poll and must not have to share it: a cold Claude start alone can outlast this whole window.\nconst CLAUDE_USAGE_PROCESS_TIMEOUT_MS = 5_000;\nconst CLAUDE_USAGE_READY_TIMEOUT_MS = 30_000;\nconst CLAUDE_USAGE_REPORT_TIMEOUT_MS = 20_000;\n\nfunction collectProcessOutput(child, dependencies) {\n    const { clearTimeout: clearPollTimeout, setTimeout: setPollTimeout, timeoutMs } = dependencies;\n\n    return new Promise((resolve, reject) => {\n        let stdout = '';\n        let settled = false;\n        let timeout;\n        const finish = (result, error = null) => {\n            if (settled) return;\n            settled = true;\n            clearPollTimeout(timeout);\n            if (error) reject(error);\n            else resolve(result);\n        };\n        // Pipe errors (EPIPE when Claude exits before reading stdin) reach no listener otherwise,\n        // and an unhandled stream error takes the Electron main process down.\n        const ignoreStreamError = () => {};\n        child.stdin?.on('error', ignoreStreamError);\n        child.stdout?.on('error', ignoreStreamError);\n        child.stderr?.on('error', ignoreStreamError);\n        child.stdout?.on('data', (chunk) => {\n            if (stdout.length >= CLAUDE_USAGE_MAX_OUTPUT_CHARS) return;\n            stdout += chunk.toString();\n        });\n        child.stderr?.resume(); // Unread stderr fills its pipe buffer and blocks Claude forever.\n        child.on('error', (error) => finish(null, error));\n        child.on('close', (exitCode) => finish({ exitCode: exitCode ?? 1, stdout }));\n        timeout = setPollTimeout(() => {\n            try {\n                child.kill();\n            } catch {\n                // The child is already gone.\n            }\n            finish({ exitCode: 1, stdout });\n        }, timeoutMs);\n        child.stdin?.end('/usage\\n');\n    });\n}\n\n/**\n * Runs Claude `/usage` after Claude output, with a two-minute maximum frequency.\n *\n * The plain-stdout attempt runs here; the pty fallback runs in a worker process, because node-pty\n * cannot be hosted in the main process without risking a native crash that ends the application.\n *\n * Every outcome without a usage report is written to the console exactly once, with the reason that\n * separates it from the other failure paths. A poll that says nothing is the outcome the user feels\n * as an account usage display that simply never fills in.\n */\nclass ClaudeUsagePoller {\n    constructor(dependencies = {}) {\n        this.clearTimeout = dependencies.clearTimeout ?? clearTimeout;\n        this.cooldownMs = dependencies.cooldownMs ?? CLAUDE_USAGE_POLL_COOLDOWN_MS;\n        this.logFailure = dependencies.logFailure ?? logUsagePollFailure;\n        this.now = dependencies.now ?? Date.now;\n        this.onRuntimeEvent = dependencies.onRuntimeEvent;\n        this.setTimeout = dependencies.setTimeout ?? setTimeout;\n        this.spawn = dependencies.spawn ?? crossSpawn;\n        this.terminalPoll = dependencies.terminalPoll ?? createUtilityProcessTerminalPoll();\n        this.readyTimeoutMs = dependencies.readyTimeoutMs ?? CLAUDE_USAGE_READY_TIMEOUT_MS;\n        this.reportTimeoutMs = dependencies.reportTimeoutMs ?? CLAUDE_USAGE_REPORT_TIMEOUT_MS;\n        this.processTimeoutMs = dependencies.processTimeoutMs ?? CLAUDE_USAGE_PROCESS_TIMEOUT_MS;\n        this.abortTerminalPoll = null;\n        this.activePoll = null;\n        this.lastPollStartedAt = Number.NEGATIVE_INFINITY;\n        this.pendingRequest = null;\n        this.pendingT\n[16743 characters omitted]\nurrently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57247,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:21:22.303Z'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2477,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-09-08T08:22:27.542Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57483,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:23:22.548Z'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2172,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-09-08T08:24:27.250Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57182,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:25:22.260Z'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2205,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-09-08T08:26:27.295Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57216,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:27:22.306Z'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2323,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-09-08T08:28:27.429Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57329,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:29:22.435Z'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2299,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-09-08T08:30:27.417Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 0% used\\n' +\r\n> 'Current week (all models): 1% used Â· resets Sep 13, 6:59pm (Europe/Brussels)'\r\n> }\r\n> \\[claude:usage-poll] {\r\n> attempt: 'pty',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 57302,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'pty-host-deadline',\r\n> timestamp: '2026-09-08T08:31:22.420Z'\r\n> }\n\nwe are clearly getting the proper response but our parser isn't finding it. investigate the problem, report how it works currently and how you would fix it.\r\n",
+          "durationMs": 134,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/actions/agent/claude_usage_poller.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parser.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_diagnostics.js'; Get-Content -Raw 'design/releases/0_6_0/B_225_polling_claude_not_working_correctly.md'\"",
+          "providerItemId": "exec-dfa1c9c4-e2c1-41c0-888b-abc8003fa1ef",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:14.508Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-11",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d671ecc7c87d292fa43eb279235f7",
+          "sequence": 11,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:15.598Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files desktop/src/actions/agent | rg 'claude_usage|sentry'; rg -n --glob '*.js' \\\"parseClaudeUsageOutput|captureException|captureMessage|Sentry\\\" desktop/src desktop/test desktop/tests\"",
+          "content": "desktop/src/actions/agent\\claude_usage_tracker.js\r\ndesktop/src/actions/agent\\claude_usage_terminal_worker.js\r\ndesktop/src/actions/agent\\claude_usage_terminal_host.test.mjs\r\ndesktop/src/actions/agent\\claude_usage_terminal_host.js\r\ndesktop/src/actions/agent\\claude_usage_terminal.test.mjs\r\ndesktop/src/actions/agent\\claude_usage_terminal.js\r\ndesktop/src/actions/agent\\claude_usage_poller.test.mjs\r\ndesktop/src/actions/agent\\claude_usage_poller.js\r\ndesktop/src/actions/agent\\claude_usage_parsing.test.mjs\r\ndesktop/src/actions/agent\\claude_usage_parsing.js\r\ndesktop/src/actions/agent\\claude_usage_diagnostics.test.mjs\r\ndesktop/src/actions/agent\\claude_usage_diagnostics.js\r\ndesktop/src/actions/agent\\claude_usage_accounting.test.mjs\r\nrg: desktop/test: The system cannot find the file specified. (os error 2)\nrg: desktop/tests: The system cannot find the file specified. (os error 2)\ndesktop/src\\integrations\\telemetry.js:16:function loadSentryClient() {\ndesktop/src\\integrations\\telemetry.js:65:        sentry.captureException(error);\ndesktop/src\\integrations\\telemetry.js:90:    sentry = options.sentryClient ?? loadSentryClient();\ndesktop/src\\shell\\preload.js:354:    contextBridge.exposeInMainWorld('md2Sentry', sentryBridge);\ndesktop/src\\integrations\\sentry_service.js:2:    if (!request || typeof request !== 'object') throw new Error('Missing Sentry request');\ndesktop/src\\integrations\\sentry_service.js:3:    if (typeof request.url !== 'string' || request.url.length === 0) throw new Error('Missing Sentry request URL');\ndesktop/src\\integrations\\sentry_service.js:4:    if (typeof request.apiToken !== 'string' || request.apiToken.length === 0) throw new Error('Missing Sentry API token');\ndesktop/src\\integrations\\sentry_service.js:7:    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Sentry request URL must use HTTP or HTTPS');\ndesktop/src\\integrations\\sentry_service.js:12:/** Sends a Sentry Web API request outside Chromium's cross-origin restrictions. */\ndesktop/src\\integrations\\sentry_service.js:13:async function sendSentryRequest(request, fetchRequest = globalThis.fetch.bind(globalThis)) {\ndesktop/src\\integrations\\sentry_service.js:32:module.exports = { sendSentryRequest };\ndesktop/src\\actions\\agent\\claude_usage_terminal.js:4:const { parseClaudeUsageOutput } = require('./claude_usage_parsing');\ndesktop/src\\actions\\agent\\claude_usage_terminal.js:134:                const payload = parseClaudeUsageOutput(screen, observedAt);\ndesktop/src\\actions\\agent\\claude_usage_terminal.js:176:            const payload = parseClaudeUsageOutput(output, observedAt);\ndesktop/src\\actions\\agent\\claude_usage_terminal.js:190:            const payload = parseClaudeUsageOutput(screen, observedAt);\ndesktop/src\\actions\\agent\\claude_usage_poller.js:3:const { parseClaudeUsageOutput } = require('./claude_usage_parsing');\ndesktop/src\\actions\\agent\\claude_usage_poller.js:202:            const payload = parseClaudeUsageOutput(stdout, observedAt);\ndesktop/src\\actions\\agent\\claude_usage_parsing.js:144:function parseClaudeUsageOutput(output, observedAt) {\ndesktop/src\\actions\\agent\\claude_usage_parsing.js:171:module.exports = { parseClaudeUsageOutput };\n",
+          "durationMs": 93,
+          "exitCode": 1,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files desktop/src/actions/agent | rg 'claude_usage|sentry'; rg -n --glob '*.js' \\\"parseClaudeUsageOutput|captureException|captureMessage|Sentry\\\" desktop/src desktop/test desktop/tests\"",
+          "providerItemId": "exec-48ad70da-197c-4a27-9338-f02336e91c7b",
+          "sequence": 12,
+          "status": "failed",
+          "timestamp": "2026-12-12T15:24:18.190Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "The log confirms Claude returned a valid usage screen; the failure is downstream in parsing. I’m now comparing the parser’s accepted labels and reset formats with this newer screen, including the prior regression and current tests.\n\n",
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a26ada-6ad8-7ef0-9b47-3c1d83e65077",
+          "role": "assistant",
+          "sequence": 13,
+          "timestamp": "2026-12-12T15:24:20.944Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parsing.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parsing.test.mjs'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_poller.test.mjs'; Get-Content -Raw 'desktop/src/integrations/telemetry.js'\"",
+          "content": "const RESET_CLOCK_TOLERANCE_MS = 60_000;\nconst MONTHS = new Map([\n    ['jan', 0], ['feb', 1], ['mar', 2], ['apr', 3], ['may', 4], ['jun', 5],\n    ['jul', 6], ['aug', 7], ['sep', 8], ['oct', 9], ['nov', 10], ['dec', 11],\n]);\n// Claude omits the minutes on a whole hour (\"7pm\"), so they are optional here. The whole reset\n// clause is optional too: a window Claude has not started yet reports \"0% used\" and nothing more.\nconst RESET_CLAUSE_SOURCE = String.raw`(?:\\s*Â·\\s*resets\\s+([A-Za-z]{3})\\s+(\\d{1,2}),\\s+(\\d{1,2})(?::(\\d{2}))?(am|pm)\\s+\\(([^)]+)\\))?`;\nconst WINDOW_PATTERNS = [\n    { id: 'five_hour', pattern: new RegExp(String.raw`^Current session:\\s*(\\d{1,3})% used${RESET_CLAUSE_SOURCE}\\s*$`, 'iu') },\n    { id: 'weekly', pattern: new RegExp(String.raw`^Current week \\(all models\\):\\s*(\\d{1,3})% used${RESET_CLAUSE_SOURCE}\\s*$`, 'iu') },\n];\nconst TERMINAL_WINDOW_DEFINITIONS = [\n    { heading: 'Current session', id: 'five_hour' },\n    { heading: 'Current week (all models)', id: 'weekly' },\n];\nconst TERMINAL_HEADINGS = new Set(TERMINAL_WINDOW_DEFINITIONS.map(({ heading }) => heading));\nconst TERMINAL_RESET_PATTERN = /^(?:([A-Za-z]{3})\\s+(\\d{1,2}),\\s+)?(\\d{1,2})(?::(\\d{2}))?(am|pm)\\s+\\(([^)]+)\\)$/iu;\n\nfunction datePartsInTimeZone(timestamp, timeZone) {\n    const formatter = new Intl.DateTimeFormat('en-US', {\n        day: '2-digit',\n        hour: '2-digit',\n        hourCycle: 'h23',\n        minute: '2-digit',\n        month: '2-digit',\n        second: '2-digit',\n        timeZone,\n        year: 'numeric',\n    });\n    const parts = Object.fromEntries(formatter.formatToParts(new Date(timestamp)).map(({ type, value }) => [type, value]));\n\n    return {\n        day: Number(parts.day),\n        hour: Number(parts.hour),\n        minute: Number(parts.minute),\n        month: Number(parts.month) - 1,\n        second: Number(parts.second),\n        year: Number(parts.year),\n    };\n}\n\nfunction matchingDateParts(left, right) {\n    return left.day === right.day\n        && left.hour === right.hour\n        && left.minute === right.minute\n        && left.month === right.month\n        && left.year === right.year;\n}\n\nfunction localDateTimeToUnixMs(parts, timeZone) {\n    const targetAsUtc = Date.UTC(parts.year, parts.month, parts.day, parts.hour, parts.minute);\n    let timestamp = targetAsUtc;\n    for (let index = 0; index < 3; index += 1) {\n        const zoned = datePartsInTimeZone(timestamp, timeZone);\n        const representedAsUtc = Date.UTC(zoned.year, zoned.month, zoned.day, zoned.hour, zoned.minute, zoned.second);\n        timestamp = targetAsUtc - (representedAsUtc - timestamp);\n    }\n    if (!matchingDateParts(datePartsInTimeZone(timestamp, timeZone), parts)) throw new Error('Invalid Claude reset time');\n\n    return timestamp;\n}\n\nfunction resetTimestamp(match, observedAt) {\n    const [, , monthName, dayText, hourText, minuteText, meridiem, timeZone] = match;\n    // A window without a reset clause still reports its percentage; the reset time is simply unknown.\n    if (!monthName) return null;\n    const month = MONTHS.get(monthName.toLowerCase());\n    if (month === undefined) throw new Error('Invalid Claude reset month');\n    const observedYear = datePartsInTimeZone(observedAt, timeZone).year;\n    const hourValue = Number(hourText);\n    if (hourValue < 1 || hourValue > 12) throw new Error('Invalid Claude reset hour');\n    const hour = (hourValue % 12) + (meridiem.toLowerCase() === 'pm' ? 12 : 0);\n    const baseParts = { day: Number(dayText), hour, minute: Number(minuteText ?? 0), month };\n    const candidates = [observedYear - 1, observedYear, observedYear + 1].map((year) => (\n        localDateTimeToUnixMs({ ...baseParts, year }, timeZone)\n    ));\n\n    return candidates.reduce((nearest, candidate) => (\n        Math.abs(candidate - observedAt) < Math.abs(nearest - observedAt) ? candidate : nearest\n    ));\n}\n\nfunction terminalResetTimestamp(resetText, observedAt) {\n    const match = TERMINAL_RESET_PATTERN.exec(resetText);\n    if (!match) throw new Error('Invalid Claude reset time');\n    const [, monthName, dayText, hourText, minuteText, \n[27840 characters omitted]\n// The stdout attempt burns its own budget only; exhausting it leaves the fallback untouched.\n        await vi.advanceTimersByTimeAsync(5_000);\n        await poller.activePoll;\n\n        expect(child.kill).toHaveBeenCalledOnce();\n        expect(terminalRequest).toMatchObject({ readyTimeoutMs: 30_000, reportTimeoutMs: 20_000, timeoutMs: 50_000 });\n        poller.stop();\n    });\n});\n\r\nconst FLUSH_TIMEOUT_MS = 1500;\nconst ELECTRON_RUNTIME = 'electron_main';\nconst TELEMETRY_EVENTS = new Set(['electron_starting', 'electron_stop']);\n\nlet aptabaseEnabled = false;\nlet aptabaseInitialize = null;\nlet aptabaseTrackEvent = null;\nlet pendingAptabaseEvents = new Set();\nlet sentry = null;\nlet sentryEnabled = false;\n\nfunction hasValue(value) {\n    return typeof value === 'string' && value.trim().length > 0;\n}\n\nfunction loadSentryClient() {\n    try {\n        return require('@sentry/electron/main');\n    } catch {\n        return null;\n    }\n}\n\nfunction loadAptabaseClient() {\n    try {\n        return require('@aptabase/electron/main');\n    } catch {\n        return null;\n    }\n}\n\nfunction rememberPendingEvent(event) {\n    pendingAptabaseEvents.add(event);\n    event.finally(() => pendingAptabaseEvents.delete(event));\n}\n\nasync function settlePendingEvents(events) {\n    await Promise.all(events.map(async (event) => {\n        try {\n            await event;\n        } catch {\n            // Telemetry must not affect desktop shutdown or startup.\n        }\n    }));\n}\n\nfunction trackEvent(eventName) {\n    if (!TELEMETRY_EVENTS.has(eventName)) throw new Error(`Unsupported telemetry event: ${eventName}`);\n    if (!aptabaseEnabled || !aptabaseTrackEvent) return Promise.resolve();\n\n    try {\n        const pendingEvent = Promise.resolve(aptabaseTrackEvent(eventName, { runtime: ELECTRON_RUNTIME }));\n        rememberPendingEvent(pendingEvent);\n\n        return pendingEvent.catch(() => undefined);\n    } catch {\n        return Promise.resolve();\n    }\n}\n\nfunction captureError(error) {\n    if (!sentryEnabled || !sentry) return;\n\n    try {\n        sentry.captureException(error);\n    } catch {\n        // Telemetry must not affect desktop behavior.\n    }\n}\n\nasync function flush(timeoutMs = FLUSH_TIMEOUT_MS) {\n    const pendingEvents = [...pendingAptabaseEvents];\n    await Promise.race([\n        settlePendingEvents(pendingEvents),\n        new Promise((resolve) => {\n            setTimeout(resolve, timeoutMs);\n        }),\n    ]);\n\n    if (!sentryEnabled || !sentry) return;\n\n    try {\n        await sentry.flush(timeoutMs);\n    } catch {\n        // Telemetry must not affect desktop shutdown.\n    }\n}\n\nasync function startElectronTelemetry(options = {}) {\n    sentry = options.sentryClient ?? loadSentryClient();\n    const environment = options.environment ?? process.env;\n    const sentryDsn = environment.MD2_SENTRY_DSN;\n    sentryEnabled = !options.isDevelopment && !!sentry && hasValue(sentryDsn);\n\n    if (sentryEnabled) {\n        try {\n            sentry.init({ dsn: sentryDsn });\n        } catch {\n            sentryEnabled = false;\n        }\n    }\n\n    const aptabase = options.aptabaseClient ?? loadAptabaseClient();\n    const aptabaseAppKey = environment.MD2_APTABASE_APP_KEY;\n    aptabaseEnabled = !!aptabase && hasValue(aptabaseAppKey);\n\n    if (aptabaseEnabled) {\n        aptabaseInitialize = aptabase.initialize;\n        aptabaseTrackEvent = aptabase.trackEvent;\n\n        try {\n            await aptabaseInitialize(aptabaseAppKey);\n        } catch {\n            aptabaseEnabled = false;\n        }\n    }\n\n    await trackEvent('electron_starting');\n}\n\nfunction registerProcessErrorHandlers() {\n    process.on('uncaughtException', captureError);\n    process.on('unhandledRejection', captureError);\n}\n\nfunction resetTelemetryForTests() {\n    aptabaseEnabled = false;\n    aptabaseInitialize = null;\n    aptabaseTrackEvent = null;\n    pendingAptabaseEvents = new Set();\n    sentry = null;\n    sentryEnabled = false;\n}\n\nmodule.exports = {\n    captureError,\n    flush,\n    registerProcessErrorHandlers,\n    resetTelemetryForTests,\n    startElectronTelemetry,\n    trackEvent,\n};\n\r\n",
+          "durationMs": 24,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parsing.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_parsing.test.mjs'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_poller.test.mjs'; Get-Content -Raw 'desktop/src/integrations/telemetry.js'\"",
+          "providerItemId": "exec-432410af-0369-4b83-bc1f-9d4ae30f7174",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:24.208Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-15",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6729fc1c87d29a8401e33c4fe322",
+          "sequence": 15,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:30.279Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git log -8 --oneline -- desktop/src/actions/agent/claude_usage_parsing.js; rg -n --glob '*.js' \\\"new ClaudeUsagePoller|ClaudeUsagePoller|captureError\\\\(\\\" desktop/src | sort; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_tracker.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_terminal.js'\"",
+          "content": "ac13d0c4d Save project changes before worktree synchronization\n144fa96cd Integrate into project\nf20f557c7 Integrate into project\n7940db93b stash\ndesktop/src\\actions\\agent\\agent_usage_poll_service.js:145:        const createPoller = profile.name === 'claude' ? this.createClaudeUsagePoller : this.createCodexUsagePoller;\r\ndesktop/src\\actions\\agent\\agent_usage_poll_service.js:3:const { ClaudeUsagePoller } = require('./claude_usage_poller');\r\ndesktop/src\\actions\\agent\\agent_usage_poll_service.js:46:        this.createClaudeUsagePoller = dependencies.createClaudeUsagePoller\r\ndesktop/src\\actions\\agent\\agent_usage_poll_service.js:47:            ?? ((onRuntimeEvent) => new ClaudeUsagePoller({ onRuntimeEvent }));\r\ndesktop/src\\actions\\agent\\claude_usage_poller.js:247:    ClaudeUsagePoller,\r\ndesktop/src\\actions\\agent\\claude_usage_poller.js:64:class ClaudeUsagePoller {\r\ndesktop/src\\integrations\\telemetry.js:61:function captureError(error) {\r\nconst { sumAgentTokenUsage, validateAgentTokenUsage } = require('../../../../shared/agent_usage_math.mjs');\nconst { claudeUsage } = require('./agent_claude_events');\n\nconst EMPTY_USAGE = { cachedInputTokens: 0, inputTokens: 0, outputTokens: 0, reasoningTokens: 0, totalTokens: 0 };\n\n/** Convert cumulative whole-tree Claude results into newly accounted turn increments. */\nclass ClaudeUsageTracker {\n    constructor(conversationId = null, usageBaseline = null) {\n        this.conversationId = conversationId;\n        this.usageBaseline = usageBaseline ?? (conversationId ? {} : { costUsd: 0, tokens: EMPTY_USAGE });\n        this.lastResultId = this.usageBaseline.resultId ?? null;\n    }\n\n    observe(event) {\n        if (event.parent_tool_use_id) return;\n        if (event.type === 'conversation_reset') {\n            if (typeof event.new_conversation_id !== 'string' || event.new_conversation_id.length === 0) {\n                throw new Error('Missing Claude reset conversation id');\n            }\n            this.reset(event.new_conversation_id);\n            return;\n        }\n        if (event.type === 'system' && event.subtype === 'init' && typeof event.session_id === 'string') {\n            this.useConversation(event.session_id);\n        }\n    }\n\n    useConversation(conversationId) {\n        if (this.conversationId && this.conversationId !== conversationId) this.reset(conversationId);\n        this.conversationId = conversationId;\n    }\n\n    reset(conversationId) {\n        this.conversationId = conversationId;\n        this.usageBaseline = { costUsd: 0, tokens: EMPTY_USAGE };\n        this.lastResultId = null;\n    }\n\n    isDuplicateResult(event) {\n        return event.type === 'result' && !event.parent_tool_use_id && typeof event.uuid === 'string' && event.uuid === this.lastResultId;\n    }\n\n    read(event, fallbackUsage = null) {\n        if (event.type !== 'result' || event.parent_tool_use_id) return null;\n        if (typeof event.session_id === 'string') this.useConversation(event.session_id);\n        if (this.isDuplicateResult(event)) return null;\n        const reportedUsage = claudeUsage(event, fallbackUsage);\n        if (!reportedUsage) return null;\n        const { costUsd, ...tokens } = reportedUsage;\n        // A crash can erase the provider's counters. It does not reset the accounting session.\n        if (event.is_error && event.subtype === 'error_during_execution' && tokens.totalTokens === 0 && costUsd === 0) return null;\n        const hasModelUsage = event.modelUsage !== undefined;\n        const baseline = this.usageBaseline;\n        const turnTokens = hasModelUsage\n            ? this.modelUsageIncrement(tokens, event, fallbackUsage)\n            : tokens;\n        const turnCost = costUsd !== undefined && baseline.costUsd !== undefined ? costUsd - baseline.costUsd : undefined;\n        const turnUsage = turnTokens ? { ...turnTokens, ...(turnCost !== undefined ? { costUsd: turnCost } : {}) } : null;\n        const usage = turnUsage ? validateAgentTokenUsage(turnUsage) : null;\n        const cumulativeTokens = hasModelUsage ? tokens : baseline.tokens ? sumAgentTokenUsage([baseline.tokens, tok\n[10094 characters omitted]\nCode;\n                return;\n            }\n            const screen = terminalScreenText(terminal);\n            // A failed exit still counts when the screen holds a complete report; only a screen without one is a failure.\n            const payload = parseClaudeUsageOutput(screen, observedAt);\n            if (!payload && exitCode !== 0) {\n                const error = new Error('Claude usage terminal failed');\n                error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;\n                error.screenExcerpt = usageScreenExcerpt(screen);\n                finish(null, error);\n                return;\n            }\n            if (payload) {\n                finish({ payload, reason: null, screenExcerpt: '' });\n                return;\n            }\n            // Claude ending on its own is a different fault before and after `/usage` went out.\n            finishWithoutUsage(\n                commandSent ? CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport : CLAUDE_USAGE_POLL_REASONS.ptyNoReadyMarker,\n                screen,\n            );\n        };\n        registerAbort?.(() => {\n            const screen = settled ? '' : terminalScreenText(terminal);\n            killProcess();\n            finishWithoutUsage(CLAUDE_USAGE_POLL_REASONS.pollAborted, screen);\n        });\n        dataSubscription = processHandle.onData((data) => {\n            if (settled) return;\n            pendingWrites += 1;\n            terminal.write(data, () => {\n                pendingWrites -= 1;\n                inspectScreen();\n                if (pendingExitCode !== null) settleExit(pendingExitCode);\n                if (settled) disposeTerminal();\n            });\n        });\n        exitSubscription = processHandle.onExit(({ exitCode }) => {\n            exited = true;\n            settleExit(exitCode);\n        });\n        timeout = setPollTimeout(() => {\n            const screen = terminalScreenText(terminal);\n            logUsagePollStage('ready-deadline', { commandSent, screenExcerpt: usageScreenExcerpt(screen) });\n            killProcess();\n            logUsagePollStage('ready-deadline-killed');\n            // Answering trust and still not becoming ready is a different fault from never seeing the\n            // screen at all, so it never triggers a second keystroke and never shares a reason.\n            const reason = trustAnswered && showsTrustScreen(screen)\n                ? CLAUDE_USAGE_POLL_REASONS.ptyTrustScreenUnanswered\n                : CLAUDE_USAGE_POLL_REASONS.ptyNoReadyMarker;\n            finishWithoutUsage(reason, screen);\n        }, readyTimeoutMs);\n    });\n}\n\nfunction createHeadlessTerminal() {\n    return new Terminal({\n        allowProposedApi: true,\n        cols: CLAUDE_USAGE_TERMINAL_COLUMNS,\n        rows: CLAUDE_USAGE_TERMINAL_ROWS,\n    });\n}\n\n/**\n * Drives one `/usage` poll through a real pty and resolves with `{ payload, reason, screenExcerpt }`.\n * Only the usage worker may call this: node-pty's ConPTY layer can fault natively, which would end\n * whichever process hosts it.\n */\nfunction runTerminalUsagePoll(request, dependencies = {}) {\n    const {\n        clearTimeout: clearPollTimeout = clearTimeout,\n        ptySpawn = nodePty.spawn,\n        registerAbort,\n        setTimeout: setPollTimeout = setTimeout,\n        terminalFactory = createHeadlessTerminal,\n    } = dependencies;\n    const processHandle = ptySpawn(request.executable, [], {\n        cols: CLAUDE_USAGE_TERMINAL_COLUMNS,\n        cwd: request.cwd,\n        env: request.env,\n        rows: CLAUDE_USAGE_TERMINAL_ROWS,\n    });\n\n    return collectTerminalUsage(processHandle, terminalFactory(), request.observedAt, {\n        clearTimeout: clearPollTimeout,\n        readyTimeoutMs: request.readyTimeoutMs,\n        registerAbort,\n        reportTimeoutMs: request.reportTimeoutMs,\n        setTimeout: setPollTimeout,\n    });\n}\n\nmodule.exports = {\n    CLAUDE_USAGE_LOGIN_MARKERS,\n    CLAUDE_USAGE_ONBOARDING_MARKERS,\n    CLAUDE_USAGE_TERMINAL_COLUMNS,\n    CLAUDE_USAGE_TERMINAL_ROWS,\n    CLAUDE_USAGE_TRUST_ANSWER,\n    CLAUDE_USAGE_TRUST_MARKERS,\n    runTerminalUsagePoll,\n};\n\r\n",
+          "durationMs": 187,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git log -8 --oneline -- desktop/src/actions/agent/claude_usage_parsing.js; rg -n --glob '*.js' \\\"new ClaudeUsagePoller|ClaudeUsagePoller|captureError\\\\(\\\" desktop/src | sort; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_tracker.js'; Get-Content -Raw 'desktop/src/actions/agent/claude_usage_terminal.js'\"",
+          "providerItemId": "exec-68df8919-f561-4a97-b670-1dacc07a982c",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:34.086Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-17",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6732b5fc87d2bae520f10a21fd49",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:36.744Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show --stat --oneline ac13d0c4d; git show ac13d0c4d -- desktop/src/actions/agent/claude_usage_parsing.js desktop/src/actions/agent/claude_usage_parsing.test.mjs'",
+          "content": "ac13d0c4d Save project changes before worktree synchronization\n app/package.json                                   |    2 +-\n ...action_agent_capability_fields.grouped.test.tsx |    2 +-\n .../actions/agent/action_agent_prompt.test.tsx     |  259 ++-\n .../actions/agent/action_agent_prompt.tsx          |   73 +-\n .../agent/action_agent_question.grouped.test.tsx   |   25 +-\n .../actions/agent/action_agent_selectors.test.tsx  |    2 +-\n .../actions/agent/action_prompt_owner.tsx          |   64 +-\n ..._conversation_chat_integration.grouped.test.tsx |    6 +-\n ...action_conversation_chat_selectors.node.test.ts |   54 +-\n ...ction_conversation_chatlog_tracker.node.test.ts |   17 +\n .../conversation_timer.grouped.test.tsx            |   61 +-\n .../actions/conversation/conversation_timer.tsx    |   40 +-\n .../actions/run/popup/action_agent_interaction.tsx |   57 +-\n .../actions/run/popup/action_popup.test.tsx        |  159 ++\n .../components/actions/run/popup/action_popup.tsx  |    9 +\n .../run/popup/action_popup_operations.node.test.ts |   89 +-\n .../actions/run/popup/action_selector.test.tsx     |   24 +-\n .../actions/run/popup/action_selector_button.tsx   |    4 +-\n .../actions/run/popup/command_action.tsx           |    1 +\n .../card_path_menu_items.grouped.test.tsx          |   24 +-\n .../components/card_view/card_path_menu_items.tsx  |    3 +-\n app/src/components/card_view/card_view.test.tsx    |    6 +-\n .../config/config_value_editor.grouped.test.tsx    |    2 +-\n .../diagram_view/current_diagram_edge.tsx          |   35 +\n .../diagram_view/current_diagram_node.tsx          |   45 +\n app/src/components/diagram_view/diagram.tsx        |   65 +-\n .../diagram_view/diagram_action_popup.tsx          |   24 +\n .../diagram_view/diagram_add_control.test.tsx      |  139 ++\n .../diagram_view/diagram_add_control.tsx           |  169 ++\n .../diagram_view/diagram_change_review_button.tsx  |    3 +-\n .../diagram_view/diagram_comparison.test.tsx       |   67 +-\n .../components/diagram_view/diagram_comparison.tsx |   30 +-\n .../diagram_comparison_layout.test.tsx             |   24 +-\n .../diagram_view/diagram_comparison_layout.tsx     |   45 +-\n .../diagram_comparison_menu_control.test.tsx       |   43 +\n .../diagram_comparison_menu_control.tsx            |   52 +\n .../diagram_view/diagram_copy_button.tsx           |    3 +-\n .../diagram_view/diagram_creation_tool_sample.tsx  |   27 +\n .../diagram_view/diagram_creation_tools.ts         |  111 ++\n .../diagram_view/diagram_current_viewport.test.tsx |  178 ++\n .../diagram_view/diagram_current_viewport.tsx      |  107 ++\n .../components/diagram_view/diagram_cut_button.tsx |    3 +-\n .../diagram_view/diagram_delete_button.tsx         |    3 +-\n app/src/components/diagram_view/diagram_edge.tsx   |  152 +-\n .../diagram_view/diagram_edit_button.tsx           |   35 +\n .../diagram_view/diagram_editor_rendering.test.tsx |    9 +-\n .../diagram_view/diagram_emphasis_exit_button.tsx  |   31 +\n .../diagram_emphasis_presentation.test.tsx         |   60 +\n .../diagram_view/diagram_emphasis_presentation.ts  |    1 +\n .../diagram_view/diagram_fragment_button.tsx       |    7 +-\n app/src/components/diagram_view/diagram_group.tsx  |   19 +-\n .../components/diagram_view/diagram_item_menu.tsx  |  153 ++\n .../diagram_view/diagram_legend.test.tsx           |   56 +-\n app/src/components/diagram_view/diagram_legend.tsx |   46 +-\n .../diagram_view/diagram_legend_button.tsx         |    3 +-\n .../diagram_view/diagram_menu_tab.test.tsx         |   76 +\n .../components/diagram_view/diagram_menu_tab.tsx   |   70 +\n .../diagram_view/diagram_menu_tool_button.tsx      |   34 +\n .../diagram_view/diagram_metadata_button.tsx       |    3 +-\n .../components/diagram_view/diagram_new_pane.tsx   |   31 +-\n .../components/diagram_view/diagram_node.test.tsx  |    8 +-\n app/src/components/diagram_view/diagram_node.tsx   |  183 ++-\n .../diagram_view/diagram_paste_button.tsx          |    3 +-\n .../diagram_view/diagram_renderer.test.tsx         |    4 +-\n .../components/diagram_view/diagram_selection.ts   |    1 +\n ...\n[13229 characters omitted]\n => match !== null);\n-    if (!percentMatch || !resetMatch) return null;\n+    if (!percentMatch) return null;\n     const usedPercent = Number(percentMatch[1]);\n     if (!Number.isInteger(usedPercent) || usedPercent < 0 || usedPercent > 100) throw new Error('Invalid Claude usage percent');\n+    // The boxed report drops the reset line for a window that has not started, exactly as the plain one does.\n+    const resetsAt = resetMatch ? terminalResetTimestamp(resetMatch[1], observedAt) : null;\n \n-    return { id: definition.id, resetsAt: terminalResetTimestamp(resetMatch[1], observedAt), usedPercent };\n+    return { id: definition.id, resetsAt, usedPercent };\n }\n \n function parseTerminalUsageOutput(lines, observedAt) {\n@@ -137,8 +147,10 @@ function parseClaudeUsageOutput(output, observedAt) {\n     const legacyLines = lines.map((line) => line.replace(/\\u00C2\\u00B7/gu, '\\u00B7'));\n     try {\n         const windows = WINDOW_PATTERNS.map(({ id, pattern }) => {\n-            // A redrawn or repeated report restates the same window; the first line reported wins.\n-            const match = legacyLines.map((line) => pattern.exec(line)).find((candidate) => candidate !== null);\n+            // A redrawn or repeated report restates the same window; the first line reported wins,\n+            // except that a line carrying a reset clause beats a bare one for the same window.\n+            const candidates = legacyLines.map((line) => pattern.exec(line)).filter((candidate) => candidate !== null);\n+            const match = candidates.find((candidate) => candidate[2] !== undefined) ?? candidates[0];\n             if (!match) throw new Error('Missing Claude usage window');\n             const usedPercent = Number(match[1]);\n             if (!Number.isInteger(usedPercent) || usedPercent < 0 || usedPercent > 100) throw new Error('Invalid Claude usage percent');\ndiff --git a/desktop/src/actions/agent/claude_usage_parsing.test.mjs b/desktop/src/actions/agent/claude_usage_parsing.test.mjs\nindex 7dafbd4b2..bd49d120e 100644\n--- a/desktop/src/actions/agent/claude_usage_parsing.test.mjs\n+++ b/desktop/src/actions/agent/claude_usage_parsing.test.mjs\n@@ -86,6 +86,41 @@ describe('parseClaudeUsageOutput', () => {\n         expect(parseClaudeUsageOutput(output, observedAt)?.windows.map(({ usedPercent }) => usedPercent)).toEqual([17, 13]);\n     });\n \n+    it('parses a session window Claude reported without a reset clause', () => {\n+        const output = `You are currently using your subscription to power your Claude Code usage\n+Current session: 0% used\n+Current week (all models): 1% used · resets Sep 13, 6:59pm (Europe/Brussels)\n+`;\n+        const observedAt = Date.parse('2026-09-08T08:04:27.000Z');\n+\n+        expect(parseClaudeUsageOutput(output, observedAt)).toEqual({\n+            windows: [\n+                { id: 'five_hour', resetsAt: null, usedPercent: 0 },\n+                { id: 'weekly', resetsAt: Date.parse('2026-09-13T16:59:00.000Z'), usedPercent: 1 },\n+            ],\n+        });\n+    });\n+\n+    it('leaves a full-screen window without a reset line unset instead of reading the next one', () => {\n+        const output = TERMINAL_USAGE_OUTPUT.replace('Resets 3:20pm (Europe/Brussels)', '');\n+        const observedAt = Date.parse('2026-08-20T08:00:00.000Z');\n+\n+        expect(parseClaudeUsageOutput(output, observedAt)).toEqual({\n+            windows: [\n+                { id: 'five_hour', resetsAt: null, usedPercent: 1 },\n+                { id: 'weekly', resetsAt: Date.parse('2026-08-23T17:00:00.000Z'), usedPercent: 12 },\n+            ],\n+        });\n+    });\n+\n+    it('prefers a repeated window line that carries a reset over a bare one', () => {\n+        const observedAt = Date.parse('2026-08-15T18:00:00.000Z');\n+        const output = `Current session: 17% used\n+${USAGE_OUTPUT}`;\n+\n+        expect(parseClaudeUsageOutput(output, observedAt)?.windows[0].resetsAt).toBe(Date.parse('2026-08-15T19:49:00.000Z'));\n+    });\n+\n     it('rejects partial and malformed output', () => {\n         const observedAt = Date.parse('2026-08-15T18:00:00.000Z');\n \n",
+          "durationMs": 115,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-18",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show --stat --oneline ac13d0c4d; git show ac13d0c4d -- desktop/src/actions/agent/claude_usage_parsing.js desktop/src/actions/agent/claude_usage_parsing.test.mjs'",
+          "providerItemId": "exec-78b86845-9c2d-4b0a-89f3-26471cb04b9d",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:24:39.609Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-19",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d67394cc087d296bd1be128f88c7e",
+          "sequence": 19,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:51.376Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-20",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6742cc9887d2968b44aa9a1e2335",
+          "sequence": 20,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:24:58.835Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"node -e \\\"const { parseClaudeUsageOutput } = require('./desktop/src/actions/agent/claude_usage_parsing'); const output = ['You are currently using your subscription to power your Claude Code usage', 'Current session: 19% used Â· 1h 31m of 5h Â· resets Dec 12, 7:50pm (Europe/Brussels)', 'Current week (all models): 45% used Â· day 6 of 7 Â· resets Dec 13, 6pm (Europe/Brussels)'].join('\\\\n'); console.log(JSON.stringify(parseClaudeUsageOutput(output, Date.parse('2026-12-12T15:21:10.500Z'))));\\\"\"",
+          "content": "null\n",
+          "durationMs": 61,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-21",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"node -e \\\"const { parseClaudeUsageOutput } = require('./desktop/src/actions/agent/claude_usage_parsing'); const output = ['You are currently using your subscription to power your Claude Code usage', 'Current session: 19% used Â· 1h 31m of 5h Â· resets Dec 12, 7:50pm (Europe/Brussels)', 'Current week (all models): 45% used Â· day 6 of 7 Â· resets Dec 13, 6pm (Europe/Brussels)'].join('\\\\n'); console.log(JSON.stringify(parseClaudeUsageOutput(output, Date.parse('2026-12-12T15:21:10.500Z'))));\\\"\"",
+          "providerItemId": "exec-969145a8-d1ac-4d25-b8d3-055d9ff95ded",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:25:03.382Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-22",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6750f03887d2ada1d3435adcebfc",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:25:05.776Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/package.json'; rg -n --glob '*.js' --glob '*.mjs' \\\"claude_usage_parsing\\\" desktop/src\"",
+          "content": "{\n  \"name\": \"desktop\",\n  \"version\": \"1.0.1\",\n  \"private\": true,\n  \"description\": \"MDÂ² Electron host shell\",\n  \"main\": \"main.js\",\n  \"scripts\": {\n    \"lint\": \"eslint .\",\n    \"lint-fix\": \"eslint . --fix\",\n    \"package:linux\": \"electron-builder --config electron-builder.linux.config.cjs --linux deb --x64\",\n    \"package:windows\": \"electron-builder --config electron-builder.config.cjs --win nsis --x64\",\n    \"package:local-test\": \"node packaging/build_local_test.js\",\n    \"postinstall\": \"node prepare_native_helpers.js\",\n    \"postpackage:windows\": \"node packaging/verify_windows_package.mjs\",\n    \"start\": \"node start_electron.js\",\n    \"test\": \"vitest run\",\n    \"test:full\": \"vitest run\",\n    \"test:watch\": \"vitest\"\n  },\n  \"keywords\": [],\n  \"author\": \"Elastetic\",\n  \"license\": \"AGPL-3.0-only\",\n  \"devDependencies\": {\n    \"@electron/asar\": \"^4.2.0\",\n    \"@eslint/js\": \"^9.39.4\",\n    \"electron\": \"^43.8.12\",\n    \"electron-builder\": \"^26.15.3\",\n    \"eslint\": \"^9.39.4\",\n    \"eslint-plugin-import\": \"^2.32.0\",\n    \"globals\": \"^17.7.0\",\n    \"node-abi\": \"^4.33.0\",\n    \"vitest\": \"^4.1.9\"\n  },\n  \"dependencies\": {\n    \"@aptabase/electron\": \"^0.3.1\",\n    \"@parcel/watcher\": \"^2.6.0\",\n    \"@sentry/electron\": \"^7.15.0\",\n    \"@xterm/headless\": \"^6.0.0\",\n    \"cross-spawn\": \"^7.0.6\",\n    \"diff\": \"^8.0.4\",\n    \"electron-store\": \"^8.2.0\",\n    \"electron-window-state\": \"^5.0.3\",\n    \"node-pty\": \"^1.1.0\",\n    \"ssh2\": \"^1.17.0\",\n    \"ws\": \"^8.21.0\"\n  }\n}\n\r\ndesktop/src\\actions\\agent\\claude_usage_terminal.js:4:const { parseClaudeUsageOutput } = require('./claude_usage_parsing');\ndesktop/src\\actions\\agent\\claude_usage_poller.js:3:const { parseClaudeUsageOutput } = require('./claude_usage_parsing');\ndesktop/src\\actions\\agent\\claude_usage_parsing.test.mjs:5:const { parseClaudeUsageOutput } = require('./claude_usage_parsing');\n",
+          "durationMs": 45,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'desktop/package.json'; rg -n --glob '*.js' --glob '*.mjs' \\\"claude_usage_parsing\\\" desktop/src\"",
+          "providerItemId": "exec-db6ca527-c870-4f7c-bbb8-8c8415ba9722",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:25:08.342Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-24",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d67553dac87d29fd285823f3ace08",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:25:10.334Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/claude_usage_parsing.test.mjs'",
+          "content": "\n> desktop@1.0.1 test\n> vitest run src/actions/agent/claude_usage_parsing.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2/desktop\n\n\n Test Files  1 passed (1)\n      Tests  11 passed (11)\n   Start at  16:25:15\n   Duration  208ms (transform 16ms, setup 0ms, import 39ms, tests 31ms, environment 0ms)\n\n",
+          "durationMs": 905,
+          "exitCode": 0,
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-25",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/claude_usage_parsing.test.mjs'",
+          "providerItemId": "exec-e3919eb3-5a50-4cc9-ac7c-7f20f3713f75",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-12T15:25:15.771Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-26",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d675d274087d291fe9bc113c0298e",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:25:26.931Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-event-27",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0cd4e9a08670bc35016b1d6766833c87d2aa61dce36523f4d9",
+          "sequence": 27,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-12T15:25:33.689Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The cause is a Claude output-format change.\n\nClaude now inserts extra text between the percentage and reset time:\n\n- `19% used · 1h 31m of 5h · resets ...`\n- `45% used · day 6 of 7 · resets ...`\n\nThe parser only accepts `% used` followed immediately by `· resets`, or no reset information at all. I reproduced the logged output against `parseClaudeUsageOutput`; it returns `null`.\n\nBoth the stdout poll and PTY fallback use this parser, so neither publishes a snapshot. The application consequently has no usage report. Existing tests pass because they only cover the older format. Parse failures are currently reduced to `null` and logged as warnings; Sentry is not notified.\n\nProposed solution:\n\n- Parse the percentage and reset clause independently, ignoring optional descriptive segments between them.\n- Add the reported output as a regression test and verify both stdout and PTY paths.\n- Distinguish incomplete terminal output from a complete but invalid usage report.\n- Report only complete parse failures to Sentry, once per poll, with the bounded screen excerpt. Partial PTY redraws must not generate Sentry noise.\n\nNo files were changed.\n\n",
+          "id": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-turn-1-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a26ada-6ad8-7ef0-9b47-3c1d83e65077",
+          "role": "assistant",
+          "sequence": 28,
+          "timestamp": "2026-12-12T15:25:42.394Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -25,19 +393,50 @@
           "agent": "codex",
           "conversationId": "01a26ada-6884-7683-9678-0df76e0e972f",
           "createdAt": "2026-12-12T15:23:49.259Z",
-          "lastUsedAt": "2026-12-12T15:23:49.259Z",
-          "synchronizedThroughMessageId": "submission-d3e59653-b399-474d-8979-7f14e754ec18"
+          "lastUsedAt": "2026-12-12T15:25:42.394Z",
+          "synchronizedThroughMessageId": "agent-turn-86608b08-853f-426d-a820-2ca281bbe07f-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-12T15:23:48.005Z",
-      "status": "running",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Read the feature description and relevant architecture guidance",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Trace the Claude usage-pool implementation, call sites, and tests",
+            "status": "completed"
+          },
+          {
+            "id": "2",
+            "subject": "Report the root cause, impact, and proposed solution",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-12T15:25:35.864Z"
+      },
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-12T15:23:48.005Z"
+        "breakdown": {
+          "reasoningMs": 39844,
+          "toolMs": 3945
+        },
+        "elapsedMs": 114389,
+        "runningStartedAt": null
       },
       "title": "investigate",
+      "usage": {
+        "cachedInputTokens": 594816,
+        "inputTokens": 54741,
+        "outputTokens": 1955,
+        "reasoningTokens": 2256,
+        "totalTokens": 653768
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
