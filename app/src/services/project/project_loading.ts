@@ -37,6 +37,7 @@ import {
     type ObservedPersistenceOutcome,
 } from './expected_persistence_outcomes'
 import { agentInstructionsService } from '../agent_instructions/agent_instructions_service'
+import { cardStatusResolutionService } from './card_status_resolution_service'
 import { loadActivityConversations } from '../agents/agent_conversation_service'
 import { activityFilePath, projectActivityFileName } from '../../../../shared/activity_paths.mjs'
 import {
@@ -212,6 +213,7 @@ export class ProjectLoading {
         this.actionReloadChangesByPath.clear()
         this.markdownReloadEventsByPath = new Map()
         this.pendingDetectedCardImportsBySourcePath.clear()
+        cardStatusResolutionService.clear()
         this.dependencies.beginProjectLoad()
         projectAgentTokenUsageService.clear()
         projectStatsService.clear()
@@ -258,6 +260,7 @@ export class ProjectLoading {
         this.dependencies.resetAgentConversations()
         this.actionReloadChangesByPath.clear()
         this.markdownReloadEventsByPath = new Map()
+        cardStatusResolutionService.clear()
         this.dependencies.replaceProject(project)
         agentInstructionsService.setProject(project)
 
@@ -1257,6 +1260,16 @@ export class ProjectLoading {
         await this.ensureCardInternalIds()
         await this.dependencies.migrateAgentLogReferences()
         this.dependencies.dispatchChanged()
+        const addedPaths = new Set(changedFiles.filter(({ path }) => !currentFilesByPath.has(path)).map(({ path }) => path))
+        this.enqueueDetectedCardStatuses(addedPaths)
+    }
+
+    /** Hands newly detected active cards to the status resolution queue, which keeps only unconfigured statuses. */
+    private enqueueDetectedCardStatuses(addedPaths: ReadonlySet<string>) {
+        if (addedPaths.size === 0) return
+
+        const addedCards = this.dependencies.snapshot()?.activeCards.filter(({ path }) => addedPaths.has(path)) ?? []
+        if (addedCards.length > 0) cardStatusResolutionService.enqueueDetectedCards(addedCards)
     }
 
     private async ensureCardInternalIds(deferredPersistencePaths: string[] = []) {

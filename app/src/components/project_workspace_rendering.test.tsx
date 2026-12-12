@@ -31,6 +31,8 @@ vi.mock('./text_view/text_view', () => ({ TextView: componentMocks.textView }))
 vi.mock('./stats_view/stats_view', () => ({ StatsView: componentMocks.statsView }))
 vi.mock('./diagram_view/diagram_view', () => ({ DiagramView: componentMocks.diagramView }))
 vi.mock('./editor/attachments/attachment_choice_dialog', () => ({ AttachmentChoiceDialog: () => null }))
+vi.mock('./project/card_status_resolution_dialog', () => ({ CardStatusResolutionDialog: () => null }))
+vi.mock('../services/project/card_status_resolution_service', () => ({ hasConfiguredStatus: (status: string | null) => status === 'todo' }))
 vi.mock('./hooks/use_project_reference', () => ({useProjectReference: () => ({ branch: 'main', id: 'project-1', rootPath: 'C:\\project' })}))
 vi.mock('./hooks/use_project_config', () => ({ useProjectConfig: () => null }))
 vi.mock('./hooks/use_working_folder', () => ({ useWorkingFolder: () => 'design' }))
@@ -75,6 +77,7 @@ function renderWorkspace() {
 
 afterEach(() => {
     cleanup()
+    document.querySelectorAll('[data-card-path]').forEach((element) => element.remove())
     cardPopupService.setMobileBackDismissEnabled(false)
     cardPopupService.clear()
     workspaceViewService.setViewMode('cards')
@@ -175,6 +178,60 @@ describe('ProjectWorkspace popup rendering', () => {
         expect(workspaceViewService.getSnapshot().selectedPath).toBe('design/F-1.md')
         expect(cardElement.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
         expect(showCardDetails).toHaveBeenCalledWith('card-1', cardElement)
+    })
+
+    it('opens an active card without a board column in text view when revealed', () => {
+        setScreenWidth(false)
+        const draftCard = { ...card, header: { ...card.header, status: 'draft' } }
+        mockProjectCards([draftCard])
+        workspaceViewService.setViewMode('cards')
+        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)
+        const reportError = vi.spyOn(dialogService, 'error').mockImplementation(() => ({}) as never)
+        const requestFrame = vi.spyOn(window, 'requestAnimationFrame')
+        renderWorkspace()
+
+        act(() => workspaceNavigationService.revealCard(draftCard.path))
+
+        expect(workspaceViewService.getSnapshot().viewMode).toBe('text')
+        expect(open).toHaveBeenCalledWith('design/F-1.md')
+        expect(requestFrame).not.toHaveBeenCalled()
+        expect(reportError).not.toHaveBeenCalled()
+    })
+
+    it('opens an active card without a status in text view when opened from board view', () => {
+        setScreenWidth(false)
+        const missingStatusCard = { ...card, header: { ...card.header, status: null } }
+        mockProjectCards([missingStatusCard])
+        workspaceViewService.setViewMode('cards')
+        const open = vi.spyOn(workspaceNavigationService, 'open').mockImplementation(() => undefined)
+        const showCardDetails = vi.spyOn(cardPopupService, 'showCardDetails').mockImplementation(() => undefined)
+        renderWorkspace()
+
+        act(() => workspaceNavigationService.openCard('card-1'))
+
+        expect(workspaceViewService.getSnapshot().viewMode).toBe('text')
+        expect(open).toHaveBeenCalledWith('design/F-1.md')
+        expect(showCardDetails).not.toHaveBeenCalled()
+    })
+
+    it('keeps revealing a card with a configured status on the board', () => {
+        setScreenWidth(false)
+        mockProjectCards([card])
+        workspaceViewService.setViewMode('cards')
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+            callback(1)
+            return 1
+        })
+        renderWorkspace()
+        const cardElement = document.createElement('button')
+        cardElement.dataset.cardPath = card.path
+        cardElement.scrollIntoView = vi.fn()
+        document.body.append(cardElement)
+
+        act(() => workspaceNavigationService.revealCard(card.path))
+
+        expect(workspaceViewService.getSnapshot().viewMode).toBe('cards')
+        expect(cardElement.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
     })
 
     it('reports a missing identity instead of opening a path', () => {
