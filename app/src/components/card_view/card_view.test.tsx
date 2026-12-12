@@ -616,17 +616,38 @@ describe('CardView', () => {
         expect(dataService.cards.deleteCard).not.toHaveBeenCalled()
     })
 
-    it('offers Archive directly above Delete from both card menu entry points', () => {
-        renderCardView()
+    it('groups commands in order with dividers from both card menu entry points', () => {
+        window.md2Data = { showInFileExplorer: vi.fn().mockResolvedValue(undefined) } as Partial<ElectronDataBridge> as ElectronDataBridge
+        try {
+            renderCardView()
+            const expectedMenuStructure = [
+                'Open body',
+                'Open in file explorer',
+                'separator',
+                'Copy path',
+                'Copy relative path',
+                'separator',
+                'checkLinting',
+                'requireTests',
+                'Edit title',
+                'separator',
+                'Archive',
+                'Delete',
+            ]
 
-        fireEvent.click(screen.getByRole('button', { name: 'Card actions for F-1' }))
-        const dotsItems = screen.getAllByRole('menuitem').map((item) => item.textContent)
-        expect(dotsItems.slice(-2)).toEqual(['Archive', 'Delete'])
-        fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+            fireEvent.click(screen.getByRole('button', { name: 'Card actions for F-1' }))
+            const dotsMenu = screen.getByRole('menu')
+            expect([...dotsMenu.children].map((item) => item.tagName === 'HR' ? 'separator' : item.textContent))
+                .toEqual(expectedMenuStructure)
+            fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
 
-        fireEvent.contextMenu(screen.getByText('First'))
-        const contextItems = screen.getAllByRole('menuitem').map((item) => item.textContent)
-        expect(contextItems.slice(-2)).toEqual(['Archive', 'Delete'])
+            fireEvent.contextMenu(screen.getByText('First'))
+            const contextMenu = screen.getByRole('menu')
+            expect([...contextMenu.children].map((item) => item.tagName === 'HR' ? 'separator' : item.textContent))
+                .toEqual(expectedMenuStructure)
+        } finally {
+            delete window.md2Data
+        }
     })
 
     it('offers Open in file explorer from both card menu entry points', async () => {
@@ -703,7 +724,7 @@ describe('CardView', () => {
         expect(screen.getByText('First')).toBeInTheDocument()
     })
 
-    it('shows only Run inline and opens matching actions from the card context menu', () => {
+    it('omits matching actions from both card menus and keeps them in the inline Run selector', () => {
         actionService.loadFromFiles([
             actionFile({
                 appliesTo: { type: 'feature' },
@@ -719,11 +740,18 @@ describe('CardView', () => {
         expect(screen.getAllByRole('button', { name: 'Run' })).toHaveLength(cards.length)
         expect(screen.queryByRole('button', { name: 'Implement' })).not.toBeInTheDocument()
 
+        fireEvent.click(screen.getByRole('button', { name: 'Card actions for F-1' }))
+        expect(screen.queryByRole('menuitem', { name: 'Implement' })).not.toBeInTheDocument()
+        fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+
         fireEvent.contextMenu(screen.getByText('First'))
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Implement' }))
+        expect(screen.queryByRole('menuitem', { name: 'Implement' })).not.toBeInTheDocument()
+        fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Run' })[0])
 
         const dialog = within(screen.getByRole('dialog', { name: 'Run actions for F-1' }))
-        expect(dialog.getByRole('button', { name: 'Implement' })).toHaveAttribute('aria-pressed', 'true')
+        expect(dialog.getByRole('button', { name: 'Implement' })).toBeInTheDocument()
         expect(dialog.getByRole('button', { name: 'Send' })).toBeInTheDocument()
     })
 
@@ -758,15 +786,38 @@ describe('CardView', () => {
     it('offers only exact relative card paths from both remote card menus', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined)
         const remoteProject: ProjectReference = { branch: 'main', id: 'remote', owner: 'owner', repository: 'repository' }
+        const remoteCards = [card('F-1', 'First', 'todo'), cards[1]]
         Object.assign(navigator, { clipboard: { writeText } })
-        renderCardView({}, cards, ['app/src/app.tsx', 'design/F-1.md'], remoteProject)
+        renderCardView({}, remoteCards, ['app/src/app.tsx', 'design/F-1.md'], remoteProject)
 
         fireEvent.click(screen.getByRole('button', { name: 'Card actions for F-1' }))
+        const dotsMenu = screen.getByRole('menu')
+        expect([...dotsMenu.children].map((item) => item.tagName === 'HR' ? 'separator' : item.textContent)).toEqual([
+            'Open body',
+            'separator',
+            'Copy relative path',
+            'separator',
+            'Edit title',
+            'separator',
+            'Archive',
+            'Delete',
+        ])
         expect(screen.queryByRole('menuitem', { name: 'Copy path' })).not.toBeInTheDocument()
         fireEvent.click(screen.getByRole('menuitem', { name: 'Copy relative path' }))
         await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
 
         fireEvent.contextMenu(screen.getByText('First'))
+        const contextMenu = screen.getByRole('menu')
+        expect([...contextMenu.children].map((item) => item.tagName === 'HR' ? 'separator' : item.textContent)).toEqual([
+            'Open body',
+            'separator',
+            'Copy relative path',
+            'separator',
+            'Edit title',
+            'separator',
+            'Archive',
+            'Delete',
+        ])
         expect(screen.queryByRole('menuitem', { name: 'Copy path' })).not.toBeInTheDocument()
         fireEvent.click(screen.getByRole('menuitem', { name: 'Copy relative path' }))
 

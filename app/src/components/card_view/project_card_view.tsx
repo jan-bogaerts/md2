@@ -1,4 +1,4 @@
-import { Box, IconButton, Menu, MenuItem, Stack, TextField, Tooltip, Typography, useTheme } from '@mui/material'
+import { Box, Divider, IconButton, Menu, MenuItem, Stack, TextField, Tooltip, Typography, useTheme } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import DotsVertical from 'mdi-material-ui/DotsVertical'
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -7,7 +7,6 @@ import type { CardTypeConfig } from '../../data/data_types'
 import { cardContext } from '../../data/action_context'
 import { telemetryService } from '../../services/telemetry/telemetry_service'
 import { dialogService } from '../../services/dialog_service'
-import { ActionEntryPoints } from '../actions/run/trigger/action_entry_points'
 import { CardRunButton } from '../actions/run/trigger/card_run_button'
 import { useRunningActionForContext } from '../hooks/use_action_runs'
 import { CardArchiveDialog } from './card_archive_dialog'
@@ -149,13 +148,6 @@ function CardViewContent(props: CardViewContentProps) {
         setActionsAnchorElement(null)
         setActionsMenuPosition(null)
     }
-    const openActionFromMenu = (actionId: string) => {
-        const anchorElement = cardElementRef.current
-        if (!anchorElement) throw new Error(`Missing card element: ${card.path}`)
-
-        cardPopupService.openAction(context, actionId, anchorElement)
-    }
-
     const openBodyFromMenu = () => {
         try {
             if (!cardElementRef.current) throw new Error(`Missing card element: ${card.path}`)
@@ -313,12 +305,11 @@ function CardViewContent(props: CardViewContentProps) {
                     onClose={closeCardActions}
                     open
                 >
-                    <ActionEntryPoints
-                        context={context}
-                        onActionSelected={openActionFromMenu}
-                        onMenuItemSelected={closeCardActions}
-                        variant="menuItems"
-                    />
+                    <MenuItem onClick={openBodyFromMenu}>Open body</MenuItem>
+                    <OpenInFileExplorerMenuItem onSelected={closeCardActions} path={card.path} rootPath={rootPath} />
+                    <Divider />
+                    <CardPathMenuItems cardPath={card.path} onSelected={closeCardActions} rootPath={rootPath} />
+                    <Divider />
                     {policyKeys.map((policyKey) => (
                         <CardPolicyMenuItem
                             key={policyKey}
@@ -330,10 +321,8 @@ function CardViewContent(props: CardViewContentProps) {
                             policyKey={policyKey}
                         />
                     ))}
-                    <CardPathMenuItems cardPath={card.path} onSelected={closeCardActions} rootPath={rootPath} />
-                    <MenuItem onClick={openBodyFromMenu}>Open body</MenuItem>
-                    <OpenInFileExplorerMenuItem onSelected={closeCardActions} path={card.path} rootPath={rootPath} />
                     <MenuItem disabled={readOnly} onClick={editTitleFromMenu}>Edit title</MenuItem>
+                    <Divider />
                     <MenuItem disabled={readOnly} onClick={openArchiveCardDialog}>Archive</MenuItem>
                     <MenuItem disabled={readOnly} onClick={openDeleteCardDialog}>Delete</MenuItem>
                 </Menu>
