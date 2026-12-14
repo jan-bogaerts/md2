@@ -1587,7 +1587,7 @@
         "totalTokens": 1053635
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -1679,6 +1679,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "3c19960e16cb7c5f817be7a97e416bff6a61afee",
           "committedAt": "2026-12-14T15:15:18+01:00",
           "deletions": 6,
@@ -1690,8 +1691,7 @@
             "app/src/services/release_operations.ts"
           ],
           "filesChanged": 5,
-          "insertions": 56,
-          "branch": "dev_main"
+          "insertions": 56
         }
       ],
       "completedAt": "2026-12-14T15:15:18+01:00",

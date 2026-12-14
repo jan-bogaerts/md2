@@ -8,6 +8,7 @@ owner:
 affects:
 agents:
 policy:
+after: a595f206-e60b-4839-ad56-9b7a3f63cad5
 ---
 
 we created a yml file ([build-linux.yml](build-linux.yml)) which instructs github to auto build a linux installer. it is missing some environment variables though. This was the instruction:

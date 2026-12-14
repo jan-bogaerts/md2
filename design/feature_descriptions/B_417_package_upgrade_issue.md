@@ -3,7 +3,7 @@ author:
 id: B_417
 internalId: d26dc3a0-899b-400b-a182-2c8d4da45a55
 title: package upgrade issue
-status: design
+status: ready
 owner: 
 affects:
 agents:
