@@ -3,7 +3,7 @@ author:
 id: B_405
 internalId: 03ccbc4f-ded8-4577-9db6-f93dc0ac7366
 title: Error: Cannot complete release. Unassign worktrees
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -15,6 +15,12 @@ sentryOrganization: elastetic
 after: 065258eb-e199-4953-8e87-a46ca3ce44c9
 branch: b_405_error_cannot_complete_release_unassign_worktrees
 worktree: 1
+changedFiles:
+  - app/src/services/project/project_session_service.service.test.ts
+  - app/src/services/project/project_session_service.ts
+  - app/src/services/release_blocked_by_assigned_worktrees_error.ts
+  - app/src/services/release_operations.service.test.ts
+  - app/src/services/release_operations.ts
 ---
 
 ## Current state

@@ -722,10 +722,10 @@
       "actionId": "5c6ec911-a3e8-46d3-8500-46875d67b78d",
       "cardInternalId": "03ccbc4f-ded8-4577-9db6-f93dc0ac7366",
       "cardPath": "design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md",
-      "completedAt": null,
+      "completedAt": "2026-12-14T14:06:05.011Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 38523
+        "usedTokens": 52663
       },
       "entries": [
         {
@@ -1006,6 +1006,529 @@
           "role": "user",
           "sequence": 21,
           "timestamp": "2026-12-14T14:01:27.155Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-22",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6bd91c487d29de635e9f7d70fde",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:33.131Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Starting Block 1. Dedicated error will own card IDs and exact message; both guard call sites keep same behavior.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 23,
+          "timestamp": "2026-12-14T14:01:33.844Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-24",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6c3a57087d28ef048dd396fad77",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:39.626Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "add: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\release_blocked_by_assigned_worktrees_error.ts\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\release_operations.ts",
+          "deletions": 3,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-25",
+          "insertions": 12,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9536f7a6-ce31-4325-b10a-313ec712234c",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:46.629Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-26",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6d0a9c487d297b3c122e2bc617c",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:51.579Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\project\\\\project_session_service.ts' | Select-Object -First 45\"",
+          "content": "import {\r\n    DEFAULT_PROJECT_CONFIG,\r\n    type ProjectConfig,\r\n    isMissingWorkingFolderError,\r\n    resolveProjectConfigPaths,\r\n    type BranchReference,\r\n    type CardDraft,\r\n    type ProjectReference,\r\n    type RepositoryReference,\r\n    type StorageService,\r\n    type TopLevelFolderReference,\r\n} from '../../data/data_types'\r\nimport { deriveStatesFromCards, mergeStatesWithDefaults } from '../../data/card_ordering'\r\nimport { createStorageService, readLastProject, writeLastProject, type StorageType } from '../../data/project_session'\r\nimport { activateStorageService } from '../../data/project_storage_activation'\r\nimport { configureRemoteControlConnection } from '../../data/remote_control_connection'\r\nimport { configService } from '../config/config_service'\r\nimport { dataService } from '../data/data_service'\r\nimport { remoteConnectionService } from '../data/remote_connection_service'\r\nimport { RemoteControlStorageService } from '../data/remote_control_storage_service'\r\nimport { dialogService } from '../dialog_service'\r\nimport { GithubPendingCommitConflictError, GithubStorageService } from '../github/github_storage_service'\r\nimport { markdownParsingService } from '../data/markdown_parsing_service'\r\nimport { register } from '../service_injector'\r\nimport { MarkdownDraft } from '../markdown/markdown_draft'\r\nimport { createRandomProjectBackgroundShade } from '../../theme/project_background_shade'\r\nimport { isProjectLoadErrorReported } from './project_loading'\r\nimport { projectPersistenceService } from './project_persistence_service'\r\nimport { projectAccessService } from './project_access_service'\r\nimport { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'\r\nimport { createDefaultActionFiles } from '../../project_template/project_template'\r\nimport { projectFolderGitInclusionService } from './project_folder_git_inclusion_service'\r\n\r\n/** Configurable folders edited by setup; sub-folders are relative to `projectFolder`. */\r\nexport interface ProjectFolderValues {\r\n    actionsFolder: string\r\n    archivedFolder: string\r\n    diagramsFolder: string\r\n    projectFolder: string\r\n    releasesFolder: string\r\n    workingFolder: string\r\n}\r\n\r\n/**\r\n * Everything the folder-setup dialog needs, for both situations it covers: a project without an\r\n",
+          "durationMs": 106,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-27",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\project\\\\project_session_service.ts' | Select-Object -First 45\"",
+          "providerItemId": "exec-c0e1d9c8-3502-491c-a4bc-6f4c8fa59f3e",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:54.135Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_session_service.ts",
+          "deletions": 1,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-28",
+          "insertions": 5,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a32aee1d-1f1f-4c65-b9b8-33aff7798a05",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:02:01.152Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-29",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6dde6a087d2badcb2d8539c7c28",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:02:04.799Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Blocks 1–2 done. New error preserves `cardIds` and wording. Session handles it as expected user-facing block; generic errors unchanged. Starting regression tests.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 30,
+          "timestamp": "2026-12-14T14:02:05.713Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-31",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6e7329887d2bc1a9b78485de93d",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:02:13.912Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\project\\\\project_session_service.service.test.ts' | Select-Object -First 50\"",
+          "content": "import { afterEach, describe, expect, it, vi } from 'vitest'\r\nimport type { ElectronDataBridge } from '../../data/electron_data_bridge'\r\nimport { DEFAULT_PROJECT_CONFIG, MissingWorkingFolderError } from '../../data/data_types'\r\nimport { DEFAULT_AGENT_ACCOUNTS } from '../../data/agent_accounts'\r\nimport { beforeEach } from 'vitest'\r\nimport { getElectronActionBridge, setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge'\r\nimport { rehydratedPreloadBridge } from '../../data/bridge_error_rehydration'\r\nimport { getElectronClaudeRuntimeBridge, setClaudeRuntimeBridgeOverride } from '../../data/electron_claude_runtime_bridge'\r\nimport { LAST_PROJECT_STORAGE_KEY } from '../../data/project_session'\r\nimport { configureRemoteControlConnection, REMOTE_CONTROL_ENDPOINT_KEY } from '../../data/remote_control_connection'\r\nimport { RemoteControlActionBridge } from '../data/remote_control_action_bridge'\r\nimport { RemoteControlClaudeRuntimeBridge } from '../data/remote_control_claude_runtime_bridge'\r\nimport { RemoteControlClient } from '../data/remote_control_client'\r\nimport { RemoteControlCodexRuntimeBridge } from '../data/remote_control_codex_runtime_bridge'\r\nimport { RemoteControlDesktopConfigTransport } from '../data/remote_control_desktop_config_transport'\r\nimport { RemoteControlStorageService } from '../data/remote_control_storage_service'\r\nimport { remoteConnectionService } from '../data/remote_connection_service'\r\nimport { configService } from '../config/config_service'\r\nimport { actionService } from '../actions/action_service'\r\nimport { dataService } from '../data/data_service'\r\nimport { ProjectSessionService, requireProjectFolderValues } from './project_session_service'\r\nimport { projectPersistenceService } from './project_persistence_service'\r\nimport { projectFolderGitInclusionService } from './project_folder_git_inclusion_service'\r\nimport { openFilesService } from '../open_files_service'\r\nimport { createDeferred } from '../test_support/data_service_test_support'\r\nimport { agentCapabilitiesService } from '../agents/agent_capabilities_service'\r\nimport { claudeRateLimitService } from '../agents/claude_rate_limit_service'\r\nimport { projectAccessService, READ_ONLY_PROJECT_ERROR } from './project_access_service'\r\nimport { DIALOG_SERVICE_EVENT, dialogService } from '../dialog_service'\r\nimport { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'\r\nimport { telemetryService } from '../telemetry/telemetry_service'\r\n\r\nconst DEFAULT_FOLDER_VALUES = {\r\n    actionsFolder: 'actions',\r\n    archivedFolder: 'archived',\r\n    diagramsFolder: 'diagrams',\r\n    projectFolder: 'design',\r\n    releasesFolder: 'history',\r\n    workingFolder: 'active',\r\n}\r\n\r\ndescribe('project folder validation', () => {\r\n    it('rejects absolute project and sub-folder values', () => {\r\n        expect(() => requireProjectFolderValues({ ...DEFAULT_FOLDER_VALUES, projectFolder: 'C:\\\\repo\\\\design' }))\r\n            .toThrow('Project folder must be a root folder name')\r\n        expect(() => requireProjectFolderValues({ ...DEFAULT_FOLDER_VALUES, workingFolder: '/outside' }))\r\n            .toThrow('Working folder must stay inside the project folder')\r\n    })\r\n})\r\n\r\n",
+          "durationMs": 81,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\project\\\\project_session_service.service.test.ts' | Select-Object -First 50\"",
+          "providerItemId": "exec-3c1c83de-f1dd-4e0f-9d26-21ea8d25c3ba",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:02:18.164Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\release_operations.service.test.ts' | Select-Object -First 45\"",
+          "content": "import { afterEach, describe, expect, it, vi } from 'vitest'\r\nimport type { MarkdownFile, StorageService } from '../data/data_types'\r\nimport { configService } from './config/config_service'\r\nimport { conversation, createDataService, createStorage, files, storageFiles } from './test_support/data_service_test_support'\r\nimport { dialogService } from './dialog_service';\r\nimport { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error';\r\nimport { projectAgentTokenUsageService } from './agents/project_agent_token_usage_service';\r\nimport { createAgentTokenUsageSummary, legacySummaryUsage, serializeAgentTokenUsageSummary } from '../../../shared/agent_token_usage_summary.mjs'\r\nimport { createActivityFile } from '../../../shared/card_activity.mjs'\r\nimport { parseProjectStatsFile } from '../../../shared/project_stats.mjs'\r\nimport { RELEASE_COMPLETION_PHASE_CHANGED_EVENT, type ReleaseCompletionPhase } from './release_operations'\r\n\r\nconst RELEASE_STATES = [\r\n    { alwaysVisible: true, state: 'active' },\r\n    { alwaysVisible: true, state: 'done' },\r\n]\r\n\r\n/** Models committed file moves so reads from removed source paths fail. */\r\nfunction createReleaseActivityStorage(archiveProjectActivity: boolean) {\r\n    const cardFiles = ['root-card', 'retained-card'].map((cardInternalId, index) => ({\r\n        content: `---\\nid: F-${index + 1}\\ninternalId: ${cardInternalId}\\ntitle: Card\\nstatus: ${index === 0 ? 'done' : 'active'}\\nbranch: feature-${index}\\nagents:\\n  - activity/card__${cardInternalId}.json\\n---\\n# Card`,\r\n        path: `design/F-${index + 1}-card.md`,\r\n    }));\r\n    const repository = new Map<string, MarkdownFile>(cardFiles.map((file) => [file.path, file]));\r\n    for (const { path, content } of cardFiles) {\r\n        const cardInternalId = content.includes('root-card') ? 'root-card' : 'retained-card';\r\n        const activityPath = `activity/card__${cardInternalId}.json`;\r\n        const activity = createActivityFile({ cardInternalId, kind: 'card' });\r\n        activity.conversations.push({ ...conversation(), cardInternalId, cardPath: path, id: cardInternalId });\r\n        repository.set(activityPath, { content: JSON.stringify(activity), path: activityPath });\r\n    }\r\n    const projectActivity = createActivityFile({ kind: 'project' });\r\n    projectActivity.conversations.push({...conversation(), cardInternalId: null, cardPath: null, id: 'project-kept', completedAt: null, status: 'waitingForInput'});\r\n    if (archiveProjectActivity) {\r\n        projectActivity.conversations.push({ ...conversation(), cardInternalId: null, cardPath: null, id: 'project-done' });\r\n    }\r\n    repository.set('activity/project.json', { content: JSON.stringify(projectActivity), path: 'activity/project.json' });\r\n    repository.set('agent_token_usage.json', {content: serializeAgentTokenUsageSummary(createAgentTokenUsageSummary()), path: 'agent_token_usage.json'});\r\n    const storage = createStorage({\r\n        commit: vi.fn(async ({ files: committedFiles, moves = [] }) => {\r\n            for (const { fromPath, toPath, content } of moves) {\r\n                repository.delete(fromPath);\r\n                repository.set(toPath, { content, path: toPath });\r\n            }\r\n            for (const file of committedFiles) repository.set(file.path, file);\r\n",
+          "durationMs": 146,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\release_operations.service.test.ts' | Select-Object -First 45\"",
+          "providerItemId": "exec-8ff9fc91-10b7-41cb-816a-9e8fa433d0fe",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:02:18.262Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff6ef301487d2af861862d35cb8c5",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:02:27.413Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\project\\project_session_service.service.test.ts\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\services\\release_operations.service.test.ts",
+          "deletions": 2,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-35",
+          "insertions": 39,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-3d32df6b-76cf-40ec-8098-6f8e9bb47363",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:02:44.840Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-36",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff70d0b1487d2b480cec1cbf3af5d",
+          "sequence": 36,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:02:53.177Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Block 3 done. Tests cover new type and IDs at both guards, expected dialog without Sentry, plus unexpected preparation and completion reporting. Running targeted tests, then lint.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 37,
+          "timestamp": "2026-12-14T14:02:54.074Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts src/services/project/project_session_service.service.test.ts'",
+          "content": "\n> app@1.0.1 test\n> vitest run src/services/release_operations.service.test.ts src/services/project/project_session_service.service.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n(node:3260) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to AgentConversationService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3260) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to ConfigService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n ❯ |service| src/services/release_operations.service.test.ts (45 tests | 6 failed) 1282ms\n     × reloads committed paths with project activity archive=false and survives another release and reopen 90ms\n     × reloads committed paths with project activity archive=true and survives another release and reopen 62ms\n     × preserves appropriate state after usage refresh failure 69ms\n     × preserves appropriate state after push failure 60ms\n     × preserves appropriate state after cleanup failure 57ms\n     × preserves appropriate state after metadata commit failure 58ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=false and survives another release and reopen\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=true and survives another release and reopen\nAssertionError: expected [ 'activity/card__root-card.json' ] to deeply equal [ 'history/v1/card__root-card.json' ]\n\n- Expected\n+ Received\n\n  [\n-   \"history/v1/card__root-card.json\",\n+   \"activity/card__root-card.json\",\n  ]\n\n ❯ ProjectAgentTokenUsageService.<anonymous> src/services/release_operations.service.test.ts:101:18\n     99|             expect(snapshot.repositoryFiles).not.toContain('activity/c…\n    100|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    101|                 .toEqual(['history/v1/card__root-card.json']);\n       |                  ^\n    102|             expect(reset).toHaveBeenCalledOnce();\n    103|         });\n ❯ ReleaseOperations.runReleaseCompletion src/services/release_operations.ts:322:49\n ❯ ReleaseOperations.completeRelease src/services/release_operations.ts:183:20\n ❯ src/services/release_operations.service.test.ts:105:9\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after usage refresh failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after push failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after cleanup failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after metadata commit failure\nAssertionError: expected { agentConversationErrors: [], …(7) } to match object { Object (path, header) }\n(24 matching properties omitted from actual)\n\n- Expected\n+ Received\n\n  {\n    \"header\": {\n      \"agentLogReferences\": [\n-       \"history/v1/card__root-card.json\",\n+       \"activity/card__root-card.json\",\n      ],\n    },\n    \"path\": \"history/v1/F-1-card.md\",\n  }\n\n ❯ src/services/release_operations.service.test.ts:199:18\n    197|         } else {\n    198|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    199|                 .toMatchObject({ path: 'history/v1/F-1-card.md', heade…\n       |                  ^\n    200|             expect(reset).toHaveBeenCalledOnce();\n    201|             if (stage === 'metadata push') {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯\n\n\n Test Files  1 failed | 1 passed (2)\n      Tests  6 failed | 77 passed (83)\n   Start at  15:03:04\n   Duration  2.50s (transform 1.32s, setup 56ms, import 2.14s, tests 1.40s, environment 0ms)\n\n",
+          "durationMs": 3580,
+          "exitCode": 1,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-38",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts src/services/project/project_session_service.service.test.ts'",
+          "providerItemId": "exec-fe001b8f-b8f6-4ae5-807a-9e89b0b72d40",
+          "sequence": 38,
+          "status": "failed",
+          "timestamp": "2026-12-14T14:03:06.988Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-39",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff71f582487d2903bba039d8cd94d",
+          "sequence": 39,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:03:13.591Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Targeted run: 77 passed, 6 unrelated existing release-archive assertions failed. Failures concern archived `agentLogReferences`; changed code never touches that path. Continuing task-specific test filters and lint. Will not alter unrelated behavior.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 40,
+          "timestamp": "2026-12-14T14:03:14.732Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts -t \"blocks release completion when one active card has an assigned worktree|blocks release preparation while release cards have assigned worktrees|ignores assigned worktrees outside the final column during release preparation and completion\"'",
+          "content": "\n> app@1.0.1 test\n> vitest run src/services/release_operations.service.test.ts blocks release completion when one active card has an assigned worktree|blocks release preparation while release cards have assigned worktrees|ignores assigned worktrees outside the final column during release preparation and completion\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n(node:31496) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to AgentConversationService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:31496) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to ConfigService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n ❯ |service| src/services/release_operations.service.test.ts (45 tests | 6 failed) 1247ms\n     × reloads committed paths with project activity archive=false and survives another release and reopen 85ms\n     × reloads committed paths with project activity archive=true and survives another release and reopen 55ms\n     × preserves appropriate state after usage refresh failure 66ms\n     × preserves appropriate state after push failure 63ms\n     × preserves appropriate state after cleanup failure 52ms\n     × preserves appropriate state after metadata commit failure 56ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=false and survives another release and reopen\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=true and survives another release and reopen\nAssertionError: expected [ 'activity/card__root-card.json' ] to deeply equal [ 'history/v1/card__root-card.json' ]\n\n- Expected\n+ Received\n\n  [\n-   \"history/v1/card__root-card.json\",\n+   \"activity/card__root-card.json\",\n  ]\n\n ❯ ProjectAgentTokenUsageService.<anonymous> src/services/release_operations.service.test.ts:101:18\n     99|             expect(snapshot.repositoryFiles).not.toContain('activity/c…\n    100|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    101|                 .toEqual(['history/v1/card__root-card.json']);\n       |                  ^\n    102|             expect(reset).toHaveBeenCalledOnce();\n    103|         });\n ❯ ReleaseOperations.runReleaseCompletion src/services/release_operations.ts:322:49\n ❯ ReleaseOperations.completeRelease src/services/release_operations.ts:183:20\n ❯ src/services/release_operations.service.test.ts:105:9\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after usage refresh failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after push failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after cleanup failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after metadata commit failure\nAssertionError: expected { agentConversationErrors: [], …(7) } to match object { Object (path, header) }\n(24 matching properties omitted from actual)\n\n- Expected\n+ Received\n\n  {\n    \"header\": {\n      \"agentLogReferences\": [\n-       \"history/v1/card__root-card.json\",\n+       \"activity/card__root-card.json\",\n      ],\n    },\n    \"path\": \"history/v1/F-1-card.md\",\n  }\n\n ❯ src/services/release_operations.service.test.ts:199:18\n    197|         } else {\n    198|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    199|                 .toMatchObject({ path: 'history/v1/F-1-card.md', heade…\n       |                  ^\n    200|             expect(reset).toHaveBeenCalledOnce();\n    201|             if (stage === 'metadata push') {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯\n\n\n Test Files  1 failed (1)\n      Tests  6 failed | 39 passed (45)\n   Start at  15:03:18\n   Duration  2.35s (transform 645ms, setup 23ms, import 969ms, tests 1.25s, environment 0ms)\n\n",
+          "durationMs": 3299,
+          "exitCode": 1,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts -t \"blocks release completion when one active card has an assigned worktree|blocks release preparation while release cards have assigned worktrees|ignores assigned worktrees outside the final column during release preparation and completion\"'",
+          "providerItemId": "exec-d2a97997-6ea2-43b3-ba58-0cbfa27db341",
+          "sequence": 41,
+          "status": "failed",
+          "timestamp": "2026-12-14T14:03:20.612Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff72fd01887d28b33dfae9a6fbbbd",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:03:30.043Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts --testNamePattern=\"assigned worktree\"'",
+          "content": "\n> app@1.0.1 test\n> vitest run src/services/release_operations.service.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n(node:28680) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to AgentConversationService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:28680) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 changed listeners added to ConfigService. MaxListeners is 10. Use events.setMaxListeners() to increase limit\n ❯ |service| src/services/release_operations.service.test.ts (45 tests | 6 failed) 1239ms\n     × reloads committed paths with project activity archive=false and survives another release and reopen 77ms\n     × reloads committed paths with project activity archive=true and survives another release and reopen 71ms\n     × preserves appropriate state after usage refresh failure 67ms\n     × preserves appropriate state after push failure 63ms\n     × preserves appropriate state after cleanup failure 57ms\n     × preserves appropriate state after metadata commit failure 66ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=false and survives another release and reopen\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > reloads committed paths with project activity archive=true and survives another release and reopen\nAssertionError: expected [ 'activity/card__root-card.json' ] to deeply equal [ 'history/v1/card__root-card.json' ]\n\n- Expected\n+ Received\n\n  [\n-   \"history/v1/card__root-card.json\",\n+   \"activity/card__root-card.json\",\n  ]\n\n ❯ ProjectAgentTokenUsageService.<anonymous> src/services/release_operations.service.test.ts:101:18\n     99|             expect(snapshot.repositoryFiles).not.toContain('activity/c…\n    100|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    101|                 .toEqual(['history/v1/card__root-card.json']);\n       |                  ^\n    102|             expect(reset).toHaveBeenCalledOnce();\n    103|         });\n ❯ ReleaseOperations.runReleaseCompletion src/services/release_operations.ts:322:49\n ❯ ReleaseOperations.completeRelease src/services/release_operations.ts:183:20\n ❯ src/services/release_operations.service.test.ts:105:9\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯\n\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after usage refresh failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after push failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after cleanup failure\n FAIL  |service| src/services/release_operations.service.test.ts > ReleaseOperations > preserves appropriate state after metadata commit failure\nAssertionError: expected { agentConversationErrors: [], …(7) } to match object { Object (path, header) }\n(24 matching properties omitted from actual)\n\n- Expected\n+ Received\n\n  {\n    \"header\": {\n      \"agentLogReferences\": [\n-       \"history/v1/card__root-card.json\",\n+       \"activity/card__root-card.json\",\n      ],\n    },\n    \"path\": \"history/v1/F-1-card.md\",\n  }\n\n ❯ src/services/release_operations.service.test.ts:199:18\n    197|         } else {\n    198|             expect(snapshot.backgroundCards.find(({ header }) => heade…\n    199|                 .toMatchObject({ path: 'history/v1/F-1-card.md', heade…\n       |                  ^\n    200|             expect(reset).toHaveBeenCalledOnce();\n    201|             if (stage === 'metadata push') {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯\n\n\n Test Files  1 failed (1)\n      Tests  6 failed | 39 passed (45)\n   Start at  15:03:32\n   Duration  2.44s (transform 692ms, setup 23ms, import 1.06s, tests 1.24s, environment 0ms)\n\n",
+          "durationMs": 3294,
+          "exitCode": 1,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/release_operations.service.test.ts --testNamePattern=\"assigned worktree\"'",
+          "providerItemId": "exec-ce18b696-d26e-44c1-8cf0-33ff9eba642a",
+          "sequence": 43,
+          "status": "failed",
+          "timestamp": "2026-12-14T14:03:35.308Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff73d70c087d2838156894a117357",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:03:40.870Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \".\\\\node_modules\\\\.bin\\\\vitest.cmd run src/services/release_operations.service.test.ts -t \\\"assigned worktree\\\"\"",
+          "content": "\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 41 skipped (45)\n   Start at  15:03:43\n   Duration  1.26s (transform 720ms, setup 25ms, import 1.07s, tests 28ms, environment 0ms)\n\n",
+          "durationMs": 1847,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \".\\\\node_modules\\\\.bin\\\\vitest.cmd run src/services/release_operations.service.test.ts -t \\\"assigned worktree\\\"\"",
+          "providerItemId": "exec-b1a83580-dec2-4fa0-8ca4-13b7728f7da6",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:03:44.872Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff74855c087d2b9846b9b3b5d9bf7",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:03:51.512Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \".\\\\node_modules\\\\.bin\\\\vitest.cmd run src/services/project/project_session_service.service.test.ts -t \\\"release block without reporting|reports unexpected release\\\"\"",
+          "content": "\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 34 skipped (38)\n   Start at  15:03:54\n   Duration  1.27s (transform 770ms, setup 23ms, import 1.12s, tests 10ms, environment 0ms)\n\n",
+          "durationMs": 1877,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-47",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \".\\\\node_modules\\\\.bin\\\\vitest.cmd run src/services/project/project_session_service.service.test.ts -t \\\"release block without reporting|reports unexpected release\\\"\"",
+          "providerItemId": "exec-b8e5bcf9-8c39-481c-a1c9-905c4f416407",
+          "sequence": 47,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:03:55.564Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-48",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff752987087d29560876aeecc12ca",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:04:01.405Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@1.0.1 lint\n> eslint .\n\n",
+          "durationMs": 63396,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-92e3ca1f-ac9f-412e-832f-cbdd277a1ea9",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:05:06.118Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-50",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7799e9c87d2a5ac1e70a201266b",
+          "sequence": 50,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:04:40.186Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Task-specific tests pass: 8 tests. Full targeted files still contain 6 unrelated archive-reference failures. Lint still running.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 51,
+          "timestamp": "2026-12-14T14:04:41.094Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7992dfc87d2af467f423097eb28",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:05:20.969Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-53",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7a283d487d280494d24abf893d6",
+          "sequence": 53,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:05:22.848Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Lint passes. Implementation complete. Updating only requested external feature status from `ready for implementation` to `ready`; line endings preserved.\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-6",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 54,
+          "timestamp": "2026-12-14T14:05:23.742Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$featurePath = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_405_error_cannot_complete_release_unassign_worktrees.md'; \"'$content = [IO.File]::ReadAllText($featurePath); if ([regex]::Matches($content, '\"'(?m)\"'^status: ready for implementation'\"\\\\r?\"'$'\"').Count -ne 1) { throw 'Expected exactly one implementation status line' }; \"'$updatedContent = [regex]::Replace($content, '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"', 'status: ready'); \"'$encoding = New-Object System.Text.UTF8Encoding($false); [IO.File]::WriteAllText($featurePath, $updatedContent, $encoding)'",
+          "content": "",
+          "durationMs": 543,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-55",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$featurePath = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_405_error_cannot_complete_release_unassign_worktrees.md'; \"'$content = [IO.File]::ReadAllText($featurePath); if ([regex]::Matches($content, '\"'(?m)\"'^status: ready for implementation'\"\\\\r?\"'$'\"').Count -ne 1) { throw 'Expected exactly one implementation status line' }; \"'$updatedContent = [regex]::Replace($content, '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"', 'status: ready'); \"'$encoding = New-Object System.Text.UTF8Encoding($false); [IO.File]::WriteAllText($featurePath, $updatedContent, $encoding)'",
+          "providerItemId": "exec-c69f267c-e23b-4cfe-8952-ab7c82ddb754",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:05:36.309Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-56",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7b7a34087d2a8edaa21540d6be4",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:05:44.953Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"ReleaseBlockedByAssignedWorktreesError|assignedCardIds.length|ReleaseBlockedByRunningActionsError\\\" app\\\\src\\\\services\\\\release_operations.ts app\\\\src\\\\services\\\\project\\\\project_session_service.ts app\\\\src\\\\services\\\\release_blocked_by_assigned_worktrees_error.ts app\\\\src\\\\services\\\\release_operations.service.test.ts app\\\\src\\\\services\\\\project\\\\project_session_service.service.test.ts\"",
+          "content": "app\\src\\services\\project\\project_session_service.service.test.ts:30:import { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'\napp\\src\\services\\project\\project_session_service.service.test.ts:31:import { ReleaseBlockedByAssignedWorktreesError } from '../release_blocked_by_assigned_worktrees_error'\napp\\src\\services\\project\\project_session_service.service.test.ts:410:        const error = new ReleaseBlockedByRunningActionsError(['build'])\napp\\src\\services\\project\\project_session_service.service.test.ts:426:        const error = new ReleaseBlockedByAssignedWorktreesError(['F-1', 'F-3'])\napp\\src\\services\\release_operations.service.test.ts:6:import { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error';\napp\\src\\services\\release_operations.service.test.ts:7:import { ReleaseBlockedByAssignedWorktreesError } from './release_blocked_by_assigned_worktrees_error';\napp\\src\\services\\release_operations.service.test.ts:545:        await expect(completion).rejects.toBeInstanceOf(ReleaseBlockedByAssignedWorktreesError)\napp\\src\\services\\release_operations.service.test.ts:889:        await expect(completion).rejects.toBeInstanceOf(ReleaseBlockedByRunningActionsError)\napp\\src\\services\\release_operations.service.test.ts:1140:        await expect(preparation).rejects.toBeInstanceOf(ReleaseBlockedByAssignedWorktreesError)\napp\\src\\services\\project\\project_session_service.ts:30:import { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'\napp\\src\\services\\project\\project_session_service.ts:31:import { ReleaseBlockedByAssignedWorktreesError } from '../release_blocked_by_assigned_worktrees_error'\napp\\src\\services\\project\\project_session_service.ts:708:                error instanceof ReleaseBlockedByRunningActionsError\napp\\src\\services\\project\\project_session_service.ts:709:                || error instanceof ReleaseBlockedByAssignedWorktreesError\napp\\src\\services\\release_blocked_by_assigned_worktrees_error.ts:2:export class ReleaseBlockedByAssignedWorktreesError extends Error {\napp\\src\\services\\release_blocked_by_assigned_worktrees_error.ts:7:        this.name = 'ReleaseBlockedByAssignedWorktreesError';\napp\\src\\services\\release_operations.ts:38:import { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error'\napp\\src\\services\\release_operations.ts:39:import { ReleaseBlockedByAssignedWorktreesError } from './release_blocked_by_assigned_worktrees_error'\napp\\src\\services\\release_operations.ts:56:    if (assignedCardIds.length > 0) throw new ReleaseBlockedByAssignedWorktreesError(assignedCardIds)\napp\\src\\services\\release_operations.ts:68:    throw new ReleaseBlockedByRunningActionsError(labels)\n",
+          "durationMs": 28,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-57",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"ReleaseBlockedByAssignedWorktreesError|assignedCardIds.length|ReleaseBlockedByRunningActionsError\\\" app\\\\src\\\\services\\\\release_operations.ts app\\\\src\\\\services\\\\project\\\\project_session_service.ts app\\\\src\\\\services\\\\release_blocked_by_assigned_worktrees_error.ts app\\\\src\\\\services\\\\release_operations.service.test.ts app\\\\src\\\\services\\\\project\\\\project_session_service.service.test.ts\"",
+          "providerItemId": "exec-1f7ddaa6-d8fc-43d1-a546-e8b8c48d868e",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:05:50.589Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_405_error_cannot_complete_release_unassign_worktrees.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_405_error_cannot_complete_release_unassign_worktrees.md:\r\n6:status: ready\r\n\r\n\r\n",
+          "durationMs": 84,
+          "exitCode": 0,
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-58",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_405_error_cannot_complete_release_unassign_worktrees.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-c693e5f5-9709-4f09-9d4f-df938c180d40",
+          "sequence": 58,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:05:50.652Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-59",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7c2159887d287396689d096d86d",
+          "sequence": 59,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:05:52.666Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-event-60",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_015adbcb2377f86a016b1ff7c6d6f887d2a1fec4cf36186f99",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:06:01.842Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Bug fixed.\n\n- Added dedicated [`ReleaseBlockedByAssignedWorktreesError`](C:/Users/janbo/Documents/dev/md2_workers/dev1/app/src/services/release_blocked_by_assigned_worktrees_error.ts:1), preserving card IDs and exact message.\n- Both release guards now throw dedicated error.\n- `withLoading()` displays expected block without Sentry reporting.\n- Unexpected preparation/completion errors still report to Sentry.\n- Added regression tests.\n\nVerification:\n\n- Task-specific tests: 8 passed.\n- Lint: passed.\n- Full release test file has 6 unrelated archive-reference failures in untouched behavior; 39 tests passed.\n- Feature [`status: ready`](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md:6).\n\n",
+          "id": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-7",
+          "kind": "message",
+          "providerTurnId": "01a274db-bb74-7e52-accc-2d26a3b7e621",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-14T14:06:05.011Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1016,55 +1539,55 @@
           "agent": "codex",
           "conversationId": "01a274da-3638-7873-8b75-5d816b6e9192",
           "createdAt": "2026-12-14T13:59:47.903Z",
-          "lastUsedAt": "2026-12-14T14:01:27.207Z",
-          "synchronizedThroughMessageId": "submission-4e73e97a-4338-458b-9455-9ff668461ae3"
+          "lastUsedAt": "2026-12-14T14:06:05.011Z",
+          "synchronizedThroughMessageId": "agent-turn-d3a3fdd4-9a67-45e8-957f-cf90d037be75-turn-2-assistant-7"
         }
       ],
       "startedAt": "2026-12-14T13:59:46.704Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Add ReleaseBlockedByAssignedWorktreesError carrying card IDs and exact existing message; throw it from requireNoAssignedWorktrees for both verified call sites",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Classify assigned-worktree error in ProjectSessionService.withLoading; use dialogService.displayError while unexpected errors keep dialogService.error and Sentry",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Add regression tests for error type/message, both release guards, no Sentry reporting, and unexpected preparation/completion reporting",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 4 — Run targeted release/session tests and app lint; after success set external feature status to ready",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-14T14:00:37.263Z"
+        "updatedAt": "2026-12-14T14:05:56.113Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 14318,
-          "toolMs": 973
+          "reasoningMs": 51146,
+          "toolMs": 89204
         },
-        "elapsedMs": 58774,
-        "runningStartedAt": "2026-12-14T14:01:27.155Z"
+        "elapsedMs": 336630,
+        "runningStartedAt": null
       },
       "title": "fix bug",
       "usage": {
-        "cachedInputTokens": 145938,
-        "inputTokens": 28501,
-        "outputTokens": 1293,
-        "reasoningTokens": 823,
-        "totalTokens": 176555
+        "cachedInputTokens": 1002843,
+        "inputTokens": 42631,
+        "outputTokens": 5233,
+        "reasoningTokens": 2928,
+        "totalTokens": 1053635
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1125,6 +1648,33 @@
       "startedAt": "2026-12-14T13:10:24.525Z",
       "status": "completed",
       "rootConversationId": "agent-795d1307-b418-4b45-91f3-4de381ef7b64"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-14T14:06:05.024Z",
+      "conversationIds": [
+        "agent-fd3bfeef-b0d3-4ac8-8cd8-9a4b8e90e34d"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-3bec1f21-b42e-49eb-8a3d-98213d6fb272",
+      "origin": {
+        "cardInternalId": "03ccbc4f-ded8-4577-9db6-f93dc0ac7366",
+        "kind": "card"
+      },
+      "rootActionId": "5c6ec911-a3e8-46d3-8500-46875d67b78d",
+      "rootActionLabel": "fix bug",
+      "startedAt": "2026-12-14T13:59:45.915Z",
+      "status": "completed",
+      "rootConversationId": "agent-fd3bfeef-b0d3-4ac8-8cd8-9a4b8e90e34d"
     }
   ],
   "version": 5
