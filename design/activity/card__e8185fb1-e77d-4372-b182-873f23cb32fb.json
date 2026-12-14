@@ -2168,7 +2168,7 @@
         "totalTokens": 2659757
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2233,6 +2233,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "3ef7987512fdbd232138afcdbd2487e7b930b64e",
           "committedAt": "2026-12-14T10:06:30+01:00",
           "deletions": 28,
@@ -2251,8 +2252,7 @@
             "desktop/src/integrations/telemetry.test.mjs"
           ],
           "filesChanged": 12,
-          "insertions": 290,
-          "branch": "dev_main"
+          "insertions": 290
         }
       ],
       "completedAt": "2026-12-14T10:06:30+01:00",
