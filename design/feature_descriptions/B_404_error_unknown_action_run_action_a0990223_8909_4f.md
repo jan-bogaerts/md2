@@ -3,15 +3,16 @@ author:
 id: B_404
 internalId: c697092c-7609-4f01-a555-7aa96e8f34ce
 title: Error: Unknown action run: action-a0990223-8909-4f
-status: new
+status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__c697092c-7609-4f01-a555-7aa96e8f34ce.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 163442993
 sentryOrganization: elastetic
-after: 62a28719-8dd7-41e8-bcc9-442e46f77cb9
+after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
 ---
 
 ## Sentry issue
