@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
     openJsonData: vi.fn(),
     openJsonDocument: vi.fn(),
     openJsonPopupDocument: vi.fn((document) => document),
-    repositoryFiles: ['design/data.json'],
+    repositoryFiles: ['app/src/project_template/actions/architecture.json', 'design/data.json'],
     viewMode: 'cards' as 'cards' | 'text',
 }));
 
@@ -62,6 +62,18 @@ describe('routeJsonLink', () => {
         expect(routeJsonLink('design/card.md', 'data.json', anchor)).toBe(true);
         await vi.waitFor(() => expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor));
         expect(mocks.openJsonDocument).not.toHaveBeenCalled();
+    });
+
+    it('opens a repository-relative JSON link from nested Markdown', async () => {
+        const path = 'app/src/project_template/actions/architecture.json';
+        const document = { kind: 'json', path };
+        const anchor = documentElement();
+        mocks.open.mockResolvedValue(document);
+
+        expect(routeJsonLink('design/feature_descriptions/card.md', path, anchor)).toBe(true);
+        await vi.waitFor(() => expect(mocks.open).toHaveBeenCalledWith(path));
+        expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor);
+        expect(mocks.openLocal).not.toHaveBeenCalled();
     });
 
     it('opens parsed JSON in list-view tab', async () => {
