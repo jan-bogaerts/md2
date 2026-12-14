@@ -1675,6 +1675,32 @@
       "startedAt": "2026-12-14T13:59:45.915Z",
       "status": "completed",
       "rootConversationId": "agent-fd3bfeef-b0d3-4ac8-8cd8-9a4b8e90e34d"
+    },
+    {
+      "commits": [
+        {
+          "commit": "3c19960e16cb7c5f817be7a97e416bff6a61afee",
+          "committedAt": "2026-12-14T15:15:18+01:00",
+          "deletions": 6,
+          "filePaths": [
+            "app/src/services/project/project_session_service.service.test.ts",
+            "app/src/services/project/project_session_service.ts",
+            "app/src/services/release_blocked_by_assigned_worktrees_error.ts",
+            "app/src/services/release_operations.service.test.ts",
+            "app/src/services/release_operations.ts"
+          ],
+          "filesChanged": 5,
+          "insertions": 56,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-14T15:15:18+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "03ccbc4f-ded8-4577-9db6-f93dc0ac7366",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
