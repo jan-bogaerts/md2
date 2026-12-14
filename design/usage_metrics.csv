@@ -17040,3 +17040,5 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-14T14:00:45.478Z,token_usage,codex,,,,,28501,145938,1293,823,176555,,,codex-initial
 2026-12-14T14:02:21.793Z,token_usage,codex,,,,,7132,796025,3950,757,807864,,,codex-initial
 2026-12-14T14:06:04.933Z,token_usage,codex,,,,,14130,856905,3940,2105,877080,,,codex-initial
+2026-12-14T14:12:58.150Z,token_usage,codex,,,,,75290,563660,2268,2275,643493,,,codex-initial
+2026-12-14T14:13:25.926Z,token_usage,codex,,,,,51654,394312,2039,714,448719,,,codex-initial
