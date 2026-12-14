@@ -3,7 +3,7 @@ author:
 id: B_416
 internalId: ee95bbbd-5bf7-458e-828f-cbca511a8691
 title: markdown editor code block issues
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
