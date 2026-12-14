@@ -1,12 +1,12 @@
 {
   "projectUsage": {
-    "cachedInputTokens": 3812769593,
-    "inputTokens": 92773688,
+    "cachedInputTokens": 3813859976,
+    "inputTokens": 92773710,
     "legacyTotalTokens": 102187118,
-    "outputTokens": 13774884,
+    "outputTokens": 13784796,
     "reasoningTokens": 4072506,
-    "totalTokens": 4025577789,
-    "costUsd": 776.9942748499998
+    "totalTokens": 4026678106,
+    "costUsd": 778.3089820499998
   },
   "releases": {
     "0_1_0": {
