@@ -3,7 +3,7 @@ author:
 id: B_415
 internalId: b5c80716-c68e-4b16-baff-68926e03c359
 title: claude no longer reporting changes
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
