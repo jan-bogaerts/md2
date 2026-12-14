@@ -9,4 +9,4 @@ affects:
 agents:
 policy:
 ---
-@.json
+@test.
