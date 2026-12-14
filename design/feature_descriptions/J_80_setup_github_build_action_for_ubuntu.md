@@ -3,12 +3,11 @@ author:
 id: J_80
 internalId: 818a33ce-5f59-4efd-95a9-18df86bdd5aa
 title: setup github build action for ubuntu
-status: design
+status: ready
 owner: 
 affects:
 agents:
 policy:
-after: 2775052a-2e84-4466-a320-155c8ec05bac
 ---
 
 we created a yml file ([build-linux.yml](build-linux.yml)) which instructs github to auto build a linux installer. it is missing some environment variables though. This was the instruction:

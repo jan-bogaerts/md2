@@ -24,6 +24,7 @@ changedFiles:
   - desktop/src/actions/agent/claude_usage_terminal_worker.js
   - desktop/src/integrations/telemetry.js
   - desktop/src/integrations/telemetry.test.mjs
+after: 2fbc2499-c1ce-43d4-9ac6-d6a0634e9846
 ---
 
 There is no usage report in the application, yet we got this log in the debugger:

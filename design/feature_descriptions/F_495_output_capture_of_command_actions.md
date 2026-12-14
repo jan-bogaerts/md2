@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - desktop/src/actions/action/action_command_executor.js
   - desktop/src/actions/action/action_command_executor.test.mjs
+after: 8b91af72-0d24-4a3c-9223-f53ab1635053
 ---
 
 We can run command actions that open a command window instead of running it as a sub process.

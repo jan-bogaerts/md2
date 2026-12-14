@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - app/src/components/card_view/card_view.test.tsx
   - app/src/components/card_view/project_card_view.tsx
+after: e213cb2e-8290-46f5-bc4a-f2e14ddedfdd
 ---
 * remove the actions from the menu list
 * group the menu commands in a meaningful way, put a divider between them
