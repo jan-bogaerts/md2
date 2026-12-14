@@ -3,12 +3,12 @@ const MONTHS = new Map([
     ['jan', 0], ['feb', 1], ['mar', 2], ['apr', 3], ['may', 4], ['jun', 5],
     ['jul', 6], ['aug', 7], ['sep', 8], ['oct', 9], ['nov', 10], ['dec', 11],
 ]);
-// Claude omits the minutes on a whole hour ("7pm"), so they are optional here. The whole reset
-// clause is optional too: a window Claude has not started yet reports "0% used" and nothing more.
-const RESET_CLAUSE_SOURCE = String.raw`(?:\s*·\s*resets\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2})(?::(\d{2}))?(am|pm)\s+\(([^)]+)\))?`;
+// Claude omits the minutes on a whole hour ("7pm"), so they are optional here. Percentage and
+// reset are parsed separately because Claude may insert provider-owned descriptions between them.
+const RESET_CLAUSE_PATTERN = /\bresets\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{1,2})(?::(\d{2}))?(am|pm)\s+\(([^)]+)\)\s*$/iu;
 const WINDOW_PATTERNS = [
-    { id: 'five_hour', pattern: new RegExp(String.raw`^Current session:\s*(\d{1,3})% used${RESET_CLAUSE_SOURCE}\s*$`, 'iu') },
-    { id: 'weekly', pattern: new RegExp(String.raw`^Current week \(all models\):\s*(\d{1,3})% used${RESET_CLAUSE_SOURCE}\s*$`, 'iu') },
+    { id: 'five_hour', pattern: /^Current session:\s*(\d+)% used(.*)$/iu },
+    { id: 'weekly', pattern: /^Current week \(all models\):\s*(\d+)% used(.*)$/iu },
 ];
 const TERMINAL_WINDOW_DEFINITIONS = [
     { heading: 'Current session', id: 'five_hour' },
@@ -62,9 +62,7 @@ function localDateTimeToUnixMs(parts, timeZone) {
 }
 
 function resetTimestamp(match, observedAt) {
-    const [, , monthName, dayText, hourText, minuteText, meridiem, timeZone] = match;
-    // A window without a reset clause still reports its percentage; the reset time is simply unknown.
-    if (!monthName) return null;
+    const [, monthName, dayText, hourText, minuteText, meridiem, timeZone] = match;
     const month = MONTHS.get(monthName.toLowerCase());
     if (month === undefined) throw new Error('Invalid Claude reset month');
     const observedYear = datePartsInTimeZone(observedAt, timeZone).year;
@@ -79,6 +77,18 @@ function resetTimestamp(match, observedAt) {
     return candidates.reduce((nearest, candidate) => (
         Math.abs(candidate - observedAt) < Math.abs(nearest - observedAt) ? candidate : nearest
     ));
+}
+
+function plainWindowCandidate(match, id, observedAt) {
+    const usedPercent = Number(match[1]);
+    if (!Number.isInteger(usedPercent) || usedPercent < 0 || usedPercent > 100) {
+        throw new Error('Invalid Claude usage percent');
+    }
+    const description = match[2];
+    const resetMatch = RESET_CLAUSE_PATTERN.exec(description);
+    if (!resetMatch && /\bresets\b/iu.test(description)) throw new Error('Invalid Claude reset time');
+
+    return { id, resetsAt: resetMatch ? resetTimestamp(resetMatch, observedAt) : null, usedPercent };
 }
 
 function terminalResetTimestamp(resetText, observedAt) {
@@ -141,6 +151,26 @@ function parseTerminalUsageOutput(lines, observedAt) {
     return { windows };
 }
 
+function completeTerminalWindow(lines, definition) {
+    const headingIndex = lines.findLastIndex((line) => line === definition.heading);
+    if (headingIndex < 0) return false;
+    const followingHeading = lines.findIndex((line, index) => index > headingIndex && TERMINAL_HEADINGS.has(line));
+    const windowEnd = followingHeading < 0 ? headingIndex + 5 : Math.min(headingIndex + 5, followingHeading);
+
+    return lines.slice(headingIndex + 1, windowEnd).some((line) => /\d+% used\b/iu.test(line));
+}
+
+/** A complete report has both usage windows and values; partial terminal redraws do not qualify. */
+function isCompleteClaudeUsageReport(output) {
+    if (typeof output !== 'string') return false;
+    const lines = output.split(/\r?\n/u).map((line) => line.trim()).filter((line) => line.length > 0);
+    const legacyLines = lines.map((line) => line.replace(/\u00C2\u00B7/gu, '\u00B7'));
+    const completePlainReport = WINDOW_PATTERNS.every(({ pattern }) => legacyLines.some((line) => pattern.test(line)));
+    if (completePlainReport) return true;
+
+    return TERMINAL_WINDOW_DEFINITIONS.every((definition) => completeTerminalWindow(lines, definition));
+}
+
 function parseClaudeUsageOutput(output, observedAt) {
     if (typeof output !== 'string' || !Number.isFinite(observedAt)) return null;
     const lines = output.split(/\r?\n/u).map((line) => line.trim()).filter((line) => line.length > 0);
@@ -150,12 +180,10 @@ function parseClaudeUsageOutput(output, observedAt) {
             // A redrawn or repeated report restates the same window; the first line reported wins,
             // except that a line carrying a reset clause beats a bare one for the same window.
             const candidates = legacyLines.map((line) => pattern.exec(line)).filter((candidate) => candidate !== null);
-            const match = candidates.find((candidate) => candidate[2] !== undefined) ?? candidates[0];
+            const match = candidates.find((candidate) => RESET_CLAUSE_PATTERN.test(candidate[2])) ?? candidates[0];
             if (!match) throw new Error('Missing Claude usage window');
-            const usedPercent = Number(match[1]);
-            if (!Number.isInteger(usedPercent) || usedPercent < 0 || usedPercent > 100) throw new Error('Invalid Claude usage percent');
 
-            return { id, resetsAt: resetTimestamp(match, observedAt), usedPercent };
+            return plainWindowCandidate(match, id, observedAt);
         });
 
         return { windows };
@@ -168,4 +196,4 @@ function parseClaudeUsageOutput(output, observedAt) {
     }
 }
 
-module.exports = { parseClaudeUsageOutput };
+module.exports = { isCompleteClaudeUsageReport, parseClaudeUsageOutput };

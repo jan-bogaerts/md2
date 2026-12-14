@@ -95,6 +95,17 @@ describe('desktop telemetry', () => {
         expect(telemetryMocks.sentry.flush).toHaveBeenCalledWith(25);
     });
 
+    it('passes diagnostic context to Sentry when supplied', async () => {
+        const telemetry = loadTelemetry();
+        const error = new Error('parse failed');
+        const context = { extra: { attempt: 'stdout', screenExcerpt: 'usage report' } };
+
+        await startTelemetry(telemetry);
+        telemetry.captureError(error, context);
+
+        expect(telemetryMocks.sentry.captureException).toHaveBeenCalledWith(error, context);
+    });
+
     it('rejects unsupported Electron usage events', async () => {
         const telemetry = loadTelemetry();
         await startTelemetry(telemetry);

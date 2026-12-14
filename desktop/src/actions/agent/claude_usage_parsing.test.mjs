@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { parseClaudeUsageOutput } = require('./claude_usage_parsing');
+const { isCompleteClaudeUsageReport, parseClaudeUsageOutput } = require('./claude_usage_parsing');
 
 const USAGE_OUTPUT = `You are currently using your subscription to power your Claude Code usage
 
@@ -21,7 +21,24 @@ Current week (all models)
 Resets Aug 23, 7pm (Europe/Brussels)
 `;
 
+const DESCRIPTIVE_USAGE_OUTPUT = `You are currently using your subscription to power your Claude Code usage
+Current session: 19% used · 1h 31m of 5h · resets Dec 12, 7:50pm (Europe/Brussels)
+Current week (all models): 45% used · day 6 of 7 · resets Dec 13, 6pm (Europe/Brussels)
+What's contributing to your usage?
+`;
+
 describe('parseClaudeUsageOutput', () => {
+    it('parses provider-owned descriptions between percentages and reset clauses', () => {
+        const observedAt = Date.parse('2026-12-12T15:21:10.500Z');
+
+        expect(parseClaudeUsageOutput(DESCRIPTIVE_USAGE_OUTPUT, observedAt)).toEqual({
+            windows: [
+                { id: 'five_hour', resetsAt: Date.parse('2026-12-12T18:50:00.000Z'), usedPercent: 19 },
+                { id: 'weekly', resetsAt: Date.parse('2026-12-13T17:00:00.000Z'), usedPercent: 45 },
+            ],
+        });
+    });
+
     it('parses both windows and converts localized IANA-zone resets to unix milliseconds', () => {
         const observedAt = Date.parse('2026-08-15T18:00:00.000Z');
 
@@ -127,5 +144,22 @@ ${USAGE_OUTPUT}`;
         expect(parseClaudeUsageOutput(USAGE_OUTPUT.split('Current week')[0], observedAt)).toBeNull();
         expect(parseClaudeUsageOutput(USAGE_OUTPUT.replace('17% used', '101% used'), observedAt)).toBeNull();
         expect(parseClaudeUsageOutput(USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone'), observedAt)).toBeNull();
+    });
+});
+
+describe('isCompleteClaudeUsageReport', () => {
+    it('recognizes complete plain and boxed reports', () => {
+        expect(isCompleteClaudeUsageReport(DESCRIPTIVE_USAGE_OUTPUT)).toBe(true);
+        expect(isCompleteClaudeUsageReport(TERMINAL_USAGE_OUTPUT)).toBe(true);
+    });
+
+    it('keeps incomplete, unrelated, and partial redraw output inconclusive', () => {
+        expect(isCompleteClaudeUsageReport('You are currently using your subscription')).toBe(false);
+        expect(isCompleteClaudeUsageReport(DESCRIPTIVE_USAGE_OUTPUT.split('Current week')[0])).toBe(false);
+        expect(isCompleteClaudeUsageReport('Current session\n19% used\nCurrent week (all models)')).toBe(false);
+    });
+
+    it('recognizes a complete report whose values fail validation', () => {
+        expect(isCompleteClaudeUsageReport(DESCRIPTIVE_USAGE_OUTPUT.replace('19% used', '101% used'))).toBe(true);
     });
 });

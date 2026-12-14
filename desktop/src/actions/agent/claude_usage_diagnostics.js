@@ -1,3 +1,5 @@
+const { captureError } = require('../../integrations/telemetry');
+
 const CLAUDE_USAGE_EXCERPT_MAX_CHARS = 600;
 const CLAUDE_USAGE_EXCERPT_MAX_LINES = 12;
 const CLAUDE_USAGE_LOG_TAG = '[claude:usage-poll]';
@@ -48,6 +50,24 @@ function usageScreenExcerpt(text) {
     return `…${tail.slice(-CLAUDE_USAGE_EXCERPT_MAX_CHARS)}`;
 }
 
+function createCompleteUsageParseFailureReporter(reportError = captureError) {
+    let reported = false;
+
+    return ({ attempt, screenExcerpt }) => {
+        if (reported) return;
+        reported = true;
+        const error = new Error('Claude returned a complete usage report that could not be parsed');
+        const context = { extra: { attempt, screenExcerpt: usageScreenExcerpt(screenExcerpt) } };
+        try {
+            reportError(error, context);
+        } catch {
+            // Telemetry must not affect usage polling.
+        }
+    };
+}
+
+const reportCompleteUsageParseFailure = createCompleteUsageParseFailureReporter();
+
 /**
  * Traces the stages of a pty poll from inside the worker, where a failure that never reports back
  * leaves the parent with nothing but a deadline. A stage that logs without its follow-up names the
@@ -77,7 +97,9 @@ module.exports = {
     CLAUDE_USAGE_EXCERPT_MAX_CHARS,
     CLAUDE_USAGE_LOG_TAG,
     CLAUDE_USAGE_POLL_REASONS,
+    createCompleteUsageParseFailureReporter,
     logUsagePollFailure,
     logUsagePollStage,
+    reportCompleteUsageParseFailure,
     usageScreenExcerpt,
 };

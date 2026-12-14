@@ -6,6 +6,7 @@ const {
     CLAUDE_USAGE_EXCERPT_MAX_CHARS,
     CLAUDE_USAGE_LOG_TAG,
     CLAUDE_USAGE_POLL_REASONS,
+    createCompleteUsageParseFailureReporter,
     logUsagePollFailure,
     usageScreenExcerpt,
 } = require('./claude_usage_diagnostics');
@@ -34,6 +35,30 @@ describe('usageScreenExcerpt', () => {
     it('returns nothing for an empty or absent screen', () => {
         expect(usageScreenExcerpt('')).toBe('');
         expect(usageScreenExcerpt(undefined)).toBe('');
+    });
+});
+
+describe('complete usage parse failure reporting', () => {
+    it('sends only first failure with attempt and bounded excerpt', () => {
+        const reportError = vi.fn();
+        const reportFailure = createCompleteUsageParseFailureReporter(reportError);
+
+        reportFailure({ attempt: 'stdout', screenExcerpt: 'x'.repeat(10_000) });
+        reportFailure({ attempt: 'pty', screenExcerpt: 'later report' });
+
+        expect(reportError).toHaveBeenCalledOnce();
+        const [error, context] = reportError.mock.calls[0];
+        expect(error.message).toBe('Claude returned a complete usage report that could not be parsed');
+        expect(context.extra.attempt).toBe('stdout');
+        expect(context.extra.screenExcerpt.length).toBeLessThanOrEqual(CLAUDE_USAGE_EXCERPT_MAX_CHARS + 1);
+    });
+
+    it('does not let telemetry failure escape into polling', () => {
+        const reportFailure = createCompleteUsageParseFailureReporter(() => {
+            throw new Error('Sentry unavailable');
+        });
+
+        expect(() => reportFailure({ attempt: 'stdout', screenExcerpt: 'report' })).not.toThrow();
     });
 });
 

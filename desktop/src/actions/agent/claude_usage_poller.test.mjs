@@ -5,12 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { ClaudeUsagePoller } = require('./claude_usage_poller');
-const { CLAUDE_USAGE_EXCERPT_MAX_CHARS, CLAUDE_USAGE_POLL_REASONS } = require('./claude_usage_diagnostics');
+const {
+    CLAUDE_USAGE_EXCERPT_MAX_CHARS,
+    CLAUDE_USAGE_POLL_REASONS,
+    createCompleteUsageParseFailureReporter,
+} = require('./claude_usage_diagnostics');
 
 const USAGE_OUTPUT = `You are currently using your subscription to power your Claude Code usage
 
 Current session: 17% used · resets Aug 15, 9:49pm (Europe/Brussels)
 Current week (all models): 13% used · resets Aug 16, 6:59pm (Europe/Brussels)
+`;
+const DESCRIPTIVE_USAGE_OUTPUT = `You are currently using your subscription to power your Claude Code usage
+Current session: 19% used · 1h 31m of 5h · resets Dec 12, 7:50pm (Europe/Brussels)
+Current week (all models): 45% used · day 6 of 7 · resets Dec 13, 6pm (Europe/Brussels)
 `;
 const TERMINAL_PAYLOAD = { windows: [{ id: 'weekly', resetsAt: 1, usedPercent: 12 }] };
 const NO_TERMINAL_RESULT = { payload: null, unavailable: false };
@@ -316,9 +324,39 @@ describe('ClaudeUsagePoller', () => {
         poller.stop();
     });
 
+    it('publishes descriptive stdout usage without starting the terminal fallback', async () => {
+        const runtimeListener = vi.fn();
+        const terminalPoll = vi.fn();
+        const poller = new ClaudeUsagePoller({
+            onRuntimeEvent: runtimeListener,
+            spawn: vi.fn(() => completedChild(DESCRIPTIVE_USAGE_OUTPUT)),
+            terminalPoll,
+        });
+
+        poller.requestPoll({
+            executable: 'claude',
+            observedAt: Date.parse('2026-12-12T15:21:10.500Z'),
+        });
+        await poller.activePoll;
+
+        expect(runtimeListener).toHaveBeenCalledWith(expect.objectContaining({
+            kind: 'snapshot',
+            payload: {
+                windows: [
+                    expect.objectContaining({ id: 'five_hour', usedPercent: 19 }),
+                    expect.objectContaining({ id: 'weekly', usedPercent: 45 }),
+                ],
+            },
+        }));
+        expect(terminalPoll).not.toHaveBeenCalled();
+        poller.stop();
+    });
+
     it('records unparseable stdout once, with the attempt, folder, executable and an excerpt', async () => {
+        const reportParseFailure = vi.fn();
         const poller = new ClaudeUsagePoller({
             onRuntimeEvent: vi.fn(),
+            reportParseFailure,
             spawn: vi.fn(() => completedChild('nothing a parser can use')),
             terminalPoll: vi.fn(async () => ({ payload: TERMINAL_PAYLOAD, unavailable: false })),
         });
@@ -336,6 +374,63 @@ describe('ClaudeUsagePoller', () => {
             screenExcerpt: 'nothing a parser can use',
         });
         expect(records[0].elapsedMs).toEqual(expect.any(Number));
+        expect(reportParseFailure).not.toHaveBeenCalled();
+        poller.stop();
+    });
+
+    it('reports the first complete parse failure once across attempts, polls, and accounts', async () => {
+        const reportError = vi.fn();
+        const reportParseFailure = createCompleteUsageParseFailureReporter(reportError);
+        const invalidOutput = DESCRIPTIVE_USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone');
+        const createPoller = () => new ClaudeUsagePoller({
+            cooldownMs: 0,
+            onRuntimeEvent: vi.fn(),
+            reportParseFailure,
+            spawn: vi.fn(() => completedChild(invalidOutput)),
+            terminalPoll: vi.fn(async () => ({
+                completeReport: true,
+                payload: null,
+                reason: CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout,
+                screenExcerpt: 'complete pty report',
+                unavailable: false,
+            })),
+        });
+        const firstPoller = createPoller();
+        const secondPoller = createPoller();
+
+        firstPoller.requestPoll({ cwd: '/account-a', executable: 'claude' });
+        await firstPoller.activePoll;
+        secondPoller.requestPoll({ cwd: '/account-b', executable: 'claude' });
+        await secondPoller.activePoll;
+
+        expect(reportError).toHaveBeenCalledOnce();
+        expect(reportError.mock.calls[0][1]).toMatchObject({ extra: { attempt: 'stdout' } });
+        firstPoller.stop();
+        secondPoller.stop();
+    });
+
+    it('reports a complete terminal parse failure when stdout was incomplete', async () => {
+        const reportParseFailure = vi.fn();
+        const poller = new ClaudeUsagePoller({
+            onRuntimeEvent: vi.fn(),
+            reportParseFailure,
+            spawn: vi.fn(() => completedChild('partial stdout')),
+            terminalPoll: vi.fn(async () => ({
+                completeReport: true,
+                payload: null,
+                reason: CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout,
+                screenExcerpt: 'complete terminal report',
+                unavailable: false,
+            })),
+        });
+
+        poller.requestPoll({ executable: 'claude' });
+        await poller.activePoll;
+
+        expect(reportParseFailure).toHaveBeenCalledWith({
+            attempt: 'pty',
+            screenExcerpt: 'complete terminal report',
+        });
         poller.stop();
     });
 

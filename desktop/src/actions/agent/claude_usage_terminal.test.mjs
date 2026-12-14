@@ -15,6 +15,10 @@ Current week (all models)
 ██████                                             12% used
 Resets Aug 23, 7pm (Europe/Brussels)
 `;
+const DESCRIPTIVE_USAGE_OUTPUT = `You are currently using your subscription to power your Claude Code usage
+Current session: 19% used · 1h 31m of 5h · resets Dec 12, 7:50pm (Europe/Brussels)
+Current week (all models): 45% used · day 6 of 7 · resets Dec 13, 6pm (Europe/Brussels)
+`;
 // The exact screen Claude Code 2.1.238 shows in a folder it has never run in.
 const TRUST_SCREEN = `Accessing workspace:
 C:\\projects\\md2
@@ -153,6 +157,17 @@ describe('runTerminalUsagePoll', () => {
         });
     });
 
+    it('reads descriptive usage lines from the rendered screen', async () => {
+        const request = { ...REQUEST, observedAt: Date.parse('2026-12-12T15:21:10.500Z') };
+
+        const result = await runTerminalUsagePoll(request, { ptySpawn: () => terminalChild(DESCRIPTIVE_USAGE_OUTPUT) });
+
+        expect(result.payload.windows).toEqual([
+            expect.objectContaining({ id: 'five_hour', usedPercent: 19 }),
+            expect.objectContaining({ id: 'weekly', usedPercent: 45 }),
+        ]);
+    });
+
     it('answers the trust screen once, then waits for the welcome screen and reports usage', async () => {
         const processHandle = trustingChild();
 
@@ -250,6 +265,17 @@ describe('runTerminalUsagePoll', () => {
     it('resolves without usage when the screen never shows a complete report', async () => {
         const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild('partial', 0) });
 
+        expect(result.completeReport).toBe(false);
+        expect(result.payload).toBeNull();
+        expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
+    });
+
+    it('marks a complete report that cannot be parsed after the screen settles', async () => {
+        const malformedOutput = TERMINAL_USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone');
+
+        const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild(malformedOutput, 0) });
+
+        expect(result.completeReport).toBe(true);
         expect(result.payload).toBeNull();
         expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
     });
