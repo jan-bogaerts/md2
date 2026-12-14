@@ -50,7 +50,7 @@ describe('agent profile resolution', () => {
             agent: 'codex',
             command: [
                 'codex', '--model', 'gpt-5', '--sandbox', 'workspace-write', '--ask-for-approval', 'on-request',
-                '-c', 'tools.update_plan.enabled=true', '--search', 'exec', '--json',
+                '-c', 'tools.update_plan.enabled=false', '--search', 'exec', '--json',
             ],
             model: 'gpt-5',
             permissionMode: 'ask-for-approval',
@@ -79,7 +79,7 @@ describe('agent profile resolution', () => {
         ];
         const output = agent === 'codex'
             ? ['--search', 'exec', '--json']
-            : ['--print', '--verbose', '--output-format', 'stream-json'];
+            : ['--print', '--verbose', '--output-format', 'stream-json', '--settings', '{"bashEditDiffEnabled":true}'];
         const streamingOutput = agent === 'codex'
             ? ['app-server', '--stdio']
             : [...output, '--include-partial-messages', '--input-format', 'stream-json', '--permission-prompt-tool', 'stdio'];
@@ -114,7 +114,7 @@ describe('agent profile resolution', () => {
 
         expect(buildAgentExecutionCommand(codex, 'gpt-5', 'high')).toEqual(['codex', '--model', 'gpt-5', '-c', 'model_reasoning_effort=high', '-c', 'tools.update_plan.enabled=true', '--search', 'exec', '--json']);
         expect(buildAgentExecutionCommand(codex, 'gpt-5', 'max')).toEqual(['codex', '--model', 'gpt-5', '-c', 'model_reasoning_effort=xhigh', '-c', 'tools.update_plan.enabled=true', '--search', 'exec', '--json']);
-        expect(buildAgentExecutionCommand(claude, 'sonnet', 'max')).toEqual(['claude', '--model', 'sonnet', '--effort', 'max', '--print', '--verbose', '--output-format', 'stream-json']);
+        expect(buildAgentExecutionCommand(claude, 'sonnet', 'max')).toEqual(['claude', '--model', 'sonnet', '--effort', 'max', '--print', '--verbose', '--output-format', 'stream-json', '--settings', '{"bashEditDiffEnabled":true}']);
         expect(buildAgentExecutionCommand(codex, 'gpt-5', 'none')).toEqual(['codex', '--model', 'gpt-5', '-c', 'tools.update_plan.enabled=true', '--search', 'exec', '--json']);
         expect(buildAgentExecutionCommand(codex, 'gpt-5', 'none', false)).toEqual(['codex', '--model', 'gpt-5', '-c', 'tools.update_plan.enabled=true', 'exec', '--json']);
     });
@@ -129,7 +129,7 @@ describe('agent profile resolution', () => {
             '-c', 'tools.update_plan.enabled=true', 'app-server', '--stdio',
         ]);
         expect(buildAgentStreamingCommand(claude, 'sonnet', 'none')).toEqual([
-            'claude', '--model', 'sonnet', '--print', '--verbose', '--output-format', 'stream-json',
+            'claude', '--model', 'sonnet', '--print', '--verbose', '--output-format', 'stream-json', '--settings', '{"bashEditDiffEnabled":true}',
             '--include-partial-messages', '--input-format', 'stream-json', '--permission-prompt-tool', 'stdio',
         ]);
         expect(supportsAgentStreaming(custom)).toBe(false);
@@ -171,7 +171,7 @@ describe('agent profile resolution', () => {
         const config = agentConfig('codex', 'gpt-5', profiles, 'medium');
 
         const permissionArguments = ['--sandbox', 'workspace-write', '--ask-for-approval', 'on-request'];
-        const taskTrackingArguments = ['-c', 'tools.update_plan.enabled=true'];
+        const taskTrackingArguments = ['-c', 'tools.update_plan.enabled=false'];
         expect(resolveAgentExecution(config, { thinkingLevel: 'low' })).toMatchObject({command: ['codex', '-c', 'model_reasoning_effort=low', ...permissionArguments, ...taskTrackingArguments, '--search', 'exec', '--json'], thinkingLevel: 'low'});
         expect(resolveAgentExecution(config)).toMatchObject({command: ['codex', '-c', 'model_reasoning_effort=medium', ...permissionArguments, ...taskTrackingArguments, '--search', 'exec', '--json'], thinkingLevel: 'medium'});
         expect(resolveAgentExecution(agentConfig('codex', 'gpt-5', profiles))).toMatchObject({ command: ['codex', ...permissionArguments, ...taskTrackingArguments, '--search', 'exec', '--json'], thinkingLevel: 'none' });
@@ -237,7 +237,7 @@ describe('agent profile resolution', () => {
         expect(buildResumeAgentCommand(codex, 'session-1')).toEqual([
             'codex', '-c', 'tools.update_plan.enabled=true', 'exec', 'resume', '--json', 'session-1',
         ]);
-        expect(buildResumeAgentCommand(claude, 'session-1')).toEqual(['claude', '--print', '--verbose', '--output-format', 'stream-json', '--resume', 'session-1']);
+        expect(buildResumeAgentCommand(claude, 'session-1')).toEqual(['claude', '--print', '--verbose', '--output-format', 'stream-json', '--settings', '{"bashEditDiffEnabled":true}', '--resume', 'session-1']);
     });
 
     it('derives provider resume from the configured execution command', () => {

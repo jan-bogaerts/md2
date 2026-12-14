@@ -6,6 +6,7 @@ const { isClaudeTaskToolName } = require('./claude_task_list_decoder');
 
 const CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);
 const CLAUDE_PATCH_FILE_TOOLS = new Set(['Edit', 'MultiEdit']);
+const BASH_EDIT_DIFF_ITEM_SUFFIX = ':bashEditDiff';
 
 function claudeFilePath(block) {
     if (!block || !CLAUDE_FILE_TOOLS.has(block.name)) return null;
@@ -75,6 +76,43 @@ function claudeFileResultUsage(toolName, result) {
     return null;
 }
 
+/** Item id of the file change reported next to a command, distinct so it never replaces the command row. */
+function claudeBashEditItemId(toolUseId) {
+    return `${toolUseId}${BASH_EDIT_DIFF_ITEM_SUFFIX}`;
+}
+
+/** Sum a Bash edit diff, or return null when it does not describe every changed file exactly. */
+function countBashEditDiff({ changedFiles, files, moreFiles }) {
+    if (moreFiles !== 0 || !Array.isArray(files) || files.length < changedFiles.length) return null;
+
+    const total = { deletions: 0, insertions: 0 };
+    for (const file of files) {
+        const usage = countStructuredPatch(file?.hunks);
+        if (!usage) return null;
+        total.deletions += usage.deletions;
+        total.insertions += usage.insertions;
+    }
+
+    return total;
+}
+
+/** Report files edited by a Bash command. A diff without known changed files yields no event. */
+function claudeBashEditEvent(toolUseId, bashEditDiff, rootPath) {
+    if (typeof toolUseId !== 'string' || !Array.isArray(bashEditDiff?.changedFiles)) return null;
+    const changedFiles = bashEditDiff.changedFiles.filter((filePath) => typeof filePath === 'string' && filePath.length > 0);
+    if (changedFiles.length === 0) return null;
+
+    return {
+        content: changedFiles.join('\n'),
+        label: 'Bash',
+        paths: rootPath ? normalizeChangedPaths(rootPath, changedFiles) : [],
+        providerItemId: claudeBashEditItemId(toolUseId),
+        status: 'completed',
+        type: 'fileChange',
+        ...countBashEditDiff(bashEditDiff),
+    };
+}
+
 class ClaudeFileResultDecoder {
     constructor(rootPath) {
         this.fileTools = new Map();
@@ -107,9 +145,13 @@ class ClaudeFileResultDecoder {
         const resultBlocks = event.message.content.filter((block) => block?.type === 'tool_result');
         const appliedResult = resultBlocks.length === 1 ? event.tool_use_result : null;
 
-        return resultBlocks
-            .map((block) => this.decodeToolResult(block, appliedResult))
-            .filter((fileEvent) => fileEvent !== null);
+        const fileEvents = resultBlocks.map((block) => this.decodeToolResult(block, appliedResult));
+        if (appliedResult) {
+            const [{ tool_use_id: toolUseId }] = resultBlocks;
+            fileEvents.push(claudeBashEditEvent(toolUseId, appliedResult.bashEditDiff, this.rootPath));
+        }
+
+        return fileEvents.filter((fileEvent) => fileEvent !== null);
     }
 
     decodeToolResult(block, appliedResult) {
@@ -272,6 +314,7 @@ module.exports = {
     ClaudeFileResultDecoder,
     accumulatedClaudeUsage,
     claudeAssistantText,
+    claudeBashEditItemId,
     claudeFileResultUsage,
     claudeFileToolEvent,
     claudeTranscriptEvents,

@@ -5,6 +5,7 @@ import {
     buildAgentCommand,
     buildAgentExecutionCommand,
     buildAgentStreamingCommand,
+    buildResumeAgentCommand,
     defaultModelForProfile,
     validateAgentProfiles,
 } from './agent_profiles.mjs';
@@ -32,5 +33,24 @@ describe('agent_profiles shared adapter', () => {
         expect(buildAgentStreamingCommand(codex, 'gpt-5', 'none')).toEqual([
             'codex', '--model', 'gpt-5', '-c', 'tools.update_plan.enabled=true', 'app-server', '--stdio',
         ]);
+    });
+
+    it('requests Bash edit diffs for every Claude command and for no Codex command', () => {
+        const settingsArguments = ['--settings', '{"bashEditDiffEnabled":true}'];
+        const claude = BUILTIN_AGENT_PROFILES.find(({ name }) => name === 'claude');
+        const codex = BUILTIN_AGENT_PROFILES.find(({ name }) => name === 'codex');
+        const claudeCommands = [
+            buildAgentExecutionCommand(claude, 'sonnet', 'none'),
+            buildAgentStreamingCommand(claude, 'sonnet', 'none'),
+            buildResumeAgentCommand(claude, 'session-1'),
+        ];
+        const codexCommands = [
+            buildAgentExecutionCommand(codex, 'gpt-5', 'none'),
+            buildAgentStreamingCommand(codex, 'gpt-5', 'none'),
+            buildResumeAgentCommand(codex, 'thread-1'),
+        ];
+
+        for (const command of claudeCommands) expect(command).toEqual(expect.arrayContaining(settingsArguments));
+        for (const command of codexCommands) expect(command).not.toContain('--settings');
     });
 });

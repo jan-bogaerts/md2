@@ -629,6 +629,52 @@ describe('ClaudeStreamingAdapter', () => {
         expect(streamingCompletion).toEqual(protocolEvents.at(-1).providerEvents[0]);
     });
 
+    it.each([
+        ['the main agent', null],
+        ['a sub agent', SUB_AGENT_TOOL_USE_ID],
+    ])('keeps the command row and adds the one-shot file change for Bash edits by %s', async (_owner, parentToolUseId) => {
+        const parentFields = parentToolUseId ? { parent_tool_use_id: parentToolUseId } : {};
+        const ownerFields = parentToolUseId ? { parentItemId: parentToolUseId } : {};
+        const resultEvent = {
+            ...parentFields,
+            message: { content: [{ content: 'edited', tool_use_id: 'bash-edit', type: 'tool_result' }] },
+            tool_use_result: {
+                bashEditDiff: {
+                    changedFiles: ['design/card.md'],
+                    files: [{ filePath: 'design/card.md', hunks: [{ lines: ['-old', '+new', '+extra'] }] }],
+                    moreFiles: 0,
+                },
+            },
+            type: 'user',
+        };
+        const { adapter, events } = harness('claude');
+        await adapter.handleMessage({
+            ...parentFields,
+            message: {
+                content: [{ id: 'bash-edit', input: { command: 'sed -i s/old/new/ design/card.md' }, name: 'Bash', type: 'tool_use' }],
+                id: 'message-bash-edit',
+            },
+            type: 'assistant',
+        });
+        await adapter.handleMessage(resultEvent);
+        const protocolEvents = [];
+        const parser = createAgentProviderProtocolParser('claude', (event) => protocolEvents.push(event), vi.fn(), 'C:\\repo');
+        parser.push(`${JSON.stringify(resultEvent)}\n`);
+        parser.finish();
+
+        const [commandEvent, fileChangeEvent] = events.slice(-2).map(({ event }) => event);
+        expect(commandEvent).toMatchObject({
+            ...ownerFields,
+            command: 'sed -i s/old/new/ design/card.md',
+            content: 'edited',
+            providerItemId: 'bash-edit',
+            status: 'completed',
+            type: 'commandExecution',
+        });
+        expect(fileChangeEvent).toMatchObject({ deletions: 1, insertions: 2, paths: ['design/card.md'], type: 'fileChange' });
+        expect(fileChangeEvent).toEqual({ ...protocolEvents.at(-1).providerEvents[0], ...ownerFields });
+    });
+
     it('decodes identical Claude task fixtures through streaming and one-shot paths without transcript rows', async () => {
         const fixtureEvents = claudeTaskFixtureEvents();
         const streaming = harness('claude');

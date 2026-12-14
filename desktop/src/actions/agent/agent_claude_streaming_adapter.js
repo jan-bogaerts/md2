@@ -3,6 +3,7 @@ const { boundedAgentResult } = require('../../../../shared/agent_conversations.m
 const {
     ClaudeFileResultDecoder,
     accumulatedClaudeUsage,
+    claudeBashEditItemId,
     recordClaudeAssistantUsage,
 } = require('./agent_claude_events');
 const { isMissingSession } = require('./agent_provider_protocol');
@@ -696,7 +697,10 @@ class ClaudeStreamingAdapter {
             const result = boundedAgentResult(normalizedContent(block.content) ?? '');
             if (toolEvent.type === 'commandExecution') toolEvent.content = result;
             else if (!Object.hasOwn(toolEvent, 'output')) toolEvent.output = result;
-            await this.onEvent({ event: ownedEvent(toolEvent, trackedTool?.streamKey ?? null), type: 'event' });
+            const streamKey = trackedTool?.streamKey ?? null;
+            await this.onEvent({ event: ownedEvent(toolEvent, streamKey), type: 'event' });
+            const bashEditEvent = fileEvents.get(claudeBashEditItemId(block.tool_use_id));
+            if (bashEditEvent) await this.onEvent({ event: ownedEvent(bashEditEvent, streamKey), type: 'event' });
         }
     }
 
