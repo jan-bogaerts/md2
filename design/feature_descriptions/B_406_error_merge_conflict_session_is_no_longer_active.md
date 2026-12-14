@@ -3,7 +3,7 @@ author:
 id: B_406
 internalId: 823cde62-291f-4a91-8aa1-da1996f7d47d
 title: Error: Merge conflict session is no longer active
-status: new
+status: design
 owner: 
 affects:
 agents:
@@ -11,7 +11,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 161833901
 sentryOrganization: elastetic
-after: c697092c-7609-4f01-a555-7aa96e8f34ce
 ---
 
 ## Sentry issue
