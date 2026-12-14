@@ -1,0 +1,73 @@
+{
+  "actionSettings": {
+    "a82ceffa-4aa0-4d06-b6db-ac3edb008575": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "b5c80716-c68e-4b16-baff-68926e03c359",
+      "cardPath": "design/feature_descriptions/B_415_claude_no_longer_reporting_changes.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_415_claude_no_longer_reporting_changes.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-e5f28014-d52f-4f25-ae75-9155bb0bcbe5",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-14T09:40:07.337Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-8c1a2f7e-ac25-449e-9ac1-3279696259ff",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "df795fbd-6907-4d0d-8f6d-73b16b04ce1c",
+          "createdAt": "2026-12-14T09:40:08.906Z",
+          "lastUsedAt": "2026-12-14T09:40:08.906Z",
+          "synchronizedThroughMessageId": "submission-e5f28014-d52f-4f25-ae75-9155bb0bcbe5",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-14T09:40:07.337Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-14T09:40:07.337Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "b5c80716-c68e-4b16-baff-68926e03c359",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
