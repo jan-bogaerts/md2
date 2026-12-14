@@ -3,7 +3,7 @@ author:
 id: F_498
 internalId: a595f206-e60b-4839-ad56-9b7a3f63cad5
 title: ask for termination
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -12,6 +12,12 @@ policy:
 after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
 branch: f_498_ask_for_termination
 worktree: 2
+changedFiles:
+  - desktop/main.js
+  - desktop/src/actions/agent/agent_runner_service.js
+  - desktop/src/actions/agent/agent_runner_state.test.mjs
+  - desktop/src/shell/close_coordinator.js
+  - desktop/src/shell/close_coordinator.test.mjs
 ---
 
 When the user tries to close the app and there are still agents running, first inform and ask the user that there are still agents running and if he really wants to quit. block the termination if the user cancels the operation.
