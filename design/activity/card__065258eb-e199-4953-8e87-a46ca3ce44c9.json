@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "065258eb-e199-4953-8e87-a46ca3ce44c9",
+      "cardPath": "design/feature_descriptions/B_414_error_json_file_does_not_exist_in_active_project.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_414_error_json_file_does_not_exist_in_active_project.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-eb0038bc-37a0-4113-8ce9-d19b89c84907",
+          "kind": "message",
+          "providerTurnId": "01a2749d-a0df-7772-bd3d-a20f78d9d407",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-14T12:53:36.198Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-fb234d5a-ff31-4869-9e69-7994947aca0b",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2749d-9e2f-73e3-8076-25a01fae5750",
+          "createdAt": "2026-12-14T12:53:37.380Z",
+          "lastUsedAt": "2026-12-14T12:53:37.380Z",
+          "synchronizedThroughMessageId": "submission-eb0038bc-37a0-4113-8ce9-d19b89c84907"
+        }
+      ],
+      "startedAt": "2026-12-14T12:53:36.198Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-14T12:53:36.198Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "065258eb-e199-4953-8e87-a46ca3ce44c9",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
