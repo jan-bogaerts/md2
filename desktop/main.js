@@ -213,9 +213,11 @@ const localBridgeSubscriptions = new LocalBridgeSubscriptions();
 let isQuittingAfterTelemetry = false;
 const closeCoordinator = new CloseCoordinator({
     completeApplicationQuit: () => stopAndQuit(),
+    getRunningAgentCount: () => agentRunnerService.getRunningAgentCount(),
     getWindows: () => BrowserWindow.getAllWindows(),
     sendFlushRequest: (webContents, request) => webContents.send(LIFECYCLE_FLUSH_REQUEST_CHANNEL, request),
     showMessageBox: (...parameters) => dialog.showMessageBox(...parameters),
+    willWindowCloseTerminateApplication,
 });
 const updateService = new UpdateService({
     app,
@@ -223,6 +225,14 @@ const updateService = new UpdateService({
     requestApplicationQuit: () => closeCoordinator.requestApplicationQuit(),
     shell,
 });
+
+function willWindowCloseTerminateApplication(browserWindow) {
+    if (process.platform === 'darwin') return false;
+
+    const windows = BrowserWindow.getAllWindows().filter((window) => !window.isDestroyed());
+
+    return windows.length === 1 && windows[0] === browserWindow;
+}
 
 async function openProjectFolder(window) {
     const result = await dialog.showOpenDialog(window, {

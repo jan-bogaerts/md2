@@ -636,6 +636,29 @@ describe('AgentRunnerService published run status', () => {
 });
 
 describe('AgentRunnerService state handling', () => {
+    it('counts running agents from process start until process close', async () => {
+        const child = new EventEmitter();
+        child.pid = 42;
+        child.stdin = new PassThrough();
+        child.stdout = new PassThrough();
+        child.stderr = new PassThrough();
+        const service = new AgentRunnerService({
+            executableResolver: { find: vi.fn(async () => '/tools/agent') },
+            persistConversation: vi.fn(async () => undefined),
+            persistConversationCheckpoint: vi.fn(async () => undefined),
+            spawn: vi.fn(() => child),
+        });
+        const project = { rootPath: resolve(import.meta.dirname, '../../../..') };
+        const request = { agent: 'generic', command: ['fake-agent'], projectFolder: 'design', prompt: 'Start work' };
+
+        expect(service.getRunningAgentCount()).toBe(0);
+        await service.start(project, request, vi.fn(), vi.fn(), vi.fn());
+        expect(service.getRunningAgentCount()).toBe(1);
+
+        child.emit('close', 0);
+        await vi.waitFor(() => expect(service.getRunningAgentCount()).toBe(0));
+    });
+
     it.each(['codex', 'claude'])('persists acknowledged %s session before a cancelled terminal conversation', async (agent) => {
         const checkpoint = Promise.withResolvers();
         const persistConversationCheckpoint = vi.fn(() => checkpoint.promise);

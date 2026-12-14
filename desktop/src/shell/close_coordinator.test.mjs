@@ -21,16 +21,18 @@ function createWindow() {
     return { browserWindow, destroyRenderer: () => webContents.emit('destroyed'), webContents };
 }
 
-function createHarness(windows, responses = []) {
+function createHarness(windows, responses = [], options = {}) {
     const requests = [];
     const completeApplicationQuit = vi.fn(async () => undefined);
     const showMessageBox = vi.fn(async () => ({ response: responses.shift() ?? 1 }));
     const coordinator = new CloseCoordinator({
         completeApplicationQuit,
         flushTimeoutMs: 1000,
+        getRunningAgentCount: () => options.runningAgentCount ?? 0,
         getWindows: () => windows.map(({ browserWindow }) => browserWindow),
         sendFlushRequest: (webContents, request) => requests.push({ request, webContents }),
         showMessageBox,
+        willWindowCloseTerminateApplication: options.willWindowCloseTerminateApplication ?? (() => false),
     });
 
     return { completeApplicationQuit, coordinator, requests, showMessageBox };
@@ -91,13 +93,14 @@ describe('CloseCoordinator', () => {
         expect(target.browserWindow.close).toHaveBeenCalledOnce();
     });
 
-    it('flushes every live renderer once for repeated application quit requests', async () => {
+    it('skips agent warning and flushes every live renderer once for repeated application quit requests', async () => {
         const first = createWindow();
         const second = createWindow();
-        const { completeApplicationQuit, coordinator, requests } = createHarness([first, second]);
+        const { completeApplicationQuit, coordinator, requests, showMessageBox } = createHarness([first, second]);
         const quit = coordinator.requestApplicationQuit();
         expect(coordinator.requestApplicationQuit()).toBe(quit);
         expect(requests).toHaveLength(2);
+        expect(showMessageBox).not.toHaveBeenCalled();
         requests.forEach(({ request, webContents }) => {
             expect(request.reason).toBe('app-quit');
             coordinator.handleFlushResult(webContents, { requestId: request.requestId, success: true });
@@ -105,6 +108,105 @@ describe('CloseCoordinator', () => {
 
         await quit;
         expect(completeApplicationQuit).toHaveBeenCalledOnce();
+    });
+
+    it('warns before flush and quits after user confirms stopping running agents', async () => {
+        const target = createWindow();
+        const { completeApplicationQuit, coordinator, requests, showMessageBox } = createHarness(
+            [target],
+            [0],
+            { runningAgentCount: 2 },
+        );
+
+        const quit = coordinator.requestApplicationQuit();
+        expect(showMessageBox).toHaveBeenCalledOnce();
+        expect(requests).toHaveLength(0);
+        const warningOptions = showMessageBox.mock.calls[0].at(-1);
+        expect(warningOptions).toMatchObject({
+            buttons: ['Quit', 'Cancel'],
+            cancelId: 1,
+            defaultId: 1,
+            detail: expect.stringMatching(/agents are still running.*quitting will stop them/iu),
+        });
+        await vi.waitFor(() => expect(requests).toHaveLength(1));
+        coordinator.handleFlushResult(target.webContents, { requestId: requests[0].request.requestId, success: true });
+
+        await quit;
+        expect(completeApplicationQuit).toHaveBeenCalledOnce();
+    });
+
+    it('cancels quit before flush or agent shutdown when running-agent warning is cancelled', async () => {
+        const target = createWindow();
+        const { completeApplicationQuit, coordinator, requests, showMessageBox } = createHarness(
+            [target],
+            [1],
+            { runningAgentCount: 1 },
+        );
+
+        await coordinator.requestApplicationQuit();
+
+        expect(showMessageBox).toHaveBeenCalledOnce();
+        expect(requests).toHaveLength(0);
+        expect(completeApplicationQuit).not.toHaveBeenCalled();
+    });
+
+    it('shares one running-agent confirmation and shutdown across repeated quit requests', async () => {
+        const target = createWindow();
+        const confirmation = Promise.withResolvers();
+        const { completeApplicationQuit, coordinator, requests, showMessageBox } = createHarness(
+            [target],
+            [],
+            { runningAgentCount: 1 },
+        );
+        showMessageBox.mockImplementation(() => confirmation.promise);
+
+        const firstQuit = coordinator.requestApplicationQuit();
+        const repeatedQuit = coordinator.requestApplicationQuit();
+        expect(repeatedQuit).toBe(firstQuit);
+        expect(showMessageBox).toHaveBeenCalledOnce();
+        confirmation.resolve({ response: 0 });
+        await vi.waitFor(() => expect(requests).toHaveLength(1));
+        coordinator.handleFlushResult(target.webContents, { requestId: requests[0].request.requestId, success: true });
+
+        await firstQuit;
+        expect(completeApplicationQuit).toHaveBeenCalledOnce();
+    });
+
+    it('routes an application-terminating window close through running-agent confirmation', async () => {
+        const target = createWindow();
+        const { coordinator, requests, showMessageBox } = createHarness(
+            [target],
+            [1],
+            { runningAgentCount: 1, willWindowCloseTerminateApplication: () => true },
+        );
+        coordinator.bindWindow(target.browserWindow);
+        const closeEvent = { preventDefault: vi.fn() };
+
+        target.browserWindow.emit('close', closeEvent);
+        await vi.waitFor(() => expect(showMessageBox).toHaveBeenCalledOnce());
+
+        expect(closeEvent.preventDefault).toHaveBeenCalledOnce();
+        expect(requests).toHaveLength(0);
+        expect(target.browserWindow.close).not.toHaveBeenCalled();
+    });
+
+    it('keeps non-final window close on window-only flow when agents are running', async () => {
+        const target = createWindow();
+        const { coordinator, requests, showMessageBox } = createHarness(
+            [target],
+            [],
+            { runningAgentCount: 1, willWindowCloseTerminateApplication: () => false },
+        );
+        coordinator.bindWindow(target.browserWindow);
+        const closeEvent = { preventDefault: vi.fn() };
+
+        target.browserWindow.emit('close', closeEvent);
+
+        expect(showMessageBox).not.toHaveBeenCalled();
+        expect(requests).toHaveLength(1);
+        expect(requests[0].request.reason).toBe('window-close');
+        coordinator.handleFlushResult(target.webContents, { requestId: requests[0].request.requestId, success: true });
+        await vi.waitFor(() => expect(target.browserWindow.close).toHaveBeenCalledOnce());
     });
 
     it('treats renderer destruction as failure', async () => {
@@ -123,9 +225,11 @@ describe('CloseCoordinator', () => {
         const showMessageBox = vi.fn(async () => ({ response: 1 }));
         const coordinator = new CloseCoordinator({
             completeApplicationQuit: vi.fn(),
+            getRunningAgentCount: () => 0,
             getWindows: () => [target.browserWindow],
             sendFlushRequest: () => { throw new Error('IPC unavailable'); },
             showMessageBox,
+            willWindowCloseTerminateApplication: () => false,
         });
 
         await coordinator.requestWindowClose(target.browserWindow);

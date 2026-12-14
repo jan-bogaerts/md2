@@ -1,5 +1,6 @@
 const DEFAULT_FLUSH_TIMEOUT_MS = 5000;
 const FAILURE_CHOICES = { retry: 0, cancel: 1, quitWithoutSaving: 2 };
+const RUNNING_AGENT_CHOICES = { quit: 0, cancel: 1 };
 
 class CloseCoordinator {
     constructor(dependencies) {
@@ -20,6 +21,10 @@ class CloseCoordinator {
             }
 
             event.preventDefault();
+            if (this.dependencies.willWindowCloseTerminateApplication(browserWindow)) {
+                this.requestApplicationQuit();
+                return;
+            }
             this.requestWindowClose(browserWindow);
         });
     }
@@ -58,6 +63,8 @@ class CloseCoordinator {
     }
 
     async runApplicationQuitAttempt() {
+        if (this.dependencies.getRunningAgentCount() > 0 && !await this.confirmAgentTermination()) return;
+
         while (true) {
             const windows = this.dependencies.getWindows().filter((browserWindow) => !browserWindow.isDestroyed());
             const results = await Promise.all(windows.map((browserWindow) => this.flushWindow(browserWindow, 'app-quit')));
@@ -76,6 +83,24 @@ class CloseCoordinator {
             }
             return;
         }
+    }
+
+    async confirmAgentTermination() {
+        const options = {
+            buttons: ['Quit', 'Cancel'],
+            cancelId: RUNNING_AGENT_CHOICES.cancel,
+            defaultId: RUNNING_AGENT_CHOICES.cancel,
+            detail: 'Agents are still running. Quitting will stop them.',
+            message: 'Quit while agents are running?',
+            noLink: true,
+            type: 'warning',
+        };
+        const browserWindow = this.dependencies.getWindows().find((window) => !window.isDestroyed()) ?? null;
+        const result = browserWindow
+            ? await this.dependencies.showMessageBox(browserWindow, options)
+            : await this.dependencies.showMessageBox(options);
+
+        return result.response === RUNNING_AGENT_CHOICES.quit;
     }
 
     async runWindowCloseAttempt(browserWindow) {
@@ -159,4 +184,4 @@ class CloseCoordinator {
     }
 }
 
-module.exports = { CloseCoordinator, DEFAULT_FLUSH_TIMEOUT_MS, FAILURE_CHOICES };
+module.exports = { CloseCoordinator, DEFAULT_FLUSH_TIMEOUT_MS, FAILURE_CHOICES, RUNNING_AGENT_CHOICES };
