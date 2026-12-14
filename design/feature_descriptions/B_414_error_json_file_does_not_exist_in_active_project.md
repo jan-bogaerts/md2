@@ -3,7 +3,7 @@ author:
 id: B_414
 internalId: 065258eb-e199-4953-8e87-a46ca3ce44c9
 title: Error: JSON file does not exist in active project:
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,10 @@ sentryIssueId: 167959050
 sentryOrganization: elastetic
 branch: b_414_error_json_file_does_not_exist_in_active_project
 worktree: 3
+changedFiles:
+  - app/src/services/json/json_link_navigation.test.ts
+  - app/src/services/json/json_link_path.node.test.ts
+  - app/src/services/json/json_link_path.ts
 ---
 ## Sentry issue
 

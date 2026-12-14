@@ -799,10 +799,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "065258eb-e199-4953-8e87-a46ca3ce44c9",
       "cardPath": "design/feature_descriptions/B_414_error_json_file_does_not_exist_in_active_project.md",
-      "completedAt": null,
+      "completedAt": "2026-12-14T14:02:21.865Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 46296
+        "usedTokens": 53278
       },
       "entries": [
         {
@@ -1207,6 +1207,341 @@
           "role": "user",
           "sequence": 30,
           "timestamp": "2026-12-14T13:59:30.835Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-31",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff648ce8887d29034507c13dd72c3",
+          "sequence": 31,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:59:35.931Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Plan approved. Starting Block 1 resolver and focused tests.\n\n",
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a274d9-f514-78a1-baee-21f1ba317c84",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-12-14T13:59:36.301Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-33",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff64ea45887d284fc52d38fd83a03",
+          "sequence": 33,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:59:45.694Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff6681abc87d2aa1fdacf37f42392",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:00:06.943Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\json\\json_link_path.ts",
+          "deletions": 2,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-35",
+          "insertions": 10,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-92d1ca96-c770-403c-bd92-ec3585e1946b",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:00:12.766Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\json\\json_link_path.node.test.ts",
+          "deletions": 2,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-36",
+          "insertions": 26,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-da5d01f1-8fe4-4869-9d65-d8b115db52a5",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:00:23.550Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-37",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff67a449c87d290781a362a035059",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:00:25.067Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\json\\\\json_link_navigation.test.ts'\"",
+          "content": "import { beforeEach, describe, expect, it, vi } from 'vitest';\r\n\r\nconst mocks = vi.hoisted(() => ({\r\n    error: vi.fn(),\r\n    open: vi.fn(),\r\n    openLocal: vi.fn(),\r\n    openJsonData: vi.fn(),\r\n    openJsonDocument: vi.fn(),\r\n    openJsonPopupDocument: vi.fn((document) => document),\r\n    repositoryFiles: ['design/data.json'],\r\n    viewMode: 'cards' as 'cards' | 'text',\r\n}));\r\n\r\nvi.mock('../data/data_service', () => ({\r\n    dataService: {\r\n        getState: () => ({\r\n            project: { rootPath: 'C:/repo' },\r\n            snapshot: { repositoryFiles: mocks.repositoryFiles },\r\n        }),\r\n    },\r\n}));\r\nvi.mock('../dialog_service', () => ({ dialogService: { error: mocks.error } }));\r\nvi.mock('../open_files_service', () => ({\r\n    openFilesService: {\r\n        openJsonDocument: mocks.openJsonDocument,\r\n        openJsonPopupDocument: mocks.openJsonPopupDocument,\r\n    },\r\n}));\r\nvi.mock('../project/workspace_view_service', () => ({ workspaceViewService: { getSnapshot: () => ({ viewMode: mocks.viewMode }) } }));\r\nvi.mock('../card_popup_service', () => ({ cardPopupService: { openJsonData: mocks.openJsonData } }));\r\nvi.mock('./json_data_service', () => ({ jsonDataService: { open: mocks.open, openLocal: mocks.openLocal } }));\r\n\r\nimport { routeJsonLink } from './json_link_navigation';\r\n\r\ndescribe('routeJsonLink', () => {\r\n    beforeEach(() => {\r\n        mocks.error.mockReset();\r\n        mocks.open.mockReset();\r\n        mocks.openLocal.mockReset();\r\n        mocks.openJsonData.mockReset();\r\n        mocks.openJsonDocument.mockReset();\r\n        mocks.openJsonPopupDocument.mockClear();\r\n        mocks.viewMode = 'cards';\r\n    });\r\n\r\n    it('opens absolute JSON outside the project as a local document', async () => {\r\n        const document = { kind: 'json', path: 'C:/shared/data.json' };\r\n        const anchor = documentElement();\r\n        mocks.openLocal.mockResolvedValue(document);\r\n\r\n        expect(routeJsonLink('design/card.md', 'file:///C:/shared/data.json', anchor)).toBe(true);\r\n        await vi.waitFor(() => expect(mocks.openLocal).toHaveBeenCalledWith('C:/shared/data.json'));\r\n        expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor);\r\n        expect(mocks.open).not.toHaveBeenCalled();\r\n    });\r\n\r\n    it('opens parsed JSON in managed card popup', async () => {\r\n        const document = { kind: 'json', path: 'design/data.json' };\r\n        const anchor = documentElement();\r\n        mocks.open.mockResolvedValue(document);\r\n\r\n        expect(routeJsonLink('design/card.md', 'data.json', anchor)).toBe(true);\r\n        await vi.waitFor(() => expect(mocks.openJsonData).toHaveBeenCalledWith(document, anchor));\r\n        expect(mocks.openJsonDocument).not.toHaveBeenCalled();\r\n    });\r\n\r\n    it('opens parsed JSON in list-view tab', async () => {\r\n        const document = { kind: 'json', path: 'design/data.json' };\r\n        const anchor = documentElement();\r\n        mocks.viewMode = 'text';\r\n        mocks.open.mockResolvedValue(document);\r\n\r\n        expect(routeJsonLink('design/card.md', 'data.json', anchor)).toBe(true);\r\n        await vi.waitFor(() => expect(mocks.openJsonDocument).toHaveBeenCalledWith(document));\r\n        expect(mocks.openJsonData).not.toHaveBeenCalled();\r\n    });\r\n\r\n    it('reports missing, unreadable, or malformed JSON without opening UI', async () => {\r\n        const failure = new Error('Invalid JSON in design/data.json');\r\n        mocks.open.mockRejectedValue(failure);\r\n\r\n        expect(routeJsonLink('design/card.md', 'data.json', documentElement())).toBe(true);\r\n        await vi.waitFor(() => expect(mocks.error).toHaveBeenCalledWith(failure, expect.any(Object)));\r\n        expect(mocks.openJsonData).not.toHaveBeenCalled();\r\n        expect(mocks.openJsonDocument).not.toHaveBeenCalled();\r\n    });\r\n\r\n    it.each(['https://example.com/data.json', '#anchor', 'note.md', '../../outside.json'])(\r\n        'keeps normal link behavior for %s',\r\n        (href) => {\r\n            expect(routeJsonLink('design/card.md', href, documentElement())).toBe(false);\r\n            expect(mocks.open).not.toHaveBeenCalled();\r\n        },\r\n    );\r\n});\r\n\r\nfunction documentElement() {\r\n    return window.document.createElement('a');\r\n}\r\n",
+          "durationMs": 89,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-38",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app\\\\src\\\\services\\\\json\\\\json_link_navigation.test.ts'\"",
+          "providerItemId": "exec-60fc1068-b5cc-468f-bc09-73dc01004734",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:00:27.315Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-39",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff67dc02487d2bd395785aa0ad1b6",
+          "sequence": 39,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:00:28.358Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\json\\json_link_navigation.test.ts",
+          "deletions": 1,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-40",
+          "insertions": 13,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a2220577-08ff-41bb-a36e-004bf777f559",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:00:34.504Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-41",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff685287487d2953d8d552b64b864",
+          "sequence": 41,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:00:37.283Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Blocks 1–2 implemented. Direct repository match now wins; canonical stored casing returned. Running two related test files only.\n\n",
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a274d9-f514-78a1-baee-21f1ba317c84",
+          "role": "assistant",
+          "sequence": 42,
+          "timestamp": "2026-12-14T14:00:38.115Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts'",
+          "content": "\n> app@1.0.1 test\n> vitest run src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev3/app\n\n\n Test Files  2 passed (2)\n      Tests  31 passed (31)\n   Start at  15:00:45\n   Duration  2.10s (transform 61ms, setup 176ms, import 59ms, tests 193ms, environment 1.40s)\n\n",
+          "durationMs": 3150,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts'",
+          "providerItemId": "exec-19adc472-1da5-4814-8831-c195c77e6660",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:00:47.455Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff692496087d28192a116b9a19b37",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:00:49.032Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/services/json/json_link_path.ts src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts'",
+          "content": "\n> app@1.0.1 lint\n> eslint . src/services/json/json_link_path.ts src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts\n\n",
+          "durationMs": 38439,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint -- src/services/json/json_link_path.ts src/services/json/json_link_path.node.test.ts src/services/json/json_link_navigation.test.ts'",
+          "providerItemId": "exec-23bafaff-15f7-4465-b789-3adb5d5e4c59",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:29.642Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff6b55d4487d2bd4d6586c047fa8b",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:24.831Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Related tests pass: 2 files, 31 tests. Lint still running.\n\n",
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a274d9-f514-78a1-baee-21f1ba317c84",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-14T14:01:25.446Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-48",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff6be53c887d28e93502506906afc",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:35.363Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Verification clean. Final block: update source feature status from `ready for implementation` to `ready`.\n\n",
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a274d9-f514-78a1-baee-21f1ba317c84",
+          "role": "assistant",
+          "sequence": 49,
+          "timestamp": "2026-12-14T14:01:36.114Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md",
+          "deletions": 1,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-50",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-b6f473f4-5e2f-4734-9df6-d1b1e4b7f10e",
+          "sequence": 50,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:48.629Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-51",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff6d133b087d2a9b1af811a01340e",
+          "sequence": 51,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:01:53.727Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- app/src/services/json/json_link_path.ts app/src/services/json/json_link_path.node.test.ts app/src/services/json/json_link_navigation.test.ts'",
+          "content": "",
+          "durationMs": 43,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-52",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- app/src/services/json/json_link_path.ts app/src/services/json/json_link_path.node.test.ts app/src/services/json/json_link_navigation.test.ts'",
+          "providerItemId": "exec-83399ef6-cbca-46dd-8f33-73c0c8b17317",
+          "sequence": 52,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:58.263Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_414_error_json_file_does_not_exist_in_active_project.md' -Pattern '\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:\r\n6:status: ready\r\n\r\n\r\n",
+          "durationMs": 111,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_414_error_json_file_does_not_exist_in_active_project.md' -Pattern '\"'^status:'\"'\"",
+          "providerItemId": "exec-4142cdab-a1a4-4404-a31f-d6fc453fcedd",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:01:58.347Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-54",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b89e270a48831b5016b1ff6de105c87d2ae855ea3df03d174",
+          "sequence": 54,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T14:02:05.445Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"findRepositoryPath|repository-relative|status: ready\\\" app\\\\src\\\\services\\\\json\\\\json_link_path.ts app\\\\src\\\\services\\\\json\\\\json_link_path.node.test.ts app\\\\src\\\\services\\\\json\\\\json_link_navigation.test.ts 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_414_error_json_file_does_not_exist_in_active_project.md'\"",
+          "content": "app\\src\\services\\json\\json_link_path.node.test.ts:13:    it('resolves a repository-relative link from nested Markdown using its canonical path', () => {\napp\\src\\services\\json\\json_link_path.node.test.ts:22:    it('keeps document-relative and project-root resolution when no repository-relative match exists', () => {\napp\\src\\services\\json\\json_link_path.node.test.ts:29:    it('prefers a repository-relative target over an existing document-relative target', () => {\napp\\src\\services\\json\\json_link_navigation.test.ts:67:    it('opens a repository-relative JSON link from nested Markdown', async () => {\napp\\src\\services\\json\\json_link_path.ts:69:function findRepositoryPath(path: string, repositoryPaths: readonly string[]) {\napp\\src\\services\\json\\json_link_path.ts:78:    const repositoryPath = findRepositoryPath(normalizedPath, repositoryPaths);\napp\\src\\services\\json\\json_link_path.ts:127:    const repositoryPath = findRepositoryPath(decodedPath, repositoryPaths);\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:6:status: ready\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:65:`resolveJsonLink` resolves every non-absolute JSON link relative to the Markdown document containing it. A repository-relative link such as `app/src/project_template/actions/architecture.json`, clicked from a card under `design/feature_descriptions`, therefore becomes `design/feature_descriptions/app/src/project_template/actions/architecture.json`.\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:75:* Add focused resolver and navigation tests for repository-relative links from nested Markdown files, existing document-relative links, absolute paths, path casing, and missing files.\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:80:* Existing document-relative JSON links continue to resolve from the directory containing the Markdown file when no repository-relative match exists.\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_414_error_json_file_does_not_exist_in_active_project.md:81:* When both repository-relative and document-relative targets exist, the repository-relative target opens.\n",
+          "durationMs": 37,
+          "exitCode": 0,
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-event-55",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"findRepositoryPath|repository-relative|status: ready\\\" app\\\\src\\\\services\\\\json\\\\json_link_path.ts app\\\\src\\\\services\\\\json\\\\json_link_path.node.test.ts app\\\\src\\\\services\\\\json\\\\json_link_navigation.test.ts 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_414_error_json_file_does_not_exist_in_active_project.md'\"",
+          "providerItemId": "exec-33d7e1c7-b0f3-49c2-8f51-53a0f20401ae",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-14T14:02:15.549Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "agent": "codex",
+          "content": "Implemented B_414.\n\n- Repository-relative JSON paths now match `repositoryFiles` first, case-insensitively, returning canonical path: [json_link_path.ts](C:/Users/janbo/Documents/dev/md2_workers/dev3/app/src/services/json/json_link_path.ts:69)\n- Document-relative fallback and absolute-path behavior preserved.\n- Added resolver and navigation regression tests.\n- Related tests: 31 passed.\n- Lint: passed.\n- Feature status set to `ready`: [B_414 feature](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_414_error_json_file_does_not_exist_in_active_project.md:6)\n\n",
+          "id": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a274d9-f514-78a1-baee-21f1ba317c84",
+          "role": "assistant",
+          "sequence": 56,
+          "timestamp": "2026-12-14T14:02:21.865Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1217,60 +1552,60 @@
           "agent": "codex",
           "conversationId": "01a274bc-7032-7bd0-9243-e41aac65a3ab",
           "createdAt": "2026-12-14T13:27:17.170Z",
-          "lastUsedAt": "2026-12-14T13:59:30.998Z",
-          "synchronizedThroughMessageId": "submission-65e2c4be-b3e8-45cd-8631-5f0e53979d53"
+          "lastUsedAt": "2026-12-14T14:02:21.865Z",
+          "synchronizedThroughMessageId": "agent-turn-bdc23361-a80b-4e60-ae01-892f8f90e515-turn-2-assistant-5"
         }
       ],
       "startedAt": "2026-12-14T13:27:15.967Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Block 1 — Resolver: add canonical case-insensitive repository-path lookup before Markdown-directory fallback; add resolver tests for nested repository links, fallback, precedence, casing, absolute paths, missing paths, and unsupported links",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Block 2 — Navigation: add focused routing test proving nested Markdown repository-relative link opens canonical project JSON; retain loader error/UI behavior tests",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Block 3 — Verification: run only json_link_path and json_link_navigation tests, then lint touched app files",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Block 4 — Completion: after successful implementation, set external B_414 feature status to ready",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "4",
             "subject": "Approval gate — wait for user approval before any edits",
-            "status": "inProgress"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-14T13:28:18.347Z"
+        "updatedAt": "2026-12-14T14:02:08.741Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 17874,
-          "toolMs": 2652
+          "reasoningMs": 30785,
+          "toolMs": 50707
         },
-        "elapsedMs": 69584,
-        "runningStartedAt": "2026-12-14T13:59:30.835Z"
+        "elapsedMs": 240614,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 327109,
-        "inputTokens": 36256,
-        "outputTokens": 1526,
-        "reasoningTokens": 1007,
-        "totalTokens": 365898
+        "cachedInputTokens": 1123134,
+        "inputTokens": 43388,
+        "outputTokens": 5476,
+        "reasoningTokens": 1764,
+        "totalTokens": 1173762
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -1304,6 +1639,33 @@
       "startedAt": "2026-12-14T12:53:36.197Z",
       "status": "completed",
       "rootConversationId": "agent-fb234d5a-ff31-4869-9e69-7994947aca0b"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-14T14:02:21.879Z",
+      "conversationIds": [
+        "agent-61158f4c-c057-4eaa-9f87-c980065354f5"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-597daaa3-fe7b-4c57-a29a-2e8d4a684d1d",
+      "origin": {
+        "cardInternalId": "065258eb-e199-4953-8e87-a46ca3ce44c9",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-14T13:27:15.067Z",
+      "status": "completed",
+      "rootConversationId": "agent-61158f4c-c057-4eaa-9f87-c980065354f5"
     }
   ],
   "version": 5
