@@ -52,6 +52,14 @@ function sourceEditor() {
     return editor;
 }
 
+function codeBlockEditor() {
+    const element = document.querySelector<HTMLElement>('.mdxeditor-content .cm-editor');
+    if (!element) throw new Error('Code block editor is missing');
+    const editor = EditorView.findFromDOM(element);
+    if (!editor) throw new Error('CodeMirror editor is missing');
+    return editor;
+}
+
 function replaceSource(markdown: string) {
     const editor = sourceEditor();
     act(() => editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: markdown }, userEvent: 'input' }));
@@ -539,6 +547,21 @@ describe('Markdown reliability with installed MDXEditor', () => {
         pasteRich('**literal** <span>text</span>');
         await waitFor(() => expect(richText()).toContain('**literal** <span>text</span>'));
         expect(document.querySelector('.mdxeditor-content strong')).not.toBeInTheDocument();
+    });
+
+    it('pastes into a code block once at its caret', async () => {
+        const { handle } = renderEditor('Before\n\n```js\nconst value = 1;\n```\n\nAfter');
+        await waitFor(() => expect(document.querySelector('.mdxeditor-content .cm-editor')).not.toBeNull());
+        const codeEditor = codeBlockEditor();
+        act(() => codeEditor.focus());
+        act(() => codeEditor.dispatch({ selection: { anchor: 'const '.length } }));
+        const codeLine = codeEditor.contentDOM.querySelector('.cm-line');
+        if (!codeLine) throw new Error('Code line is missing');
+        const clipboardData = { items: [{ kind: 'string', type: 'text/plain' }], getData: (type: string) => type === 'text/plain' ? 'pasted_' : '' };
+        fireEvent.paste(codeLine, { clipboardData });
+        await waitFor(() => expect(handle.current?.getMarkdown()).toContain('pasted_'));
+        act(() => handle.current?.flush());
+        expect(handle.current?.getMarkdown().trimEnd()).toBe('Before\n\n```js\nconst pasted_value = 1;\n```\n\nAfter');
     });
 
     it('rejects genuine insertion failures without changing document, selection or mode', async () => {
