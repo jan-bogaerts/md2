@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "c697092c-7609-4f01-a555-7aa96e8f34ce",
       "cardPath": "design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md",
-      "completedAt": null,
+      "completedAt": "2026-12-14T17:57:38.038Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 83327
+        "usedTokens": 96264
       },
       "entries": [
         {
@@ -979,6 +979,336 @@
           "role": "assistant",
           "sequence": 70,
           "timestamp": "2026-12-14T17:53:22.318Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-ba7cb5a3-c2aa-4a72-9ca2-28b06b33847e",
+          "kind": "message",
+          "providerTurnId": "01a275b2-5586-78c1-a460-dbea8551d4ca",
+          "role": "user",
+          "sequence": 71,
+          "timestamp": "2026-12-14T17:55:51.301Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll update only the requested feature document. I’m using the technical-writer skill to keep the three sections concise and grounded in the investigated runner/UI race.\n\n",
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a275b2-5586-78c1-a460-dbea8551d4ca",
+          "role": "assistant",
+          "sequence": 72,
+          "timestamp": "2026-12-14T17:55:53.355Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-73",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202dab68d087d28eb11259b2c08daf",
+          "sequence": 73,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:55:54.432Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "content": "---\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\n---\n\n# Architectural decisions\n\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\n\n## File naming\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\n\n## Services and state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\n\n## Card state\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\n\n\n## Events and React integration\n\n| Decision | Rule | Rationale |\n| --- | --- | --- |\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\n\r\n",
+          "durationMs": 819,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-74",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/architecture/architectural_decisions.md'\"",
+          "providerItemId": "exec-4e8f62b4-6037-49ec-a0e2-e1787a66d05c",
+          "sequence": 74,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:56:04.911Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents/skills/technical-writer/SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 446,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-75",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents/skills/technical-writer/SKILL.md'\"",
+          "providerItemId": "exec-ac9cf0ff-487c-4d66-ae48-4fe9750b52f4",
+          "sequence": 75,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:56:04.581Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "content": "---\nauthor: \nid: B_404\ninternalId: c697092c-7609-4f01-a555-7aa96e8f34ce\ntitle: Error: Unknown action run: action-a0990223-8909-4f\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__c697092c-7609-4f01-a555-7aa96e8f34ce.json\npolicy:\nsentryBaseUrl: https://sentry.io\nsentryIssueId: 163442993\nsentryOrganization: elastetic\nafter: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\n---\n\n## Sentry issue\n\n**Title:** Error: Unknown action run: action-a0990223-8909-4f7a-9267-e3dd5795c7e3\n\n**Message:** Not provided\n\n**Link:** [Open issue in Sentry](https://elastetic.sentry.io/issues/163442993/)\n\n**First seen:** 2026-11-24T14:52:59Z\n\n**Last seen:** 2026-11-24T14:52:59Z\n\n**Occurrences:** 1\n\n**Release:** desktop@0.12.0\n\n**Environment:** production\n\n**Culprit:** Hre(desktop/renderer/assets/index-BLSozgGC)\n\n**Event ID:** 263801f7471d4764b9af68eccc579aa7\n\n### Application stack frames\n\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:2552:933` â€” async wzt\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:156:13456` â€” async Cce\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:154:6899` â€” async Yie\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2555` â€” Wre\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2423` â€” ah\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2275` â€” Hre\r\n",
+          "durationMs": 442,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-76",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "providerItemId": "exec-e52bff0f-4245-48e0-ae74-f71dad6e94ce",
+          "sequence": 76,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:56:04.860Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-77",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202db8bec087d290805e15332981ac",
+          "sequence": 77,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:56:15.887Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-78",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202dc211c487d293aab5239bccb2d0",
+          "sequence": 78,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:56:18.488Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-79",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202dd4296487d293a8fc93e25f6a38",
+          "sequence": 79,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:56:36.953Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The first patch hit the document’s existing encoding mismatch in the stack-frame separator. I’m preserving that content and applying the requested additions with encoding-safe context.\n\n",
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a275b2-5586-78c1-a460-dbea8551d4ca",
+          "role": "assistant",
+          "sequence": 80,
+          "timestamp": "2026-12-14T17:56:37.799Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_404_error_unknown_action_run_action_a0990223_8909_4f.md",
+          "deletions": 2,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-81",
+          "insertions": 25,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-abed4271-4917-46cd-9f24-efa6474299ea",
+          "sequence": 81,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:56:48.851Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-82",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202de4345487d297d3eb0464d7230b",
+          "sequence": 82,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:56:50.153Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md b/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\nindex 5d913b0bf..070aa3e0b 100644\n--- a/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\n+++ b/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\n@@ -3,7 +3,7 @@ author:\n id: B_404\n internalId: c697092c-7609-4f01-a555-7aa96e8f34ce\n title: Error: Unknown action run: action-a0990223-8909-4f\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -44,4 +44,27 @@ after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:154:6899` — async Yie\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2555` — Wre\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2423` — ah\n-- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2275` — Hre\n\\ No newline at end of file\n+- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2275` — Hre\n+\n+## Current state\n+\n+`ActionRun` publishes its terminal event before `ActionRunnerService.finalizeRun` removes the run from the active `runs` map. The renderer receives that event asynchronously, so a user command can reach the desktop process after the run has been removed but before the UI has stopped presenting it as active.\n+\n+Run-control methods resolve the identifier only through the active map and throw `Unknown action run` when the run is absent. Recently completed results remain available in `recoveryRunResults`, but these methods do not use that information to distinguish a completed run from an invalid identifier. The renderer reports the resulting race as an unexpected application error through `dialogService` and Sentry.\n+\n+## Implementation details\n+\n+* Use the retained terminal recovery result to distinguish a recently completed run from an identifier that was never known.\n+* Make finish and cancel idempotent for a known terminal run. The requested outcome has already occurred, so these operations should complete without an error or another state change.\n+* Return a specific run-ended error for other commands that require an active run, while preserving `Unknown action run` for identifiers absent from both active and retained terminal state.\n+* Handle the run-ended error as expected stale UI state in the renderer. Refresh the affected run binding without reporting the condition to telemetry.\n+* Keep active-run execution, terminal event publication, result recovery, scheduling, and genuinely unknown-run validation unchanged.\n+* Add focused desktop tests for late finish, cancel, and active-only commands, plus a renderer test that verifies a run-ended response is not reported to Sentry.\n+\n+## Acceptance criteria\n+\n+* Finishing or cancelling a run immediately after it becomes terminal succeeds without an error or duplicate state change.\n+* A late active-only command returns a specific run-ended result and causes the renderer to refresh the stale run state without telemetry reporting.\n+* A random or expired run identifier still produces `Unknown action run`.\n+* Existing active-run behavior, terminal result recovery, schedules, and action history remain unchanged.\n+* The focused desktop and renderer tests pass, and linting passes.\n",
+          "durationMs": 74,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-83",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "providerItemId": "exec-e5b2e93f-874b-4dbb-85fa-96b5799d849f",
+          "sequence": 83,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:56:52.449Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-84",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202de7736487d29b05be2a1bbf963d",
+          "sequence": 84,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:56:57.237Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/action_errors.mjs'; rg -n \\\"error\\\\.code|coded error|create.*Error|displayError\\\" desktop/src/shell app/src/data/electron_action_bridge.ts app/src/services/data/remote_control_client.ts --glob '*.js' --glob '*.ts'\"",
+          "content": "export const MISSING_THIS_CARD_CONTEXT_ERROR = 'missing-this-card-context'\n\r\napp/src/services/data/remote_control_client.ts:70:function createResponseError(method: string, error: BridgeErrorPayload): Error {\napp/src/services/data/remote_control_client.ts:75:    if (error.code !== undefined) failure.code = error.code;\napp/src/services/data/remote_control_client.ts:77:    const expectedError = cause instanceof MissingWorkingFolderError || error.code === MISSING_THIS_CARD_CONTEXT_ERROR;\napp/src/services/data/remote_control_client.ts:246:            pending.reject(createResponseError(pending.method, response.error));\n",
+          "durationMs": 50,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-85",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/action_errors.mjs'; rg -n \\\"error\\\\.code|coded error|create.*Error|displayError\\\" desktop/src/shell app/src/data/electron_action_bridge.ts app/src/services/data/remote_control_client.ts --glob '*.js' --glob '*.ts'\"",
+          "providerItemId": "exec-9d12def5-8443-4d7c-a984-6c57b7c133f8",
+          "sequence": 85,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:00.336Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-86",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202def538887d2a74721defc035b6a",
+          "sequence": 86,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:57:01.788Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"ipcMain\\\\.handle|serialize.*error|error.*code|invoke\\\" desktop/src/shell desktop/main.js --glob '*.js' | Select-Object -First 120\"",
+          "content": "desktop/main.js:39:const { invokeWithErrorEnvelope } = require('./src/shell/bridge_invoke');\r\ndesktop/main.js:283:    ipcMain.handle(LOCAL_BRIDGE_INVOKE_CHANNEL, (event, request) => {\r\ndesktop/main.js:286:        return invokeWithErrorEnvelope(() => {\r\ndesktop/main.js:287:            if (!EVENT_METHODS.has(method)) return localBridgeDispatch.invokeLocal(method, params);\r\ndesktop/main.js:289:            return localBridgeDispatch.invokeLocal(method, [\r\ndesktop/main.js:303:            (sendEvent) => localBridgeDispatch.invoke(method, [...params, sendEvent]),\r\ndesktop/main.js:313:    ipcMain.handle(CONFIG_GET_DESKTOP_CHANNEL, () => readDesktopConfig(store));\r\ndesktop/main.js:314:    ipcMain.handle(CONFIG_SET_DESKTOP_CHANNEL, (_event, values) => localBridgeDispatch.invoke('saveDesktopConfig', [values]));\r\ndesktop/main.js:324:    ipcMain.handle(REMARKABLE_TEST_CONNECTION_CHANNEL, (_event, settings) => remarkableService.testConnection(settings));\r\ndesktop/main.js:325:    ipcMain.handle(REMARKABLE_LIST_IMAGE_FILES_CHANNEL, (_event, settings) => remarkableService.listImageFiles(settings));\r\ndesktop/main.js:326:    ipcMain.handle(REMARKABLE_IMPORT_FILES_CHANNEL, (_event, request) => remarkableService.importFiles(request));\r\ndesktop/main.js:330:    ipcMain.handle(SENTRY_REQUEST_CHANNEL, (_event, request) => sendSentryRequest(request));\r\ndesktop/main.js:337:    ipcMain.handle(REMOTE_CONTROL_START_CHANNEL, async () => {\r\ndesktop/main.js:342:    ipcMain.handle(REMOTE_CONTROL_STOP_CHANNEL, async () => remoteControlService.stop());\r\ndesktop/main.js:343:    ipcMain.handle(REMOTE_CONTROL_GET_STATUS_CHANNEL, () => remoteControlService.getStatus());\r\ndesktop/src/shell\\update_service.js:248:    ipcMain.handle(UPDATE_GET_SNAPSHOT_CHANNEL, () => updateService.getSnapshot());\r\ndesktop/src/shell\\update_service.js:249:    ipcMain.handle(UPDATE_DISMISS_CHANNEL, () => updateService.dismiss());\r\ndesktop/src/shell\\update_service.js:250:    ipcMain.handle(UPDATE_INSTALL_CHANNEL, () => updateService.install());\r\ndesktop/src/shell\\ipc_channels.js:10:const LOCAL_BRIDGE_INVOKE_CHANNEL = 'md2-local-bridge:invoke';\r\ndesktop/src/shell\\preload.js:11:const LOCAL_BRIDGE_INVOKE_CHANNEL = 'md2-local-bridge:invoke';\r\ndesktop/src/shell\\preload.js:180:function invokeBridge(method, params, callback) {\r\ndesktop/src/shell\\preload.js:191:    return ipcRenderer.invoke(LOCAL_BRIDGE_INVOKE_CHANNEL, { eventId, method, params }).finally(() => {\r\ndesktop/src/shell\\preload.js:219:            return invokeBridge(method, params, callback);\r\ndesktop/src/shell\\preload.js:261:        read: (key = null) => ipcRenderer.invoke(APPLICATION_STATE_READ_CHANNEL, key),\r\ndesktop/src/shell\\preload.js:262:        remove: (key) => ipcRenderer.invoke(APPLICATION_STATE_REMOVE_CHANNEL, key),\r\ndesktop/src/shell\\preload.js:263:        write: (key, value) => ipcRenderer.invoke(APPLICATION_STATE_WRITE_CHANNEL, key, value),\r\ndesktop/src/shell\\preload.js:286:            desktopConfig = await ipcRenderer.invoke(CONFIG_SET_DESKTOP_CHANNEL, values);\r\ndesktop/src/shell\\preload.js:292:        getStatus: () => ipcRenderer.invoke(REMOTE_CONTROL_GET_STATUS_CHANNEL),\r\ndesktop/src/shell\\preload.js:299:        start: () => ipcRenderer.invoke(REMOTE_CONTROL_START_CHANNEL),\r\ndesktop/src/shell\\preload.js:300:        stop: () => ipcRenderer.invoke(REMOTE_CONTROL_STOP_CHANNEL),\r\ndesktop/src/shell\\preload.js:303:        importFiles: (request) => ipcRenderer.invoke(REMARKABLE_IMPORT_FILES_CHANNEL, request),\r\ndesktop/src/shell\\preload.js:304:        listImageFiles: (settings) => ipcRenderer.invoke(REMARKABLE_LIST_IMAGE_FILES_CHANNEL, settings),\r\ndesktop/src/shell\\preload.js:305:        testConnection: (settings) => ipcRenderer.invoke(REMARKABLE_TEST_CONNECTION_CHANNEL, settings),\r\ndesktop/src/shell\\preload.js:307:    const sentryBridge = { request: (request) => ipcRenderer.invoke(SENTRY_REQUEST_CHANNEL, request) };\r\ndesktop/src/shell\\preload.js:328:        updateCodexCli: () => invokeBridge('updateCodexCli', [], null),\r\ndesktop/src/shell\\preload.js:336:        dismiss: () => ipcRenderer.invoke(UPDATE_DISMISS_CHANNEL),\r\ndesktop/src/shell\\preload.js:337:        getSnapshot: () => ipcRenderer.invoke(UPDATE_GET_SNAPSHOT_CHANNEL),\r\ndesktop/src/shell\\preload.js:338:        install: () => ipcRenderer.invoke(UPDATE_INSTALL_CHANNEL),\r\ndesktop/src/shell\\application_state_store.js:44:    ipcMain.handle(APPLICATION_STATE_READ_CHANNEL, (_event, key) => readApplicationState(store, key));\r\ndesktop/src/shell\\application_state_store.js:45:    ipcMain.handle(APPLICATION_STATE_WRITE_CHANNEL, (_event, key, value) => writeApplicationState(store, key, value));\r\ndesktop/src/shell\\application_state_store.js:46:    ipcMain.handle(APPLICATION_STATE_REMOVE_CHANNEL, (_event, key) => removeApplicationState(store, key));\r\ndesktop/src/shell\\bridge_invoke.js:1:const { serializeBridgeError } = require('../../../shared/bridge_errors.mjs');\r\ndesktop/src/shell\\bridge_invoke.js:6: * Electron serializes a rejected `ipcMain.handle` result by message only, which drops marker\r\ndesktop/src/shell\\bridge_invoke.js:10:async function invokeWithErrorEnvelope(invoke) {\r\ndesktop/src/shell\\bridge_invoke.js:12:        return await invoke();\r\ndesktop/src/shell\\bridge_invoke.js:14:        return serializeBridgeError(error);\r\ndesktop/src/shell\\bridge_invoke.js:18:module.exports = { invokeWithErrorEnvelope };\r\ndesktop/src/shell\\local_bridge_dispatch.js:942:        invoke: (method, params = []) => invokeMethod(methods, method, params),\r\ndesktop/src/shell\\local_bridge_dispatch.js:943:        invokeLocal: (method, params = []) => invokeMethod(localMethods, method, params),\r\ndesktop/src/shell\\local_bridge_dispatch.js:953:function invokeMethod(methods, method, params) {\r\n",
+          "durationMs": 98,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-87",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"ipcMain\\\\.handle|serialize.*error|error.*code|invoke\\\" desktop/src/shell desktop/main.js --glob '*.js' | Select-Object -First 120\"",
+          "providerItemId": "exec-7c0936e3-152b-4a7b-b09e-bd6532f18ba8",
+          "sequence": 87,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:04.300Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/bridge_errors.mjs'; Get-Content -Raw 'desktop/src/shell/bridge_invoke.js'; \"'$lines=Get-Content '\"'desktop/src/shell/preload.js'; for(\"'$i=175;$i -le 200;$i++){ '\"'{0}: {1}' -f \"'$i,$lines[$i-1]}'",
+          "content": "/**\n * Error transport for remote boundaries (Electron IPC, remote-control WebSocket).\n *\n * Both boundaries reduce a rejected call to its message text, which destroys the marker properties\n * that the renderer uses to recognise recoverable conditions such as a missing working folder.\n * The main process therefore resolves with an envelope instead of rejecting, and the renderer\n * rebuilds a typed error from it.\n */\n\nconst BRIDGE_ERROR_ENVELOPE_KEY = '__md2BridgeError'\nconst BRIDGE_ERROR_FIELDS = ['rootPath', 'workingFolder']\nconst NOT_A_GIT_REPOSITORY_ERROR = 'not-a-git-repository'\nconst GIT_UNAVAILABLE_ERROR = 'git-unavailable'\n\nfunction errorFields(error) {\n    const fields = {}\n\n    for (const field of BRIDGE_ERROR_FIELDS) {\n        const value = error[field]\n        if (typeof value === 'string') fields[field] = value\n    }\n\n    return fields\n}\n\n/** Build the transport payload for an error, keeping its `code` and declared extra fields. */\nexport function serializeBridgeError(error) {\n    if (!(error instanceof Error)) {\n        return { [BRIDGE_ERROR_ENVELOPE_KEY]: { fields: {}, message: String(error), name: 'Error' } }\n    }\n\n    const payload = { fields: errorFields(error), message: error.message, name: error.name }\n    if (typeof error.code === 'string') payload.code = error.code\n\n    return { [BRIDGE_ERROR_ENVELOPE_KEY]: payload }\n}\n\n/** True when a resolved bridge result actually carries a failure. */\nexport function isBridgeErrorEnvelope(value) {\n    if (!value || typeof value !== 'object') return false\n\n    const payload = value[BRIDGE_ERROR_ENVELOPE_KEY]\n\n    return !!payload\n        && typeof payload === 'object'\n        && (payload.code === undefined || typeof payload.code === 'string')\n        && !!payload.fields\n        && typeof payload.fields === 'object'\n        && !Array.isArray(payload.fields)\n        && Object.values(payload.fields).every((field) => typeof field === 'string')\n        && typeof payload.message === 'string'\n        && typeof payload.name === 'string'\n}\n\n/** Read the payload out of an envelope, or null when the value is an ordinary result. */\nexport function bridgeErrorPayload(value) {\n    if (!value || typeof value !== 'object' || !Object.hasOwn(value, BRIDGE_ERROR_ENVELOPE_KEY)) return null\n    if (!isBridgeErrorEnvelope(value)) throw new Error('Invalid bridge error envelope')\n\n    return value[BRIDGE_ERROR_ENVELOPE_KEY]\n}\n\nexport { BRIDGE_ERROR_ENVELOPE_KEY, BRIDGE_ERROR_FIELDS, GIT_UNAVAILABLE_ERROR, NOT_A_GIT_REPOSITORY_ERROR }\n\r\nconst { serializeBridgeError } = require('../../../shared/bridge_errors.mjs');\n\n/**\n * Invoke a bridge method and resolve with an error envelope when it fails.\n *\n * Electron serializes a rejected `ipcMain.handle` result by message only, which drops marker\n * properties such as `code` and `workingFolder`. Resolving with an envelope keeps them intact,\n * and the renderer turns the envelope back into a typed error.\n */\nasync function invokeWithErrorEnvelope(invoke) {\n    try {\n        return await invoke();\n    } catch (error) {\n        return serializeBridgeError(error);\n    }\n}\n\nmodule.exports = { invokeWithErrorEnvelope };\n\r\n175:     nextEventId += 1;\r\n176: \r\n177:     return eventId;\r\n178: }\r\n179: \r\n180: function invokeBridge(method, params, callback) {\r\n181:     const eventId = EVENT_METHODS.has(method) && callback ? createEventId(method) : null;\r\n182:     let listener = null;\r\n183: \r\n184:     if (eventId) {\r\n185:         listener = (_event, message) => {\r\n186:             if (message.eventId === eventId) callback(message.payload);\r\n187:         };\r\n188:         ipcRenderer.on(LOCAL_BRIDGE_EVENT_CHANNEL, listener);\r\n189:     }\r\n190: \r\n191:     return ipcRenderer.invoke(LOCAL_BRIDGE_INVOKE_CHANNEL, { eventId, method, params }).finally(() => {\r\n192:         if (listener) ipcRenderer.removeListener(LOCAL_BRIDGE_EVENT_CHANNEL, listener);\r\n193:     });\r\n194: }\r\n195: \r\n196: function subscribeBridge(method, params, callback) {\r\n197:     const subscriptionId = createEventId(method);\r\n198:     const listener = (_event, message) => {\r\n199:         if (message.eventId === subscriptionId) callback(message.payload);\r\n200:     };\r\n",
+          "durationMs": 81,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-88",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'shared/bridge_errors.mjs'; Get-Content -Raw 'desktop/src/shell/bridge_invoke.js'; \"'$lines=Get-Content '\"'desktop/src/shell/preload.js'; for(\"'$i=175;$i -le 200;$i++){ '\"'{0}: {1}' -f \"'$i,$lines[$i-1]}'",
+          "providerItemId": "exec-593c7053-3bfe-4cf2-bbf3-290d9b064b3c",
+          "sequence": 88,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:10.218Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-89",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202df9edfc87d28f48ded0114325c5",
+          "sequence": 89,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:57:17.922Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_404_error_unknown_action_run_action_a0990223_8909_4f.md",
+          "deletions": 3,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-90",
+          "insertions": 3,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-a8b27eb2-6da5-4b63-9eb0-697aadd1c377",
+          "sequence": 90,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:25.721Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-91",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202e08beb087d296d9a65efef25219",
+          "sequence": 91,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:57:27.035Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "content": "",
+          "durationMs": 77,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-92",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "providerItemId": "exec-4bffceeb-45a2-4095-82ba-29eb8b925f08",
+          "sequence": 92,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:31.418Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --stat -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'; git diff -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "content": " ...r_unknown_action_run_action_a0990223_8909_4f.md | 27 ++++++++++++++++++++--\n 1 file changed, 25 insertions(+), 2 deletions(-)\ndiff --git a/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md b/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\nindex 5d913b0bf..55fe0c413 100644\n--- a/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\n+++ b/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md\n@@ -3,7 +3,7 @@ author:\n id: B_404\n internalId: c697092c-7609-4f01-a555-7aa96e8f34ce\n title: Error: Unknown action run: action-a0990223-8909-4f\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -44,4 +44,27 @@ after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:154:6899` — async Yie\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2555` — Wre\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2423` — ah\n-- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2275` — Hre\n\\ No newline at end of file\n+- `app:///desktop/renderer/assets/index-BLSozgGC.js:151:2275` — Hre\n+\n+## Current state\n+\n+`ActionRun` publishes its terminal event before `ActionRunnerService.finalizeRun` removes the run from the active `runs` map. The renderer receives that event asynchronously, so a user command can reach the desktop process after the run has been removed but before the UI has stopped presenting it as active.\n+\n+Run-control methods resolve the identifier only through the active map and throw `Unknown action run` when the run is absent. Recently completed results remain available in `recoveryRunResults`, but these methods do not use that information to distinguish a completed run from an invalid identifier. The renderer reports the resulting race as an unexpected application error through `dialogService` and Sentry.\n+\n+## Implementation details\n+\n+* Use the retained terminal recovery result to distinguish a recently completed run from an identifier that was never known.\n+* Make finish and cancel idempotent for a known terminal run. The requested outcome has already occurred, so these operations should complete without an error or another state change.\n+* Add a shared run-ended error code and return it for other commands that require an active run. Preserve `Unknown action run` for identifiers absent from both active and retained terminal state.\n+* Handle the coded error as expected stale UI state in the renderer. Allow the terminal run event to update the binding without showing an error or reporting the race to telemetry.\n+* Keep active-run execution, terminal event publication, result recovery, scheduling, and genuinely unknown-run validation unchanged.\n+* Add focused desktop tests for late finish, cancel, and active-only commands, plus a renderer test that verifies a run-ended response is not reported to Sentry.\n+\n+## Acceptance criteria\n+\n+* Finishing or cancelling a run immediately after it becomes terminal succeeds without an error or duplicate state change.\n+* A late active-only command returns the coded run-ended error, and the renderer waits for the terminal event without showing an error or reporting the race to telemetry.\n+* A random or expired run identifier still produces `Unknown action run`.\n+* Existing active-run behavior, terminal result recovery, schedules, and action history remain unchanged.\n+* The focused desktop and renderer tests pass, and linting passes.\n",
+          "durationMs": 113,
+          "exitCode": 0,
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-93",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --stat -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'; git diff -- 'design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md'\"",
+          "providerItemId": "exec-1b9323de-c9e1-42dd-86c9-2746caadf383",
+          "sequence": 93,
+          "status": "completed",
+          "timestamp": "2026-12-14T17:57:31.451Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-event-94",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_08431342dc84e333016b202e0f4c6c87d2a2eaa510b3be978a",
+          "sequence": 94,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T17:57:33.286Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_404 feature description](/C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md) with:\n\n- Status: `ready for implementation`\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n\n`git diff --check` passes. No code or tests were changed.\n\n",
+          "id": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a275b2-5586-78c1-a460-dbea8551d4ca",
+          "role": "assistant",
+          "sequence": 95,
+          "timestamp": "2026-12-14T17:57:38.038Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -989,61 +1319,84 @@
           "agent": "codex",
           "conversationId": "01a275ad-5924-7b71-a7ae-3a21f5c3e182",
           "createdAt": "2026-12-14T17:50:25.406Z",
-          "lastUsedAt": "2026-12-14T17:53:22.318Z",
-          "synchronizedThroughMessageId": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-14T17:57:38.038Z",
+          "synchronizedThroughMessageId": "agent-turn-431a10e6-7a27-4221-bbdb-ffa5eea3ba48-turn-2-assistant-3"
         }
       ],
       "startedAt": "2026-12-14T17:50:24.249Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the reported scenario",
+            "subject": "Re-read the documentation instructions and relevant architecture guidance",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace the action lookup and execution flow through the codebase",
+            "subject": "Update the feature status and add the requested sections",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Validate the cause, affected behavior, and tests",
-            "status": "completed"
-          },
-          {
-            "id": "3",
-            "subject": "Report concise findings and propose a solution",
+            "subject": "Review the final diff for scope and accuracy",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-14T17:53:13.192Z"
+        "updatedAt": "2026-12-14T17:57:34.697Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 41631,
-          "toolMs": 12895
+          "reasoningMs": 67916,
+          "toolMs": 17599
         },
-        "elapsedMs": 178069,
+        "elapsedMs": 284806,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 1388600,
-        "inputTokens": 69014,
-        "outputTokens": 4371,
-        "reasoningTokens": 2352,
-        "totalTokens": 1464337
+        "cachedInputTokens": 2558383,
+        "inputTokens": 82341,
+        "outputTokens": 7150,
+        "reasoningTokens": 3844,
+        "totalTokens": 2651718
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "c697092c-7609-4f01-a555-7aa96e8f34ce",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-14T17:57:38.063Z",
+      "conversationIds": [
+        "agent-3dcaa042-cfc7-44d1-9171-04d016406345"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-dfb599bd-5d1b-4354-8e2f-2d0cef6a5faa",
+      "origin": {
+        "cardInternalId": "c697092c-7609-4f01-a555-7aa96e8f34ce",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-14T17:50:24.249Z",
+      "status": "completed",
+      "rootConversationId": "agent-3dcaa042-cfc7-44d1-9171-04d016406345"
+    }
+  ],
   "version": 5
 }
