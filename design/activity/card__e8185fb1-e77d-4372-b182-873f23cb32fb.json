@@ -2229,6 +2229,39 @@
       "startedAt": "2026-12-12T15:57:01.794Z",
       "status": "completed",
       "rootConversationId": "agent-1a1b964b-fd0a-4eb5-afde-7aac60f2529a"
+    },
+    {
+      "commits": [
+        {
+          "commit": "3ef7987512fdbd232138afcdbd2487e7b930b64e",
+          "committedAt": "2026-12-14T10:06:30+01:00",
+          "deletions": 28,
+          "filePaths": [
+            "desktop/src/actions/agent/claude_usage_diagnostics.js",
+            "desktop/src/actions/agent/claude_usage_diagnostics.test.mjs",
+            "desktop/src/actions/agent/claude_usage_parsing.js",
+            "desktop/src/actions/agent/claude_usage_parsing.test.mjs",
+            "desktop/src/actions/agent/claude_usage_poller.js",
+            "desktop/src/actions/agent/claude_usage_poller.test.mjs",
+            "desktop/src/actions/agent/claude_usage_terminal.js",
+            "desktop/src/actions/agent/claude_usage_terminal.test.mjs",
+            "desktop/src/actions/agent/claude_usage_terminal_host.js",
+            "desktop/src/actions/agent/claude_usage_terminal_worker.js",
+            "desktop/src/integrations/telemetry.js",
+            "desktop/src/integrations/telemetry.test.mjs"
+          ],
+          "filesChanged": 12,
+          "insertions": 290,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-14T10:06:30+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "e8185fb1-e77d-4372-b182-873f23cb32fb",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
