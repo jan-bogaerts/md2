@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "03ccbc4f-ded8-4577-9db6-f93dc0ac7366",
       "cardPath": "design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md",
-      "completedAt": null,
+      "completedAt": "2026-12-14T13:18:43.676Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 54463
+        "usedTokens": 72891
       },
       "entries": [
         {
@@ -325,6 +325,344 @@
           "role": "user",
           "sequence": 24,
           "timestamp": "2026-12-14T13:10:24.529Z"
+        },
+        {
+          "content": "Reconnecting... 1/5",
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-25",
+          "kind": "event",
+          "label": "Turn failure",
+          "providerItemId": "system:01a274ad-04eb-7f81-bf49-a5c8fe1928f8:error",
+          "sequence": 25,
+          "status": "failed",
+          "timestamp": "2026-12-14T13:10:27.528Z",
+          "type": "system"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-26",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec2935a887d2afd11b8c62642aaa",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:16:25.180Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’m using the technical-writer skill because this is a structured feature-description update. I’ll verify the document and relevant code are unchanged, then add only the requested sections and status change.\n\n",
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a274ad-04eb-7f81-bf49-a5c8fe1928f8",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-12-14T13:16:26.108Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 46,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-28",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\.agents\\\\skills\\\\technical-writer\\\\SKILL.md'\"",
+          "providerItemId": "exec-f0e65c2c-6d49-4f5b-a0b4-f36a5f135a7e",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:16:36.783Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-29",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec40a1a887d291f3905ad0fa9911",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:16:48.471Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md' 'app/src/services/release_operations.ts' 'app/src/services/project/project_session_service.ts'\"",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n",
+          "durationMs": 83,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-30",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md' 'app/src/services/release_operations.ts' 'app/src/services/project/project_session_service.ts'\"",
+          "providerItemId": "exec-ce2fbc5b-81d6-42cf-aea6-5d9f0d8c91cf",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:16:54.902Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app/src/services/release_operations.ts' | Select-Object -First 225\"",
+          "content": "import {\r\n    buildReleaseMoves,\r\n    findArchiveAssetPaths,\r\n    findReleaseActivityPaths,\r\n    splitProjectActivity,\r\n    validateReleaseName,\r\n} from '../data/release_archiving'\r\nimport { statusOf } from '../data/card_ordering'\r\nimport { isSupportedAssetFileName } from '../data/asset_paths';\r\nimport { projectAccessService } from './project/project_access_service'\r\nimport { configService } from './config/config_service'\r\nimport type { MarkdownFile, MoveFile, ProjectAsset, ProjectReference, ProjectSnapshot, ReleaseBranchCandidate } from '../data/data_types'\r\nimport { type RequiredDataServiceDependencies } from './data/data_service_context'\r\nimport { markdownParsingService } from './data/markdown_parsing_service'\r\nimport { telemetryService } from './telemetry/telemetry_service'\r\nimport { projectAgentTokenUsageService } from './agents/project_agent_token_usage_service'\r\nimport { getElectronActionBridge, type ElectronActionBridge } from '../data/electron_action_bridge'\r\nimport { parseActivityFileForMigration } from '../../../shared/card_activity.mjs'\r\nimport {\r\n    addSummaryUsage,\r\n    agentTokenUsageFilePath,\r\n    legacySummaryUsage,\r\n    parseAgentTokenUsageSummary,\r\n    parseSummaryUsage,\r\n    serializeAgentTokenUsageSummary,\r\n    type AgentSummaryUsage,\r\n} from '../../../shared/agent_token_usage_summary.mjs'\r\nimport {\r\n    calculateActivityStatsFromSources,\r\n    parseProjectStatsFile,\r\n    projectStatsFilePath,\r\n    serializeProjectStats,\r\n} from '../../../shared/project_stats.mjs'\r\nimport { activityFilePath, projectActivityFileName } from '../../../shared/activity_paths.mjs'\r\nimport { normalizePath } from '../../../shared/path_utils.mjs'\r\nimport { mergeStats } from './stats/project_stats_loader'\r\nimport { calculateActivityStatsOutsideMainThread } from './stats/project_stats_worker_client'\r\nimport { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error'\r\n\r\nexport interface ReleaseOperationsDeps {\r\n    applyMoves(moves: MoveFile[], workingFolder: string): void\r\n    dispatchChanged(): void\r\n    resetAgentConversations(): void\r\n    updateFiles(files: MarkdownFile[], workingFolder: string): void\r\n    files(): MarkdownFile[]\r\n    project(): ProjectReference | null\r\n    requireDependencies(): RequiredDataServiceDependencies\r\n    snapshot(): ProjectSnapshot | null\r\n}\r\n\r\nfunction requireNoAssignedWorktrees(releaseCards: ProjectSnapshot['activeCards']) {\r\n    const assignedCardIds = releaseCards\r\n        .filter((card) => card.header.worktree !== null && card.header.worktree !== undefined)\r\n        .map((card) => card.header.id)\r\n    if (assignedCardIds.length > 0) {\r\n        throw new Error(`Cannot complete release. Unassign worktrees from cards: ${assignedCardIds.join(', ')}.`)\r\n    }\r\n}\r\n\r\n/** Refuses a release while any agent run is in flight, whatever card or project it belongs to. */\r\nasync function requireNoRunningActions() {\r\n    const bridge = getElectronActionBridge()\r\n    if (!bridge?.listActiveActionRuns) return\r\n\r\n    const activeRuns = await bridge.listActiveActionRuns()\r\n    if (activeRuns.length === 0) return\r\n\r\n    const labels = activeRuns.map(({ label }) => label)\r\n    throw new ReleaseBlockedByRunningActionsError(labels)\r\n}\r\n\r\ninterface ReleaseCardLock {\r\n    bridge: ElectronActionBridge\r\n    leaseId: string\r\n}\r\n\r\nasync function acquireReleaseCardLock(\r\n    releaseCards: ProjectSnapshot['activeCards'],\r\n    project: ProjectReference,\r\n): Promise<ReleaseCardLock | null> {\r\n    if (!project.rootPath) return null\r\n    const bridge = getElectronActionBridge()\r\n    if (!bridge) return null\r\n    if (!bridge.acquireReleaseCardLocks || !bridge.releaseReleaseCardLocks) {\r\n        throw new Error('Release card locking is not available')\r\n    }\r\n    const cardInternalIds = releaseCards.map((card) => {\r\n        if (!card.header.internalId) throw new Error(`Release card internal ID is missing: ${card.header.id}`)\r\n\r\n        return card.header.internalId\r\n    })\r\n    const leaseId = await bridge.acquireReleaseCardLocks(cardInternalIds)\r\n\r\n    return { bridge, leaseId }\r\n}\r\n\r\n\n[2357 characters omitted]\nBranchCandidate[]> {\r\n        const { config, storage } = this.dependencies.requireDependencies()\r\n        const currentProject = this.dependencies.project()\r\n        if (!currentProject) throw new Error('Cannot load release branches before a project is open')\r\n\r\n        const finalState = config.states.at(-1)\r\n        if (!finalState) throw new Error('Cannot complete a release without configured states')\r\n        const activeCards = this.dependencies.snapshot()?.activeCards ?? []\r\n        const releaseCards = activeCards.filter((card) => statusOf(card) === finalState.state)\r\n        requireNoAssignedWorktrees(releaseCards)\r\n        if (!storage.deleteLocalBranch) return []\r\n        const localBranches = new Set((await storage.listBranches(currentProject)).map(({ name }) => name))\r\n\r\n        return releaseCards\r\n            .filter((card) => !!card.header.branch && localBranches.has(card.header.branch))\r\n            .filter((card) => card.header.branch !== currentProject.branch && !card.header.branch?.startsWith('md2/parking/'))\r\n            .map((card) => {\r\n                const branchName = card.header.branch\r\n                if (!branchName) throw new Error(`Release branch identity is missing: ${card.header.id}`)\r\n\r\n                return { branchName, cardId: card.header.id, cardPath: card.path }\r\n            })\r\n    }\r\n\r\n    async completeRelease(releaseName: string, selectedBranchNames: string[]) {\r\n        this.setReleaseCompletionPhase('preparing')\r\n        try {\r\n            return await this.runReleaseCompletion(releaseName, selectedBranchNames)\r\n        } finally {\r\n            this.setReleaseCompletionPhase(null)\r\n        }\r\n    }\r\n\r\n    private async runReleaseCompletion(releaseName: string, selectedBranchNames: string[]) {\r\n        projectAccessService.requireWritable()\r\n        const { config, storage } = this.dependencies.requireDependencies()\r\n        const currentProject = this.dependencies.project()\r\n        if (!currentProject) throw new Error('Cannot complete a release before a project is open')\r\n\r\n        const safeReleaseName = validateReleaseName(releaseName)\r\n        await this.flushPendingCommitBatch()\r\n\r\n        const finalState = config.states.at(-1)\r\n        if (!finalState) throw new Error('Cannot complete a release without configured states')\r\n\r\n        const activeCards = this.dependencies.snapshot()?.activeCards ?? []\r\n        const releaseCards = activeCards.filter((card) => statusOf(card) === finalState.state)\r\n        requireNoAssignedWorktrees(releaseCards)\r\n        if (releaseCards.length === 0) throw new Error(`Cannot complete a release without cards in the final column: ${finalState.state}`)\r\n        await requireNoRunningActions()\r\n        const releaseLock = await acquireReleaseCardLock(releaseCards, currentProject)\r\n\r\n        try {\r\n            this.setReleaseCompletionPhase('collectingReleaseData')\r\n            const candidates = await this.getReleaseBranchCandidates()\r\n            const candidateByBranch = new Map(candidates.map((candidate) => [candidate.branchName, candidate]))\r\n            const uniqueSelectedBranchNames = [...new Set(selectedBranchNames)]\r\n            const invalidBranch = uniqueSelectedBranchNames.find((branchName) => !candidateByBranch.has(branchName))\r\n            if (invalidBranch) throw new Error(`Branch is not available for this release: ${invalidBranch}`)\r\n            if (uniqueSelectedBranchNames.length > 0 && !storage.deleteLocalBranch) {\r\n                throw new Error('Local branch deletion is not available')\r\n            }\r\n\r\n            const repositoryFiles = this.dependencies.snapshot()?.repositoryFiles ?? []\r\n            const files = this.dependencies.files()\r\n            const assetPaths = findArchiveAssetPaths(files, releaseCards)\r\n            const { assetFiles, missingImagePaths } = await this.loadReleaseAssets(assetPaths);\r\n            const activityPaths = findReleaseActivityPaths(releaseCards, config.projectFolder, repositoryFiles)\r\n            const activityFiles = await this.loadReleaseActivityFiles(activityPaths)\r\n",
+          "durationMs": 268,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-31",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app/src/services/release_operations.ts' | Select-Object -First 225\"",
+          "providerItemId": "exec-c3ce3547-5783-4532-b6e4-b8df94932d73",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:16:54.973Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "content": "---\nauthor: \nid: B_405\ninternalId: 03ccbc4f-ded8-4577-9db6-f93dc0ac7366\ntitle: Error: Cannot complete release. Unassign worktrees\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__03ccbc4f-ded8-4577-9db6-f93dc0ac7366.json\npolicy:\nsentryBaseUrl: https://sentry.io\nsentryIssueId: 144015950\nsentryOrganization: elastetic\nafter: 065258eb-e199-4953-8e87-a46ca3ce44c9\n---\n\n## Sentry issue\n\n**Title:** Error: Cannot complete release. Unassign worktrees from cards: F_322.\n\n**Message:** Not provided\n\n**Link:** [Open issue in Sentry](https://elastetic.sentry.io/issues/144015950/)\n\n**First seen:** 2026-11-23T13:34:12Z\n\n**Last seen:** 2026-11-23T13:34:12Z\n\n**Occurrences:** 1\n\n**Release:** desktop@0.12.0\n\n**Environment:** production\n\n**Culprit:** fye(desktop/renderer/assets/index-BLSozgGC)\n\n**Event ID:** 975e71e556004378885c6d4667b4f0cc\n\n### Application stack frames\n\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:28:1487` â€” HTMLDivElement.r\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:11:28328` â€” Sf\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:11:28507` â€” Cf\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:10:127803` â€” qu\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:10:15085` â€” Qt\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:10:131579` â€” unknown function\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:10:126573` â€” Vu\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:561:27911` â€” o\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:2576:18869` â€” ie\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:2575:182713` â€” Object.openReleaseDialog\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:521:82983` â€” EventTarget.getReleaseBranchCandidates\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:521:84695` â€” EventTarget.withLoading\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:521:83039` â€” unknown function\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:519:959` â€” yye.getReleaseBranchCandidates\n- `app:///desktop/renderer/assets/index-BLSozgGC.js:518:246387` â€” fye\r\n",
+          "durationMs": 163,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "providerItemId": "exec-1f8a7de3-af3c-427f-b9d8-0534e5de757e",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:16:54.955Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app/src/services/project/project_session_service.ts' | Select-Object -Skip 610 -First 110\"",
+          "content": "    discardGithubPendingCommits(project: ProjectReference, accessToken: string | null) {\r\n        projectAccessService.requireWritable()\r\n        const storage = createGithubStorage(accessToken)\r\n        storage.discardPendingCommits(project)\r\n        this.state = { ...this.state, errorMessage: null, pendingGithubConflictProject: null }\r\n        this.dispatchChanged()\r\n    }\r\n\r\n    async getReleaseBranchCandidates() {\r\n        return this.withLoading('Release preparation failed', () => dataService.releases.getReleaseBranchCandidates())\r\n    }\r\n\r\n    async completeRelease(releaseName: string, selectedBranchNames: string[]) {\r\n        projectAccessService.requireWritable()\r\n        await this.withLoading(\r\n            'Release completion failed',\r\n            () => dataService.releases.completeRelease(releaseName, selectedBranchNames),\r\n        )\r\n    }\r\n\r\n    async createCard(draft: CardDraft, initialState: string) {\r\n        projectAccessService.requireWritable()\r\n        this.setCardCreationState(true)\r\n        if (this.state.errorMessage !== null) this.setError(null)\r\n\r\n        try {\r\n            await this.waitForNewCardImageSaves()\r\n            await dataService.cards.createCard(draft, initialState)\r\n            this.newCardAttachmentPaths.clear()\r\n            this.newCardImagePaths.clear()\r\n        } catch (error) {\r\n            const message = error instanceof Error ? error.message : 'Card creation failed'\r\n            this.state = { ...this.state, errorMessage: message, pendingGithubConflictProject: null }\r\n            this.dispatchChanged()\r\n            if (!isProjectLoadErrorReported(error)) dialogService.error(error, { fallbackMessage: 'Card creation failed' })\r\n            throw error\r\n        } finally {\r\n            this.setCardCreationState(false)\r\n        }\r\n    }\r\n\r\n    private setCardCreationState(isCreatingCard: boolean) {\r\n        if (this.cardCreationState.isCreatingCard === isCreatingCard) return\r\n\r\n        this.cardCreationState = { isCreatingCard }\r\n        this.dispatchEvent(new CustomEvent<CardCreationState>('cardCreationChanged', { detail: this.cardCreationState }))\r\n    }\r\n\r\n    private async saveAndInsertNewCardImage(file: File, insertMarkdown: (markdown: string) => void) {\r\n        const savedImage = await dataService.cards.savePastedImageForNewCard(file)\r\n        this.newCardImagePaths.add(savedImage.path)\r\n        try {\r\n            insertMarkdown(`![pasted image](<${savedImage.fileName}>)`)\r\n        } catch (error) {\r\n            try {\r\n                await dataService.cards.deletePastedImage(savedImage.path)\r\n                this.newCardImagePaths.delete(savedImage.path)\r\n            } catch (cleanupError) {\r\n                dialogService.error(cleanupError, { fallbackMessage: `Could not remove ${savedImage.path}` })\r\n            }\r\n            throw error\r\n        }\r\n    }\r\n\r\n    private setReadOnly(isReadOnly: boolean) {\r\n        this.projectAccess.setReadOnly(isReadOnly)\r\n    }\r\n\r\n    private async withProjectLoading<T>(fallbackMessage: string, operation: () => Promise<T>): Promise<T> {\r\n        this.state = { ...this.state, isProjectLoading: true }\r\n        this.dispatchChanged()\r\n\r\n        try {\r\n            return await this.withLoading(fallbackMessage, operation)\r\n        } finally {\r\n            this.state = { ...this.state, isProjectLoading: false }\r\n            this.dispatchChanged()\r\n        }\r\n    }\r\n\r\n    private async withLoading<T>(fallbackMessage: string, operation: () => Promise<T>): Promise<T> {\r\n        this.state = { ...this.state, errorMessage: null, isLoading: true, pendingGithubConflictProject: null }\r\n        this.dispatchChanged()\r\n\r\n        try {\r\n            return await operation()\r\n        } catch (error) {\r\n            const message = error instanceof Error ? error.message : fallbackMessage\r\n            this.state = {\r\n                ...this.state,\r\n                errorMessage: message,\r\n                isLoading: false,\r\n                pendingGithubConflictProject: error instanceof GithubPendingCommitConflictError ? error.project : null,\r\n            }\r\n            this.dispatchChanged()\r\n            if (error instanceof ReleaseBlockedByRunningActionsError) dialogService.displayError(error.message)\r\n            else if (!isProjectLoadErrorReported(error)) dialogService.error(error, { fallbackMessage })\r\n            throw error\r\n        } finally {\r\n            if (this.state.isLoading) {\r\n                this.state = { ...this.state, isLoading: false }\r\n                this.dispatchChanged()\r\n            }\r\n        }\r\n    }\r\n\r\n    private dispatchChanged() {\r\n        this.dispatchEvent(new CustomEvent<ProjectSessionState>('changed', { detail: this.state }))\r\n    }\r\n}\r\n",
+          "durationMs": 240,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content 'app/src/services/project/project_session_service.ts' | Select-Object -Skip 610 -First 110\"",
+          "providerItemId": "exec-4c0e987e-44f0-48be-b346-2884aac3e584",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:16:54.973Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec541d5087d29c7685636dd61457",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:17:07.525Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/services/release_blocked_by_running_actions_error.ts'; Get-Content -Raw 'app/src/services/dialog_service.ts'\"",
+          "content": "/** Release cannot start while agent actions are running. */\nexport class ReleaseBlockedByRunningActionsError extends Error {\n    constructor(labels: string[]) {\n        super(`Cannot complete release while agent actions are running: ${labels.join(', ')}`);\n        this.name = 'ReleaseBlockedByRunningActionsError';\n    }\n}\n\r\nimport { register } from './service_injector'\nimport { telemetryService } from './telemetry/telemetry_service'\n\nexport const DIALOG_SERVICE_EVENT = 'md2:dialog-message'\n\nexport type DialogSeverity = 'error' | 'warning' | 'info' | 'success'\n\nexport interface DialogServiceAction {\n    callback(): Promise<void> | void\n    label: string\n}\n\nexport interface DialogServiceMessage {\n    action?: DialogServiceAction\n    critical: boolean\n    id: number\n    message: string\n    severity: DialogSeverity\n    title: string\n}\n\nexport interface DialogServiceOptions {\n    action?: DialogServiceAction\n    critical?: boolean\n    fallbackMessage?: string\n    title?: string\n}\n\nconst DEFAULT_TITLES: Record<DialogSeverity, string> = {\n    error: 'Error',\n    info: 'Information',\n    success: 'Success',\n    warning: 'Warning',\n}\n\nfunction messageFrom(value: unknown, fallbackMessage: string) {\n    if (value instanceof Error && value.message.length > 0) return value.message\n    if (typeof value === 'string' && value.length > 0) return value\n\n    return fallbackMessage\n}\n\n/** Central notification service for user-visible messages and blocking dialogs. */\nexport class DialogService extends EventTarget {\n    private nextId = 1\n\n    constructor() {\n        super()\n        register('dialogService', this)\n    }\n\n    error(error: unknown, options: DialogServiceOptions = {}) {\n        telemetryService.captureError(error)\n        const message = messageFrom(error, options.fallbackMessage ?? 'An error occurred')\n\n        return this.show('error', message, options)\n    }\n\n    /** Shows an expected user-facing error without reporting it as an application failure. */\n    displayError(message: string, options: DialogServiceOptions = {}) {\n        return this.show('error', message, options)\n    }\n\n    warning(message: string, options: DialogServiceOptions = {}) {\n        return this.show('warning', message, options)\n    }\n\n    info(message: string, options: DialogServiceOptions = {}) {\n        return this.show('info', message, options)\n    }\n\n    success(message: string, options: DialogServiceOptions = {}) {\n        return this.show('success', message, options)\n    }\n\n    private show(severity: DialogSeverity, message: string, options: DialogServiceOptions) {\n        if (message.length === 0) throw new Error('Dialog message is required')\n\n        const dialogMessage = {\n            ...(options.action ? { action: options.action } : {}),\n            critical: !!options.critical,\n            id: this.nextId,\n            message,\n            severity,\n            title: options.title ?? DEFAULT_TITLES[severity],\n        }\n        this.nextId += 1\n        this.dispatchEvent(new CustomEvent<DialogServiceMessage>(DIALOG_SERVICE_EVENT, { detail: dialogMessage }))\n\n        return dialogMessage\n    }\n}\n\nexport const dialogService = new DialogService()\n\r\n",
+          "durationMs": 70,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'app/src/services/release_blocked_by_running_actions_error.ts'; Get-Content -Raw 'app/src/services/dialog_service.ts'\"",
+          "providerItemId": "exec-86240be0-c5fa-4c1f-a291-4d59386d13c7",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:17:13.626Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"shows running agent actions as a release block|reports unexpected release failures|blocks release preparation while release cards have assigned worktrees\" app/src/services/project/project_session_service.service.test.ts app/src/services/release_operations.service.test.ts'",
+          "content": "app/src/services/project/project_session_service.service.test.ts:408:    it('shows running agent actions as a release block without reporting to Sentry', async () => {\napp/src/services/project/project_session_service.service.test.ts:424:    it('reports unexpected release failures to Sentry', async () => {\napp/src/services/release_operations.service.test.ts:1115:    it('blocks release preparation while release cards have assigned worktrees', async () => {\n",
+          "durationMs": 61,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"shows running agent actions as a release block|reports unexpected release failures|blocks release preparation while release cards have assigned worktrees\" app/src/services/project/project_session_service.service.test.ts app/src/services/release_operations.service.test.ts'",
+          "providerItemId": "exec-3eaa8cf5-787c-4d1a-9430-ff983c458b4c",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:17:13.501Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions | Select-Object -First 5'",
+          "content": "design/feature_descriptions\\F_180_add_extra_event_logging.md\r\ndesign/feature_descriptions\\J_79_clean_up_card_context_menu.md\r\ndesign/feature_descriptions\\J_77_reorganize_layout_of_available_resets.md\r\ndesign/feature_descriptions\\F_498_ask_for_termination.md\r\ndesign/feature_descriptions\\diagram_edit_refactor\\transaction_context.md\r\n",
+          "durationMs": 282,
+          "exitCode": 1,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-37",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions | Select-Object -First 5'",
+          "providerItemId": "exec-b1b99672-0f14-4a06-8274-87f0897d0977",
+          "sequence": 37,
+          "status": "failed",
+          "timestamp": "2026-12-14T13:17:13.741Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec644c7487d2a49511bb6e4e2467",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:17:23.625Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_498_ask_for_termination.md'\"",
+          "content": "---\nauthor: \nid: F_498\ninternalId: a595f206-e60b-4839-ad56-9b7a3f63cad5\ntitle: ask for termination\nstatus: ready\nowner: \naffects:\nagents:\n  - design/activity/card__a595f206-e60b-4839-ad56-9b7a3f63cad5.json\npolicy:\nafter: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\nbranch: f_498_ask_for_termination\nworktree: 2\nchangedFiles:\n  - desktop/main.js\n  - desktop/src/actions/agent/agent_runner_service.js\n  - desktop/src/actions/agent/agent_runner_state.test.mjs\n  - desktop/src/shell/close_coordinator.js\n  - desktop/src/shell/close_coordinator.test.mjs\n---\n\nWhen the user tries to close the app and there are still agents running, first inform and ask the user that there are still agents running and if he really wants to quit. block the termination if the user cancels the operation.\n\n## Current state\n\n`CloseCoordinator` intercepts Electron window closes and application quits. It asks each renderer to flush pending changes, then `stopAndQuit()` stops every agent process through `AgentRunnerService.stopAll()` and exits. Users receive no warning before those agents are cancelled.\n\n`AgentRunnerService.processes` is authoritative live-agent state in the Electron main process. A running agent means a provider process remains in this map, including a direct agent run, an agent started by an action, or a streaming agent waiting for input. Renderer running-agent lists are event-derived UI state and must not decide whether Electron may quit.\n\nOn Windows, closing the last window causes `window-all-closed` to request application quit. Handling last-window close as an ordinary window close would otherwise close the renderer before the quit confirmation can run.\n\n## Implementation details\n\n* Add an `AgentRunnerService` query that returns current running-agent count from `processes` without exposing or mutating the map.\n* Give `CloseCoordinator` that query and a dependency that identifies whether closing a window will terminate the application. In `bindWindow()`, route last-window close on platforms where `window-all-closed` quits the app through the existing application-quit attempt. Continue treating a non-final window close, and a macOS window close that leaves the app running, as window close only.\n* At start of application-quit attempt, before renderer flush requests, show one native Electron confirmation when running-agent count is greater than zero. State that agents are still running and quitting will stop them. Make `Cancel` safe default; cancellation ends quit attempt without closing windows, flushing for shutdown, or stopping agents.\n* After confirmation, preserve existing flush, retry, `Quit Without Saving`, shutdown, telemetry, and force-exit-watchdog behavior. Repeated close or quit signals must share existing in-flight attempt and must not open duplicate confirmations.\n* Keep browser `beforeunload` behavior unchanged. Browser renderers do not own Electron process termination.\n* Extend `close_coordinator.test.mjs` for no-agent, confirm, cancel, repeated-request, and last-window routing cases. Extend agent-runner tests for running-agent count as processes start and close.\n\n## Acceptance criteria\n\n* Given no agent process is running, when user closes app, no agent warning appears and existing save-and-quit flow runs unchanged.\n* Given one or more agent processes are running, when user closes last Windows window or otherwise requests application quit, one confirmation appears before pending-change flush or agent shutdown starts.\n* Confirmation states that agents are still running and that quitting will stop them.\n* When user cancels confirmation, application remains open, no agent is stopped, and no shutdown flush request is sent.\n* When user confirms, existing pending-change flush completes before `stopAndQuit()` stops agents and exits. Existing retry, cancel-close, and `Quit Without Saving` choices remain available if flush fails.\n* Repeated close or quit requests during same attempt produce one confirmation and one shutdown attempt.\n* Closing one of multiple windows, or closing a macOS window without quitting application, does not warn about terminating agents.\n\r\n",
+          "durationMs": 55,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-39",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/F_498_ask_for_termination.md'\"",
+          "providerItemId": "exec-62166bd4-b227-44b3-8fea-eba6b2a71ac8",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:17:25.640Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-40",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec6f654c87d2a1aa454bba36f52d",
+          "sequence": 40,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:17:39.678Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The technical-writer guidance reinforces a concise, task-oriented structure. The verified implementation still matches the earlier finding: both release-preparation and release-completion guards intentionally reject assigned worktrees, but the generic error is routed through Sentry. I’ll document a dedicated expected-error classification without changing the guard or message.\n\n",
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a274ad-04eb-7f81-bf49-a5c8fe1928f8",
+          "role": "assistant",
+          "sequence": 41,
+          "timestamp": "2026-12-14T13:17:41.058Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-42",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec875e0087d2a55250272e906769",
+          "sequence": 42,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:17:59.643Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_405_error_cannot_complete_release_unassign_worktrees.md",
+          "deletions": 2,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-43",
+          "insertions": 25,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-4451ec42-0737-494a-8f37-7be4fe2c4ebe",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:18:08.959Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fec95948487d2b9e4cded6b1b1e37",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:18:12.601Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "content": "",
+          "durationMs": 94,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff --check -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "providerItemId": "exec-683b9745-2a44-48b7-91e3-240b96c1550d",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:18:25.814Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n M design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md\n",
+          "durationMs": 93,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-46",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git status --short -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "providerItemId": "exec-3a83e4c4-289f-45c4-9e95-08fdbc1c4114",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:18:25.834Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md b/design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md\nindex f1ca83808..d4baccf47 100644\n--- a/design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md\n+++ b/design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md\n@@ -3,7 +3,7 @@ author:\n id: B_405\n internalId: 03ccbc4f-ded8-4577-9db6-f93dc0ac7366\n title: Error: Cannot complete release. Unassign worktrees\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -15,6 +15,29 @@ sentryOrganization: elastetic\n after: 065258eb-e199-4953-8e87-a46ca3ce44c9\n ---\n \n+## Current state\n+\n+Release preparation and release completion intentionally stop when a card in the final column still has an assigned worktree. `requireNoAssignedWorktrees()` reports the affected card IDs in a useful user-facing message.\n+\n+The guard throws a generic `Error`. `ProjectSessionService.withLoading()` therefore sends it through `dialogService.error()`, which displays the message and reports the expected condition to Sentry. The existing running-actions release guard already uses a dedicated error type and `dialogService.displayError()` to show the block without reporting it.\n+\n+## Implementation details\n+\n+* Add a dedicated error type for release blocks caused by assigned worktrees. It must preserve the current message and affected card IDs.\n+* Throw the dedicated error from `requireNoAssignedWorktrees()`. Both existing call sites, release preparation and release completion, must keep the same blocking behavior.\n+* Update `ProjectSessionService.withLoading()` to handle this error as an expected user-facing release block through `dialogService.displayError()`, alongside `ReleaseBlockedByRunningActionsError`.\n+* Keep unexpected release preparation and completion errors routed through `dialogService.error()` and Sentry.\n+* Add tests for the dedicated error classification and the absence of Sentry reporting. Keep the existing release-operation coverage for blocking assigned worktrees.\n+\n+## Acceptance criteria\n+\n+* Opening the release dialog is blocked when a final-column card has an assigned worktree.\n+* Completing a release is blocked when a final-column card has an assigned worktree.\n+* The user-visible error lists the affected card IDs and retains the current wording.\n+* The assigned-worktree release block is not reported to Sentry.\n+* Unexpected release preparation and completion failures continue to be reported to Sentry.\n+* Cards outside the final column do not block release preparation or completion because of assigned worktrees.\n+\n ## Sentry issue\n \n **Title:** Error: Cannot complete release. Unassign worktrees from cards: F_322.\n@@ -53,4 +76,4 @@ after: 065258eb-e199-4953-8e87-a46ca3ce44c9\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:521:84695` — EventTarget.withLoading\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:521:83039` — unknown function\n - `app:///desktop/renderer/assets/index-BLSozgGC.js:519:959` — yye.getReleaseBranchCandidates\n-- `app:///desktop/renderer/assets/index-BLSozgGC.js:518:246387` — fye\n\\ No newline at end of file\n+- `app:///desktop/renderer/assets/index-BLSozgGC.js:518:246387` — fye\n",
+          "durationMs": 95,
+          "exitCode": 0,
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-47",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_405_error_cannot_complete_release_unassign_worktrees.md'\"",
+          "providerItemId": "exec-b5b9aa95-1a6f-4cda-8b84-15de4e45bfa3",
+          "sequence": 47,
+          "status": "completed",
+          "timestamp": "2026-12-14T13:18:25.861Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-event-48",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0763b1e81aa4b6c5016b1fecaa2ccc87d2b3a222497fefb348",
+          "sequence": 48,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-14T13:18:33.992Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_405_error_cannot_complete_release_unassign_worktrees.md](C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_405_error_cannot_complete_release_unassign_worktrees.md) with:\n\n- `Current state`\n- `Implementation details`\n- `Acceptance criteria`\n- Status changed to `ready for implementation`\n\nThe diff passes `git diff --check`. No tests were run because only documentation changed.\n\n",
+          "id": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-turn-1-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a274ad-04eb-7f81-bf49-a5c8fe1928f8",
+          "role": "assistant",
+          "sequence": 49,
+          "timestamp": "2026-12-14T13:18:43.676Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -335,50 +673,50 @@
           "agent": "codex",
           "conversationId": "01a26b76-3e88-7eb2-98f0-1d4359d64af0",
           "createdAt": "2026-12-12T18:14:01.952Z",
-          "lastUsedAt": "2026-12-14T13:10:25.810Z",
-          "synchronizedThroughMessageId": "submission-1fca0e75-2b97-4964-819d-baeb760f9a9f"
+          "lastUsedAt": "2026-12-14T13:18:43.676Z",
+          "synchronizedThroughMessageId": "agent-turn-bf67b37b-c518-4402-9e39-62d8d566ce3f-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-12T18:14:00.852Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the reported path",
+            "subject": "Read the documentation skill and re-verify the feature’s current implementation",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace the relevant implementation, call sites, and error reporting",
+            "subject": "Update the feature description and status",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report the cause and propose the smallest appropriate solution",
+            "subject": "Review the diff for scope and accuracy",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-12T18:14:55.055Z"
+        "updatedAt": "2026-12-14T13:18:35.373Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 5178,
-          "toolMs": 1483
+          "reasoningMs": 17522,
+          "toolMs": 2765
         },
-        "elapsedMs": 58661,
-        "runningStartedAt": "2026-12-14T13:10:24.529Z"
+        "elapsedMs": 557808,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 467840,
-        "inputTokens": 54410,
-        "outputTokens": 1615,
-        "reasoningTokens": 308,
-        "totalTokens": 524173
+        "cachedInputTokens": 1262224,
+        "inputTokens": 65759,
+        "outputTokens": 4309,
+        "reasoningTokens": 1009,
+        "totalTokens": 1333301
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -411,6 +749,33 @@
       "rootActionLabel": "investigate",
       "startedAt": "2026-12-12T18:14:00.850Z",
       "status": "cancelled",
+      "rootConversationId": "agent-795d1307-b418-4b45-91f3-4de381ef7b64"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-14T13:18:43.685Z",
+      "conversationIds": [
+        "agent-795d1307-b418-4b45-91f3-4de381ef7b64"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-5b45a1fe-3f1b-4287-904b-8a1939027c7c",
+      "origin": {
+        "cardInternalId": "03ccbc4f-ded8-4577-9db6-f93dc0ac7366",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-14T13:10:24.525Z",
+      "status": "completed",
       "rootConversationId": "agent-795d1307-b418-4b45-91f3-4de381ef7b64"
     }
   ],
