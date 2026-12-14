@@ -9,4 +9,4 @@ affects:
 agents:
 policy:
 ---
-
+[architecture.json](app/src/project_template/actions/architecture.json)
