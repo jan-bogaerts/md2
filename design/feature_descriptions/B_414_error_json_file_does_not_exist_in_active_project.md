@@ -12,8 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 167959050
 sentryOrganization: elastetic
-branch: b_414_error_json_file_does_not_exist_in_active_project
-worktree: 3
 changedFiles:
   - app/src/services/json/json_link_navigation.test.ts
   - app/src/services/json/json_link_path.node.test.ts
