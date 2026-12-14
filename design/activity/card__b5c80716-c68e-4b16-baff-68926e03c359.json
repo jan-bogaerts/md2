@@ -1572,12 +1572,12 @@
         "agent-dd3b4894-ef0b-469b-b954-4f90cd73f3e5"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-b54afc78-208c-4f3c-8968-526bb9a2cf32",
       "origin": {
@@ -1586,9 +1586,39 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-dd3b4894-ef0b-469b-b954-4f90cd73f3e5",
       "startedAt": "2026-12-14T12:51:10.015Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-dd3b4894-ef0b-469b-b954-4f90cd73f3e5"
+    },
+    {
+      "commits": [
+        {
+          "commit": "13b2bb1d2dd3ea4ec3dc086e0c457de86f2d79b9",
+          "committedAt": "2026-12-14T14:59:16+01:00",
+          "deletions": 12,
+          "filePaths": [
+            "desktop/src/actions/action/action_agent_executor.test.mjs",
+            "desktop/src/actions/agent/agent_claude_events.js",
+            "desktop/src/actions/agent/agent_claude_events.test.mjs",
+            "desktop/src/actions/agent/agent_claude_streaming_adapter.js",
+            "desktop/src/actions/agent/agent_profiles.test.mjs",
+            "desktop/src/actions/agent/agent_profiles_parity.test.mjs",
+            "desktop/src/actions/agent/agent_provider_protocol.test.mjs",
+            "desktop/src/actions/agent/agent_streaming_adapter.test.mjs",
+            "shared/agent_profiles.mjs"
+          ],
+          "filesChanged": 9,
+          "insertions": 246,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-14T14:59:16+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "b5c80716-c68e-4b16-baff-68926e03c359",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__b5c80716-c68e-4b16-baff-68926e03c359.json
 policy:
-branch: b_415_claude_no_longer_reporting_changes
-worktree: 1
 ---
 
 We did some recent changes to the cluade agent integration (account usage was updated, detecting the end of the turn, but also specifically about reporting the nr of changes) which seems to have broken something:
