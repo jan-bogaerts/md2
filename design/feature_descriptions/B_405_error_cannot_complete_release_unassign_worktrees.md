@@ -3,7 +3,7 @@ author:
 id: B_405
 internalId: 03ccbc4f-ded8-4577-9db6-f93dc0ac7366
 title: Error: Cannot complete release. Unassign worktrees
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
@@ -14,6 +14,29 @@ sentryIssueId: 144015950
 sentryOrganization: elastetic
 after: 065258eb-e199-4953-8e87-a46ca3ce44c9
 ---
+
+## Current state
+
+Release preparation and release completion intentionally stop when a card in the final column still has an assigned worktree. `requireNoAssignedWorktrees()` reports the affected card IDs in a useful user-facing message.
+
+The guard throws a generic `Error`. `ProjectSessionService.withLoading()` therefore sends it through `dialogService.error()`, which displays the message and reports the expected condition to Sentry. The existing running-actions release guard already uses a dedicated error type and `dialogService.displayError()` to show the block without reporting it.
+
+## Implementation details
+
+* Add a dedicated error type for release blocks caused by assigned worktrees. It must preserve the current message and affected card IDs.
+* Throw the dedicated error from `requireNoAssignedWorktrees()`. Both existing call sites, release preparation and release completion, must keep the same blocking behavior.
+* Update `ProjectSessionService.withLoading()` to handle this error as an expected user-facing release block through `dialogService.displayError()`, alongside `ReleaseBlockedByRunningActionsError`.
+* Keep unexpected release preparation and completion errors routed through `dialogService.error()` and Sentry.
+* Add tests for the dedicated error classification and the absence of Sentry reporting. Keep the existing release-operation coverage for blocking assigned worktrees.
+
+## Acceptance criteria
+
+* Opening the release dialog is blocked when a final-column card has an assigned worktree.
+* Completing a release is blocked when a final-column card has an assigned worktree.
+* The user-visible error lists the affected card IDs and retains the current wording.
+* The assigned-worktree release block is not reported to Sentry.
+* Unexpected release preparation and completion failures continue to be reported to Sentry.
+* Cards outside the final column do not block release preparation or completion because of assigned worktrees.
 
 ## Sentry issue
 
