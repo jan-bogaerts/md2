@@ -5,7 +5,7 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "823cde62-291f-4a91-8aa1-da1996f7d47d",
       "cardPath": "design/feature_descriptions/B_406_error_merge_conflict_session_is_no_longer_active.md",
-      "completedAt": null,
+      "completedAt": "2026-12-14T17:49:42.216Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 54029
@@ -596,7 +596,7 @@
           "providerTurnId": "01a275a9-1d3c-7e10-877e-6a6f54eee6ed",
           "role": "assistant",
           "sequence": 42,
-          "timestamp": "2026-12-14T17:47:23.342Z"
+          "timestamp": "2026-12-14T17:49:42.216Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -607,12 +607,12 @@
           "agent": "codex",
           "conversationId": "01a275a9-1cab-7ce1-a12a-9ef21d2091ae",
           "createdAt": "2026-12-14T17:45:47.335Z",
-          "lastUsedAt": "2026-12-14T17:47:23.342Z",
+          "lastUsedAt": "2026-12-14T17:49:42.216Z",
           "synchronizedThroughMessageId": "agent-turn-a6224cba-b105-407d-afc2-cdf2c5629be5-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-14T17:45:46.625Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -650,13 +650,41 @@
         "totalTokens": 563106
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
     "cardInternalId": "823cde62-291f-4a91-8aa1-da1996f7d47d",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-14T17:49:42.224Z",
+      "conversationIds": [
+        "agent-94da56fa-6aa9-49e9-977d-358cb2105601"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-954d1552-e7dc-4d81-b498-a10d80ec7cde",
+      "origin": {
+        "cardInternalId": "823cde62-291f-4a91-8aa1-da1996f7d47d",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-94da56fa-6aa9-49e9-977d-358cb2105601",
+      "startedAt": "2026-12-14T17:45:46.622Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }
