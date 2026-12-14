@@ -1955,6 +1955,32 @@
       "startedAt": "2026-12-14T12:55:09.558Z",
       "status": "completed",
       "rootConversationId": "agent-8b9cebd2-12ea-4628-85a4-63689634c98d"
+    },
+    {
+      "commits": [
+        {
+          "commit": "6a60b7aeb193d2e279c37303df4734cd4abc4557",
+          "committedAt": "2026-12-14T14:59:23+01:00",
+          "deletions": 4,
+          "filePaths": [
+            "desktop/main.js",
+            "desktop/src/actions/agent/agent_runner_service.js",
+            "desktop/src/actions/agent/agent_runner_state.test.mjs",
+            "desktop/src/shell/close_coordinator.js",
+            "desktop/src/shell/close_coordinator.test.mjs"
+          ],
+          "filesChanged": 5,
+          "insertions": 171,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-14T14:59:23+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "a595f206-e60b-4839-ad56-9b7a3f63cad5",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

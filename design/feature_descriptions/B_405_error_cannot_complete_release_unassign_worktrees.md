@@ -13,6 +13,8 @@ sentryBaseUrl: https://sentry.io
 sentryIssueId: 144015950
 sentryOrganization: elastetic
 after: 065258eb-e199-4953-8e87-a46ca3ce44c9
+branch: b_405_error_cannot_complete_release_unassign_worktrees
+worktree: 1
 ---
 
 ## Current state

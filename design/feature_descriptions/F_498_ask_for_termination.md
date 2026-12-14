@@ -10,8 +10,6 @@ agents:
   - design/activity/card__a595f206-e60b-4839-ad56-9b7a3f63cad5.json
 policy:
 after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
-branch: f_498_ask_for_termination
-worktree: 2
 changedFiles:
   - desktop/main.js
   - desktop/src/actions/agent/agent_runner_service.js
