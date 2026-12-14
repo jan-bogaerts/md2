@@ -28,6 +28,7 @@ import { isProjectLoadErrorReported } from './project_loading'
 import { projectPersistenceService } from './project_persistence_service'
 import { projectAccessService } from './project_access_service'
 import { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'
+import { ReleaseBlockedByAssignedWorktreesError } from '../release_blocked_by_assigned_worktrees_error'
 import { createDefaultActionFiles } from '../../project_template/project_template'
 import { projectFolderGitInclusionService } from './project_folder_git_inclusion_service'
 
@@ -703,7 +704,10 @@ export class ProjectSessionService extends EventTarget {
                 pendingGithubConflictProject: error instanceof GithubPendingCommitConflictError ? error.project : null,
             }
             this.dispatchChanged()
-            if (error instanceof ReleaseBlockedByRunningActionsError) dialogService.displayError(error.message)
+            if (
+                error instanceof ReleaseBlockedByRunningActionsError
+                || error instanceof ReleaseBlockedByAssignedWorktreesError
+            ) dialogService.displayError(error.message)
             else if (!isProjectLoadErrorReported(error)) dialogService.error(error, { fallbackMessage })
             throw error
         } finally {

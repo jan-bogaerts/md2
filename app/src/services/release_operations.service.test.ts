@@ -4,6 +4,7 @@ import { configService } from './config/config_service'
 import { conversation, createDataService, createStorage, files, storageFiles } from './test_support/data_service_test_support'
 import { dialogService } from './dialog_service';
 import { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error';
+import { ReleaseBlockedByAssignedWorktreesError } from './release_blocked_by_assigned_worktrees_error';
 import { projectAgentTokenUsageService } from './agents/project_agent_token_usage_service';
 import { createAgentTokenUsageSummary, legacySummaryUsage, serializeAgentTokenUsageSummary } from '../../../shared/agent_token_usage_summary.mjs'
 import { createActivityFile } from '../../../shared/card_activity.mjs'
@@ -537,9 +538,12 @@ describe('ReleaseOperations', () => {
 
         await service.projectLoading.openProject({ branch: 'main', id: 'project' })
 
-        await expect(service.releases.completeRelease('v1', [])).rejects.toThrow(
+        const completion = service.releases.completeRelease('v1', [])
+        await expect(completion).rejects.toThrow(
             'Cannot complete release. Unassign worktrees from cards: F-1.',
         )
+        await expect(completion).rejects.toBeInstanceOf(ReleaseBlockedByAssignedWorktreesError)
+        await expect(completion).rejects.toMatchObject({ cardIds: ['F-1'] })
         expect(storage.moveFiles).not.toHaveBeenCalled()
         expect(storage.push).not.toHaveBeenCalled()
     })
@@ -1131,7 +1135,10 @@ describe('ReleaseOperations', () => {
         vi.clearAllMocks()
 
         const message = 'Cannot complete release. Unassign worktrees from cards: F-1, F-3.'
-        await expect(service.releases.getReleaseBranchCandidates()).rejects.toThrow(message)
+        const preparation = service.releases.getReleaseBranchCandidates()
+        await expect(preparation).rejects.toThrow(message)
+        await expect(preparation).rejects.toBeInstanceOf(ReleaseBlockedByAssignedWorktreesError)
+        await expect(preparation).rejects.toMatchObject({ cardIds: ['F-1', 'F-3'] })
         expect(storage.commit).not.toHaveBeenCalled()
         expect(storage.moveFiles).not.toHaveBeenCalled()
         expect(storage.push).not.toHaveBeenCalled()
