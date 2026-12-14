@@ -7,6 +7,7 @@ status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__823cde62-291f-4a91-8aa1-da1996f7d47d.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 161833901
