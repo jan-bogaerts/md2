@@ -7,12 +7,12 @@ status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 168250941
 sentryOrganization: elastetic
 ---
-
 ## Sentry issue
 
 **Title:** Error: Claude returned a complete usage report that could not be parsed
@@ -37,6 +37,8 @@ sentryOrganization: elastetic
 
 ### Application stack frames
 
-- `app:///desktop/src/actions/agent/claude_usage_poller.js:135:13` — ClaudeUsagePoller.runPendingPoll
-- `app:///desktop/src/actions/agent/claude_usage_poller.js:178:22` — ClaudeUsagePoller.poll
-- `app:///desktop/src/actions/agent/claude_usage_diagnostics.js:59:23` — ClaudeUsagePoller.reportParseFailure
+* `app:///desktop/src/actions/agent/claude_usage_poller.js:135:13` — ClaudeUsagePoller.runPendingPoll
+* `app:///desktop/src/actions/agent/claude_usage_poller.js:178:22` — ClaudeUsagePoller.poll
+* `app:///desktop/src/actions/agent/claude_usage_diagnostics.js:59:23` — ClaudeUsagePoller.reportParseFailure
+
+This is something new, we recently did some changes to that parser. seems bad idea not to include the actual string that failed parsing?
