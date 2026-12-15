@@ -650,7 +650,7 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
       "cardPath": "design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md",
-      "completedAt": null,
+      "completedAt": "2026-12-15T10:05:28.824Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
         "usedTokens": 74244
@@ -1024,7 +1024,7 @@
           "kind": "message",
           "role": "assistant",
           "sequence": 30,
-          "timestamp": "2026-12-15T10:04:22.158Z"
+          "timestamp": "2026-12-15T10:05:28.824Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1035,7 +1035,7 @@
           "agent": "claude",
           "conversationId": "1e5b4979-d0dd-4eb2-9b15-b779003a5e26",
           "createdAt": "2026-12-15T09:32:58.266Z",
-          "lastUsedAt": "2026-12-15T10:04:22.158Z",
+          "lastUsedAt": "2026-12-15T10:05:28.824Z",
           "synchronizedThroughMessageId": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-turn-2-assistant-3",
           "usageBaseline": {
             "costUsd": 0.8119972000000001,
@@ -1051,7 +1051,7 @@
         }
       ],
       "startedAt": "2026-12-15T09:32:56.730Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "timer": {
         "breakdown": {
           "reasoningMs": 36775,
@@ -1070,7 +1070,7 @@
         "costUsd": 0.8119972000000001
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -1104,6 +1104,31 @@
       "startedAt": "2026-12-15T09:00:11.445Z",
       "status": "completed",
       "rootConversationId": "agent-16496649-964c-4977-b644-5a85257d98fd"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-15T10:05:28.835Z",
+      "conversationIds": [
+        "agent-00b1c5b0-5302-4fd5-a53a-ecbd49160cf0"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-342b9182-2d7a-4910-9105-de1ba0aa5a06",
+      "origin": {
+        "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-00b1c5b0-5302-4fd5-a53a-ecbd49160cf0",
+      "startedAt": "2026-12-15T09:32:56.729Z",
+      "status": "completed"
     }
   ],
   "version": 5

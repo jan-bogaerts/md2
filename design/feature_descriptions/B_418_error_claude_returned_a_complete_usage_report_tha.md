@@ -13,6 +13,15 @@ sentryBaseUrl: https://sentry.io
 sentryIssueId: 168250941
 sentryOrganization: elastetic
 after: c697092c-7609-4f01-a555-7aa96e8f34ce
+changedFiles:
+  - desktop/src/actions/agent/claude_usage_diagnostics.js
+  - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs
+  - desktop/src/actions/agent/claude_usage_poller.js
+  - desktop/src/actions/agent/claude_usage_poller.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal.js
+  - desktop/src/actions/agent/claude_usage_terminal.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal_host.js
+  - desktop/src/actions/agent/claude_usage_terminal_worker.js
 ---
 ## Sentry issue
 
