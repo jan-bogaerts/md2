@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ActionRunEvent } from '../../../data/action_run_types'
 import { getElectronActionBridge } from '../../../data/electron_action_bridge'
+import { actionRunRegistry } from '../../../services/actions/action_run_registry';
 import { actionVersionRequestService } from '../../../services/actions/action_version_request_service'
 import { configService } from '../../../services/config/config_service'
 import { dialogService } from '../../../services/dialog_service'
@@ -32,7 +33,7 @@ function PendingVersionDialog({ request }: { request: VersionRequestEvent }) {
             const bridge = getElectronActionBridge()
             if (!bridge?.answerActionInput) throw new Error('Action input requires Electron')
             const response = { type: request.inputType, value: version }
-            await bridge.answerActionInput(request.runId, response)
+            await actionRunRegistry.awaitActiveCommand(request.runId, bridge.answerActionInput(request.runId, response));
         } catch (error) {
             dialogService.error(error, { fallbackMessage: 'Could not submit version' })
         }
