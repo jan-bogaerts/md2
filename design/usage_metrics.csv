@@ -17058,3 +17058,6 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-14T17:59:35.499Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,15,1,claude-initial
 2026-12-14T18:11:35.573Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,16,1,claude-initial
 2026-12-15T09:00:13.269Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:13.000Z,,,,,,0,0,codex-initial
+2026-12-15T09:00:18.254Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:15.000Z,,,,,,0,0,codex-initial
+2026-12-15T09:00:22.092Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:18.000Z,,,,,,0,0,codex-initial
+2026-12-15T09:01:39.338Z,token_usage,codex,,,,,58177,524641,1932,1522,586272,,,codex-initial
