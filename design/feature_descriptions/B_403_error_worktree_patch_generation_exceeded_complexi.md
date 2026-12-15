@@ -3,15 +3,15 @@ author:
 id: B_403
 internalId: 62a28719-8dd7-41e8-bcc9-442e46f77cb9
 title: Error: Worktree patch generation exceeded complexi
-status: new
+status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__62a28719-8dd7-41e8-bcc9-442e46f77cb9.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164179565
 sentryOrganization: elastetic
-after: ef44d280-d572-4b78-a674-0b17ae3b1d12
 ---
 
 ## Sentry issue

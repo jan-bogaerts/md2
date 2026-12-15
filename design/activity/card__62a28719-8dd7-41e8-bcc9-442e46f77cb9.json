@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "62a28719-8dd7-41e8-bcc9-442e46f77cb9",
+      "cardPath": "design/feature_descriptions/B_403_error_worktree_patch_generation_exceeded_complexi.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_403_error_worktree_patch_generation_exceeded_complexi.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-9cf5fc05-e0c0-490b-b85b-e2bf34babe56",
+          "kind": "message",
+          "providerTurnId": "01a27a29-6400-7631-8dff-c6f26362cb90",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-15T14:44:22.330Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-8604bf8f-8ea9-4c0c-8f69-880bbad5fb65",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a27a29-6388-78a1-8db2-03cf2bffcd4a",
+          "createdAt": "2026-12-15T14:44:22.900Z",
+          "lastUsedAt": "2026-12-15T14:44:22.900Z",
+          "synchronizedThroughMessageId": "submission-9cf5fc05-e0c0-490b-b85b-e2bf34babe56"
+        }
+      ],
+      "startedAt": "2026-12-15T14:44:22.330Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-15T14:44:22.330Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "62a28719-8dd7-41e8-bcc9-442e46f77cb9",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
