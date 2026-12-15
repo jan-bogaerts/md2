@@ -1,5 +1,20 @@
 {
-  "actionSettings": {},
+  "actionSettings": {
+    "a82ceffa-4aa0-4d06-b6db-ac3edb008575": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
   "conversations": [
     {
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
@@ -630,6 +645,184 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
+      "cardPath": "design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 400000,
+        "usedTokens": 57190
+      },
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.\n\nI believe the current solution described in the card is over engineered. review",
+          "id": "submission-460c1083-8f2c-412e-b484-6bb7e303dfc7",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-15T09:32:56.730Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-2",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Ci3HExrK89dMj5zrXB1gD:thinking:0",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:32:58.739Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2; ls design/feature_descriptions | grep -i 418; git show --stat HEAD | head -20",
+          "content": "B_418_error_claude_returned_a_complete_usage_report_tha.md\ncommit e600ce7a8cfc375efc3a9cbcf06cb950544508c5\nAuthor: Jan Bogaerts <jb@elastetic.com>\nDate:   Tue Dec 15 10:32:54 2026 +0100\n\n    Move design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md\n\n ...card__c697092c-7609-4f01-a555-7aa96e8f34ce.json | 47 ++++++++++++++++++++++\n ..._claude_returned_a_complete_usage_report_tha.md | 33 ++++++++++++++-\n 2 files changed, 79 insertions(+), 1 deletion(-)",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-3",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2; ls design/feature_descriptions | grep -i 418; git show --stat HEAD | head -20",
+          "providerItemId": "toolu_01KirPcVNEpRoFSBVnFChW1n",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:33:01.098Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_418_error_claude_returned_a_complete_usage_report_tha.md\"}",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-4",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: B_418\n4\tinternalId: 69a8c464-3e22-44a1-b30a-3ee2d31ff10b\n5\ttitle: Error: Claude returned a complete usage report tha\n6\tstatus: design\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json\n11\tpolicy:\n12\tsentryBaseUrl: https://sentry.io\n13\tsentryIssueId: 168250941\n14\tsentryOrganization: elastetic\n15\tafter: c697092c-7609-4f01-a555-7aa96e8f34ce\n16\t---\n17\t## Sentry issue\n18\t\n19\t**Title:** Error: Claude returned a complete usage report that could not be parsed\n20\t\n21\t**Message:** Not provided\n22\t\n23\t**Link:** [Open issue in Sentry](https://elastetic.sentry.io/issues/168250941/)\n24\t\n25\t**First seen:** 2026-12-15T08:54:04Z\n26\t\n27\t**Last seen:** 2026-12-15T08:54:05Z\n28\t\n29\t**Occurrences:** 2\n30\t\n31\t**Release:** desktop@1.0.2\n32\t\n33\t**Environment:** production\n34\t\n35\t**Culprit:** ClaudeUsagePoller.reportParseFailure(desktop.src.actions.agent:claude_usage_diagnostics)\n36\t\n37\t**Event ID:** fc0f496f984f4cfba8b546bab2c0200d\n38\t\n39\t### Application stack frames\n40\t\n41\t* `app:///desktop/src/actions/agent/claude_usage_poller.js:135:13` — ClaudeUsagePoller.runPendingPoll\n42\t* `app:///desktop/src/actions/agent/claude_usage_poller.js:178:22` — ClaudeUsagePoller.poll\n43\t* `app:///desktop/src/actions/agent/claude_usage_diagnostics.js:59:23` — ClaudeUsagePoller.reportParseFailure\n44\t\n45\tThis is something new, we recently did some changes to that parser. seems bad idea not to include the actual string that failed parsing?\n46\t\n47\t## Current state\n48\t\n49\tThe error is an intentional diagnostic, not an unhandled parser exception. `ClaudeUsagePoller` reports it when `isCompleteClaudeUsageReport` recognizes both Claude usage windows but `parseClaudeUsageOutput` returns `null`. The poll continues, but it publishes no usage snapshot for that report.\n50\t\n51\tThe reporter already sends Sentry the polling attempt and a bounded `screenExcerpt`. However, `usageScreenExcerpt` keeps only the last 12 non-empty lines. Claude now renders Plugins, usage credits, session totals, and navigation instructions after the usage windows, so the captured excerpt contains those sections instead of the lines the parser rejected.\n52\t\n53\tThe Sentry importer also discards event extra data. `SentryIssueEvent`, `issueEvent`, and `buildSentryIssueMarkdown` retain the message and application stack frames but do not retain the diagnostic `attempt` or `screenExcerpt`. Imported cards therefore omit the excerpt even when Sentry received it.\n54\t\n55\tThe supplied excerpt does not contain the current-session or weekly usage lines, so it does not establish which parser rule failed. A parser change cannot be specified safely from the available evidence.\n56\t\n57\t## implementation details\n58\t\n59\t* Change Claude usage diagnostics to prefer a bounded report excerpt containing the `Current session` and `Current week (all models)` blocks. Include the percentage and reset lines belonging to each block. Keep the existing tail excerpt as the fallback when no usage report is present.\n60\t* Apply report-aware excerpting before the PTY worker returns its result, while the full terminal screen is still available. Keep the excerpt bounded by the existing line and character limits.\n61\t* Keep the stable Sentry error message and once-per-application deduplication. Continue attaching the polling attempt and the bounded excerpt as extra data so equivalent failures remain grouped together.\n62\t* Extend the Sentry event parser to read only the controlled `attempt` and `screenExcerpt` fields from the event's extra-data entry. Do not import arbitrary Sentry extra fields.\n63\t* Add the diagnostic fields to `SentryIssueEvent` and render them in the generated issue markdown when present. Existing events without these fields must retain their current markdown output.\n64\t* Do not change `parseClaudeUsageOutput` in this feature. Use the first captured parser-relevant report to define a separate parser fix with an exact regression fixture.\n65\t* Add focused tests for stdout and PTY excerpts with trailing Plugins, usage-credit, session, and navigation sections. Extend Sentry API and markdown tests for present, absent, malformed, and unrelated extra data.\n66\t\n67\t## acceptance criteria\n68\t\n69\t* A complete unparseable Claude usage report creates at most one Sentry event per application run and does not interrupt polling.\n70\t* The Sentry event contains the polling attempt and a bounded excerpt with both usage-window blocks, even when Claude renders additional sections after them.\n71\t* The excerpt remains within the existing 12-line and 600-character limits. A screen without usage-window headings retains the existing bounded-tail behavior.\n72\t* An imported card includes the controlled polling attempt and usage excerpt from the recommended Sentry event.\n73\t* Arbitrary Sentry extra fields are not imported, and events without the controlled fields produce the existing markdown without an empty diagnostics section.\n74\t* Claude usage parsing, payloads, cooldowns, stdout-to-PTY fallback, runtime events, and Sentry grouping remain unchanged.\n75\t* Focused Claude diagnostics, poller, terminal, Sentry API, and Sentry markdown tests pass. `npm run lint` passes in `desktop` and `app`.\n76\t",
+          "providerItemId": "toolu_01R7nW7oWVnwJxkhLGmmcFdR",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:33:03.083Z",
+          "type": "tool.Read"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_diagnostics.js; sed -n 100,200p claude_usage_poller.js; ls | grep -i claude_usage; git log --oneline -8 -- claude_usage_parser.js claude_usage*.js",
+          "content": "const { captureError } = require('../../integrations/telemetry');\n\nconst CLAUDE_USAGE_EXCERPT_MAX_CHARS = 600;\nconst CLAUDE_USAGE_EXCERPT_MAX_LINES = 12;\nconst CLAUDE_USAGE_LOG_TAG = '[claude:usage-poll]';\n\n/**\n * Why a `/usage` poll produced no report. Each value names one failure path, so a console record\n * identifies which of them ran without needing the surrounding code.\n */\nconst CLAUDE_USAGE_POLL_REASONS = Object.freeze({\n    hostDeadline: 'pty-host-deadline',\n    ptyExitedWithoutReport: 'pty-exited-without-report',\n    ptyFailed: 'pty-claude-failed',\n    ptyLoginRequired: 'pty-login-required',\n    ptyNoReadyMarker: 'pty-no-ready-marker',\n    ptyOnboardingRequired: 'pty-onboarding-required',\n    ptyReportTimeout: 'pty-report-timeout',\n    ptyTrustScreenUnanswered: 'pty-trust-screen-unanswered',\n    pollAborted: 'poll-aborted',\n    runtimeListenerFailed: 'runtime-listener-failed',\n    stdoutSpawnFailed: 'stdout-spawn-failed',\n    stdoutUnparsed: 'stdout-unparsed',\n    workerExitedWithoutReply: 'pty-worker-exited-without-reply',\n    workerForkFailed: 'pty-worker-fork-failed',\n});\n\n// A failed poll repeats on an interval, so these reasons say \"this run is broken\" rather than \"this\n// attempt found nothing\", and are the only ones worth an error-level record.\nconst CLAUDE_USAGE_ERROR_REASONS = new Set([\n    CLAUDE_USAGE_POLL_REASONS.ptyFailed,\n    CLAUDE_USAGE_POLL_REASONS.ptyLoginRequired,\n    CLAUDE_USAGE_POLL_REASONS.ptyOnboardingRequired,\n    CLAUDE_USAGE_POLL_REASONS.stdoutSpawnFailed,\n    CLAUDE_USAGE_POLL_REASONS.runtimeListenerFailed,\n    CLAUDE_USAGE_POLL_REASONS.workerForkFailed,\n]);\n\n/**\n * Keeps the tail of what Claude last showed, which is the part that says why a screen went\n * unrecognised. Bounded in both lines and characters: this runs on a repeating interval, and a full\n * screen dump per poll would bury the console.\n */\nfunction usageScreenExcerpt(text) {\n    if (typeof text !== 'string' || text.length === 0) return '';\n    const lines = text.split('\\n').filter((line) => line.trim().length > 0);\n    const tail = lines.slice(-CLAUDE_USAGE_EXCERPT_MAX_LINES).join('\\n');\n    if (tail.length <= CLAUDE_USAGE_EXCERPT_MAX_CHARS) return tail;\n\n    return `…${tail.slice(-CLAUDE_USAGE_EXCERPT_MAX_CHARS)}`;\n}\n\nfunction createCompleteUsageParseFailureReporter(reportError = captureError) {\n    let reported = false;\n\n    return ({ attempt, screenExcerpt }) => {\n        if (reported) return;\n        reported = true;\n        const error = new Error('Claude returned a complete usage report that could not be parsed');\n        const context = { extra: { attempt, screenExcerpt: usageScreenExcerpt(screenExcerpt) } };\n        try {\n            reportError(error, context);\n        } catch {\n            // Telemetry must not affect usage polling.\n        }\n    };\n}\n\nconst reportCompleteUsageParseFailure = createCompleteUsageParseFailureReporter();\n\n/**\n * Traces the stages of a pty poll from inside the worker, where a failure that never reports back\n * leaves the parent with nothing but a deadline. A stage that logs without its follow-up names the\n * step the worker hung in. Failure paths only, so a healthy poll stays silent.\n */\nfunction logUsagePollStage(stage, detail = {}) {\n    console.warn(CLAUDE_USAGE_LOG_TAG, { stage, timestamp: new Date().toISOString(), ...detail });\n}\n\n/** Writes exactly one console record per failed attempt; callers log at most one per attempt. */\nfunction logUsagePollFailure({ attempt, cwd, elapsedMs, error, executable, reason, screenExcerpt }) {\n    const record = {\n        attempt,\n        cwd,\n        elapsedMs,\n        executable,\n        reason,\n        timestamp: new Date().toISOString(),\n    };\n    if (error) record.error = error instanceof Error ? error.message : String(error);\n    if (screenExcerpt) record.screenExcerpt = screenExcerpt;\n    if (CLAUDE_USAGE_ERROR_REASONS.has(reason)) console.error(CLAUDE_USAGE_LOG_TAG, record);\n    else console.warn(CLAUDE_USAGE_LOG_TAG, record);\n}\n\nmodule.exports = {\n    CLAUDE_USAGE_EXCERPT_MAX_CHARS,\n    CLAUDE_USAGE_LOG_TAG,\n    CLAUDE_U\n[881 characters omitted]\nnalPoll = null;\n    }\n\n    schedulePendingPoll() {\n        if (this.stopped || !this.pendingRequest || this.activePoll || this.pendingTimer) return;\n        const delay = Math.max(0, this.cooldownMs - (this.now() - this.lastPollStartedAt));\n        if (delay === 0) {\n            const request = this.pendingRequest;\n            this.pendingRequest = null;\n            this.activePoll = this.runPendingPoll(request);\n            return;\n        }\n        this.pendingTimer = this.setTimeout(() => {\n            this.pendingTimer = null;\n            this.schedulePendingPoll();\n        }, delay);\n    }\n\n    async runPendingPoll(request) {\n        try {\n            await this.poll(request);\n        } catch (error) {\n            // A failing poll must never escape as an unhandled rejection; the next one retries.\n            this.reportFailure(request, this.now(), {\n                attempt: 'poll',\n                error,\n                reason: CLAUDE_USAGE_POLL_REASONS.runtimeListenerFailed,\n            });\n        }\n        this.activePoll = null;\n        this.schedulePendingPoll();\n    }\n\n    /** One console record per failed attempt, so a repeating failure cannot flood the console. */\n    reportFailure(request, startedAt, { attempt, error, reason, screenExcerpt }) {\n        this.logFailure({\n            attempt,\n            cwd: request.cwd,\n            elapsedMs: this.now() - startedAt,\n            error,\n            executable: request.executable,\n            reason,\n            screenExcerpt,\n        });\n    }\n\n    async poll(request) {\n        const { observedAt, onRuntimeEvent } = request;\n        const startedAt = this.now();\n        this.lastPollStartedAt = startedAt;\n        const attempt = await this.pollProcess(request, startedAt);\n        if (this.stopped) return;\n        if (attempt.payload) {\n            await onRuntimeEvent({ kind: 'snapshot', observedAt, payload: attempt.payload });\n            return;\n        }\n        if (attempt.unavailable) {\n            await onRuntimeEvent({ kind: 'unavailable', observedAt });\n            return;\n        }\n        const fallback = await this.pollTerminal(request, observedAt);\n        if (!fallback.payload) {\n            if (fallback.completeReport) {\n                this.reportParseFailure({ attempt: 'pty', screenExcerpt: fallback.screenExcerpt });\n            }\n            this.reportFailure(request, startedAt, {\n                attempt: 'pty',\n                error: fallback.error,\n                // Shutdown cut this poll short, whatever the worker managed to report before it went.\n                reason: this.stopped\n                    ? CLAUDE_USAGE_POLL_REASONS.pollAborted\n                    : (fallback.reason ?? CLAUDE_USAGE_POLL_REASONS.ptyNoReadyMarker),\n                screenExcerpt: fallback.screenExcerpt,\n            });\n        }\n        if (this.stopped) return;\n        if (fallback.unavailable) {\n            await onRuntimeEvent({ kind: 'unavailable', observedAt });\n            return;\n        }\n        // An inconclusive terminal fallback says nothing about Claude, so it reports neither usage nor unavailability.\n        if (!fallback.payload) return;\n        await onRuntimeEvent({ kind: 'snapshot', observedAt, payload: fallback.payload });\n    }\n\n    /** The plain-stdout attempt: cheap, usually fruitless, and until now completely undocumented when it failed. */\nclaude_usage_accounting.test.mjs\nclaude_usage_diagnostics.js\nclaude_usage_diagnostics.test.mjs\nclaude_usage_parsing.js\nclaude_usage_parsing.test.mjs\nclaude_usage_poller.js\nclaude_usage_poller.test.mjs\nclaude_usage_terminal.js\nclaude_usage_terminal.test.mjs\nclaude_usage_terminal_host.js\nclaude_usage_terminal_host.test.mjs\nclaude_usage_terminal_worker.js\nclaude_usage_tracker.js\n3ef798751 Integrate into project\n272d33e62 Integrate into project\n9da74dacb fix: correct Claude token and cost accounting\nac13d0c4d Save project changes before worktree synchronization\n709a086ac Integrate into project\nd1693c3f5 Integrate into project\n50367d130 Integrate into project\n987a614c3 Integrate into project",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-5",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_diagnostics.js; sed -n 100,200p claude_usage_poller.js; ls | grep -i claude_usage; git log --oneline -8 -- claude_usage_parser.js claude_usage*.js",
+          "providerItemId": "toolu_01HSbdHGomfakrVAwg62merY",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:33:06.270Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_parsing.js; grep -n \"screenExcerpt\\|completeReport\\|usageScreenExcerpt\" claude_usage_terminal*.js claude_usage_poller.js",
+          "content": "const RESET_CLOCK_TOLERANCE_MS = 60_000;\nconst MONTHS = new Map([\n    ['jan', 0], ['feb', 1], ['mar', 2], ['apr', 3], ['may', 4], ['jun', 5],\n    ['jul', 6], ['aug', 7], ['sep', 8], ['oct', 9], ['nov', 10], ['dec', 11],\n]);\n// Claude omits the minutes on a whole hour (\"7pm\"), so they are optional here. Percentage and\n// reset are parsed separately because Claude may insert provider-owned descriptions between them.\nconst RESET_CLAUSE_PATTERN = /\\bresets\\s+([A-Za-z]{3})\\s+(\\d{1,2}),\\s+(\\d{1,2})(?::(\\d{2}))?(am|pm)\\s+\\(([^)]+)\\)\\s*$/iu;\nconst WINDOW_PATTERNS = [\n    { id: 'five_hour', pattern: /^Current session:\\s*(\\d+)% used(.*)$/iu },\n    { id: 'weekly', pattern: /^Current week \\(all models\\):\\s*(\\d+)% used(.*)$/iu },\n];\nconst TERMINAL_WINDOW_DEFINITIONS = [\n    { heading: 'Current session', id: 'five_hour' },\n    { heading: 'Current week (all models)', id: 'weekly' },\n];\nconst TERMINAL_HEADINGS = new Set(TERMINAL_WINDOW_DEFINITIONS.map(({ heading }) => heading));\nconst TERMINAL_RESET_PATTERN = /^(?:([A-Za-z]{3})\\s+(\\d{1,2}),\\s+)?(\\d{1,2})(?::(\\d{2}))?(am|pm)\\s+\\(([^)]+)\\)$/iu;\n\nfunction datePartsInTimeZone(timestamp, timeZone) {\n    const formatter = new Intl.DateTimeFormat('en-US', {\n        day: '2-digit',\n        hour: '2-digit',\n        hourCycle: 'h23',\n        minute: '2-digit',\n        month: '2-digit',\n        second: '2-digit',\n        timeZone,\n        year: 'numeric',\n    });\n    const parts = Object.fromEntries(formatter.formatToParts(new Date(timestamp)).map(({ type, value }) => [type, value]));\n\n    return {\n        day: Number(parts.day),\n        hour: Number(parts.hour),\n        minute: Number(parts.minute),\n        month: Number(parts.month) - 1,\n        second: Number(parts.second),\n        year: Number(parts.year),\n    };\n}\n\nfunction matchingDateParts(left, right) {\n    return left.day === right.day\n        && left.hour === right.hour\n        && left.minute === right.minute\n        && left.month === right.month\n        && left.year === right.year;\n}\n\nfunction localDateTimeToUnixMs(parts, timeZone) {\n    const targetAsUtc = Date.UTC(parts.year, parts.month, parts.day, parts.hour, parts.minute);\n    let timestamp = targetAsUtc;\n    for (let index = 0; index < 3; index += 1) {\n        const zoned = datePartsInTimeZone(timestamp, timeZone);\n        const representedAsUtc = Date.UTC(zoned.year, zoned.month, zoned.day, zoned.hour, zoned.minute, zoned.second);\n        timestamp = targetAsUtc - (representedAsUtc - timestamp);\n    }\n    if (!matchingDateParts(datePartsInTimeZone(timestamp, timeZone), parts)) throw new Error('Invalid Claude reset time');\n\n    return timestamp;\n}\n\nfunction resetTimestamp(match, observedAt) {\n    const [, monthName, dayText, hourText, minuteText, meridiem, timeZone] = match;\n    const month = MONTHS.get(monthName.toLowerCase());\n    if (month === undefined) throw new Error('Invalid Claude reset month');\n    const observedYear = datePartsInTimeZone(observedAt, timeZone).year;\n    const hourValue = Number(hourText);\n    if (hourValue < 1 || hourValue > 12) throw new Error('Invalid Claude reset hour');\n    const hour = (hourValue % 12) + (meridiem.toLowerCase() === 'pm' ? 12 : 0);\n    const baseParts = { day: Number(dayText), hour, minute: Number(minuteText ?? 0), month };\n    const candidates = [observedYear - 1, observedYear, observedYear + 1].map((year) => (\n        localDateTimeToUnixMs({ ...baseParts, year }, timeZone)\n    ));\n\n    return candidates.reduce((nearest, candidate) => (\n        Math.abs(candidate - observedAt) < Math.abs(nearest - observedAt) ? candidate : nearest\n    ));\n}\n\nfunction plainWindowCandidate(match, id, observedAt) {\n    const usedPercent = Number(match[1]);\n    if (!Number.isInteger(usedPercent) || usedPercent < 0 || usedPercent > 100) {\n        throw new Error('Invalid Claude usage percent');\n    }\n    const description = match[2];\n    const resetMatch = RESET_CLAUSE_PATTERN.exec(description);\n    if (!resetMatch && /\\bresets\\b/iu.test(description)) throw new Error('Invalid Claude reset time');\n\n    return { id, resetsAt: resetMatch ? reset\n[4420 characters omitted]\nn true;\n\n    return TERMINAL_WINDOW_DEFINITIONS.every((definition) => completeTerminalWindow(lines, definition));\n}\n\nfunction parseClaudeUsageOutput(output, observedAt) {\n    if (typeof output !== 'string' || !Number.isFinite(observedAt)) return null;\n    const lines = output.split(/\\r?\\n/u).map((line) => line.trim()).filter((line) => line.length > 0);\n    const legacyLines = lines.map((line) => line.replace(/\\u00C2\\u00B7/gu, '\\u00B7'));\n    try {\n        const windows = WINDOW_PATTERNS.map(({ id, pattern }) => {\n            // A redrawn or repeated report restates the same window; the first line reported wins,\n            // except that a line carrying a reset clause beats a bare one for the same window.\n            const candidates = legacyLines.map((line) => pattern.exec(line)).filter((candidate) => candidate !== null);\n            const match = candidates.find((candidate) => RESET_CLAUSE_PATTERN.test(candidate[2])) ?? candidates[0];\n            if (!match) throw new Error('Missing Claude usage window');\n\n            return plainWindowCandidate(match, id, observedAt);\n        });\n\n        return { windows };\n    } catch {\n        try {\n            return parseTerminalUsageOutput(lines, observedAt);\n        } catch {\n            return null;\n        }\n    }\n}\n\nmodule.exports = { isCompleteClaudeUsageReport, parseClaudeUsageOutput };\nclaude_usage_terminal.js:3:const { CLAUDE_USAGE_POLL_REASONS, logUsagePollStage, usageScreenExcerpt } = require('./claude_usage_diagnostics');\nclaude_usage_terminal.js:126:                completeReport: isCompleteClaudeUsageReport(screenText),\nclaude_usage_terminal.js:129:                screenExcerpt: usageScreenExcerpt(screenText),\nclaude_usage_terminal.js:141:                logUsagePollStage('report-deadline', { hasPayload: Boolean(payload), screenExcerpt: usageScreenExcerpt(screen) });\nclaude_usage_terminal.js:144:                if (payload) finish({ payload, reason: null, screenExcerpt: '' });\nclaude_usage_terminal.js:183:            finish({ payload, reason: null, screenExcerpt: '' });\nclaude_usage_terminal.js:197:                error.completeReport = isCompleteClaudeUsageReport(screen);\nclaude_usage_terminal.js:199:                error.screenExcerpt = usageScreenExcerpt(screen);\nclaude_usage_terminal.js:204:                finish({ payload, reason: null, screenExcerpt: '' });\nclaude_usage_terminal.js:234:            logUsagePollStage('ready-deadline', { commandSent, screenExcerpt: usageScreenExcerpt(screen) });\nclaude_usage_terminal.js:256: * Drives one `/usage` poll through a real pty and resolves with `{ payload, reason, screenExcerpt }`.\nclaude_usage_terminal_host.js:13:        completeReport: false,\nclaude_usage_terminal_host.js:17:        screenExcerpt: '',\nclaude_usage_terminal_host.js:24: * `{ payload, reason, screenExcerpt, unavailable }` result, or an inconclusive one carrying the\nclaude_usage_terminal_worker.js:13:        const { completeReport = false, payload, reason, screenExcerpt } = await runTerminalUsagePoll(request);\nclaude_usage_terminal_worker.js:15:        return { completeReport, payload, reason, screenExcerpt, unavailable: false };\nclaude_usage_terminal_worker.js:20:            completeReport: error?.completeReport === true,\nclaude_usage_terminal_worker.js:24:            screenExcerpt: error?.screenExcerpt ?? '',\nclaude_usage_poller.js:6:    usageScreenExcerpt,\nclaude_usage_poller.js:149:    reportFailure(request, startedAt, { attempt, error, reason, screenExcerpt }) {\nclaude_usage_poller.js:157:            screenExcerpt,\nclaude_usage_poller.js:177:            if (fallback.completeReport) {\nclaude_usage_poller.js:178:                this.reportParseFailure({ attempt: 'pty', screenExcerpt: fallback.screenExcerpt });\nclaude_usage_poller.js:187:                screenExcerpt: fallback.screenExcerpt,\nclaude_usage_poller.js:213:            const screenExcerpt = usageScreenExcerpt(stdout);\nclaude_usage_poller.js:215:                this.reportParseFailure({ attempt: 'stdout', screenExcerpt });\nclaude_usage_poller.js:220:                screenExcerpt,",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-6",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_parsing.js; grep -n \"screenExcerpt\\|completeReport\\|usageScreenExcerpt\" claude_usage_terminal*.js claude_usage_poller.js",
+          "providerItemId": "toolu_01FhQgjVa3ZdxiVEEQHUo3uM",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:33:08.940Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-7",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Ci3HFoBfo3GsNsk18XPza:thinking:0",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:33:13.317Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2; grep -o \"Plugins[^\\\"]\\{0,600\\}\" design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json | head -5; grep -o \"screenExcerpt[^}]\\{0,800\\}\" design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json | head -3; sed -n 110,135p desktop/src/actions/agent/claude_usage_terminal.js; sed -n 185,205p desktop/src/actions/agent/claude_usage_terminal.js",
+          "content": "Plugins                 % of usage\\r\\n> caveman                        10%\\r\\n> Usage credits\\r\\n> You're out of usage credits · /usage-credits to buy more\\r\\n> Fast mode draws from usage credits, even if your plan has usage left.\\r\\n> Session\\r\\n> Estimated cost:         $0.0000\\r\\n> Total duration (API):   0s\\r\\n> Total duration (wall):  2s\\r\\n> Total code changes:     0 lines added, 0 lines removed\\r\\n> Usage:                  0 input, 0 output, 0 cache read, 0 cache write\\r\\n> ←/→ to switch · f to fix 2 of 3 · d to show day · w to show week · esc to close\\n\\nthis is the screenexcerpt\nPlugins, credits, and session sections push the relevant “Current session” and “Current week” lines out of the excerpt.\\n\\nThe exact parser failure still cannot be identified from this text.\\n\\nProposed solution: capture bounded blocks around both usage-window headings, including percentage and reset lines, plus the parser rejection reason. Then use the captured report to update the parser and add a regression test. The generic tail excerpt can remain for other polling failures.\\n\\n\nPlugins, usage credits, session totals, and navigation instructions after the usage windows, so the captured excerpt contains those sections instead of the lines the parser rejected.\\n+\\n+The Sentry importer also discards event extra data. `SentryIssueEvent`, `issueEvent`, and `buildSentryIssueMarkdown` retain the message and application stack frames but do not retain the diagnostic `attempt` or `screenExcerpt`. Imported cards therefore omit the excerpt even when Sentry received it.\\n+\\n+The supplied excerpt does not contain the current-session or weekly usage lines, so it does not establish which pa\nPlugins, usage-credit, session, and navigation sections. Extend Sentry API and markdown tests for present, absent, malformed, and unrelated extra data.\\n+\\n+## acceptance criteria\\n+\\n+* A complete unparseable Claude usage report creates at most one Sentry event per application run and does not interrupt polling.\\n+* The Sentry event contains the polling attempt and a bounded excerpt with both usage-window blocks, even when Claude renders additional sections after them.\\n+* The excerpt remains within the existing 12-line and 600-character limits. A screen without usage-window headings retains the exi\nscreenExcerpt.length).toBeLessThanOrEqual(CLAUDE_USAGE_EXCERPT_MAX_CHARS + 1);\\r\\n    \nscreenExcerpt: 'report' \nscreenExcerpt: 'some screen',\\r\\n        \n            terminal.dispose();\n        };\n        const finish = (result, error = null) => {\n            if (settled) return;\n            settled = true;\n            clearPollTimeout(timeout);\n            registerAbort?.(null);\n            dataSubscription?.dispose();\n            exitSubscription?.dispose();\n            disposeTerminal();\n            if (error) reject(error);\n            else resolve(result);\n        };\n        const finishWithoutUsage = (reason, screen) => {\n            const screenText = screen ?? '';\n            finish({\n                completeReport: isCompleteClaudeUsageReport(screenText),\n                payload: null,\n                reason,\n                screenExcerpt: usageScreenExcerpt(screenText),\n            });\n        };\n        // The two waits have different expected durations, so each gets its own deadline; a single\n        // one would leave the record unable to say which of them expired.\n        const startReportDeadline = () => {\n            clearPollTimeout(timeout);\n        // The exit can arrive while xterm still has queued chunks, so the screen is only judged once they land.\n        const settleExit = (exitCode) => {\n            if (settled) return;\n            if (pendingWrites > 0) {\n                pendingExitCode = exitCode;\n                return;\n            }\n            const screen = terminalScreenText(terminal);\n            // A failed exit still counts when the screen holds a complete report; only a screen without one is a failure.\n            const payload = parseClaudeUsageOutput(screen, observedAt);\n            if (!payload && exitCode !== 0) {\n                const error = new Error('Claude usage terminal failed');\n                error.completeReport = isCompleteClaudeUsageReport(screen);\n                error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;\n                error.screenExcerpt = usageScreenExcerpt(screen);\n                finish(null, error);\n                return;\n            }\n            if (payload) {\n                finish({ payload, reason: null, screenExcerpt: '' });\n                return;",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-8",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2; grep -o \"Plugins[^\\\"]\\{0,600\\}\" design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json | head -5; grep -o \"screenExcerpt[^}]\\{0,800\\}\" design/activity/card__69a8c464-3e22-44a1-b30a-3ee2d31ff10b.json | head -3; sed -n 110,135p desktop/src/actions/agent/claude_usage_terminal.js; sed -n 185,205p desktop/src/actions/agent/claude_usage_terminal.js",
+          "providerItemId": "toolu_01MFdFp4EcQrUmMaRWwzUCgH",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:33:15.799Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-event-9",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Ci3HGJP66Z9TbLdWr4RXc:thinking:0",
+          "sequence": 9,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:33:31.926Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "The card's diagnosis is correct, but its proposed solution is much bigger than this bug needs.\n\n**What is happening**\n\n- The error is not a crash. `ClaudeUsagePoller` reports it on purpose when two functions in `claude_usage_parsing.js` disagree: `isCompleteClaudeUsageReport` decides the screen holds both usage windows, but `parseClaudeUsageOutput` returns `null` for the same screen.\n- The two functions use different rules, so they can disagree:\n  - The completeness check accepts `% used` anywhere in a line. `parseTerminalWindow` only accepts it at the end of a line (`% used\\s*$`).\n  - `parseClaudeUsageOutput` throws away both windows if a single reset line doesn't match its strict pattern (for example \"Resets in 3h\" or \"Resets Dec 22 at 9am\"). The completeness check doesn't look at reset lines at all.\n- Your excerpt ends with \"←/→ to switch · f to fix 2 of 3 · d to show day · w to show week\". That means Claude Code shipped a new tabbed `/usage` screen, which almost certainly changed one of those lines.\n- You're right about the missing string. `usageScreenExcerpt` keeps only the last 12 lines, which is meant to stop a repeating poll from flooding the console. On the new screen, those 12 lines are all Plugins, credits and session totals, so the lines that failed to parse are cut off.\n\n**Review of the card's solution**\n\n- Report-aware excerpting that finds the heading blocks and keeps them within the 12-line and 600-character limits is unnecessary. Those limits exist for console logs on a repeating interval, but the Sentry event is sent at most once per application run.\n- Importing Sentry extra data into cards (changes to `SentryIssueEvent`, the markdown builder, and tests for malformed or unrelated extras) is a separate feature. It isn't needed to fix this bug, because the data can be read directly in Sentry.\n\n**Proposed solution**\n\n1. **Fastest:** run `/usage` in your current Claude Code and paste the screen here. That tells us which rule fails, and we can fix the parser right away with that screen as a regression test. No diagnostics release is needed.\n2. **Small diagnostics fix:** when `completeReport` is true, return the full screen text from the terminal poll (capped at a few KB) and send that to the once-per-run reporter instead of the tail excerpt. Console logging keeps the existing excerpt. This changes about three places: `claude_usage_terminal.js`, `claude_usage_poller.js` and `claude_usage_diagnostics.js`.\n\nI'd do option 1 now and option 2 alongside it, so the next format change arrives in Sentry with the full screen. I haven't edited the card or any code.",
+          "id": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-12-15T09:33:33.684Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-00b1c5b0-5302-4fd5-a53a-ecbd49160cf0",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "1e5b4979-d0dd-4eb2-9b15-b779003a5e26",
+          "createdAt": "2026-12-15T09:32:58.266Z",
+          "lastUsedAt": "2026-12-15T09:33:33.684Z",
+          "synchronizedThroughMessageId": "agent-turn-1d4d060d-030c-4d7d-a869-be218aecfa85-turn-1-assistant-1",
+          "usageBaseline": {
+            "costUsd": 0.4118998,
+            "resultId": "7112f785-5b04-4623-a56a-160cc1f82259",
+            "tokens": {
+              "cachedInputTokens": 284627,
+              "inputTokens": 12,
+              "outputTokens": 3165,
+              "reasoningTokens": 0,
+              "totalTokens": 287804
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-15T09:32:56.730Z",
+      "status": "waitingForInput",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 19714,
+          "toolMs": 10506
+        },
+        "elapsedMs": 36954,
+        "runningStartedAt": null
+      },
+      "title": "investigate",
+      "usage": {
+        "cachedInputTokens": 284627,
+        "inputTokens": 12,
+        "outputTokens": 3165,
+        "reasoningTokens": 0,
+        "totalTokens": 287804,
+        "costUsd": 0.4118998
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
@@ -644,14 +837,14 @@
         "agent-16496649-964c-4977-b644-5a85257d98fd"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-5.6-sol",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-5.6-sol",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-98e85965-108b-4067-9135-d1a0d8aec51b",
       "origin": {
@@ -660,9 +853,9 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-16496649-964c-4977-b644-5a85257d98fd",
       "startedAt": "2026-12-15T09:00:11.445Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-16496649-964c-4977-b644-5a85257d98fd"
     }
   ],
   "version": 5
