@@ -3,7 +3,7 @@ author:
 id: B_404
 internalId: c697092c-7609-4f01-a555-7aa96e8f34ce
 title: Error: Unknown action run: action-a0990223-8909-4f
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,16 @@ sentryIssueId: 163442993
 sentryOrganization: elastetic
 branch: b_404_error_unknown_action_run_action_a0990223_8909_4f
 worktree: 1
+changedFiles:
+  - app/src/components/actions/run/action_version_dialog.test.tsx
+  - app/src/components/actions/run/action_version_dialog.tsx
+  - app/src/services/actions/action_run_registry.node.test.ts
+  - app/src/services/actions/action_run_registry.submissions.node.test.ts
+  - app/src/services/actions/action_run_registry.ts
+  - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_runner_service.test.mjs
+  - shared/bridge_errors.d.mts
+  - shared/bridge_errors.mjs
 ---
 
 ## Sentry issue
