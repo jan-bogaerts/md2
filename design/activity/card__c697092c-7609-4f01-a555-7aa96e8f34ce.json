@@ -2084,7 +2084,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 86068
+        "usedTokens": 88207
       },
       "entries": [
         {
@@ -2975,6 +2975,52 @@
           "role": "assistant",
           "sequence": 70,
           "timestamp": "2026-12-15T10:05:22.556Z"
+        },
+        {
+          "content": "yes, rewrite it&#x20;",
+          "id": "submission-473d584d-f6c3-445b-8386-3990256fb930",
+          "kind": "message",
+          "role": "user",
+          "sequence": 71,
+          "timestamp": "2026-12-15T10:07:45.756Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-a1dae6e9-f455-44f2-8a47-3f1c3f2c161e-event-72",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011Ci3KtuaQJ4oEwyL7VaDzq:thinking:0",
+          "sequence": 72,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T10:07:49.515Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_404_error_unknown_action_run_action_a0990223_8909_4f.md",
+          "deletions": 8,
+          "id": "agent-turn-a1dae6e9-f455-44f2-8a47-3f1c3f2c161e-event-73",
+          "insertions": 9,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_404_error_unknown_action_run_action_a0990223_8909_4f.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01VHKZPEUThpsEKQaTKMew4p",
+          "sequence": 73,
+          "status": "completed",
+          "timestamp": "2026-12-15T10:07:59.910Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "I rewrote the Current state and Implementation details sections of the B_404 doc. They now describe the restart path: changing an idle agent's settings and then sending a prompt makes the popup restart the run. If that run has already ended, the desktop throws `Unknown action run`. The fix is in `ActionRunnerService.restart`: when the previous run has already ended, it uses the result kept in `recoveryRunResults` instead of throwing.\n\nThe Acceptance criteria section is unchanged and now contradicts the new sections. It still describes finish and cancel idempotency and a run-ended error code.\n\nShould I rewrite the Acceptance criteria section to match the restart fix?",
+          "id": "agent-turn-a1dae6e9-f455-44f2-8a47-3f1c3f2c161e-turn-3-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 74,
+          "timestamp": "2026-12-15T10:08:02.263Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -2985,17 +3031,17 @@
           "agent": "claude",
           "conversationId": "e1474fed-f8b1-40cc-b4ec-bafd784f0de1",
           "createdAt": "2026-12-15T09:31:29.595Z",
-          "lastUsedAt": "2026-12-15T10:05:22.556Z",
-          "synchronizedThroughMessageId": "agent-turn-a1dae6e9-f455-44f2-8a47-3f1c3f2c161e-turn-2-assistant-2",
+          "lastUsedAt": "2026-12-15T10:08:02.263Z",
+          "synchronizedThroughMessageId": "agent-turn-a1dae6e9-f455-44f2-8a47-3f1c3f2c161e-turn-3-assistant-1",
           "usageBaseline": {
-            "costUsd": 1.2310670000000001,
-            "resultId": "3b3679a9-b665-4757-a43a-8a759cc7afd5",
+            "costUsd": 1.3304452,
+            "resultId": "73f0ae75-8e5d-4ba4-a09d-9fac422e8c78",
             "tokens": {
-              "cachedInputTokens": 2266253,
-              "inputTokens": 68,
-              "outputTokens": 13060,
+              "cachedInputTokens": 2440783,
+              "inputTokens": 74,
+              "outputTokens": 15066,
               "reasoningTokens": 0,
-              "totalTokens": 2279381
+              "totalTokens": 2455923
             }
           }
         }
@@ -3004,23 +3050,23 @@
       "status": "waitingForInput",
       "timer": {
         "breakdown": {
-          "reasoningMs": 80756,
-          "toolMs": 60986
+          "reasoningMs": 86868,
+          "toolMs": 71381
         },
-        "elapsedMs": 150389,
+        "elapsedMs": 166896,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 2266253,
-        "inputTokens": 68,
-        "outputTokens": 13060,
+        "cachedInputTokens": 2440783,
+        "inputTokens": 74,
+        "outputTokens": 15066,
         "reasoningTokens": 0,
-        "totalTokens": 2279381,
-        "costUsd": 1.2310670000000001
+        "totalTokens": 2455923,
+        "costUsd": 1.3304452
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {

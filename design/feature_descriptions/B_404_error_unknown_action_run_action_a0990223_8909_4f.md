@@ -49,18 +49,19 @@ branch: b_404_error_unknown_action_run_action_a0990223_8909_4f
 
 ## Current state
 
-`ActionRun` publishes its terminal event before `ActionRunnerService.finalizeRun` removes the run from the active `runs` map. The renderer receives that event asynchronously, so a user command can reach the desktop process after the run has been removed but before the UI has stopped presenting it as active.
+The stack trace shows a bridge call that went through two async service functions: one in `action_run_registry.ts` and one in `electron_action_runner.ts`, called from popup code. The `Hre`, `ah` and `Wre` frames are `rehydrateBridgeError`, `unwrapBridgeResult` and `unwrapBridgePromise`, which only rethrow the desktop error. The user did not cancel the run, so the failing path is the popup restart: `runWithPrompt` → `restartElectronAction` → `actionRunRegistry.restartRun` → `bridge.restartActionRun`.
 
-Run-control methods resolve the identifier only through the active map and throw `Unknown action run` when the run is absent. Recently completed results remain available in `recoveryRunResults`, but these methods do not use that information to distinguish a completed run from an invalid identifier. The renderer reports the resulting race as an unexpected application error through `dialogService` and Sentry.
+`runPopupAction` restarts instead of sending the message when the agent run is `waitingForInput`, has no pending question or approval, and its settings (model, agent, permission mode, thinking level or speed) changed while it was waiting. On the desktop side, `ActionRunnerService.restart` calls `requireRun(previousRunId)`, which throws `Unknown action run` when the previous run has already ended and `finalizeRun` has removed it from `runs`. The renderer still showed the run as waiting, because the terminal event had not reached it yet or the agent process had exited on its own. `runWithPrompt` catches the error and reports it through `reportActionError`, which shows an "Action run failed" dialog and sends the error to Sentry.
+
+`finalizeRun` keeps the ended run's result in `recoveryRunResults` for `TERMINAL_RECOVERY_RETENTION_MS`, but `restart` does not consult it.
 
 ## Implementation details
 
-* Use the retained terminal recovery result to distinguish a recently completed run from an identifier that was never known.
-* Make finish and cancel idempotent for a known terminal run. The requested outcome has already occurred, so these operations should complete without an error or another state change.
-* Add a shared run-ended error code and return it for other commands that require an active run. Preserve `Unknown action run` for identifiers absent from both active and retained terminal state.
-* Handle the coded error as expected stale UI state in the renderer. Allow the terminal run event to update the binding without showing an error or reporting the race to telemetry.
-* Keep active-run execution, terminal event publication, result recovery, scheduling, and genuinely unknown-run validation unchanged.
-* Add focused desktop tests for late finish, cancel, and active-only commands, plus a renderer test that verifies a run-ended response is not reported to Sentry.
+* In `ActionRunnerService.restart`, when the previous run is not in `runs` but has an entry in `recoveryRunResults`, skip finishing it and use the retained result instead of awaiting `run.completion`.
+* If that retained result is `completed`, start the new run directly. Otherwise, throw the same "could not be restarted after …" error as for an active run.
+* Keep `Unknown action run` for run IDs found in neither `runs` nor `recoveryRunResults`.
+* Keep the active-run restart path, `restartingRuns` guard, terminal event publication, and result recovery unchanged.
+* Add desktop tests in `action_runner_service.test.mjs`: restarting a run that ended just before starts the new run, restarting a run that ended with a non-completed status throws the existing restart error, and restarting an unknown run ID still throws `Unknown action run`.
 
 ## Acceptance criteria
 
