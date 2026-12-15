@@ -3,7 +3,7 @@ author:
 id: B_418
 internalId: 69a8c464-3e22-44a1-b30a-3ee2d31ff10b
 title: Error: Claude returned a complete usage report tha
-status: design
+status: ready
 owner: 
 affects:
 agents:
@@ -12,7 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 168250941
 sentryOrganization: elastetic
-after: c697092c-7609-4f01-a555-7aa96e8f34ce
 changedFiles:
   - desktop/src/actions/agent/claude_usage_diagnostics.js
   - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs
