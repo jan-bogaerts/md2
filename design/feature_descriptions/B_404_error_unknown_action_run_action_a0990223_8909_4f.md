@@ -3,7 +3,7 @@ author:
 id: B_404
 internalId: c697092c-7609-4f01-a555-7aa96e8f34ce
 title: Error: Unknown action run: action-a0990223-8909-4f
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
@@ -12,8 +12,8 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 163442993
 sentryOrganization: elastetic
-after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
 branch: b_404_error_unknown_action_run_action_a0990223_8909_4f
+worktree: 1
 ---
 
 ## Sentry issue
