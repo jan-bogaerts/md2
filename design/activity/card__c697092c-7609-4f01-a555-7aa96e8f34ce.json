@@ -5750,6 +5750,36 @@
       "startedAt": "2026-12-15T14:43:37.768Z",
       "status": "completed",
       "rootConversationId": "agent-5085ec79-0614-4c5d-8765-870db8f8b955"
+    },
+    {
+      "commits": [
+        {
+          "commit": "ecf4ad2915ea550f6b4825a83595360cc3a798a0",
+          "committedAt": "2026-12-15T16:59:20+01:00",
+          "deletions": 71,
+          "filePaths": [
+            "app/src/components/actions/run/action_version_dialog.test.tsx",
+            "app/src/components/actions/run/action_version_dialog.tsx",
+            "app/src/services/actions/action_run_registry.node.test.ts",
+            "app/src/services/actions/action_run_registry.submissions.node.test.ts",
+            "app/src/services/actions/action_run_registry.ts",
+            "desktop/src/actions/action/action_runner_service.js",
+            "desktop/src/actions/action/action_runner_service.test.mjs",
+            "shared/bridge_errors.d.mts",
+            "shared/bridge_errors.mjs"
+          ],
+          "filesChanged": 9,
+          "insertions": 251,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-15T16:59:20+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "c697092c-7609-4f01-a555-7aa96e8f34ce",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

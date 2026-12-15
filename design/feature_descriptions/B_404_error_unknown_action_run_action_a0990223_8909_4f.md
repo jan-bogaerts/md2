@@ -12,8 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 163442993
 sentryOrganization: elastetic
-branch: b_404_error_unknown_action_run_action_a0990223_8909_4f
-worktree: 1
 changedFiles:
   - app/src/components/actions/run/action_version_dialog.test.tsx
   - app/src/components/actions/run/action_version_dialog.tsx
