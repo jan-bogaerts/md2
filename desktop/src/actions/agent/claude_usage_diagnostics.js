@@ -2,6 +2,9 @@ const { captureError } = require('../../integrations/telemetry');
 
 const CLAUDE_USAGE_EXCERPT_MAX_CHARS = 600;
 const CLAUDE_USAGE_EXCERPT_MAX_LINES = 12;
+// The parse-failure report is sent once per run, so it carries the whole screen; this cap only guards
+// against a runaway stdout. A terminal screen fits well within it.
+const CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS = 8_000;
 const CLAUDE_USAGE_LOG_TAG = '[claude:usage-poll]';
 
 /**
@@ -50,14 +53,25 @@ function usageScreenExcerpt(text) {
     return `…${tail.slice(-CLAUDE_USAGE_EXCERPT_MAX_CHARS)}`;
 }
 
+/**
+ * Keeps the whole report without blank lines, so the lines the parser rejected are always present.
+ * Bounded from the start, because the usage windows come before the sections Claude appends.
+ */
+function usageReportScreen(text) {
+    const screen = text.split('\n').filter((line) => line.trim().length > 0).join('\n');
+    if (screen.length <= CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS) return screen;
+
+    return `${screen.slice(0, CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS)}…`;
+}
+
 function createCompleteUsageParseFailureReporter(reportError = captureError) {
     let reported = false;
 
-    return ({ attempt, screenExcerpt }) => {
+    return ({ attempt, reportScreen }) => {
         if (reported) return;
         reported = true;
         const error = new Error('Claude returned a complete usage report that could not be parsed');
-        const context = { extra: { attempt, screenExcerpt: usageScreenExcerpt(screenExcerpt) } };
+        const context = { extra: { attempt, reportScreen: usageReportScreen(reportScreen) } };
         try {
             reportError(error, context);
         } catch {
@@ -97,6 +111,7 @@ module.exports = {
     CLAUDE_USAGE_EXCERPT_MAX_CHARS,
     CLAUDE_USAGE_LOG_TAG,
     CLAUDE_USAGE_POLL_REASONS,
+    CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS,
     createCompleteUsageParseFailureReporter,
     logUsagePollFailure,
     logUsagePollStage,

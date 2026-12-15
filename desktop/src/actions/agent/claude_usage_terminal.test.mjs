@@ -265,7 +265,7 @@ describe('runTerminalUsagePoll', () => {
     it('resolves without usage when the screen never shows a complete report', async () => {
         const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild('partial', 0) });
 
-        expect(result.completeReport).toBe(false);
+        expect(result.reportScreen).toBe('');
         expect(result.payload).toBeNull();
         expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
     });
@@ -275,7 +275,7 @@ describe('runTerminalUsagePoll', () => {
 
         const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild(malformedOutput, 0) });
 
-        expect(result.completeReport).toBe(true);
+        expect(result.reportScreen).toContain('Invalid/Zone');
         expect(result.payload).toBeNull();
         expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
     });

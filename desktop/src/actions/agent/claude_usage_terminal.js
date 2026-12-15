@@ -123,9 +123,9 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
         const finishWithoutUsage = (reason, screen) => {
             const screenText = screen ?? '';
             finish({
-                completeReport: isCompleteClaudeUsageReport(screenText),
                 payload: null,
                 reason,
+                reportScreen: isCompleteClaudeUsageReport(screenText) ? screenText : '',
                 screenExcerpt: usageScreenExcerpt(screenText),
             });
         };
@@ -194,8 +194,8 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
             const payload = parseClaudeUsageOutput(screen, observedAt);
             if (!payload && exitCode !== 0) {
                 const error = new Error('Claude usage terminal failed');
-                error.completeReport = isCompleteClaudeUsageReport(screen);
                 error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;
+                error.reportScreen = isCompleteClaudeUsageReport(screen) ? screen : '';
                 error.screenExcerpt = usageScreenExcerpt(screen);
                 finish(null, error);
                 return;

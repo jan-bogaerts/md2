@@ -10,10 +10,10 @@ const CLAUDE_USAGE_WORKER_GRACE_MS = 5_000;
  */
 function inconclusiveResult(reason, error = null) {
     return {
-        completeReport: false,
         error: error instanceof Error ? error.message : undefined,
         payload: null,
         reason,
+        reportScreen: '',
         screenExcerpt: '',
         unavailable: false,
     };

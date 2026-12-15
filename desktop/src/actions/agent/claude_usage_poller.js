@@ -174,9 +174,7 @@ class ClaudeUsagePoller {
         }
         const fallback = await this.pollTerminal(request, observedAt);
         if (!fallback.payload) {
-            if (fallback.completeReport) {
-                this.reportParseFailure({ attempt: 'pty', screenExcerpt: fallback.screenExcerpt });
-            }
+            if (fallback.reportScreen) this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen });
             this.reportFailure(request, startedAt, {
                 attempt: 'pty',
                 error: fallback.error,
@@ -212,7 +210,7 @@ class ClaudeUsagePoller {
             if (payload || this.stopped) return { payload, unavailable: false };
             const screenExcerpt = usageScreenExcerpt(stdout);
             if (isCompleteClaudeUsageReport(stdout)) {
-                this.reportParseFailure({ attempt: 'stdout', screenExcerpt });
+                this.reportParseFailure({ attempt: 'stdout', reportScreen: stdout });
             }
             this.reportFailure(request, startedAt, {
                 attempt: 'stdout',

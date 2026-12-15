@@ -388,10 +388,10 @@ describe('ClaudeUsagePoller', () => {
             reportParseFailure,
             spawn: vi.fn(() => completedChild(invalidOutput)),
             terminalPoll: vi.fn(async () => ({
-                completeReport: true,
                 payload: null,
                 reason: CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout,
-                screenExcerpt: 'complete pty report',
+                reportScreen: 'complete pty report',
+                screenExcerpt: 'pty excerpt',
                 unavailable: false,
             })),
         });
@@ -404,7 +404,7 @@ describe('ClaudeUsagePoller', () => {
         await secondPoller.activePoll;
 
         expect(reportError).toHaveBeenCalledOnce();
-        expect(reportError.mock.calls[0][1]).toMatchObject({ extra: { attempt: 'stdout' } });
+        expect(reportError.mock.calls[0][1]).toMatchObject({ extra: { attempt: 'stdout', reportScreen: invalidOutput.trim() } });
         firstPoller.stop();
         secondPoller.stop();
     });
@@ -416,10 +416,10 @@ describe('ClaudeUsagePoller', () => {
             reportParseFailure,
             spawn: vi.fn(() => completedChild('partial stdout')),
             terminalPoll: vi.fn(async () => ({
-                completeReport: true,
                 payload: null,
                 reason: CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout,
-                screenExcerpt: 'complete terminal report',
+                reportScreen: 'complete terminal report',
+                screenExcerpt: 'terminal excerpt',
                 unavailable: false,
             })),
         });
@@ -429,7 +429,7 @@ describe('ClaudeUsagePoller', () => {
 
         expect(reportParseFailure).toHaveBeenCalledWith({
             attempt: 'pty',
-            screenExcerpt: 'complete terminal report',
+            reportScreen: 'complete terminal report',
         });
         poller.stop();
     });
