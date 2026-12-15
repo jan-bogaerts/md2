@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
       "cardPath": "design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md",
-      "completedAt": null,
+      "completedAt": "2026-12-15T09:25:59.358Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 60002
+        "usedTokens": 68358
       },
       "entries": [
         {
@@ -382,6 +382,200 @@
           "role": "user",
           "sequence": 29,
           "timestamp": "2026-12-15T09:24:51.245Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-30",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b21076558fc87d2b0bc5724b3297fd5",
+          "sequence": 30,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:24:53.888Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll use the technical-writer skill to structure the feature description consistently. The code-path analysis is already complete; I’ll add only the requested sections and status change.\n\n",
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a27904-dbae-7ce1-b457-cc806658e973",
+          "role": "assistant",
+          "sequence": 31,
+          "timestamp": "2026-12-15T09:24:55.073Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents/skills/technical-writer/SKILL.md'\"",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 53,
+          "exitCode": 0,
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw '.agents/skills/technical-writer/SKILL.md'\"",
+          "providerItemId": "exec-0e7b357d-dfa5-4fe9-abca-2f8181c21e07",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:24:56.822Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-33",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b21076a522487d2a1be2532e1ccfaea",
+          "sequence": 33,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:24:58.839Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b21076e3b1887d2af5ec070f928417a",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:25:02.423Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions -g \"*.md\" | Select-Object -First 5'",
+          "content": "design/feature_descriptions\\F_180_add_extra_event_logging.md\r\ndesign/feature_descriptions\\F_381_check_for_codex_cli_updates_at_startup.md\r\ndesign/feature_descriptions\\F_498_ask_for_termination.md\r\ndesign/feature_descriptions\\J_77_reorganize_layout_of_available_resets.md\r\ndesign/feature_descriptions\\B_413_claude_usage_pool_no_longer_working.md\r\n",
+          "durationMs": 92,
+          "exitCode": 1,
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -l \"''^## Current state$\" design/feature_descriptions -g \"*.md\" | Select-Object -First 5'",
+          "providerItemId": "exec-7f67c054-c55b-417d-82a6-10d2a0f5a855",
+          "sequence": 35,
+          "status": "failed",
+          "timestamp": "2026-12-15T09:25:07.704Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md'; Get-Content -Raw 'design/feature_descriptions/F_180_add_extra_event_logging.md'\"",
+          "content": "---\r\nauthor: \r\nid: B_413\r\ninternalId: e8185fb1-e77d-4372-b182-873f23cb32fb\r\ntitle: claude usage pool no longer working\r\nstatus: ready\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__e8185fb1-e77d-4372-b182-873f23cb32fb.json\r\npolicy:\r\nchangedFiles:\r\n  - desktop/src/actions/agent/claude_usage_diagnostics.js\r\n  - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs\r\n  - desktop/src/actions/agent/claude_usage_parsing.js\r\n  - desktop/src/actions/agent/claude_usage_parsing.test.mjs\r\n  - desktop/src/actions/agent/claude_usage_poller.js\r\n  - desktop/src/actions/agent/claude_usage_poller.test.mjs\r\n  - desktop/src/actions/agent/claude_usage_terminal.js\r\n  - desktop/src/actions/agent/claude_usage_terminal.test.mjs\r\n  - desktop/src/actions/agent/claude_usage_terminal_host.js\r\n  - desktop/src/actions/agent/claude_usage_terminal_worker.js\r\n  - desktop/src/integrations/telemetry.js\r\n  - desktop/src/integrations/telemetry.test.mjs\r\nafter: 2fbc2499-c1ce-43d4-9ac6-d6a0634e9846\r\n---\r\n\nThere is no usage report in the application, yet we got this log in the debugger:\n\n> \\[claude:usage-poll] {\r\n> attempt: 'stdout',\r\n> cwd: 'C:\\Users\\janbo\\Documents\\dev\\md2',\r\n> elapsedMs: 2774,\r\n> executable: 'C:\\Program Files\\nodejs\\claude.cmd',\r\n> reason: 'stdout-unparsed',\r\n> timestamp: '2026-12-12T15:21:10.500Z',\r\n> screenExcerpt: 'You are currently using your subscription to power your Claude Code usage\\n' +\r\n> 'Current session: 19% used Â· 1h 31m of 5h Â· resets Dec 12, 7:50pm (Europe/Brussels)\\n' +\r\n> 'Current week (all models): 45% used Â· day 6 of 7 Â· resets Dec 13, 6pm (Europe/Brussels)\\n' +\r\n> \"What's contributing to your usage?\\n\" +\r\n> 'Approximate Â· sessions on this machine only Â· shares overlap\\n' +\r\n> 'Last 24h Â· 81 requests Â· 3 sessions\\n' +\r\n> '  69%  Start fresh when you switch tasks Â· run /clear\\n' +\r\n> '  14%  Compact before you step away Â· run /compact\\n' +\r\n> 'Last 7d Â· 1433 requests Â· 29 sessions\\n' +\r\n> '  49%  Start fresh when you switch tasks Â· run /clear'\r\n> }\n\nso we did get some value, but it seems we were not able to read it correctly perhaps?\n\nthings to do:\n\n* find cause\n* fix issue\n* add a sentry error if we have a result but a parse error\n\n## Current state\n\nClaude now adds descriptive text between each usage percentage and its reset clause. The reported lines contain `1h 31m of 5h` for the current session and `day 6 of 7` for the current week.\n\n`parseClaudeUsageOutput` only accepts the older compact format, where `% used` is followed immediately by the reset clause or the line ends. It therefore returns `null` for the complete report shown above. Both the stdout poll and PTY fallback use this parser, so neither can publish a usage snapshot and the application shows no Claude usage.\n\nCurrent tests cover the compact and boxed terminal formats but not the new descriptive segments. Parse failures are reduced to `null` and console warnings; complete unparseable reports are not sent to Sentry.\n\n## implementation details\n\n* Update `claude_usage_parsing.js` to parse the percentage and reset clause independently. Allow optional provider-owned descriptive segments between them without storing those descriptions. Preserve compact lines, lines without reset information, boxed terminal output, repeated reports, percentage validation, and timezone conversion.\n* Distinguish incomplete or unrelated output from a complete Claude usage report that contains both expected usage windows but cannot be parsed. Partial PTY redraws must remain inconclusive rather than becoming errors.\n* Send one Sentry error on the first complete but unparseable usage report during an application run. Suppress the same error from every later poll, account, and stdout or PTY attempt until the application restarts. Include the first failing attempt and bounded screen excerpt, and keep telemetry failures from affecting polling.\n* Keep existing stdout-to-PTY fallback behavior, cooldowns, process deadlines, account-scoped runtime events, usage payload shape, and renderer services unchanged.\n* Add the reported output to `claude_usage_pars\n[3724 characters omitted]\ng action, so the event must not be fired from `ActionService.saveDefinition`, which serves both creation and edits.\n* Define **worktree addition** as one successful `storage.addWorktree` call, that is, one worktree actually registered on disk. Staging an addition in the draft is not an addition; a draft the user abandons produces no event.\n* Add `create_action` and `add_worktree` to both the `TelemetryEventName` union and the `TELEMETRY_EVENTS` set in `telemetry_service.ts`. Keep both lists alphabetically sorted, as they are today. Change nothing in `desktop/src/integrations/telemetry.js`: both flows start in the renderer, and the renderer already reports its own runtime.\n* Fire `create_action` in `handleCreateAction` in `app_menu.tsx`, after `actionService.saveDefinition` resolves and before the view switches to the new file. The mobile menu needs no change; it delegates to this same handler. Because the call sits after the awaited save, a failed save reaches the existing `dialogService.error` branch and emits nothing.\n* Fire `create_action` in `defaultConvertPromptToAction` in `action_popup_defaults.ts`, after `saveProjectFile` resolves and before the function returns. The occupied-path guard throws earlier, so a rejected conversion emits nothing.\n* Fire `add_worktree` inside the additions loop of `WorktreeService.applyDraft`, immediately after each `await storage.addWorktree(...)` resolves. Placing it in the service, not in `config_page.tsx`, keeps counts correct when a draft stages several worktrees at once and when a later addition throws: each worktree that was really created is counted exactly once, and the ones after the failure are not.\n* Keep telemetry non-blocking and failure-proof at the call sites, matching the `create_card` precedent: call `trackEvent` directly and never `await` it or wrap it in a `try`. `trackEvent` already swallows its own errors and is a no-op when no Aptabase key is configured.\n* Test coverage, following the existing spy pattern (`vi.spyOn(telemetryService, 'trackEvent')`) used in `app/src/services/data/card_operations.test.ts`: assert `create_action` on both creation paths, assert no `create_action` on a plain re-save of an existing action, assert one `add_worktree` per applied addition, assert no `add_worktree` for a staged-then-discarded addition, and assert additions applied before a mid-loop failure still emit while the later ones do not. Extend the event-name coverage in `app/src/services/telemetry/telemetry_service.service.test.ts` so both new names are accepted by `trackEvent`.\n\n## Acceptance criteria\n\n* `TelemetryEventName` and `TELEMETRY_EVENTS` both contain `create_action` and `add_worktree`, and `trackEvent` accepts both without throwing.\n* Creating an action from the app menu emits exactly one `create_action`. Creating one from the mobile create menu does the same, through the same handler.\n* Converting a prompt into an action from the action popup emits exactly one `create_action`.\n* Saving an edit to an existing action emits no `create_action`.\n* An action creation that fails to persist emits no `create_action`; the existing error dialog still appears.\n* Applying a worktree draft emits one `add_worktree` per worktree successfully added. A draft with three additions emits three events.\n* Staging a worktree addition and then removing it from the draft, or leaving the config page without saving, emits no `add_worktree`.\n* When one addition in a draft fails, the additions that succeeded before it still emitted their events, and the failure still propagates to the existing error handling with the worktree refresh intact.\n* No event payload gains any new field: every event still carries only its name and `runtime`.\n* With no Aptabase key configured, all new call sites are silent no-ops and change no behavior.\n* `desktop/src/integrations/telemetry.js` is unchanged; `electron_starting` and `electron_stop` remain its only events.\n* Existing telemetry, card-operations, action-service, worktree-service, and config-page tests still pass, plus the new assertions above.\r\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'design/feature_descriptions/B_413_claude_usage_pool_no_longer_working.md'; Get-Content -Raw 'design/feature_descriptions/F_180_add_extra_event_logging.md'\"",
+          "providerItemId": "exec-cd184bcd-d3e6-46c3-8aa9-907abebe539f",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:25:13.004Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-37",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b21077a6f7087d2a4bb5ed577a5de77",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:25:23.322Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-38",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b210783c6f887d29b1b295bd993a597",
+          "sequence": 38,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:25:31.806Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The technical-writing review makes the scope precise: the parser-relevant text is lost twice—first by tail-only excerpting, then by the Sentry importer ignoring extra fields. I’ll document both fixes and explicitly avoid inventing a parser change before the rejected usage lines are available.\n\n",
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-turn-3-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a27904-dbae-7ce1-b457-cc806658e973",
+          "role": "assistant",
+          "sequence": 39,
+          "timestamp": "2026-12-15T09:25:33.332Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_418_error_claude_returned_a_complete_usage_report_tha.md",
+          "deletions": 2,
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-40",
+          "insertions": 32,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-c35124b7-ec78-49aa-9105-9bce727dbbb0",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:25:49.198Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-41",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b21079e73a887d2a8e29a5e1edceadd",
+          "sequence": 41,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:25:50.270Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md'\"",
+          "content": "diff --git a/design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md b/design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md\nindex a0e90ccfa..45601b92a 100644\n--- a/design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md\n+++ b/design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md\n@@ -3,7 +3,7 @@ author:\n id: B_418\n internalId: 69a8c464-3e22-44a1-b30a-3ee2d31ff10b\n title: Error: Claude returned a complete usage report tha\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -41,4 +41,34 @@ sentryOrganization: elastetic\n * `app:///desktop/src/actions/agent/claude_usage_poller.js:178:22` — ClaudeUsagePoller.poll\n * `app:///desktop/src/actions/agent/claude_usage_diagnostics.js:59:23` — ClaudeUsagePoller.reportParseFailure\n \n-This is something new, we recently did some changes to that parser. seems bad idea not to include the actual string that failed parsing?\n\\ No newline at end of file\n+This is something new, we recently did some changes to that parser. seems bad idea not to include the actual string that failed parsing?\n+\n+## Current state\n+\n+The error is an intentional diagnostic, not an unhandled parser exception. `ClaudeUsagePoller` reports it when `isCompleteClaudeUsageReport` recognizes both Claude usage windows but `parseClaudeUsageOutput` returns `null`. The poll continues, but it publishes no usage snapshot for that report.\n+\n+The reporter already sends Sentry the polling attempt and a bounded `screenExcerpt`. However, `usageScreenExcerpt` keeps only the last 12 non-empty lines. Claude now renders Plugins, usage credits, session totals, and navigation instructions after the usage windows, so the captured excerpt contains those sections instead of the lines the parser rejected.\n+\n+The Sentry importer also discards event extra data. `SentryIssueEvent`, `issueEvent`, and `buildSentryIssueMarkdown` retain the message and application stack frames but do not retain the diagnostic `attempt` or `screenExcerpt`. Imported cards therefore omit the excerpt even when Sentry received it.\n+\n+The supplied excerpt does not contain the current-session or weekly usage lines, so it does not establish which parser rule failed. A parser change cannot be specified safely from the available evidence.\n+\n+## implementation details\n+\n+* Change Claude usage diagnostics to prefer a bounded report excerpt containing the `Current session` and `Current week (all models)` blocks. Include the percentage and reset lines belonging to each block. Keep the existing tail excerpt as the fallback when no usage report is present.\n+* Apply report-aware excerpting before the PTY worker returns its result, while the full terminal screen is still available. Keep the excerpt bounded by the existing line and character limits.\n+* Keep the stable Sentry error message and once-per-application deduplication. Continue attaching the polling attempt and the bounded excerpt as extra data so equivalent failures remain grouped together.\n+* Extend the Sentry event parser to read only the controlled `attempt` and `screenExcerpt` fields from the event's extra-data entry. Do not import arbitrary Sentry extra fields.\n+* Add the diagnostic fields to `SentryIssueEvent` and render them in the generated issue markdown when present. Existing events without these fields must retain their current markdown output.\n+* Do not change `parseClaudeUsageOutput` in this feature. Use the first captured parser-relevant report to define a separate parser fix with an exact regression fixture.\n+* Add focused tests for stdout and PTY excerpts with trailing Plugins, usage-credit, session, and navigation sections. Extend Sentry API and markdown tests for present, absent, malformed, and unrelated extra data.\n+\n+## acceptance criteria\n+\n+* A complete unparseable Claude usage report creates at most one Sentry event per application run and does not interrupt polling.\n+* The Sentry event contains the polling attempt and a bounded excerpt with both usage-window blocks, even when Claude renders additional sections after them.\n+* The excerpt remains within the existing 12-line and 600-character limits. A screen without usage-window headings retains the existing bounded-tail behavior.\n+* An imported card includes the controlled polling attempt and usage excerpt from the recommended Sentry event.\n+* Arbitrary Sentry extra fields are not imported, and events without the controlled fields produce the existing markdown without an empty diagnostics section.\n+* Claude usage parsing, payloads, cooldowns, stdout-to-PTY fallback, runtime events, and Sentry grouping remain unchanged.\n+* Focused Claude diagnostics, poller, terminal, Sentry API, and Sentry markdown tests pass. `npm run lint` passes in `desktop` and `app`.\n",
+          "durationMs": 69,
+          "exitCode": 0,
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-42",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git diff -- 'design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md'\"",
+          "providerItemId": "exec-48425d7e-3482-47d2-864f-87a752824e34",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-15T09:25:52.301Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0b2b8b2babc2d981016b2107a191a487d2bcd7d78e63dda2f9",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-15T09:25:53.768Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_418_error_claude_returned_a_complete_usage_report_tha.md](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_418_error_claude_returned_a_complete_usage_report_tha.md) with:\n\n- Status: `ready for implementation`\n- `Current state`\n- `implementation details`\n- `acceptance criteria`\n\nNo code files were changed.\n\n",
+          "id": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-turn-3-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a27904-dbae-7ce1-b457-cc806658e973",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-12-15T09:25:59.358Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -392,47 +586,47 @@
           "agent": "codex",
           "conversationId": "01a278ee-4a28-7311-b4d4-1d1cb0fec083",
           "createdAt": "2026-12-15T09:00:13.266Z",
-          "lastUsedAt": "2026-12-15T09:24:51.290Z",
-          "synchronizedThroughMessageId": "submission-b3e66580-e3fb-4e05-9878-b5f48b9b8a18"
+          "lastUsedAt": "2026-12-15T09:25:59.358Z",
+          "synchronizedThroughMessageId": "agent-turn-e2adcfef-d928-4d06-b0df-44ff8abde666-turn-3-assistant-3"
         }
       ],
       "startedAt": "2026-12-15T09:00:11.447Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the feature description and identify the reported flow",
+            "subject": "Review nearby feature-description structure and relevant implementation references",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace relevant code paths and call sites",
+            "subject": "Update the requested status and sections",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Report findings and propose a solution",
+            "subject": "Review the final diff for scope and accuracy",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-15T09:01:34.570Z"
+        "updatedAt": "2026-12-15T09:25:55.952Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 34424,
-          "toolMs": 3103
+          "reasoningMs": 54166,
+          "toolMs": 3879
         },
-        "elapsedMs": 98055,
-        "runningStartedAt": "2026-12-15T09:24:51.245Z"
+        "elapsedMs": 166168,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 582776,
-        "inputTokens": 59545,
-        "outputTokens": 2048,
-        "reasoningTokens": 1905,
-        "totalTokens": 646274
+        "cachedInputTokens": 1149429,
+        "inputTokens": 68340,
+        "outputTokens": 3752,
+        "reasoningTokens": 3018,
+        "totalTokens": 1224539
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -442,6 +636,34 @@
     "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-15T09:25:59.366Z",
+      "conversationIds": [
+        "agent-16496649-964c-4977-b644-5a85257d98fd"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-5.6-sol",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-5.6-sol",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-98e85965-108b-4067-9135-d1a0d8aec51b",
+      "origin": {
+        "cardInternalId": "69a8c464-3e22-44a1-b30a-3ee2d31ff10b",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-16496649-964c-4977-b644-5a85257d98fd",
+      "startedAt": "2026-12-15T09:00:11.445Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }

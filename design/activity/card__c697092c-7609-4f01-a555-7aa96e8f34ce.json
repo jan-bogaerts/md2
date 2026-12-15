@@ -1,5 +1,20 @@
 {
-  "actionSettings": {},
+  "actionSettings": {
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-5.6-sol",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
   "conversations": [
     {
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
@@ -1363,6 +1378,53 @@
       },
       "usageSchemaVersion": 1,
       "viewed": false
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "c697092c-7609-4f01-a555-7aa96e8f34ce",
+      "cardPath": "design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_404_error_unknown_action_run_action_a0990223_8909_4f.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-b137d481-3776-4cec-b7f2-db80a6e0f774",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-15T09:25:27.217Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-9bd303f9-9169-4e7a-95f1-9ebe0d940c6e",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "ba7a0597-9737-42e5-bead-2cf23140c80f",
+          "createdAt": "2026-12-15T09:25:29.018Z",
+          "lastUsedAt": "2026-12-15T09:25:29.018Z",
+          "synchronizedThroughMessageId": "submission-b137d481-3776-4cec-b7f2-db80a6e0f774",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-15T09:25:27.217Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-15T09:25:27.217Z"
+      },
+      "title": "implement",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
