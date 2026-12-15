@@ -3,7 +3,7 @@ author:
 id: B_418
 internalId: 69a8c464-3e22-44a1-b30a-3ee2d31ff10b
 title: Error: Claude returned a complete usage report tha
-status: new
+status: design
 owner: 
 affects:
 agents:
