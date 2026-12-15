@@ -46,30 +46,23 @@ This is something new, we recently did some changes to that parser. seems bad id
 
 ## Current state
 
-The error is an intentional diagnostic, not an unhandled parser exception. `ClaudeUsagePoller` reports it when `isCompleteClaudeUsageReport` recognizes both Claude usage windows but `parseClaudeUsageOutput` returns `null`. The poll continues, but it publishes no usage snapshot for that report.
+The error is an intentional diagnostic, not a crash. `ClaudeUsagePoller` reports it once per application run when `isCompleteClaudeUsageReport` recognizes both usage windows but `parseClaudeUsageOutput` returns `null`. Polling continues without a usage snapshot for that report.
 
-The reporter already sends Sentry the polling attempt and a bounded `screenExcerpt`. However, `usageScreenExcerpt` keeps only the last 12 non-empty lines. Claude now renders Plugins, usage credits, session totals, and navigation instructions after the usage windows, so the captured excerpt contains those sections instead of the lines the parser rejected.
+The two functions use different rules. The completeness check accepts `% used` anywhere in a line, while `parseTerminalWindow` requires it at the end of the line. `parseClaudeUsageOutput` also rejects the whole report when one reset line does not match its strict pattern, while the completeness check ignores reset lines. The captured excerpt shows Claude's new tabbed `/usage` screen, which most likely changed one of those lines.
 
-The Sentry importer also discards event extra data. `SentryIssueEvent`, `issueEvent`, and `buildSentryIssueMarkdown` retain the message and application stack frames but do not retain the diagnostic `attempt` or `screenExcerpt`. Imported cards therefore omit the excerpt even when Sentry received it.
-
-The supplied excerpt does not contain the current-session or weekly usage lines, so it does not establish which parser rule failed. A parser change cannot be specified safely from the available evidence.
+The error has not recurred, so the failing line is unknown. The Sentry event only carried the 12-line tail excerpt, which on the new screen contains the Plugins, usage-credit, session, and navigation sections instead of the usage windows.
 
 ## implementation details
 
-* Change Claude usage diagnostics to prefer a bounded report excerpt containing the `Current session` and `Current week (all models)` blocks. Include the percentage and reset lines belonging to each block. Keep the existing tail excerpt as the fallback when no usage report is present.
-* Apply report-aware excerpting before the PTY worker returns its result, while the full terminal screen is still available. Keep the excerpt bounded by the existing line and character limits.
-* Keep the stable Sentry error message and once-per-application deduplication. Continue attaching the polling attempt and the bounded excerpt as extra data so equivalent failures remain grouped together.
-* Extend the Sentry event parser to read only the controlled `attempt` and `screenExcerpt` fields from the event's extra-data entry. Do not import arbitrary Sentry extra fields.
-* Add the diagnostic fields to `SentryIssueEvent` and render them in the generated issue markdown when present. Existing events without these fields must retain their current markdown output.
-* Do not change `parseClaudeUsageOutput` in this feature. Use the first captured parser-relevant report to define a separate parser fix with an exact regression fixture.
-* Add focused tests for stdout and PTY excerpts with trailing Plugins, usage-credit, session, and navigation sections. Extend Sentry API and markdown tests for present, absent, malformed, and unrelated extra data.
+* Replace the `completeReport` flag in the terminal poll result with `reportScreen`: the full screen text when it holds a complete report, otherwise an empty string. This covers `claude_usage_terminal.js`, `claude_usage_terminal_worker.js`, and `claude_usage_terminal_host.js`.
+* `ClaudeUsagePoller` passes `reportScreen` from the pty attempt, or the full stdout from the stdout attempt, to the parse-failure reporter.
+* The reporter sends the screen as `reportScreen` extra data, with blank lines removed and capped at the first 8,000 characters. The tail excerpt stays unchanged for console failure records.
+* Do not change `parseClaudeUsageOutput` in this card. When the error recurs, use the captured screen to fix the parser with an exact regression fixture.
 
 ## acceptance criteria
 
 * A complete unparseable Claude usage report creates at most one Sentry event per application run and does not interrupt polling.
-* The Sentry event contains the polling attempt and a bounded excerpt with both usage-window blocks, even when Claude renders additional sections after them.
-* The excerpt remains within the existing 12-line and 600-character limits. A screen without usage-window headings retains the existing bounded-tail behavior.
-* An imported card includes the controlled polling attempt and usage excerpt from the recommended Sentry event.
-* Arbitrary Sentry extra fields are not imported, and events without the controlled fields produce the existing markdown without an empty diagnostics section.
+* The Sentry event contains the polling attempt and the full report screen, including the usage windows, even when Claude renders other sections after them.
+* Console failure records keep the existing bounded tail excerpt.
 * Claude usage parsing, payloads, cooldowns, stdout-to-PTY fallback, runtime events, and Sentry grouping remain unchanged.
-* Focused Claude diagnostics, poller, terminal, Sentry API, and Sentry markdown tests pass. `npm run lint` passes in `desktop` and `app`.
+* Focused Claude diagnostics, poller, and terminal tests pass, and lint passes in `desktop`.
