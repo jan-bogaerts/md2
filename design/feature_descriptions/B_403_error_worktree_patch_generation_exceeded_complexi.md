@@ -3,7 +3,7 @@ author:
 id: B_403
 internalId: 62a28719-8dd7-41e8-bcc9-442e46f77cb9
 title: Error: Worktree patch generation exceeded complexi
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,11 @@ sentryIssueId: 164179565
 sentryOrganization: elastetic
 branch: b_403_error_worktree_patch_generation_exceeded_complexi
 worktree: 1
+changedFiles:
+  - desktop/package-lock.json
+  - desktop/package.json
+  - desktop/src/git/diff_service.js
+  - desktop/src/git/diff_service.test.mjs
 ---
 
 ## Current state
