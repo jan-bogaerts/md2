@@ -17109,3 +17109,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-17T14:32:40.896Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,38,1,claude-initial
 2026-12-17T14:36:50.765Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:18.000Z,,,,,,6,1,codex-initial
 2026-12-17T14:37:25.075Z,token_usage,codex,,,,,28478,177361,1137,0,206976,,,codex-initial
+2026-12-17T14:38:18.609Z,token_usage,codex,,,,,34574,176948,921,0,212443,,,codex-initial
