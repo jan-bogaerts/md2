@@ -17103,3 +17103,7 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-17T09:47:38.015Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:19.000Z,,,,,,5,0,codex-initial
 2026-12-17T09:47:44.598Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:18.000Z,,,,,,5,0,codex-initial
 2026-12-17T09:48:34.002Z,token_usage,codex,,,,,28866,211344,981,0,241191,,,codex-initial
+2026-12-17T10:06:39.867Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,35,1,claude-initial
+2026-12-17T10:16:39.917Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,36,1,claude-initial
+2026-12-17T13:54:40.750Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,37,1,claude-initial
+2026-12-17T14:32:40.896Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,38,1,claude-initial
