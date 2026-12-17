@@ -3,7 +3,7 @@ author:
 id: B_402
 internalId: ef44d280-d572-4b78-a674-0b17ae3b1d12
 title: Error: Linked worktree has no changes to integrate
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
@@ -13,6 +13,24 @@ sentryBaseUrl: https://sentry.io
 sentryIssueId: 164217713
 sentryOrganization: elastetic
 ---
+
+## Current state
+
+The UI enables integration when the linked worktree has uncommitted changes or commits ahead of the project branch. Neither guarantees a net change. The desktop service throws the same error when no commits remain ahead after revalidation or rebase and when a squash merge stages no files. The Sentry trace does not identify which check triggered this event.
+
+## Implementation details
+
+- In `desktop/src/git/worktree_service.js`, return `{ status: 'noChanges' }` for both checks and refresh worktree status. Handle an empty squash before synchronizing the linked branch or entering error recovery.
+- In `local_bridge_dispatch.js`, pass `noChanges` through without finalizing integration or recording activity. If conflict resolution leaves no changes, clear the resolved session and close the conflict dialog.
+- Extend the integration and conflict continuation result types across the Electron bridge and local and remote storage. In the app services, use `dialogService.info` to show “There are no changes to integrate.” Keep branch deletion and card unassignment conditional on successful integration.
+
+## Acceptance criteria
+
+- Integration returns `noChanges` on a repeat attempt, when a rebase removes all outgoing commits, or when the commits cancel each other out.
+- Card and project integrations refresh worktree status and show one informational message. No error is reported to Sentry.
+- No integration commit or activity entry is created. The branch and card assignment remain intact even when deletion or unassignment was requested.
+- An empty result after conflict resolution closes the session. Unresolved conflicts, successful integrations, and genuine Git failures retain their existing behavior.
+- Regression tests cover both checks, conflict continuation, and the UI response. Update the existing repeat-integration test to expect `noChanges` instead of an exception.
 
 ## Sentry issue
 
