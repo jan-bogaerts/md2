@@ -1519,6 +1519,31 @@
       "startedAt": "2026-12-15T16:02:49.884Z",
       "status": "completed",
       "rootConversationId": "agent-ecf9d611-af34-45e8-92b7-e8d14fdf454e"
+    },
+    {
+      "commits": [
+        {
+          "commit": "077aacfb8ff2e8fb0f3d6a35cbcc863fcf91d65d",
+          "committedAt": "2026-12-17T15:37:45+01:00",
+          "deletions": 100,
+          "filePaths": [
+            "desktop/package-lock.json",
+            "desktop/package.json",
+            "desktop/src/git/diff_service.js",
+            "desktop/src/git/diff_service.test.mjs"
+          ],
+          "filesChanged": 4,
+          "insertions": 100,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-17T15:37:45+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "62a28719-8dd7-41e8-bcc9-442e46f77cb9",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

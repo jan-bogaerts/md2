@@ -12,8 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164179565
 sentryOrganization: elastetic
-branch: b_403_error_worktree_patch_generation_exceeded_complexi
-worktree: 1
 changedFiles:
   - desktop/package-lock.json
   - desktop/package.json
