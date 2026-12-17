@@ -585,6 +585,334 @@
       },
       "usageSchemaVersion": 1,
       "viewed": false
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "8e2968db-03ec-4d76-ba49-8ba3b6f4bc82",
+      "cardPath": "design/feature_descriptions/B_419_search_opens_card_preview.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 31143
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_419_search_opens_card_preview.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_419_search_opens_card_preview.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-34fc4bd4-1143-4b9b-b90f-6878daeed09a",
+          "kind": "message",
+          "providerTurnId": "01a2847a-ecd9-7410-85ab-5f3cf910a464",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-17T14:49:37.839Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `$caveman` for brief updates. First, review B_419 and trace search and preview behavior. No edits before approval.\n\n",
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2847a-ecd9-7410-85ab-5f3cf910a464",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-17T14:49:42.830Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/caveman/SKILL.md -TotalCount 15'",
+          "content": "---\r\nname: caveman\r\ndescription: >\r\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\r\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\r\n  wenyan-lite, wenyan-full, wenyan-ultra.\r\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\r\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\r\n---\r\n\r\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\r\n\r\n## Persistence\r\n\r\nACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: \"stop caveman\" / \"normal mode\".\r\n",
+          "durationMs": 93,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/caveman/SKILL.md -TotalCount 15'",
+          "providerItemId": "exec-e38146e3-5bc9-4215-8dea-cc049b8dcfff",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:46.101Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_419_search_opens_card_preview.md'",
+          "content": "---\r\nauthor: \r\nid: B_419\r\ninternalId: 8e2968db-03ec-4d76-ba49-8ba3b6f4bc82\r\ntitle: search opens card-preview\r\nstatus: ready for implementation\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__8e2968db-03ec-4d76-ba49-8ba3b6f4bc82.json\r\npolicy:\r\nafter: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\r\n---\r\nThis is something that was incorrectly implemented by the LLMs: I have no idea where it comes from to show cards in a 'card preview' as a blocking dialog. This is totally wrong.\r\n\r\nA search needs to open the card in a way that it also provides access to the conversation logs and actions that were run on it, and this in a non blocking way, using regular card popups.\r\n\r\n## Current state\r\n\r\nIn cards view, `SearchPanel` reveals active cards on the board. For archived and released cards, it opens `SearchCardPreviewDialog`. This dialog blocks the board and shows only card metadata and read-only Markdown.\r\n\r\nThe regular `CardBodyPopover` looks up metadata and opens documents only for active cards. The action popup already loads historical activity from background cards using their stored log references.\r\n\r\n## Implementation details\r\n\r\n* Keep the existing folder and internal ID checks in `SearchPanel`. For archived and released cards, call `cardPopupService.showCardDetails(cardInternalId, anchorElement)` before dismissing search. Remove the preview dialog and its state.\r\n* Resolve the popup's metadata and body by `header.internalId` across active and background cards. Preserve active-card subscriptions and editing. Background cards emit no field events, so subscribe to project changes for their data.\r\n* Render archived and released cards read-only. Disable editing and card mutations. Add access from the details popup to the existing action popup for the same card. Reuse its historical activity loader and preserve existing action permissions.\r\n* Replace the dialog tests with search and popup regression tests for both archived and released cards.\r\n\r\n## Acceptance criteria\r\n\r\n* Selecting an archived or released card in cards view closes search and opens the regular card popup. The board remains usable. Selecting the same card again brings its popup to the front.\r\n* Users can select and copy card text, inspect previous action runs and read their conversation logs without changing the card.\r\n* A card with no recorded activity still opens. If a result no longer exists, search reports the error and opens no popup.\r\n* Active cards still scroll into view and become selected. File results, action results and text-view navigation retain their existing behavior.\r\n",
+          "durationMs": 85,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_419_search_opens_card_preview.md'",
+          "providerItemId": "exec-c3157748-4e13-4e94-81f1-67b9019063ce",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:45.991Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files app/src | rg 'card_popup|search_panel|card_body_popover|action_popover'\"",
+          "content": "app/src\\services\\card_popup_service.ts\r\napp/src\\services\\card_popup_service.test.ts\r\napp/src\\components\\card_view\\card_body_popover_state.test.tsx\r\napp/src\\components\\card_view\\card_body_popover_editor.test.tsx\r\napp/src\\components\\card_view\\card_body_popover_commit.test.tsx\r\napp/src\\components\\card_view\\card_body_popover.tsx\r\napp/src\\components\\card_view\\card_body_popover.real.test.tsx\r\napp/src\\components\\card_view\\card_popup_toolbar_controls.tsx\r\napp/src\\components\\shell\\search\\search_panel.tsx\r\n",
+          "durationMs": 175,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files app/src | rg 'card_popup|search_panel|card_body_popover|action_popover'\"",
+          "providerItemId": "exec-1723f0ca-bf06-4d24-80e6-d3385bf8fd4e",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:50.928Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l 'SearchCardPreviewDialog|CardBodyPopover|showCardDetails\\\\(|showCardActions\\\\(' app/src\"",
+          "content": "app/src\\services\\card_popup_service.ts\napp/src\\services\\card_popup_service.test.ts\napp/src\\components\\card_view\\project_card_view.tsx\napp/src\\components\\card_view\\mobile_card_view.tsx\napp/src\\components\\card_view\\card_body_popover_state.test.tsx\napp/src\\components\\card_view\\card_body_popover_editor.test.tsx\napp/src\\components\\card_view\\card_body_popover_commit.test.tsx\napp/src\\components\\card_view\\card_body_popover.tsx\napp/src\\components\\card_view\\card_body_popover.real.test.tsx\napp/src\\components\\card_view\\card_view.tsx.bak\napp/src\\components\\card_view\\card_view.tsx\napp/src\\components\\actions\\run\\sequence\\card_sequence_dialog.test.tsx\napp/src\\components\\shell\\search\\search_panel.tsx\napp/src\\components\\project_workspace.tsx\napp/src\\components\\shell\\search\\search_card_preview_dialog.tsx\napp/src\\components\\shell\\search\\search_card_preview_dialog.grouped.test.tsx\n",
+          "durationMs": 99,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l 'SearchCardPreviewDialog|CardBodyPopover|showCardDetails\\\\(|showCardActions\\\\(' app/src\"",
+          "providerItemId": "exec-2de4225a-fab3-4ce2-82e2-9412f7efc24b",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:50.882Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\"'^#'\"' design/architecture/architectural_decisions.md\"",
+          "content": "# Architectural decisions\n## File naming\n## Services and state\n## Card state\n## Events and React integration\n",
+          "durationMs": 76,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\"'^#'\"' design/architecture/architectural_decisions.md\"",
+          "providerItemId": "exec-aa55312e-2901-4888-be85-35860e34858f",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:50.882Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'card|Card|edit|Edit|subscribe' app/src/components/card_view/card_body_popover.tsx\"",
+          "content": "7:import type { CardTypeConfig, StateConfig } from '../../data/data_types'\n12:import { CardBodyEditor } from './card_body_editor'\n13:import { CardDeleteDialog } from './card_delete_dialog'\n15:import { cardAgentTokenUsage } from '../../services/agents/agent_usage'\n16:import { CardMarkdownDataSource } from '../editor/data_sources/card_markdown_data_source'\n17:import { MarkdownDocumentHistoryStore } from '../editor/history/markdown_document_history_store'\n18:import { CardBodySaveStatus } from './card_body_save_status'\n19:import { CardCommitMenu } from './card_commit_menu'\n20:import { CardCommitDiffPanel } from './card_commit_diff_panel'\n21:import { useCardCommits } from '../hooks/use_card_commits'\n22:import type { CardCommit } from '../../services/actions/card_commit_history'\n24:import { useCardConversationsByInternalId, useCardMetadataByInternalId } from './use_project_card'\n30:    cardPopupService,\n31:    subscribeCardPopupFocusRequest,\n32:    subscribeCardPopups,\n33:    type CardDetailsPopupEntry,\n34:} from '../../services/card_popup_service'\n35:import { MarkdownTypeaheadLayerProvider } from '../editor/typeahead/markdown_typeahead_layer_provider'\n37:import { CardStateSelector } from './card_state_selector'\n43:export const CARD_BODY_POPOVER_SIZE_KEY = 'md2.cardBodyPopover.size'\n44:export const CARD_BODY_POPOVER_DIFF_SIZE_KEY = 'md2.cardBodyPopover.diffSize'\n46:function useBoardDocument(dataSource: CardMarkdownDataSource) {\n47:    const subscribe = useCallback((onStoreChange: () => void) => {\n52:    const getSnapshot = useCallback(() => dataSource.getActiveDocument('board-card'), [dataSource])\n54:    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)\n57:interface TitleEdit {\n58:    cardInternalId: string | null\n62:interface CardBodyPopoverProps {\n63:    cardTypes: CardTypeConfig[]\n65:    onDeleteCard: (path: string) => Promise<void>\n72:interface CardBodyPopoverEntryProps extends CardBodyPopoverProps {\n73:    entry: CardDetailsPopupEntry\n77:/** Stable renderer for every shared-manager card-details popup. */\n78:export function CardBodyPopover(props: CardBodyPopoverProps) {\n80:        subscribeCardPopups,\n81:        () => cardPopupService.getSnapshot(),\n82:        () => cardPopupService.getSnapshot(),\n86:    return entries.map((entry, stackPosition) => entry.kind === 'card-details' ? (\n87:        <CardBodyPopoverEntry\n97:/** Owns one card editor and all popup-local UI state for its entry lifetime. */\n98:function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {\n100:        cardTypes,\n103:        onDeleteCard,\n111:    const { cardInternalId, diffSelection } = entry\n113:    const subscribeFocusRequest = useCallback(\n114:        (listener: () => void) => subscribeCardPopupFocusRequest(entry.id, listener),\n117:    const card = useCardMetadataByInternalId(cardInternalId)\n118:    const activity = useCardConversationsByInternalId(cardInternalId)\n119:    const [deleteCardPath, setDeleteCardPath] = useState<string | null>(null)\n121:        const popupDataSource = new CardMarkdownDataSource()\n126:    const cardIdentity = card?.header.internalId\n130:    const [titleEdit, setTitleEdit] = useState<TitleEdit>({ cardInternalId: null, title: '' })\n131:    const titleDraft = titleEdit.cardInternalId === cardInternalId ? titleEdit.title : card?.header.title ?? ''\n132:    const cardCommits = useCardCommits(card?.header.internalId ?? null)\n134:    const assignedRecord = card ? worktreeService.getAssignmentState(card.header).record : null\n135:    const currentWorktreeAvailable = !card?.header.worktreeError && isWorktreeIntegratable(assignedRecord)\n136:    const selectedCommit = diffSelection?.kind === 'commit' && diffSelection.cardInternalId === cardIdentity\n141:    const missingCardIdentityError = visible && card && !cardIdentity\n142:        ? new Error(`Card identity was not added before opening: ${card.path}`)\n144:    useDialogError(missingCardIdentityError, 'Card details could not be opened')\n147:        const currentCard = dataService.getState().snapshot?.activeCards\n148:            .find(({ header }) => hea\n[167 characters omitted]\nstoryStore.discardDocument(document)\n159:    }, [cardInternalId, dataSource, historyStore])\n167:        if (selectedWorktree && !currentWorktreeAvailable) cardPopupService.clearDiff(entry.id)\n171:        if (diffSelection?.kind === 'commit' && diffSelection.cardInternalId !== cardIdentity) {\n172:            cardPopupService.clearDiff(entry.id)\n174:    }, [cardIdentity, diffSelection, entry.id])\n177:        cardPopupService.close(entry.id)\n182:            cardPopupService.clearDiff(entry.id)\n188:    const selectCommit = (commit: CardCommit) => {\n190:            if (!card?.header.internalId) throw new Error('Cannot select card commit without an internal ID')\n191:            cardPopupService.selectDiff(entry.id, { cardInternalId: card.header.internalId, commit, kind: 'commit' })\n193:            dialogService.error(error, { fallbackMessage: 'Card commit could not be selected' })\n196:    const selectWorktree = () => cardPopupService.selectDiff(entry.id, { kind: 'worktree' })\n197:    const clearSelectedDiff = () => cardPopupService.clearDiff(entry.id)\n199:    const closeDeleteCardDialog = () => {\n200:        setDeleteCardPath(null)\n203:    const openDeleteCardDialog = () => {\n204:        if (!card) return\n205:        setDeleteCardPath(card.path)\n209:        if (card) onOpenAffects(card.path)\n213:        if (!card) return\n214:        setTitleEdit({ cardInternalId, title: event.target.value })\n218:        if (!card) return\n221:            setTitleEdit({ cardInternalId, title: card.header.title })\n224:        if (nextTitle !== card.header.title) dataSource.updateActiveCardTitle('board-card', nextTitle)\n229:        if (event.key === 'Escape' && card) setTitleEdit({ cardInternalId, title: card.header.title })\n236:    const deleteCard = async (path: string) => {\n238:        await onDeleteCard(path)\n241:    const titleId = card ? `card-body-popover-${card.header.internalId}` : 'card-body-popover'\n243:        ...(card?.header.internalId ? { cardInternalId: card.header.internalId } : {}),\n244:        ...(card ? { file: card.path } : {}),\n245:        kind: 'card',\n262:                onActivate={() => cardPopupService.activate(entry.id)}\n264:                open={visible && !!card && !!anchorElement}\n284:                resizeLabel=\"Resize card details popup\"\n289:                subscribeFocusRequest={subscribeFocusRequest}\n292:                    {card ? (\n325:                                    {card.header.id} card details\n340:                                    {card.header.id}\n343:                                    aria-label=\"Card title\"\n347:                                    placeholder=\"Card title\"\n368:                                <CardCommitMenu\n369:                                    commits={cardCommits.commits}\n371:                                    error={cardCommits.error}\n387:                                {boardDocument ? <CardBodySaveStatus document={boardDocument} /> : null}\n390:                                    <IconButton aria-label=\"Close card details\" onClick={closePopover} size=\"small\" sx={{ height: 30, ml: '4px', width: 30 }}>\n397:                                <CardCommitDiffPanel\n398:                                    binding=\"board-card\"\n409:                                <CardBodyEditor\n410:                                    cardTypes={cardTypes}\n422:                                data-card-details-footer=\"true\"\n436:                                    <IconButton aria-label=\"Delete\" color=\"error\" disabled={readOnly} onClick={openDeleteCardDialog}>\n445:                                <AgentUsageDisplay usage={cardAgentTokenUsage(activity?.conversations ?? [])} />\n446:                                <Box data-card-details-footer-spacer=\"true\" sx={{ flex: 1 }} />\n447:                                <CardStateSelector\n448:                                    cardPath={card.path}\n449:                                    currentState={card.header.status}\n460:            <CardDeleteDialog cardPath={visible ? deleteCardPath : null} onClose={closeDeleteCardDialog} onDeleteCard={deleteCard} />\n",
+          "durationMs": 118,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'card|Card|edit|Edit|subscribe' app/src/components/card_view/card_body_popover.tsx\"",
+          "providerItemId": "exec-8a5f4b93-157d-434b-9e02-4f499247e559",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:56.620Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'preview|Preview|Card|anchor|Dismiss' app/src/components/shell/search/search_panel.tsx\"",
+          "content": "27:import { SearchCardPreviewDialog } from './search_card_preview_dialog'\n71:    const [isDismissed, setIsDismissed] = useState(false)\n74:    const [previewMatch, setPreviewMatch] = useState<SearchMatch | null>(null)\n81:    const isDropdownOpen = !isDismissed\n128:        setIsDismissed(false)\n135:        if (actionPopupOpen || previewMatch) return\n144:        setIsDismissed(false)\n161:        setIsDismissed(false)\n171:        setIsDismissed(false)\n181:        setIsDismissed(false)\n191:        setIsDismissed(false)\n207:            setIsDismissed(false)\n222:            const activeCard = snapshot.activeCards.find(({ path }) => path === match.path)\n223:            const resolvedCard = activeCard ?? snapshot.backgroundCards.find(({ path }) => path === match.path)\n224:            if (!resolvedCard) throw new Error(`Search result no longer exists: ${match.path}`)\n227:                workspaceNavigationService.open(resolvedCard.path)\n228:                setIsDismissed(true)\n233:            if (activeCard) {\n234:                workspaceNavigationService.revealCard(activeCard.path)\n235:                setIsDismissed(true)\n243:            const isFormerCard = !!resolvedCard.header.internalId\n244:                && (isPathInFolder(resolvedCard.path, archivedFolder) || isPathInFolder(resolvedCard.path, releasesFolder))\n245:            if (isFormerCard) {\n246:                setPreviewMatch({ ...match, card: resolvedCard, path: resolvedCard.path })\n247:                setIsDismissed(true)\n251:            workspaceNavigationService.open(resolvedCard.path)\n252:            setIsDismissed(true)\n264:                setIsDismissed(true)\n270:            setIsDismissed(true)\n281:    const closeCardPreview = () => {\n282:        setPreviewMatch(null)\n329:                    anchorElement={controlElement}\n415:                    anchorElement={controlElement}\n421:            <SearchCardPreviewDialog match={previewMatch} onClose={closeCardPreview} />\n",
+          "durationMs": 113,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'preview|Preview|Card|anchor|Dismiss' app/src/components/shell/search/search_panel.tsx\"",
+          "providerItemId": "exec-d058a9f6-420d-468a-b457-dfcf06f2c66b",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:56.621Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md'",
+          "content": "---\r\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\r\n---\r\n\r\n# Architectural decisions\r\n\r\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\r\n\r\n## File naming\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\r\n\r\n## Services and state\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\r\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\r\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\r\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\r\n\r\n## Card state\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\r\n| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\r\n| Cards are serialized only at persistence boundaries. | Mutate the owned `Card` through a focused operation, then serialize its current state when the persistence batch flushes. Editor changes update only the edited field. Activity linking updates only activity references. External file changes are parsed and applied deliberately without replacing dirty local state. | Persistence remains deterministic while concurrent saves and external updates cannot discard unrelated newer values. |\r\n\r\n\r\n## Events and React integration\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Services notify observers through their own `EventTarget`. | Services expose an `EventTarget` and dispatch named `CustomEvent` domain events such as `activeIndex`, `added`, `deleted`, or `changedBox`. Observers subscribe with `addEventListener` and unsubscribe with `removeEventListener` on the owning service. | Decouples producers from consumers without depending on Node `EventEmitter`, which is not available in the browser-first React app. |\r\n| Custom hooks bridge service events to functional components. | Hooks in `src/components/hooks/`, such as `useActiveIndex` and `useProjectConfig`, seed `useState` from a service property, subscribe in `useEffect`, unsubscribe in cleanup, and return the value. Prefer hook + service over prop chains. | Components stay declarative and avoid direct event plumbing. |\r\n| Components subscribe at the smallest rendering boundary. | Root and layout components compose UI regions and pass structural inputs. Components that render changing application data subscribe through hooks themselves. Do not hoist changing data into ancestors only to pass it downward. | Limits rerenders to affected UI, protects transient state such as open popups, and avoids broad prop chains. |\r\n| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\r\n",
+          "durationMs": 133,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md'",
+          "providerItemId": "exec-6aac6f16-9a0a-4471-815e-e55e8560ebeb",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:56.644Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'show|front|Front|anchor' app/src/services/card_popup_service.ts\"",
+          "content": "20:    anchorElement: HTMLElement\n60:function createFallbackAnchor(anchorElement: HTMLElement) {\n61:    const bounds = anchorElement.getBoundingClientRect()\n109:    toggleAction(context: ActionContext, anchorElement: HTMLElement) {\n123:            anchorElement,\n125:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n136:    openAction(context: ActionContext, actionId: string, anchorElement: HTMLElement) {\n146:            anchorElement,\n148:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n166:    openActionRun(context: ActionContext, actionId: string, runId: string, anchorElement: HTMLElement) {\n177:            anchorElement,\n179:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n191:    openPersistedConversation(conversation: AgentConversation, anchorElement: HTMLElement) {\n224:            anchorElement,\n226:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n239:    toggleCardDetails(cardInternalId: string, anchorElement: HTMLElement) {\n248:        this.openCardDetails(cardInternalId, anchorElement, null)\n251:    showCardDetails(cardInternalId: string, anchorElement: HTMLElement) {\n260:        this.openCardDetails(cardInternalId, anchorElement, null)\n263:    openWorktreeDiff(cardInternalId: string, anchorElement: HTMLElement) {\n268:            this.openCardDetails(cardInternalId, anchorElement, { kind: 'worktree' })\n291:    openSequence(anchorElement: HTMLElement) {\n298:        const entry: CardSequencePopupEntry = { anchorElement, fallbackAnchorElement: createFallbackAnchor(anchorElement), id: `card-sequence-popup-${this.nextId}`, kind: 'sequence' };\n304:    openJsonData(document: JsonDataDocument, anchorElement: HTMLElement) {\n312:            anchorElement,\n314:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n395:        anchorElement: HTMLElement,\n399:            anchorElement,\n402:            fallbackAnchorElement: createFallbackAnchor(anchorElement),\n",
+          "durationMs": 124,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'show|front|Front|anchor' app/src/services/card_popup_service.ts\"",
+          "providerItemId": "exec-95e59cf1-d54e-4944-86ae-446d73fdf01a",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:49:56.644Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'openBoardDocument\\\\(|useCardMetadataByInternalId\\\\(|toggleAction\\\\(|<SearchPanel|preview dialog|card preview' app/src -g '\"'!*.bak'\"' | Select-Object -First 55\"",
+          "content": "app/src\\services\\card_popup_service.ts:109:    toggleAction(context: ActionContext, anchorElement: HTMLElement) {\r\napp/src\\services\\card_popup_service.test.ts:159:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:172:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:185:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:209:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:211:        service.toggleAction(actionContext('card-2'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:285:        service.toggleAction(actionContext('card-2'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:302:        service.toggleAction(actionContext('card-2'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:312:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:324:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:337:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:350:        service.toggleAction(projectActionContext(), anchor())\r\napp/src\\services\\card_popup_service.test.ts:355:        service.toggleAction(projectActionContext(), anchor())\r\napp/src\\services\\card_popup_service.test.ts:367:        service.toggleAction(projectActionContext(), anchor())\r\napp/src\\services\\card_popup_service.test.ts:368:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:382:        expect(() => service.toggleAction({ kind: 'card' }, anchor()))\r\napp/src\\services\\card_popup_service.test.ts:388:        service.toggleAction(projectActionContext(), anchor())\r\napp/src\\services\\card_popup_service.test.ts:390:        service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\card_popup_service.test.ts:399:        service.toggleAction(projectActionContext(), anchor())\r\napp/src\\services\\card_popup_service.test.ts:475:        context.service.toggleAction(actionContext('card-1'), anchor())\r\napp/src\\services\\open_files_service.ts:181:    openBoardDocument(object: Card): CardOpenDocument {\r\napp/src\\components\\text_view\\list_editor_toolbar_controls.tsx:58:            cardPopupService.toggleAction(context, event.currentTarget)\r\napp/src\\services\\open_files_service.node.test.ts:207:        expect(() => service.openBoardDocument(plainFile)).toThrow('Card identity was not added before opening')\r\napp/src\\services\\open_files_service.node.test.ts:291:        const boardDocument = service.openBoardDocument(Card)\r\napp/src\\components\\agents\\agent_chat_fab.tsx:25:    const handleActivate = (nextAnchorElement: HTMLElement) => cardPopupService.toggleAction(PROJECT_CONTEXT, nextAnchorElement)\r\napp/src\\components\\card_view\\use_project_card.ts:293:export function useCardMetadataByInternalId(internalId: string | null, service: DataService = dataService) {\r\napp/src\\components\\actions\\run\\trigger\\card_run_button.tsx:42:        cardPopupService.toggleAction(context, event.currentTarget)\r\napp/src\\components\\shell\\search\\search_control.tsx:74:                <SearchPanel\r\napp/src\\components\\shell\\search\\search_control.tsx:97:                    <SearchPanel\r\napp/src\\components\\card_view\\card_body_popover.tsx:117:    const card = useCardMetadataByInternalId(cardInternalId)\r\napp/src\\components\\card_view\\card_body_popover.tsx:151:        const document = openFilesService.openBoardDocument(currentCard)\r\napp/src\\components\\actions\\conversation\\action_conversation_chat_integration.grouped.test.tsx:430:        cardPopupService.toggleAction(context, document.createElement('button'))\r\napp/src\\components\\actions\\conversation\\action_conversation_chat_integration.grouped.test.tsx:501:        cardPopupService.toggleAction(context, firstAnchor)\r\napp/src\\components\\actions\\conversation\\action_conversation_chat_integration.grouped.test.tsx:504:        cardPopupService.toggleAction(coveringContext, coveringAnchor)\r\napp/src\\components\\actions\\conversation\\action_conversation_chat_integration.grouped.test.tsx:551:        cardPopupService.toggleAction(context, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:49:        cardPopupService.toggleAction({ kind: 'card', cardInternalId: 'card-1' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:50:        cardPopupService.toggleAction({ kind: 'project' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:59:        cardPopupService.toggleAction({ kind: 'card', cardInternalId: 'card-1' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:60:        cardPopupService.toggleAction({ kind: 'project' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:71:        cardPopupService.toggleAction({ kind: 'project' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:82:        cardPopupService.toggleAction({ kind: 'project' }, document.createElement('button'))\r\napp/src\\components\\actions\\run\\popup\\card_action_popup_host.test.tsx:83:        cardPopupService.toggleAction({ kind: 'card', cardInternalId: 'card-1' }, document.createElement('button'))\r\n",
+          "durationMs": 137,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'openBoardDocument\\\\(|useCardMetadataByInternalId\\\\(|toggleAction\\\\(|<SearchPanel|preview dialog|card preview' app/src -g '\"'!*.bak'\"' | Select-Object -First 55\"",
+          "providerItemId": "exec-1d3a6021-325f-4222-ad0c-fc51cdae7eb3",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:01.637Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'backgroundCards|historical' app/src/components/actions | Select-Object -First 16\"",
+          "content": "app/src/components/actions\\run\\trigger\\card_run_button.test.tsx:20:vi.mock('../../../hooks/use_background_cards', () => ({ useBackgroundCards: () => projectState.snapshot?.backgroundCards ?? [] }))\r\napp/src/components/actions\\run\\trigger\\card_run_button.test.tsx:98:        backgroundCards: [],\r\napp/src/components/actions\\run\\trigger\\card_run_button.test.tsx:542:            backgroundCards: [],\r\napp/src/components/actions\\run\\trigger\\card_run_button.test.tsx:633:            backgroundCards: [],\r\napp/src/components/actions\\run\\popup\\use_popup_target.ts:19:    const cards = [...(snapshot?.activeCards ?? []), ...(snapshot?.backgroundCards ?? [])]\r\napp/src/components/actions\\run\\popup\\use_historical_activity_key.ts:6:function historicalActivityKey(context: ActionContext, releasesFolder: string | undefined) {\r\napp/src/components/actions\\run\\popup\\use_historical_activity_key.ts:10:    const backgroundCard = snapshot?.backgroundCards.find(({ header }) => header.internalId === cardInternalId)\r\napp/src/components/actions\\run\\popup\\use_historical_activity_key.ts:33: * Activity key of a historical (background) card, derived from its project and activity references.\r\napp/src/components/actions\\run\\popup\\use_historical_activity_key.ts:41:        () => cardInternalId ? historicalActivityKey(context, releasesFolder) : null,\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:7:/** Derives conversation-backed actions from referenced historical activity. */\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:8:export function historicalCardActions(\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:14:    const historicalLabels = new Map<string, string>()\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:18:            historicalLabels.set(record.rootActionId, record.rootActionLabel || record.rootActionId)\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:22:    return conversationLogActions(loadedActions, conversations, historicalLabels)\r\napp/src/components/actions\\run\\popup\\historical_card_actions.ts:53:export function historicalActionHistory(activities: CardActivityFile[], actionId: string, repositoryRoot: string) {\r\napp/src/components/actions\\run\\trigger\\action_entry_points.grouped.test.tsx:276:                backgroundCards: background,\r\n",
+          "durationMs": 133,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'backgroundCards|historical' app/src/components/actions | Select-Object -First 16\"",
+          "providerItemId": "exec-6c297022-72cc-42b4-8110-9810ea546f23",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:01.637Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'readOnly|anchorElement|Action' app/src/components/card_view/card_body_popover.tsx\"",
+          "content": "8:import type { ActionContext } from '../../data/action_context'\n11:import { useRunningActionForContext } from '../hooks/use_action_runs'\n110:    const readOnly = useProjectReadOnly()\n112:    const anchorElement = entry.anchorElement.isConnected ? entry.anchorElement : entry.fallbackAnchorElement\n242:    const actionContext: ActionContext = {\n247:    const runningRun = useRunningActionForContext(actionContext)\n255:                anchorElement={anchorElement}\n264:                open={visible && !!card && !!anchorElement}\n348:                                    readOnly={readOnly}\n436:                                    <IconButton aria-label=\"Delete\" color=\"error\" disabled={readOnly} onClick={openDeleteCardDialog}>\n441:                                    <IconButton aria-label=\"Affects\" disabled={readOnly} onClick={openAffects}>\n450:                                    disabled={readOnly}\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'readOnly|anchorElement|Action' app/src/components/card_view/card_body_popover.tsx\"",
+          "providerItemId": "exec-4e3d64f2-0f05-421e-af3c-a01f85fcdd27",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:01.586Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'archived|released|preview|missing' app/src/components/shell/search -g '*test*'\"",
+          "content": "app/src/components/shell/search\\search_control.test.tsx:49:            { id: 'H-1', internalId: 'released-note', title: 'History note', status: 'released' },\napp/src/components/shell/search\\search_control.test.tsx:53:            'design/archived/old.md',\napp/src/components/shell/search\\search_control.test.tsx:55:            { id: 'A-1', internalId: 'archived-note', title: 'Archived note', status: 'archived' },\napp/src/components/shell/search\\search_control.test.tsx:75:vi.mock('../../hooks/use_project_config', () => ({useProjectConfig: () => ({ archivedFolder: 'design/archived', releasesFolder: 'design/history' })}))\napp/src/components/shell/search\\search_control.test.tsx:235:        await user.click(screen.getByRole('button', { name: 'Search released and archived file bodies' }));\napp/src/components/shell/search\\search_control.test.tsx:241:        expect(screen.getByRole('button', { name: 'Search released and archived file bodies' })).toHaveAttribute('aria-pressed', 'true');\napp/src/components/shell/search\\search_control.test.tsx:288:        expect(screen.getByRole('button', { name: 'Search released and archived file bodies' })).toBeInTheDocument()\napp/src/components/shell/search\\search_control.test.tsx:422:            fireEvent.click(screen.getByRole('button', { name: 'Search released and archived file bodies' }))\napp/src/components/shell/search\\search_control.test.tsx:482:        typeQuery('released')\napp/src/components/shell/search\\search_control.test.tsx:494:        fireEvent.click(screen.getByRole('button', { name: 'Search released and archived file bodies' }))\napp/src/components/shell/search\\search_control.test.tsx:616:        ['mobile', true, 'Archived note', 'design/archived/old.md', true],\napp/src/components/shell/search\\search_control.test.tsx:630:            expect(screen.getByRole('dialog', { name: 'Card preview' })).toBeInTheDocument()\napp/src/components/shell/search\\search_control.test.tsx:684:        ['released', 'History note', 'H-1', '# Note\\n\\nHidden secret text.'],\napp/src/components/shell/search\\search_control.test.tsx:685:        ['archived', 'Archived note', 'A-1', '# Old\\n\\nArchived body text.'],\napp/src/components/shell/search\\search_control.test.tsx:686:    ])('opens a read-only preview for a %s card without workspace navigation', (_kind, title, id, body) => {\napp/src/components/shell/search\\search_control.test.tsx:696:        const preview = screen.getByRole('dialog', { name: 'Card preview' })\napp/src/components/shell/search\\search_control.test.tsx:697:        expect(within(preview).getByText(id)).toBeInTheDocument()\napp/src/components/shell/search\\search_control.test.tsx:698:        expect(within(preview).getByText(title)).toBeInTheDocument()\napp/src/components/shell/search\\search_control.test.tsx:699:        expect(within(preview).getByRole('textbox')).toHaveValue(body)\napp/src/components/shell/search\\search_control.test.tsx:700:        expect(within(preview).getByRole('textbox')).toHaveAttribute('readonly')\napp/src/components/shell/search\\search_control.test.tsx:704:        fireEvent.click(within(preview).getByRole('button', { name: 'Close' }))\napp/src/components/shell/search\\search_control.test.tsx:705:        expect(screen.queryByRole('dialog', { name: 'Card preview' })).not.toBeInTheDocument()\napp/src/components/shell/search\\search_control.test.tsx:722:            expect(screen.queryByRole('dialog', { name: 'Card preview' })).not.toBeInTheDocument()\napp/src/components/shell/search\\search_card_preview_dialog.grouped.test.tsx:6:import { SearchCardPreviewDialog } from './search_card_preview_dialog'\napp/src/components/shell/search\\search_card_preview_dialog.grouped.test.tsx:8:function previewMatch(): SearchMatch {\napp/src/components/shell/search\\search_card_preview_dialog.grouped.test.tsx:11:        internalId: 'former-card', owner: null, policy: {}, references: [], status: 'released', title: 'Former card',\napp/src/components/shell/search\\search_card_preview_dialog.grouped.test.tsx:26:                <SearchCardPreviewDialog match={previewMatch()} onClose={onClose} />\napp/src/components/shell/search\\search_card_preview_dialog.grouped.test.tsx:65:        if (!backdropElement) throw new Error('Missing preview backdrop')\n",
+          "durationMs": 75,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-15",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'archived|released|preview|missing' app/src/components/shell/search -g '*test*'\"",
+          "providerItemId": "exec-45976a1c-4afe-4d48-b0ac-3ff123459ec7",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:05.842Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/actions/run/trigger/card_run_button.tsx -TotalCount 65'",
+          "content": "import { Box, Button, Tooltip } from '@mui/material'\r\nimport Circle from 'mdi-material-ui/Circle'\r\nimport HelpCircleOutline from 'mdi-material-ui/HelpCircleOutline'\r\nimport Play from 'mdi-material-ui/Play'\r\nimport TimerOutlined from '@mui/icons-material/TimerOutlined'\r\nimport type { MouseEvent } from 'react'\r\nimport type { ActionContext } from '../../../../data/action_context'\r\nimport type { CardHeader } from '../../../../data/data_types'\r\nimport { cardPopupService } from '../../../../services/card_popup_service'\r\nimport { agentStateDescription } from '../../../../services/agents/card_agent_state'\r\nimport { useCardAgentState } from '../../../hooks/use_agent_acknowledgements'\r\nimport { useRunningActionForContext } from '../../../hooks/use_action_runs'\r\nimport { useProjectReadOnly } from '../../../hooks/use_project_read_only'\r\nimport { usePendingActionScheduleForCard } from '../../../hooks/use_pending_action_schedule'\r\nimport { TaskProgressIndicator } from './task_progress_indicator'\r\n\r\ninterface CardRunButtonProps {\r\n    card: { header: Pick<CardHeader, 'internalId'> }\r\n    context: ActionContext\r\n}\r\n\r\n/** Opens the card action selector and run popup, and surfaces the card's agent state. */\r\nexport function CardRunButton({ card, context }: CardRunButtonProps) {\r\n    const agentState = useCardAgentState(card.header.internalId)\r\n    const runningRun = useRunningActionForContext(context)\r\n    const readOnly = useProjectReadOnly()\r\n    const scheduled = usePendingActionScheduleForCard(card.header.internalId)\r\n    const liveStatus = runningRun?.status\r\n    const isQueued = liveStatus === 'queued'\r\n    const isWaiting = liveStatus ? liveStatus === 'waitingForInput' : agentState === 'waiting for input'\r\n    const isRunning = liveStatus ? liveStatus === 'running' : agentState === 'running'\r\n    const isUnseen = !isQueued && !isWaiting && !isRunning && agentState === 'unseen result'\r\n    const stateDescription = isQueued\r\n        ? 'Action is queued'\r\n        : isWaiting\r\n            ? agentStateDescription('waiting for input')\r\n            : isRunning && agentState !== 'running'\r\n                ? 'Action is running'\r\n                : agentStateDescription(agentState)\r\n    const accent = isWaiting ? 'warning.main' : isUnseen ? 'info.main' : 'primary.main'\r\n    const handleRun = (event: MouseEvent<HTMLButtonElement>) => {\r\n        cardPopupService.toggleAction(context, event.currentTarget)\r\n    }\r\n\r\n    const button = (\r\n        <Box\r\n            sx={(theme) => ({\r\n                borderRadius: 99,\r\n                display: 'inline-flex',\r\n                overflow: 'hidden',\r\n                p: isRunning ? '1.5px' : 0,\r\n                position: 'relative',\r\n                ...(isRunning && {\r\n                    '@keyframes md2-run-spin': { to: { transform: 'rotate(1turn)' } },\r\n                    '&::before': {\r\n                        animation: 'md2-run-spin 1s linear infinite',\r\n                        background: `conic-gradient(from 0deg, ${theme.palette.primary.main}, transparent 55%)`,\r\n                        content: '\"\"',\r\n                        inset: '-50%',\r\n                        pointerEvents: 'none',\r\n                        position: 'absolute',\r\n                    },\r\n                }),\r\n            })}\r\n        >\r\n",
+          "durationMs": 86,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/actions/run/trigger/card_run_button.tsx -TotalCount 65'",
+          "providerItemId": "exec-cf0029f5-5965-4235-9e07-2f1a0256ee66",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:05.958Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/search/search_card_preview_dialog.tsx'",
+          "content": "import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'\r\nimport type { SearchMatch } from '../../../services/search/search_types'\r\nimport { MarkdownEditor } from '../../editor/markdown_editor'\r\n\r\ninterface SearchCardPreviewDialogProps {\r\n    match: SearchMatch | null\r\n    onClose: () => void\r\n}\r\n\r\nfunction ignoreMarkdownChange() {}\r\n\r\n/** Read-only preview for an archived or released card selected from global search. */\r\nexport function SearchCardPreviewDialog(props: SearchCardPreviewDialogProps) {\r\n    const { match, onClose } = props\r\n    const card = match?.card\r\n\r\n    return (\r\n        <Dialog\r\n            aria-labelledby=\"search-card-preview-title\"\r\n            fullWidth\r\n            maxWidth=\"md\"\r\n            onClose={onClose}\r\n            open={!!card}\r\n        >\r\n            <DialogTitle id=\"search-card-preview-title\">Card preview</DialogTitle>\r\n            <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, minHeight: 0 }}>\r\n                {card ? (\r\n                    <>\r\n                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>\r\n                            <Typography color=\"text.secondary\" variant=\"body2\">{card.header.id}</Typography>\r\n                            <Typography variant=\"h6\">{card.header.title}</Typography>\r\n                            <Typography color=\"text.secondary\" sx={{ overflowWrap: 'anywhere' }} variant=\"body2\">\r\n                                {card.path}\r\n                            </Typography>\r\n                        </Box>\r\n                        <Box sx={{ minHeight: 0, overflowY: 'auto' }}>\r\n                            <MarkdownEditor\r\n                                hideAttachmentControl\r\n                                hideToolbar\r\n                                markdown={card.content}\r\n                                onChange={ignoreMarkdownChange}\r\n                                readOnly\r\n                            />\r\n                        </Box>\r\n                    </>\r\n                ) : null}\r\n            </DialogContent>\r\n            <DialogActions sx={{ bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', justifyContent: 'flex-end' }}>\r\n                <Button onClick={onClose} variant=\"outlined\">Close</Button>\r\n            </DialogActions>\r\n        </Dialog>\r\n    )\r\n}\r\n",
+          "durationMs": 193,
+          "exitCode": 0,
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/search/search_card_preview_dialog.tsx'",
+          "providerItemId": "exec-5c56dbc3-4df0-47d5-84e2-e4e1d8ed68f3",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-17T14:50:06.091Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "## Change Plan — B_419\n\nFive tasks created. No edits yet.\n\n**Block 1 — Search navigation**\n- Replace preview dialog with `cardPopupService.showCardDetails()` before dismissing search.\n- Remove preview dialog and state.\n- Preserve existing validation, error handling and other navigation behavior.\n\n**Block 2 — Card details popup**\n- Resolve active and background cards by `header.internalId`.\n- Subscribe to project changes for background cards.\n- Allow text selection and copying. Disable editing and mutations.\n- Preserve active-card subscriptions and editing.\n\n**Block 3 — Action history**\n- Open existing action popup from card details.\n- Reuse historical activity loader and conversation logs.\n- Preserve action permissions. Support cards without activity.\n\n**Block 4 — Regression tests and verification**\n- Replace obsolete preview tests.\n- Cover archived and released cards, popup focus, non-blocking behavior, read-only access, action history, missing results and unchanged navigation.\n- Run related tests only and `npm run lint`.\n\n**Block 5 — Feature status**\n- After implementation and verification, update B_419 `status` to `ready`.\n\n**Awaiting approval for all five blocks.**\n\n",
+          "id": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2847a-ecd9-7410-85ab-5f3cf910a464",
+          "role": "assistant",
+          "sequence": 18,
+          "timestamp": "2026-12-17T14:50:19.253Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-2f6ae87c-6411-4382-830c-09bec77892ec",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2847a-ec36-7863-94f0-0cf7259563a8",
+          "createdAt": "2026-12-17T14:49:38.528Z",
+          "lastUsedAt": "2026-12-17T14:50:19.253Z",
+          "synchronizedThroughMessageId": "agent-turn-2730475a-62be-4c01-bbca-68119347acb7-turn-1-assistant-2"
+        }
+      ],
+      "startedAt": "2026-12-17T14:49:37.839Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Route archived and released search results through showCardDetails and remove preview dialog and state.",
+            "status": "pending"
+          },
+          {
+            "id": "1",
+            "subject": "Show read-only background cards in CardBodyPopover and preserve active editing.",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Connect details to existing action history and conversation logs with current permissions.",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Replace dialog tests, add regression coverage, run related tests and app lint.",
+            "status": "pending"
+          },
+          {
+            "id": "4",
+            "subject": "After verification, set B_419 status to ready.",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-12-17T14:50:12.358Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 1122
+        },
+        "elapsedMs": 41414,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 150473,
+        "inputTokens": 30919,
+        "outputTokens": 837,
+        "reasoningTokens": 0,
+        "totalTokens": 182229
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
