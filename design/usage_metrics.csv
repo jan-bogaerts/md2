@@ -17111,3 +17111,6 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-17T14:37:25.075Z,token_usage,codex,,,,,28478,177361,1137,0,206976,,,codex-initial
 2026-12-17T14:38:18.609Z,token_usage,codex,,,,,34574,176948,921,0,212443,,,codex-initial
 2026-12-17T14:50:19.253Z,token_usage,codex,,,,,30919,150473,837,0,182229,,,codex-initial
+2026-12-17T14:54:40.974Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,39,1,claude-initial
+2026-12-17T15:00:40.992Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,40,1,claude-initial
+2026-12-17T15:08:41.055Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,41,1,claude-initial
