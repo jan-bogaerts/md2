@@ -3,15 +3,15 @@ author:
 id: B_402
 internalId: ef44d280-d572-4b78-a674-0b17ae3b1d12
 title: Error: Linked worktree has no changes to integrate
-status: new
+status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__ef44d280-d572-4b78-a674-0b17ae3b1d12.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164217713
 sentryOrganization: elastetic
-after: 006aa070-18d9-459f-b952-dddb3c46f9ef
 ---
 
 ## Sentry issue
