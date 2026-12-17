@@ -185,46 +185,36 @@ describe('diff-service', () => {
             .resolves.toMatchObject({ files: [] });
     });
 
-    it('reads and builds only the selected added, deleted, or renamed worktree file', async () => {
-        const service = {
-            readDiffContext: vi.fn(async () => ({
-                baseCommit: 'base-1',
-                changes: 'A\0added.txt\0D\0deleted.txt\0R100\0old.txt\0new.txt\0',
-                path: 'C:/worktree',
-                untracked: '',
-            })),
+    it.each([
+        ['added.txt', 'added', ['added.txt'], '', 'new'],
+        ['deleted.txt', 'deleted', ['deleted.txt'], 'old', ''],
+        ['new.txt', 'renamed', ['old.txt', 'new.txt'], 'old', 'new'],
+        ['notes [1].md', 'modified', ['notes [1].md'], 'old', 'new'],
+    ])('requests only the tracked paths for %s and keeps full contents', async (filePath, changeType, paths, oldValue, newValue) => {
+        const context = {
+            baseCommit: 'base-1',
+            changes: 'A\0added.txt\0D\0deleted.txt\0R090\0old.txt\0new.txt\0M\0notes [1].md\0',
+            path: 'C:/worktree',
+            untracked: 'other.txt\0',
         };
-        const oldValues = new Map([
-            ['deleted.txt', 'deleted without newline'],
-            ['old.txt', 'renamed content\n'],
-        ]);
-        const newValues = new Map([
-            ['added.txt', 'added without newline'],
-            ['new.txt', 'renamed content\n'],
-        ]);
-        const readFileValue = vi.fn(async (filePath) => newValues.get(path.basename(filePath)));
-        const readRevisionFile = vi.fn(async (_root, _revision, filePath) => oldValues.get(filePath));
-        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
-        const dependencies = { readFile: readFileValue, readRevisionFile };
+        const service = { readDiffContext: vi.fn().mockResolvedValue(context) };
+        const patch = SAMPLE_DIFF + '\n';
+        const runner = vi.fn().mockResolvedValue({ stdout: patch });
+        const readFile = vi.fn().mockResolvedValue('new');
+        const readRevisionFile = vi.fn().mockResolvedValue('old');
+        const dependencies = { readFile, readRevisionFile, runner };
+        const request = { path: filePath, worktree: 1, worktreeBranch: 'feature' };
 
-        const added = await generateWorktreeFileDiff(project, { path: 'added.txt', worktree: 1, worktreeBranch: 'feature' }, service, dependencies);
-        expect(added.patch).toContain('diff --git a/added.txt b/added.txt');
-        expect(added.patch).toContain('--- /dev/null');
-        expect(added.patch).toContain('\\ No newline at end of file');
-        expect(added.patch).not.toContain('deleted.txt');
-        expect(readFileValue).toHaveBeenCalledTimes(1);
-        expect(readRevisionFile).not.toHaveBeenCalled();
+        const result = await generateWorktreeFileDiff({}, request, service, dependencies);
 
-        const deleted = await generateWorktreeFileDiff(project, { path: 'deleted.txt', worktree: 1, worktreeBranch: 'feature' }, service, dependencies);
-        expect(deleted.patch).toContain('+++ /dev/null');
-        expect(deleted.file).toMatchObject({ changeType: 'deleted', newValue: '', oldValue: 'deleted without newline' });
-        expect(readFileValue).toHaveBeenCalledTimes(1);
-
-        const renamed = await generateWorktreeFileDiff(project, { path: 'new.txt', worktree: 1, worktreeBranch: 'feature' }, service, dependencies);
-        expect(renamed.patch).toContain('diff --git a/old.txt b/new.txt');
-        expect(renamed.patch).toContain('rename from old.txt\nrename to new.txt');
-        expect(readRevisionFile).toHaveBeenLastCalledWith('C:/worktree', 'base-1', 'old.txt');
-        expect(renamed.repositoryRoot).toBe('C:/worktree');
+        expect(runner).toHaveBeenCalledExactlyOnceWith('git', [
+            '--literal-pathspecs', 'diff', '--find-renames', '--no-ext-diff', '--no-textconv', 'base-1', '--', ...paths,
+        ], { cwd: context.path, maxBuffer: 32 * 1024 * 1024, windowsHide: true });
+        expect(result).toMatchObject({ file: { changeType, newValue, oldValue, path: filePath }, patch, repositoryRoot: context.path });
+        if (changeType === 'added') expect(readRevisionFile).not.toHaveBeenCalled();
+        else expect(readRevisionFile).toHaveBeenCalledExactlyOnceWith(context.path, context.baseCommit, paths[0]);
+        if (changeType === 'deleted') expect(readFile).not.toHaveBeenCalled();
+        else expect(readFile).toHaveBeenCalledExactlyOnceWith(path.resolve(context.path, filePath), 'utf8');
     });
 
     it('fails file-scoped when the selected path is no longer changed', async () => {
@@ -240,35 +230,46 @@ describe('diff-service', () => {
         expect(readFileValue).not.toHaveBeenCalled();
     });
 
-    it('fails clearly when worktree patch generation exceeds its bound', async () => {
-        const createPatch = vi.fn(() => undefined);
-        const service = {
-            readDiffContext: vi.fn(async () => ({
-                baseCommit: 'base-1',
-                changes: 'M\0large.txt\0',
-                path: 'C:/worktree',
-                untracked: '',
-            })),
-        };
+    it('returns the exact untracked patch when Git reports differences with exit code 1', async () => {
+        const context = { baseCommit: 'base-1', changes: 'A\0added.txt\0', path: 'C:/worktree', untracked: 'new [1].md\0' };
+        const service = { readDiffContext: vi.fn().mockResolvedValue(context) };
+        const request = { path: 'new [1].md', worktree: 1, worktreeBranch: 'feature' };
+        const patch = 'diff --git a/new [1].md b/new [1].md\nnew file mode 100644\n--- /dev/null\n+++ b/new [1].md\n@@ -0,0 +1 @@\n+text\n';
+        const runner = vi.fn().mockRejectedValue({ code: 1, stdout: patch });
+        const dependencies = { readFile: vi.fn().mockResolvedValue('text\n'), readRevisionFile: vi.fn(), runner };
 
-        await expect(generateWorktreeFileDiff(
-            { branch: 'main', id: 'local', rootPath: 'C:/repo' },
-            { path: 'large.txt', worktree: 1, worktreeBranch: 'feature' },
-            service,
-            {
-                createPatch,
-                readFile: vi.fn(async () => 'new'),
-                readRevisionFile: vi.fn(async () => 'old'),
-            },
-        )).rejects.toThrow('Worktree patch generation exceeded complexity bound: large.txt');
-        expect(createPatch).toHaveBeenCalledWith(
-            'a/large.txt',
-            'b/large.txt',
-            'old',
-            'new',
-            undefined,
-            undefined,
-            expect.objectContaining({ maxEditLength: expect.any(Number), timeout: expect.any(Number) }),
+        const result = await generateWorktreeFileDiff({}, request, service, dependencies);
+
+        expect(runner).toHaveBeenCalledExactlyOnceWith('git', [
+            'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--', '/dev/null', request.path,
+        ], { cwd: context.path, maxBuffer: 32 * 1024 * 1024, windowsHide: true });
+        expect(result.patch).toBe(patch);
+        expect(result.file).toMatchObject({ changeType: 'added', oldValue: '', newValue: 'text\n' });
+        expect(dependencies.readRevisionFile).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['tracked exit 1', false, 1, SAMPLE_DIFF + '\n'],
+        ['Git failure', true, 128, SAMPLE_DIFF + '\n'],
+        ['output overflow', true, 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', SAMPLE_DIFF + '\n'],
+        ['missing output', true, 1, ''],
+        ['truncated output', true, 1, 'diff --git a/file b/file\nnew file mo'],
+        ['reverted tracked change', false, 0, ''],
+    ])('rejects %s without returning partial output', async (message, untracked, code, stdout) => {
+        const context = {
+            baseCommit: 'base-1',
+            changes: untracked ? '' : 'M\0file\0',
+            path: 'C:/worktree',
+            untracked: untracked ? 'file\0' : '',
+        };
+        const service = { readDiffContext: vi.fn().mockResolvedValue(context) };
+        const request = { path: 'file', worktree: 1, worktreeBranch: 'feature' };
+        const error = Object.assign(new Error(message), { code, stdout });
+        const runner = code === 0 ? vi.fn().mockResolvedValue({ stdout }) : vi.fn().mockRejectedValue(error);
+        const dependencies = { readFile: vi.fn().mockResolvedValue('new'), readRevisionFile: vi.fn().mockResolvedValue('old'), runner };
+
+        await expect(generateWorktreeFileDiff({}, request, service, dependencies)).rejects.toThrow(
+            code === 0 || (untracked && code === 1) ? 'no complete patch' : message,
         );
     });
 

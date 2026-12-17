@@ -3,7 +3,6 @@ const crypto = require('node:crypto');
 const { readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
 const { promisify } = require('node:util');
-const { createTwoFilesPatch } = require('diff');
 
 const { requireRootPath } = require('./git_commands');
 const {
@@ -21,8 +20,6 @@ const OLD_PATH_HEADER = '--- ';
 const NEW_PATH_HEADER = '+++ ';
 const FILE_URL_PATTERN = /^file:\/+/iu;
 const NAME_STATUS_RENAME_PATTERN = /^[RC]\d+$/u;
-const WORKTREE_PATCH_MAX_EDIT_LENGTH = 100_000;
-const WORKTREE_PATCH_TIMEOUT_MS = 250;
 
 function stripPathPrefix(rawPath) {
     if (rawPath.startsWith('a/') || rawPath.startsWith('b/')) return rawPath.slice(2);
@@ -202,20 +199,30 @@ function normalizeWorktreeFile(change, oldValue, newValue) {
     };
 }
 
-function generateWorktreeFilePatch(file, createPatch) {
-    const oldPath = file.oldPath ?? file.path;
-    const oldHeaderPath = file.changeType === 'added' ? '/dev/null' : `a/${oldPath}`;
-    const newHeaderPath = file.changeType === 'deleted' ? '/dev/null' : `b/${file.path}`;
-    const patch = createPatch(oldHeaderPath, newHeaderPath, file.oldValue, file.newValue, undefined, undefined, {
-        maxEditLength: WORKTREE_PATCH_MAX_EDIT_LENGTH,
-        timeout: WORKTREE_PATCH_TIMEOUT_MS,
-    });
-    if (typeof patch !== 'string') throw new Error(`Worktree patch generation exceeded complexity bound: ${file.path}`);
-    const renameMetadata = file.changeType === 'renamed'
-        ? `rename from ${oldPath}\nrename to ${file.path}\n`
-        : '';
+async function generateWorktreeFilePatch(change, context, untracked, runner) {
+    const options = ['--no-ext-diff', '--no-textconv'];
+    const paths = change.changeType === 'renamed' ? [change.oldPath, change.path] : [change.path];
+    const args = untracked
+        ? ['diff', '--no-index', ...options, '--', '/dev/null', change.path]
+        : [LITERAL_PATHSPEC_ARGUMENT, 'diff', '--find-renames', ...options, context.baseCommit, '--', ...paths];
 
-    return `diff --git a/${oldPath} b/${file.path}\n${renameMetadata}${patch}`;
+    let stdout;
+    try {
+        ({ stdout } = await runner('git', args, {
+            cwd: context.path,
+            maxBuffer: GIT_OUTPUT_MAX_BUFFER_BYTES,
+            windowsHide: true,
+        }));
+    } catch (error) {
+        // Only --no-index signals a successful comparison with differences via exit code 1.
+        if (!untracked || error.code !== 1 || error.killed || error.signal) throw error;
+        stdout = error.stdout;
+    }
+    if (!stdout?.startsWith(DIFF_FILE_HEADER) || !stdout.endsWith('\n')) {
+        throw new Error(`Git diff returned no complete patch for ${change.path}`);
+    }
+
+    return stdout;
 }
 
 async function readWorktreeFile(worktreePath, filePath, readFileValue) {
@@ -245,11 +252,12 @@ async function readWorktreeChanges(project, worktreeBranch, worktreeService) {
     const context = await worktreeService.readDiffContext(project, worktreeBranch);
     const changes = parseNameStatus(context.changes);
     const trackedPaths = new Set(changes.map(({ path: filePath }) => filePath));
-    for (const filePath of parseNullSeparatedValues(context.untracked)) {
-        if (!trackedPaths.has(filePath)) changes.push({ changeType: 'added', path: filePath });
+    const untrackedPaths = parseNullSeparatedValues(context.untracked).filter((filePath) => !trackedPaths.has(filePath));
+    for (const filePath of untrackedPaths) {
+        changes.push({ changeType: 'added', path: filePath });
     }
 
-    return { changes, context };
+    return { changes, context, untrackedPaths };
 }
 
 /** List the changed files of one linked worktree; file contents stay unread. */
@@ -265,11 +273,10 @@ async function generateWorktreeFileDiff(project, request, worktreeService, depen
     requireWorktreeRequest(request, worktreeService);
     if (typeof request.path !== 'string' || request.path.length === 0) throw new Error('Missing worktree diff file path');
     const readFileValue = dependencies.readFile ?? readFile;
-    const createPatch = dependencies.createPatch ?? createTwoFilesPatch;
     const readRevisionFileValue = dependencies.readRevisionFile
         ?? ((worktreePath, revision, filePath) => readRevisionFile(worktreePath, revision, filePath, execFileAsync));
 
-    const { changes, context } = await readWorktreeChanges(project, request.worktreeBranch, worktreeService);
+    const { changes, context, untrackedPaths } = await readWorktreeChanges(project, request.worktreeBranch, worktreeService);
     const change = changes.find(({ path: filePath }) => filePath === request.path);
     if (!change) throw new Error(`File is no longer changed in the linked worktree: ${request.path}`);
     const oldValue = change.changeType === 'added'
@@ -280,7 +287,10 @@ async function generateWorktreeFileDiff(project, request, worktreeService, depen
         : await readWorktreeFile(context.path, change.path, readFileValue);
     const file = normalizeWorktreeFile(change, oldValue, newValue);
 
-    return { file, patch: generateWorktreeFilePatch(file, createPatch), repositoryRoot: context.path };
+    const untracked = untrackedPaths.includes(change.path);
+    const patch = await generateWorktreeFilePatch(change, context, untracked, dependencies.runner ?? execFileAsync);
+
+    return { file, patch, repositoryRoot: context.path };
 }
 
 function pathKey(filePath) {
