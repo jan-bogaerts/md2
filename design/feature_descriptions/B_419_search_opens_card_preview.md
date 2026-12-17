@@ -3,13 +3,23 @@ author:
 id: B_419
 internalId: 8e2968db-03ec-4d76-ba49-8ba3b6f4bc82
 title: search opens card-preview
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__8e2968db-03ec-4d76-ba49-8ba3b6f4bc82.json
 policy:
 after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
+changedFiles:
+  - app/src/components/actions/run/popup/action_popup.test.tsx
+  - app/src/components/card_view/card_body_popover.real.test.tsx
+  - app/src/components/card_view/card_body_popover.tsx
+  - app/src/components/card_view/use_project_card.ts
+  - app/src/components/shell/search/search_card_preview_dialog.grouped.test.tsx
+  - app/src/components/shell/search/search_card_preview_dialog.tsx
+  - app/src/components/shell/search/search_control.test.tsx
+  - app/src/components/shell/search/search_panel.tsx
+  - app/src/components/shell/shell_connections_no_mock.test.tsx
 ---
 This is something that was incorrectly implemented by the LLMs: I have no idea where it comes from to show cards in a 'card preview' as a blocking dialog. This is totally wrong.
 
