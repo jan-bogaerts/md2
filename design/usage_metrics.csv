@@ -17145,3 +17145,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-18T13:10:49.993Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,50,1,claude-initial
 2026-12-18T13:29:53.450Z,token_usage,codex,,,,,22323,105677,802,0,128802,,,codex-initial
 2026-12-18T13:30:15.390Z,token_usage,codex,,,,,31014,159927,768,0,191709,,,codex-initial
+2026-12-18T13:55:28.289Z,token_usage,codex,,,,,12245,430942,4226,95,447508,,,codex-initial

@@ -713,10 +713,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "078e9e39-6153-442f-9a10-f9d5044715be",
       "cardPath": "design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md",
-      "completedAt": null,
+      "completedAt": "2026-12-18T13:55:28.410Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 29173
+        "usedTokens": 41265
       },
       "entries": [
         {
@@ -871,6 +871,443 @@
           "role": "user",
           "sequence": 12,
           "timestamp": "2026-12-18T13:53:11.870Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Skip 1370 -First 165'",
+          "content": "        expect(events.some(({ type }) => type === 'assistantCompleted')).toBe(false);\r\n    });\r\n});\r\n\r\nconst RESUMED_CLAUDE_SESSION_ID = 'session-resumed';\r\nconst CLAUDE_END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };\r\n\r\nfunction claudeEndTurnAssistant(messageId, content = [{ text: 'done', type: 'text' }], parentToolUseId = null) {\r\n    return {\r\n        message: { content, id: messageId, stop_reason: 'end_turn', usage: CLAUDE_END_TURN_USAGE },\r\n        ...(parentToolUseId ? { parent_tool_use_id: parentToolUseId } : {}),\r\n        type: 'assistant',\r\n    };\r\n}\r\n\r\nfunction claudeResult(uuid) {\r\n    return { session_id: RESUMED_CLAUDE_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: CLAUDE_END_TURN_USAGE, uuid };\r\n}\r\n\r\nfunction turnCompletedEvents(events) {\r\n    return events.filter(({ type }) => type === 'turnCompleted');\r\n}\r\n\r\nfunction contextUsageRequestCount(writes) {\r\n    return writes.filter(({ request, type }) => type === 'control_request' && request?.subtype === 'get_context_usage').length;\r\n}\r\n\r\nconst CLAUDE_QUESTION_REQUEST = {\r\n    request: { input: { questions: [{ question: 'Proceed?' }] }, subtype: 'can_use_tool', tool_name: 'AskUserQuestion', tool_use_id: 'tool-question' },\r\n    request_id: 'question-1',\r\n    type: 'control_request',\r\n};\r\nconst CLAUDE_APPROVAL_REQUEST = {\r\n    request: { input: { command: 'npm test' }, subtype: 'can_use_tool', tool_name: 'Bash', tool_use_id: 'tool-bash' },\r\n    request_id: 'approval-1',\r\n    type: 'control_request',\r\n};\r\n\r\ndescribe('ClaudeStreamingAdapter turn-end fallback', () => {\r\n    it('completes a resumed turn whose end_turn message is never followed by a result', async () => {\r\n        vi.useFakeTimers();\r\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\r\n        try {\r\n            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            await adapter.sendMessage('continue');\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS - 1);\r\n            expect(turnCompletedEvents(events)).toEqual([]);\r\n\r\n            await vi.advanceTimersByTimeAsync(1);\r\n\r\n            expect(turnCompletedEvents(events)).toEqual([{\r\n                error: null,\r\n                missingSession: false,\r\n                type: 'turnCompleted',\r\n                usage: { cachedInputTokens: 0, inputTokens: 4, outputTokens: 2, reasoningTokens: 0, totalTokens: 6 },\r\n            }]);\r\n            expect(consoleWarn).toHaveBeenCalledWith('[agent:claude-turn-fallback]', expect.objectContaining({providerConversationId: RESUMED_CLAUDE_SESSION_ID}));\r\n        } finally {\r\n            consoleWarn.mockRestore();\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it('keeps the result frame as the turn boundary when it arrives in time', async () => {\r\n        vi.useFakeTimers();\r\n        try {\r\n            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));\r\n            await adapter.handleMessage(claudeResult('result-1'));\r\n            await answerClaudeContextUsage(adapter, writes);\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(turnCompletedEvents(events)).toHaveLength(1);\r\n            expect(turnCompletedEvents(events)[0]).toMatchObject({\r\n                contextWindowUsage: { capacityTokens: 258_400, usedTokens: 42_000 },\r\n                usage: { inputTokens: 4, outputTokens: 2 },\r\n            });\r\n        } finally {\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it.each([\r\n        ['a tool-use message', [claudeEndTurnAssistant('message-1', [{ id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' }])]],\r\n        ['a sub-agent message', [claudeEndTurnAssistant('message-1', undefined, SUB_AGENT_TOOL_USE_ID)]],\r\n        ['a pending question', [CLAUDE_QUESTION_REQUEST, claudeEndTurnAssistant('message-1')]],\r\n        ['a pending approval', [CLAUDE_APPROVAL_REQUEST, claudeEndTurnAssistant('message-1')]],\r\n        ['later provider activity', [\r\n            claudeEndTurnAssistant('message-1'),\r\n            claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }),\r\n        ]],\r\n    ])('does not fall back after %s', async (_label, messages) => {\r\n        vi.useFakeTimers();\r\n        try {\r\n            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            for (const message of messages) await adapter.handleMessage(message);\r\n\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(turnCompletedEvents(events)).toEqual([]);\r\n        } finally {\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it('ignores a late result after fallback without a second boundary or usage', async () => {\r\n        vi.useFakeTimers();\r\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\r\n        try {\r\n            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n            const requestsBeforeLateResult = contextUsageRequestCount(writes);\r\n\r\n            await adapter.handleMessage(claudeResult('result-1'));\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(turnCompletedEvents(events)).toHaveLength(1);\r\n            expect(contextUsageRequestCount(writes)).toBe(requestsBeforeLateResult);\r\n        } finally {\r\n            consoleWarn.mockRestore();\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it('accepts a subsequent user turn that completes through its own result', async () => {\r\n        vi.useFakeTimers();\r\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\r\n        try {\r\n            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            await adapter.sendMessage('next');\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-2'));\r\n            await adapter.handleMessage(claudeResult('result-2'));\r\n            await answerClaudeContextUsage(adapter, writes);\r\n\r\n            expect(writes).toContainEqual({ message: { content: 'next', role: 'user' }, type: 'user' });\r\n            expect(events.filter(({ type }) => type === 'turnStarted')).toHaveLength(2);\r\n            expect(turnCompletedEvents(events)).toHaveLength(2);\r\n            // Only the result path samples the context window at the boundary, so this proves the second\r\n            // turn ended through its own result rather than through another fallback.\r\n            expect(turnCompletedEvents(events)[1]).toMatchObject({\r\n                contextWindowUsage: { capacityTokens: 258_400, usedTokens: 42_000 },\r\n                error: null,\r\n            });\r\n        } finally {\r\n            consoleWarn.mockRestore();\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it('stops the grace period when the adapter is disposed', async () => {\r\n        vi.useFakeTimers();\r\n        try {\r\n            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));\r\n\r\n            adapter.dispose();\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(turnCompletedEvents(events)).toEqual([]);\r\n        } finally {\r\n",
+          "durationMs": 128,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Skip 1370 -First 165'",
+          "providerItemId": "exec-23480908-91a3-48c8-b8bc-4ee6fcbe48ed",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:17.611Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index ((315..356)+(422..431)+(520..550)+(642..662)+(810..817))'",
+          "content": "    async sendMessage(content) {\r\n        await this.writeLine(claudeUserMessage(requireMessage(content)));\r\n    }\r\n\r\n    async answerQuestion(requestId, answers) {\r\n        const pendingQuestion = this.pendingQuestions.get(requestId);\r\n        if (!pendingQuestion) throw new Error(`Unknown or stale Claude question request id: ${requestId}`);\r\n        if (pendingQuestion.submitted) throw new Error(`Claude question request was already submitted: ${requestId}`);\r\n        const mappedAnswers = Object.fromEntries(pendingQuestion.questions.map(({ id, question }) => {\r\n            if (!Object.hasOwn(answers, id)) throw new Error(`Missing answer for Claude question: ${id}`);\r\n\r\n            return [question, answers[id]];\r\n        }));\r\n        const updatedInput = { ...pendingQuestion.input, answers: mappedAnswers };\r\n        const response = { behavior: 'allow', toolUseID: pendingQuestion.toolUseId, updatedInput };\r\n        pendingQuestion.submitted = true;\r\n        try {\r\n            await this.writeLine(claudeControlResponse(requestId, response));\r\n        } catch (error) {\r\n            pendingQuestion.submitted = false;\r\n            throw error;\r\n        }\r\n        this.pendingQuestions.delete(requestId);\r\n    }\r\n\r\n    async dismissQuestion(requestId) {\r\n        const pendingQuestion = this.pendingQuestions.get(requestId);\r\n        if (!pendingQuestion) throw new Error(`Unknown or stale Claude question request id: ${requestId}`);\r\n        if (pendingQuestion.submitted) throw new Error(`Claude question request was already submitted: ${requestId}`);\r\n        const response = {\r\n            behavior: 'deny',\r\n            message: 'User dismissed questions',\r\n            toolUseID: pendingQuestion.toolUseId,\r\n        };\r\n        pendingQuestion.submitted = true;\r\n        try {\r\n            await this.writeLine(claudeControlResponse(requestId, response));\r\n        } catch (error) {\r\n            pendingQuestion.submitted = false;\r\n            throw error;\r\n        }\r\n        this.pendingQuestions.delete(requestId);\r\n        if (event.type === 'conversation_reset') {\r\n            if (event.parent_tool_use_id) return;\r\n            this.cancelTurnEndFallback();\r\n            this.awaitingLateResult = false;\r\n            this.messageUsages.clear();\r\n            await this.onEvent({ conversationId: event.new_conversation_id, type: 'sessionStarted' });\r\n            return;\r\n        }\r\n        if (event.type === 'system' && !event.parent_tool_use_id && typeof event.session_id === 'string') {\r\n            await this.onEvent({ conversationId: event.session_id, type: 'sessionStarted' });\r\n\r\n    async completeReasoning(providerItemId, content, streamKey) {\r\n        const event = {\r\n            ...eventBase(providerItemId, 'reasoning', 'Thinking', 'completed'),\r\n            content,\r\n            details: [content],\r\n            summary: [],\r\n        };\r\n        await this.onEvent({ event: ownedEvent(event, streamKey), type: 'event' });\r\n    }\r\n\r\n    async handleContentBlockStart(streamEvent, streamKey) {\r\n        const state = this.streamState(streamKey);\r\n        const validBlock = !!streamEvent.content_block\r\n            && typeof streamEvent.content_block === 'object'\r\n            && !Array.isArray(streamEvent.content_block);\r\n        const { activeMessageId } = state;\r\n        if (!Number.isSafeInteger(streamEvent.index) || !validBlock || typeof activeMessageId !== 'string' || activeMessageId.length === 0) {\r\n            await this.emitProtocolError('invalid content_block_start', streamKey);\r\n            return;\r\n        }\r\n        const block = structuredClone(streamEvent.content_block);\r\n        const generatedItemId = block.type === 'text'\r\n            ? claudeTextItemId(activeMessageId, state.activeTextOrdinal++)\r\n            : `${activeMessageId}:${block.type}:${streamEvent.index}`;\r\n        const providerItemId = block.type === 'text'\r\n            ? namespacedItemId(streamKey, generatedItemId)\r\n            : block.id ?? namespacedItemId(streamKey, generatedItemId);\r\n        const separator = block.type === 'text' && !streamKey && state.turnHasAssistantText ? '\\n\\n' : '';\r\n        const trackedBlock = { block, inputJson: '', providerItemId, separator, streamKey, text: block.text ?? block.thinking ?? '' };\r\n        state.activeBlocks.set(streamEvent.index, trackedBlock);\r\n        }\r\n        const state = this.streamState(streamKey);\r\n        const messageId = event.message.id ?? state.activeMessageId;\r\n        if (typeof messageId !== 'string' || messageId.length === 0) {\r\n            await this.emitProtocolError('missing Claude assistant message id', streamKey);\r\n            return;\r\n        }\r\n        const taskListEvents = this.taskListDecoder.decode(event);\r\n        for (const taskListEvent of taskListEvents) await this.onEvent(taskListEvent);\r\n        const fileEvents = new Map(this.fileResultDecoder.decode(event).map((fileEvent) => [fileEvent.providerItemId, fileEvent]));\r\n        let textOrdinal = 0;\r\n        for (const [index, block] of event.message.content.entries()) {\r\n            if (block.type === 'text' && typeof block.text === 'string') {\r\n                // Same ordinal scheme as streaming so the aggregated copy reconciles regardless of where\r\n                // thinking/tool blocks sit in the aggregated array.\r\n                const providerItemId = namespacedItemId(streamKey, claudeTextItemId(messageId, textOrdinal));\r\n                textOrdinal += 1;\r\n                if (streamKey) {\r\n                    await this.onEvent({\r\n                        event: this.subAgentTextEvent(streamKey, providerItemId, block.text, 'completed'),\r\n                        type: 'event',\r\n    dispose() {\r\n        this.cancelTurnEndFallback();\r\n    }\r\n\r\n    async requestContextWindowUsage(turnCompletedEvent) {\r\n        const requestId = `claude-context-usage-${this.contextUsageRequestSequence}`;\r\n        this.contextUsageRequestSequence += 1;\r\n        const timeout = setTimeout(async () => {\r\n",
+          "durationMs": 136,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index ((315..356)+(422..431)+(520..550)+(642..662)+(810..817))'",
+          "providerItemId": "exec-a45d907c-920e-4082-8361-4f72f42af0f5",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:17.632Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_runner_state.test.mjs | Select-Object -Skip 2739 -First 95'",
+          "content": "describe('AgentRunnerService Claude turn-end fallback', () => {\r\n    const RESUMED_SESSION_ID = 'session-resumed';\r\n    const END_TURN_USAGE = { cache_creation_input_tokens: 0, cache_read_input_tokens: 0, input_tokens: 4, output_tokens: 2 };\r\n\r\n    function endTurnAssistant(messageId) {\r\n        return { message: { content: [{ text: 'done', type: 'text' }], id: messageId, stop_reason: 'end_turn', usage: END_TURN_USAGE }, type: 'assistant' };\r\n    }\r\n\r\n    /** A resumed streaming Claude run wired to a real adapter that feeds the service's event handlers. */\r\n    function resumedClaudeRun() {\r\n        const persistConversationCheckpoint = vi.fn(async () => undefined);\r\n        const usageMetricsService = { recordTokenUsage: vi.fn(async () => true) };\r\n        const service = new AgentRunnerService({ persistConversationCheckpoint, usageMetricsService });\r\n        const run = acknowledgedTurnRun(service, 'claude');\r\n        const writes = [];\r\n        run.providerConversationId = RESUMED_SESSION_ID;\r\n        run.claudeUsageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);\r\n        run.streamingAdapter = createAgentStreamingAdapter(\r\n            'claude',\r\n            (message) => writes.push(message),\r\n            (event) => service.handleStreamingEvent(run.id, event),\r\n            'C:/repo',\r\n            RESUMED_SESSION_ID,\r\n            vi.fn(),\r\n            {},\r\n            run.claudeUsageTracker,\r\n        );\r\n\r\n        return { persistConversationCheckpoint, run, service, usageMetricsService, writes };\r\n    }\r\n\r\n    function emittedEvents(run, type) {\r\n        return run.onEvent.mock.calls.map(([event]) => event).filter((event) => event.type === type);\r\n    }\r\n\r\n    it('persists waitingForInput once and ignores a late result after the grace period', async () => {\r\n        vi.useFakeTimers();\r\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\r\n        try {\r\n            const { persistConversationCheckpoint, run, service, usageMetricsService } = resumedClaudeRun();\r\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\r\n            expect(run.conversation.status).toBe('running');\r\n\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(run.conversation.status).toBe('waitingForInput');\r\n            expect(persistConversationCheckpoint).toHaveBeenLastCalledWith(expect.objectContaining({conversation: expect.objectContaining({ status: 'waitingForInput' })}));\r\n            const checkpointsAfterFallback = persistConversationCheckpoint.mock.calls.length;\r\n\r\n            await run.streamingAdapter.handleMessage({session_id: RESUMED_SESSION_ID, total_cost_usd: 0.01, type: 'result', usage: END_TURN_USAGE, uuid: 'result-1'});\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(1);\r\n            expect(emittedEvents(run, 'state').filter(({ state }) => state === 'waitingForInput')).toHaveLength(1);\r\n            expect(persistConversationCheckpoint).toHaveBeenCalledTimes(checkpointsAfterFallback);\r\n            expect(usageMetricsService.recordTokenUsage).toHaveBeenCalledOnce();\r\n            expect(run.conversation.usage).toMatchObject({ inputTokens: 4, outputTokens: 2, totalTokens: 6 });\r\n            expect(service.isWaitingForInput(run.id)).toBe(true);\r\n        } finally {\r\n            consoleWarn.mockRestore();\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n\r\n    it('accepts the next user turn on the same streaming session after fallback', async () => {\r\n        vi.useFakeTimers();\r\n        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);\r\n        try {\r\n            const { run, service, writes } = resumedClaudeRun();\r\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            await service.sendMessage(run.id, 'Next request', 'user-2');\r\n            await run.streamingAdapter.handleMessage(endTurnAssistant('message-2'));\r\n\r\n            expect(writes).toContainEqual({ message: { content: 'Next request', role: 'user' }, type: 'user' });\r\n            expect(run.conversation.status).toBe('running');\r\n            expect(run.turnActive).toBe(true);\r\n\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(emittedEvents(run, 'turnCompleted')).toHaveLength(2);\r\n            expect(run.conversation.status).toBe('waitingForInput');\r\n        } finally {\r\n            consoleWarn.mockRestore();\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n});\r\n",
+          "durationMs": 134,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-15",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_runner_state.test.mjs | Select-Object -Skip 2739 -First 95'",
+          "providerItemId": "exec-8f8feff8-b000-4099-9745-6cf75f0ef476",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:17.647Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll extend the resumed-turn test with a delayed matching `assistant` message. That checks whether the timer still expires five seconds after `message_stop`.\n\n",
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2896d-9cbf-7441-afc9-8758527678da",
+          "role": "assistant",
+          "sequence": 16,
+          "timestamp": "2026-12-18T13:53:20.431Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_runner_state.test.mjs",
+          "deletions": 3,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-17",
+          "insertions": 14,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-248d25ee-ea25-4f39-a086-460c98acf80e",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:33.329Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs -t \"Claude turn-end fallback\"'",
+          "content": "\n> desktop@1.0.2 test\n> vitest run src/actions/agent/agent_runner_state.test.mjs Claude turn-end fallback\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n ❯ src/actions/agent/agent_runner_state.test.mjs (95 tests | 1 failed) 759ms\n     × persists waitingForInput once after message_delta end_turn and ignores a late result 15ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/actions/agent/agent_runner_state.test.mjs > AgentRunnerService Claude turn-end fallback > persists waitingForInput once after message_delta end_turn and ignores a late result\nAssertionError: expected 'running' to be 'waitingForInput' // Object.is equality\n\nExpected: \"waitingForInput\"\nReceived: \"running\"\n\n ❯ src/actions/agent/agent_runner_state.test.mjs:2796:45\n    2794|             await vi.advanceTimersByTimeAsync(source === 'message_delt…\n    2795|\n    2796|             expect(run.conversation.status).toBe('waitingForInput');\n       |                                             ^\n    2797|             expect(persistConversationCheckpoint).toHaveBeenLastCalled…\n    2798|             const checkpointsAfterFallback = persistConversationCheckp…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 94 passed (95)\n   Start at  14:53:34\n   Duration  1.25s (transform 96ms, setup 0ms, import 302ms, tests 759ms, environment 0ms)\n\n",
+          "durationMs": 2144,
+          "exitCode": 1,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-18",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs -t \"Claude turn-end fallback\"'",
+          "providerItemId": "exec-68773d44-26cf-49f1-b80c-956ce9ebdf10",
+          "sequence": 18,
+          "status": "failed",
+          "timestamp": "2026-12-18T13:53:35.954Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'streamState\\\\(|activeBlocks|isClaudeTurnActivity|isClaudeTurnEndMessage|handleStreamEvent\\\\(|scheduleTurnEndFallback|claudeStreamEvent\\\\(event|CLAUDE_TURN_END_GRACE_MS =' desktop/src/actions/agent/agent_claude_streaming_adapter.js desktop/src/actions/agent/agent_streaming_adapter.test.mjs\"",
+          "content": "desktop/src/actions/agent/agent_claude_streaming_adapter.js:20:const CLAUDE_TURN_END_GRACE_MS = 5_000;\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:188:function isClaudeTurnEndMessage(event, streamKey) {\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:195:function isClaudeTurnActivity(event) {\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:247:    return { activeBlocks: new Map(), activeMessageId: null, activeTextOrdinal: 0, turnHasAssistantText: false };\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:281:    streamState(streamKey) {\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:385:        if (isClaudeTurnActivity(event)) this.cancelTurnEndFallback();\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:453:            await this.handleStreamEvent(event.event, streamKey);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:458:            if (isClaudeTurnEndMessage(event, streamKey)) this.scheduleTurnEndFallback();\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:486:    async handleStreamEvent(streamEvent, streamKey = null) {\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:493:            const state = this.streamState(streamKey);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:495:            state.activeBlocks.clear();\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:511:            const activeBlocks = this.streamStates.get(streamKey)?.activeBlocks;\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:512:            const trackedBlock = activeBlocks?.get(streamEvent.index);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:514:            activeBlocks.delete(streamEvent.index);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:533:        const state = this.streamState(streamKey);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:551:        state.activeBlocks.set(streamEvent.index, trackedBlock);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:558:            // even after `message_start` of the next step has cleared `activeBlocks`.\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:591:        const state = this.streamState(streamKey);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:592:        const trackedBlock = state.activeBlocks.get(streamEvent.index);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:644:        const state = this.streamState(streamKey);\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js:771:    scheduleTurnEndFallback() {\ndesktop/src/actions/agent/agent_streaming_adapter.test.mjs:93:function claudeStreamEvent(event, parentToolUseId = null) {\ndesktop/src/actions/agent/agent_streaming_adapter.test.mjs:973:        // Step A streams fully, then step B's message_start clears activeBlocks before A's aggregated copy lands.\n",
+          "durationMs": 42,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-19",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'streamState\\\\(|activeBlocks|isClaudeTurnActivity|isClaudeTurnEndMessage|handleStreamEvent\\\\(|scheduleTurnEndFallback|claudeStreamEvent\\\\(event|CLAUDE_TURN_END_GRACE_MS =' desktop/src/actions/agent/agent_claude_streaming_adapter.js desktop/src/actions/agent/agent_streaming_adapter.test.mjs\"",
+          "providerItemId": "exec-46aa38b8-a651-43b9-a8f6-e26ea395d2d1",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:41.716Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index ((35..45)+(631..644)+(565..586)+(367..380))'",
+          "content": " * spawned it. That id is the stream key: the main agent owns the `null` key, each sub agent owns\r\n * its own, and a sub agent spawned by a sub agent owns the id of the nested `Agent` call.\r\n */\r\nfunction claudeStreamKey(value) {\r\n    const parentToolUseId = value?.parent_tool_use_id;\r\n\r\n    return typeof parentToolUseId === 'string' && parentToolUseId.length > 0 ? parentToolUseId : null;\r\n}\r\n\r\n/** Generated ids are only unique within one stream, so the owning stream key namespaces them. */\r\nfunction namespacedItemId(streamKey, itemId) {\r\n        pendingApproval.submitted = true;\r\n        try {\r\n            await this.writeLine(claudeControlResponse(requestId, response));\r\n        } catch (error) {\r\n            pendingApproval.submitted = false;\r\n            throw error;\r\n        }\r\n        await this.onEvent({ requestId, type: 'approvalSubmitted' });\r\n        this.pendingApprovals.delete(requestId);\r\n        await this.onEvent({ requestId, type: 'approvalResolved' });\r\n    }\r\n\r\n    async handleMessage(event) {\r\n        if (event.type === 'control_response') {\r\n                ...eventBase(providerItemId, 'reasoning', 'Thinking'),\r\n                content: trackedBlock.text,\r\n                details: [trackedBlock.text],\r\n                summary: [],\r\n            };\r\n            await this.onEvent({ event: ownedEvent(event, streamKey), type: 'event' });\r\n            return;\r\n        }\r\n        if (block.type === 'tool_use') {\r\n            this.rememberSubAgent(block);\r\n            if (isClaudeTaskToolName(block.name)) return;\r\n            this.toolBlocks.set(providerItemId, trackedBlock);\r\n            await this.onEvent({ event: ownedEvent(claudeToolEvent(block, 'inProgress', providerItemId), streamKey), type: 'event' });\r\n        }\r\n    }\r\n\r\n    subAgentTextEvent(streamKey, providerItemId, content, status = 'inProgress') {\r\n        return {\r\n            ...eventBase(providerItemId, CLAUDE_SUB_AGENT_MESSAGE_TYPE, this.subAgentLabel(streamKey), status),\r\n            content,\r\n            parentItemId: streamKey,\r\n        };\r\n        if (delta.type !== 'signature_delta') ClaudeStreamingAdapter.ignoreProtocolNoise();\r\n    }\r\n\r\n    async handleAssistantCompletion(event, streamKey = null) {\r\n        await this.ensureTurnStarted();\r\n        recordClaudeAssistantUsage(this.messageUsages, event);\r\n        // Only the main agent's messages sample context: a sub agent's window is not the conversation's.\r\n        if (streamKey === null) await this.requestLiveContextWindowUsage();\r\n        if (!Array.isArray(event.message?.content)) {\r\n            await this.emitProtocolError('assistant message missing content', streamKey);\r\n            return;\r\n        }\r\n        const state = this.streamState(streamKey);\r\n        const messageId = event.message.id ?? state.activeMessageId;\r\n",
+          "durationMs": 98,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-20",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index ((35..45)+(631..644)+(565..586)+(367..380))'",
+          "providerItemId": "exec-d2939637-547d-4afa-b9d7-0d736ac03887",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:53:41.847Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-21",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_081259ab4c914d90016b253ae9299487d2897090cbb24e688a",
+          "sequence": 21,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T13:53:44.814Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Regression reproduced. After five seconds, the conversation stayed `running`. The other 94 runner tests passed.\n\n`handleMessage` alone calls the activity check, assistant completion check and stream handler. I’ll adjust those paths for matching root messages. Both fallback paths will share existing timer guards, completion and usage accounting.\n\n",
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2896d-9cbf-7441-afc9-8758527678da",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-12-18T13:53:46.700Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js",
+          "deletions": 12,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-23",
+          "insertions": 48,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-d9708ff9-e07d-4c2c-811e-91f3fbffe509",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:06.512Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs'",
+          "content": "\n> desktop@1.0.2 test\n> vitest run src/actions/agent/agent_runner_state.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  1 passed (1)\n      Tests  95 passed (95)\n   Start at  14:54:07\n   Duration  1.03s (transform 74ms, setup 0ms, import 192ms, tests 692ms, environment 0ms)\n\n",
+          "durationMs": 1702,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-24",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs'",
+          "providerItemId": "exec-4664ed3e-f77b-46b5-b6ad-f3a2938592b0",
+          "sequence": 24,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:08.678Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-25",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_081259ab4c914d90016b253b04e31087d2b36e5ba8cd6131f5",
+          "sequence": 25,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T13:54:11.862Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Index (90..103)'",
+          "content": "const SUB_AGENT_TOOL_USE_ID = 'tool-sub-agent';\r\n\r\nfunction claudeStreamEvent(event, parentToolUseId = null) {\r\n    return {\r\n        event,\r\n        ...(parentToolUseId ? { parent_tool_use_id: parentToolUseId } : {}),\r\n        type: 'stream_event',\r\n    };\r\n}\r\n\r\nfunction claudeContextUsageResponse(requestId, response, subtype = 'success') {\r\n    return {\r\n        response: { request_id: requestId, response, subtype },\r\n        type: 'control_response',\r\n",
+          "durationMs": 325,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-26",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Index (90..103)'",
+          "providerItemId": "exec-c96cdbe3-0e5f-412f-a8fc-a521f87887fa",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:14.745Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'ignoreProtocolNoise' desktop/src/actions/agent/agent_claude_streaming_adapter.js\"",
+          "content": "446:            if (event.subtype !== 'init') ClaudeStreamingAdapter.ignoreProtocolNoise();\n475:        ClaudeStreamingAdapter.ignoreProtocolNoise();\n553:        ClaudeStreamingAdapter.ignoreProtocolNoise();\n667:        if (delta.type !== 'signature_delta') ClaudeStreamingAdapter.ignoreProtocolNoise();\n921:    static ignoreProtocolNoise() {\n",
+          "durationMs": 99,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-27",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'ignoreProtocolNoise' desktop/src/actions/agent/agent_claude_streaming_adapter.js\"",
+          "providerItemId": "exec-d1f241e0-9b6a-4bb6-927c-bfcda001b6b7",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:14.563Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'lint|test' desktop/package.json\"",
+          "content": "8:    \"lint\": \"eslint .\",\n9:    \"lint-fix\": \"eslint . --fix\",\n12:    \"package:local-test\": \"node packaging/build_local_test.js\",\n16:    \"test\": \"vitest run\",\n17:    \"test:full\": \"vitest run\",\n18:    \"test:watch\": \"vitest\"\n25:    \"@eslint/js\": \"^9.39.4\",\n28:    \"eslint\": \"^9.39.4\",\n29:    \"eslint-plugin-import\": \"^2.32.0\",\n32:    \"vitest\": \"^4.1.9\"\n",
+          "durationMs": 85,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-28",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'lint|test' desktop/package.json\"",
+          "providerItemId": "exec-ff381c4f-92c1-4bb6-964b-921fc57e5f1d",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:14.662Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-29",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_081259ab4c914d90016b253b0a357087d287cf86e35afb8674",
+          "sequence": 29,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T13:54:17.238Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "All 95 runner tests now pass. The new replay confirms `waitingForInput` at the original deadline and one usage record after a late `result`. I’ll check cancellation, compaction and the next prompt in adapter tests.\n\n",
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2896d-9cbf-7441-afc9-8758527678da",
+          "role": "assistant",
+          "sequence": 30,
+          "timestamp": "2026-12-18T13:54:18.246Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 4,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-31",
+          "insertions": 46,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-1487f1f8-4848-42c9-a063-fdaaa19d6b0c",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:40.944Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> desktop@1.0.2 lint\n> eslint .\n\n",
+          "durationMs": 3730,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-3c7a517a-f925-4a08-b836-17d1ac2b1a11",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:44.849Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "content": "\n> desktop@1.0.2 test\n> vitest run src/actions/agent/agent_streaming_adapter.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  1 passed (1)\n      Tests  128 passed (128)\n   Start at  14:54:42\n   Duration  436ms (transform 87ms, setup 0ms, import 218ms, tests 58ms, environment 0ms)\n\n",
+          "durationMs": 1140,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "providerItemId": "exec-e0b7b195-fba3-4fa1-b1d4-42027bdf1954",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:42.563Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_081259ab4c914d90016b253b2892f887d286cd97e0539e0264",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T13:54:48.424Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index (476..506)'",
+          "content": "\r\n    /** A matching aggregate can add usage without changing the streamed turn deadline. */\r\n    trackAssistantTurnEnd(message, streamKey) {\r\n        const root = this.rootMessage;\r\n        const matches = streamKey === null && root && message?.id === root.id;\r\n        const validContent = Array.isArray(message?.content);\r\n        const hasToolUse = validContent && message.content.some((block) => block?.type === 'tool_use');\r\n        if (matches) {\r\n            root.hasToolUse ||= hasToolUse;\r\n            if (validContent && !root.hasToolUse && message.stop_reason == null) return false;\r\n            root.stopReason = null;\r\n        } else if (streamKey === null) {\r\n            this.rootMessage = null;\r\n        }\r\n        this.cancelTurnEndFallback();\r\n\r\n        return streamKey === null && validContent && message.stop_reason === 'end_turn'\r\n            && !hasToolUse && !this.rootMessage?.hasToolUse;\r\n    }\r\n\r\n    async ensureTurnStarted() {\r\n        if (this.turnStarted) return;\r\n        this.awaitingLateResult = false;\r\n        this.turnStarted = true;\r\n        await this.onEvent({ type: 'turnStarted' });\r\n    }\r\n\r\n    async handleStreamEvent(streamEvent, streamKey = null) {\r\n        if (!streamEvent || typeof streamEvent.type !== 'string') {\r\n            await this.emitProtocolError('invalid stream event', streamKey);\r\n            return;\r\n",
+          "durationMs": 144,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Index (476..506)'",
+          "providerItemId": "exec-d7044df9-8e96-43f8-8108-5e4b26820faf",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:50.627Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'handleMessage\\\\(|handleStreamEvent\\\\(|resetTurnState\\\\(' desktop/src/actions/agent -g '*.js' | Select-Object -First 24\"",
+          "content": "desktop/src/actions/agent\\agent_runner_service.js:586:            await run.streamingAdapter.handleMessage(message);\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:374:    async handleMessage(event) {\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:451:            await this.handleStreamEvent(event.event, streamKey);\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:504:    async handleStreamEvent(streamEvent, streamKey = null) {\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:769:        await this.resetTurnState();\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:786:    async resetTurnState() {\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:841:        await this.resetTurnState();\r\ndesktop/src/actions/agent\\agent_streaming_adapter.js:334:    async handleMessage(message) {\r\ndesktop/src/actions/agent\\agent_catalog_process.js:108:                this.handleMessage(message);\r\ndesktop/src/actions/agent\\agent_catalog_process.js:116:    handleMessage(message) {\r\ndesktop/src/actions/agent\\agent_provider_fork.js:111:                this.handleMessage(JSON.parse(line));\r\ndesktop/src/actions/agent\\agent_provider_fork.js:121:    handleMessage(message) {\r\n",
+          "durationMs": 119,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'handleMessage\\\\(|handleStreamEvent\\\\(|resetTurnState\\\\(' desktop/src/actions/agent -g '*.js' | Select-Object -First 24\"",
+          "providerItemId": "exec-48b20ebf-247c-491f-978d-52fe32f13311",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:54:50.510Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-37",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_081259ab4c914d90016b253b2de91887d2b2bb30f825257fc6",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T13:54:52.652Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "All 128 adapter tests and desktop lint passed. Review found one more case to cover. If a subagent sends an `assistant` message between the root `end_turn` delta and `message_stop`, the old stop reason could still start a timer.\n\n",
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a2896d-9cbf-7441-afc9-8758527678da",
+          "role": "assistant",
+          "sequence": 38,
+          "timestamp": "2026-12-18T13:54:54.092Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_claude_streaming_adapter.js\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\agent\\agent_streaming_adapter.test.mjs",
+          "deletions": 11,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-39",
+          "insertions": 15,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-78e02fe9-7a39-494e-88dc-ecbf2b5ab182",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:55:05.439Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> desktop@1.0.2 lint\n> eslint .\n\n",
+          "durationMs": 3927,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-40",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-b485f337-50b1-4e5d-9694-14191152cbc5",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:55:09.530Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs'",
+          "content": "\n> desktop@1.0.2 test\n> vitest run src/actions/agent/agent_runner_state.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  1 passed (1)\n      Tests  95 passed (95)\n   Start at  14:55:06\n   Duration  1.09s (transform 88ms, setup 0ms, import 237ms, tests 693ms, environment 0ms)\n\n",
+          "durationMs": 1906,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_runner_state.test.mjs'",
+          "providerItemId": "exec-d0ef6cd0-7baa-42e7-a9f6-7a9dfff81356",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:55:08.088Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "content": "\n> desktop@1.0.2 test\n> vitest run src/actions/agent/agent_streaming_adapter.test.mjs\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\n\n\n Test Files  1 passed (1)\n      Tests  129 passed (129)\n   Start at  14:55:06\n   Duration  476ms (transform 100ms, setup 0ms, import 249ms, tests 61ms, environment 0ms)\n\n",
+          "durationMs": 1263,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-42",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "providerItemId": "exec-1dec25a4-9012-4c18-b805-ec20d2f0c3fb",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:55:07.482Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$path = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_421_scheduled_task_did_not_see_end_of_conversation.md'\n\"'$encoding = [Text.Encoding]::GetEncoding(28591)\n$original = $encoding.GetString([IO.File]::ReadAllBytes($path))\n$pattern = '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"'\nif ([regex]::Matches(\"'$original, $pattern).Count -ne 1) { throw '\"'Unexpected B_421 status' }\n\"'$updated = $original -creplace $pattern, '\"'status: ready'\n[IO.File]::WriteAllBytes(\"'$path, $encoding.GetBytes($updated))\nif ($encoding.GetString([IO.File]::ReadAllBytes($path)) -cne $updated) { throw '\"'Verification failed' }\nSelect-String -LiteralPath \"'$path -Pattern '\"'\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_421_scheduled_task_did_not_see_end_of_conversation.md:6:\r\nstatus: ready\r\n\r\n\r\n",
+          "durationMs": 198,
+          "exitCode": 0,
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$path = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_421_scheduled_task_did_not_see_end_of_conversation.md'\n\"'$encoding = [Text.Encoding]::GetEncoding(28591)\n$original = $encoding.GetString([IO.File]::ReadAllBytes($path))\n$pattern = '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"'\nif ([regex]::Matches(\"'$original, $pattern).Count -ne 1) { throw '\"'Unexpected B_421 status' }\n\"'$updated = $original -creplace $pattern, '\"'status: ready'\n[IO.File]::WriteAllBytes(\"'$path, $encoding.GetBytes($updated))\nif ($encoding.GetString([IO.File]::ReadAllBytes($path)) -cne $updated) { throw '\"'Verification failed' }\nSelect-String -LiteralPath \"'$path -Pattern '\"'\"'^status:'\"'\"",
+          "providerItemId": "exec-e1c5999e-b29c-4428-9b8a-c602af71738d",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-18T13:55:21.705Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "B_421 implemented. All four blocks complete.\n\nClaude now transitions from `running` to `waitingForInput` five seconds after streamed `end_turn` when no `result` arrives. Existing completion and usage accounting remain intact.\n\n- 224 related tests passed.\n- Desktop lint passed.\n- Original feature file updated and verified `status: ready`.\n\nRegression reproduced before fix. Original incident’s exact event sequence remains unconfirmed.\n\n",
+          "id": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a2896d-9cbf-7441-afc9-8758527678da",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-12-18T13:55:28.410Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -881,55 +1318,55 @@
           "agent": "codex",
           "conversationId": "01a28957-cf03-78b3-b4f6-bee1cf01a44f",
           "createdAt": "2026-12-18T13:29:23.819Z",
-          "lastUsedAt": "2026-12-18T13:53:11.934Z",
-          "synchronizedThroughMessageId": "submission-5fed14c7-25f7-40c2-80a0-f89a69cf4115"
+          "lastUsedAt": "2026-12-18T13:55:28.410Z",
+          "synchronizedThroughMessageId": "agent-turn-a0fdbd27-d84d-4678-b513-00c12545f48d-turn-2-assistant-5"
         }
       ],
       "startedAt": "2026-12-18T13:29:22.677Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Block 1 — Add resumed-turn regression in agent_runner_state.test.mjs and confirm failure before fix.",
-            "status": "pending"
+            "subject": "Reproduce resumed turn in runner test",
+            "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Block 2 — Track root message stop reason and tool use in Claude adapter, preserve matching deadline, cancel and clear stale state.",
-            "status": "pending"
+            "subject": "Fix Claude root message tracking and deadline",
+            "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Block 3 — Cover result timing, usage, guards and next prompt in adapter tests. Run only related tests and desktop lint.",
-            "status": "pending"
+            "subject": "Test guards, results and next prompt. Run related tests and lint",
+            "status": "completed"
           },
           {
             "id": "3",
-            "subject": "Block 4 — Set only B_421 status to ready in the specified md2 file and verify.",
-            "status": "pending"
+            "subject": "Update original B_421 status and verify",
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-18T13:29:46.588Z"
+        "updatedAt": "2026-12-18T13:55:24.519Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 0,
-          "toolMs": 462
+          "reasoningMs": 3113,
+          "toolMs": 19863
         },
-        "elapsedMs": 30773,
-        "runningStartedAt": "2026-12-18T13:53:11.870Z"
+        "elapsedMs": 167313,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 105677,
-        "inputTokens": 22323,
-        "outputTokens": 802,
-        "reasoningTokens": 0,
-        "totalTokens": 128802
+        "cachedInputTokens": 536619,
+        "inputTokens": 34568,
+        "outputTokens": 5028,
+        "reasoningTokens": 95,
+        "totalTokens": 576310
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -963,6 +1400,33 @@
       "startedAt": "2026-12-18T09:50:07.019Z",
       "status": "completed",
       "rootConversationId": "agent-608dc703-34eb-4864-89b0-52f11a2f3012"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-18T13:55:28.425Z",
+      "conversationIds": [
+        "agent-96d042c7-e3da-4a56-87bf-059cf53b7cd1"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-581c257c-a60a-4984-a275-283b2ec6b364",
+      "origin": {
+        "cardInternalId": "078e9e39-6153-442f-9a10-f9d5044715be",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-18T13:29:21.812Z",
+      "status": "completed",
+      "rootConversationId": "agent-96d042c7-e3da-4a56-87bf-059cf53b7cd1"
     }
   ],
   "version": 5
