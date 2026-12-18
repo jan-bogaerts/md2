@@ -508,7 +508,7 @@ describe('ActionSchedulerService', () => {
         expect(actionRunnerService.submitConversationPrompt).not.toHaveBeenCalled();
     });
 
-    it('continues the registered conversation without allocating a replacement identity', async () => {
+    it.each(['at', 'account-reset'])('continues the saved conversation once without a renderer on %s', async (type) => {
         const localGitService = createLocalGitService([]);
         const reference = 'design/activity/card__card-022.json#conversation=conversation-1';
         localGitService.activityConversationReference = vi.fn(() => reference);
@@ -526,12 +526,25 @@ describe('ActionSchedulerService', () => {
             startProject: vi.fn(),
             wait: vi.fn(async (runId) => ({ failure: null, runId, status: 'completed' })),
         };
-        const scheduler = createScheduler(localGitService, { actionRunnerService });
+        let currentTime = now;
+        const scheduler = createScheduler(localGitService, { actionRunnerService, now: () => currentTime });
         await startProject(scheduler, localGitService);
-        const trigger = { timestamp: '2026-07-06T10:00:05.000Z', type: 'at' };
-
-        const schedule = await scheduler.registerActionSchedule({actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work', trigger});
-        await scheduler.fireSchedule(schedule.id);
+        const resetTime = now + 5000;
+        const timestamp = new Date(resetTime).toISOString();
+        const trigger = type === 'at' ? { timestamp, type } : {agent: 'codex', expectedResetAt: timestamp, limitId: 'codex,pro', type, windowId: 'primary'};
+        const request = { actionId: 'implement', conversationId: 'conversation-1', context, prompt: 'Continue work', trigger };
+        const schedule = await scheduler.registerActionSchedule(request);
+        if (type === 'account-reset') {
+            const snapshot = codexSnapshot('codex,pro', resetTime / 1000);
+            await scheduler.handleAccountUsageChange('codex', snapshot);
+            expect(actionRunnerService.start).not.toHaveBeenCalled();
+            currentTime = resetTime;
+            await scheduler.handleAccountUsageChange('codex', snapshot);
+            await scheduler.handleAccountUsageChange('codex', snapshot);
+        } else {
+            await scheduler.fireSchedule(schedule.id);
+        }
+        expect(actionRunnerService.start).toHaveBeenCalledOnce();
 
         expect(schedule).toMatchObject({ conversationId: 'conversation-1' });
         expect(localGitService.activityConversationReference).toHaveBeenCalledWith(

@@ -8,6 +8,7 @@ import type { ClaudeRateLimitService } from '../agents/claude_rate_limit_service
 import type { CodexRateLimitService } from '../agents/codex_rate_limit_service'
 import { configService } from '../config/config_service'
 import { dataService } from '../data/data_service'
+import { remoteConnectionService } from '../data/remote_connection_service';
 import { worktreeService } from '../project/worktree_service'
 import { ActiveScheduleService } from './active_schedule_service'
 import { DEFAULT_AGENT_ACCOUNTS } from '../../data/agent_accounts'
@@ -111,6 +112,34 @@ function createHarness() {
 }
 
 describe('ActiveScheduleService', () => {
+    it('restores pending prompts on reconnect and notifies only the changed conversation', async () => {
+        const { bridge, service } = createHarness();
+        const first = { ...schedule(), conversationId: 'first', prompt: 'Continue' };
+        const second = { ...first, id: 'schedule-2', conversationId: 'second' };
+        const changed = vi.fn();
+        const connection = vi.spyOn(remoteConnectionService, 'getSnapshot').mockReturnValue({endpoint: 'remote', errorMessage: null, status: 'ready'});
+        service.start();
+        try {
+            await vi.waitFor(() => expect(service.getSnapshot().loading).toBe(false));
+            service.subscribeConversation('first', changed);
+            bridge.listActiveSchedules.mockResolvedValue([first, second]);
+            remoteConnectionService.dispatchEvent(new Event('changed'));
+            await vi.waitFor(() => expect(service.getPendingPrompts('first')).toEqual([{ content: 'Continue', id: first.id }]));
+            const prompts = service.getPendingPrompts('first');
+            service.applySchedule({ ...second, status: 'failed' });
+            expect(service.getPendingPrompts('second')).toEqual([]);
+            expect(service.getPendingPrompts('first')).toBe(prompts);
+            expect(changed).toHaveBeenCalledOnce();
+            bridge.listActiveSchedules.mockRejectedValueOnce(new Error('Offline'));
+            await service.deleteSchedule(first.id);
+            expect(service.getPendingPrompts('first')).toEqual([]);
+            expect(changed).toHaveBeenCalledTimes(2);
+        } finally {
+            service.stop();
+            connection.mockRestore();
+        }
+    });
+
     it('reports only the current running sequence card and clears it when the sequence ends', async () => {
         const { bridge, service } = createHarness()
         const firstCardChanged = vi.fn()

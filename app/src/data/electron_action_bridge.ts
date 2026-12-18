@@ -1,7 +1,7 @@
 import type { ActionContext } from './action_context'
 import { rehydratedPreloadBridge } from './bridge_error_rehydration'
 import type { ActionSettings, CardActivityFile } from '../../../shared/card_activity.mjs'
-import type { ActionScheduleTrigger, AnySchedule, ScheduleTrigger, SequenceSchedule } from './action_schedule_types'
+import type { ActionSchedule, ActionScheduleTrigger, AnySchedule, ScheduleTrigger, SequenceSchedule } from './action_schedule_types'
 import type { AgentConversation, AgentRunEvent } from './data_types'
 import type { AgentAvailability } from './electron_data_bridge'
 import type { PermissionMode, ThinkingLevel } from './agent_profiles'
@@ -238,7 +238,7 @@ export interface ElectronActionBridge {
     prepareActionPrompt(request: ActionPromptRequest): Promise<PreparedActionPrompt>
     readFileAtCommit?(request: ReadFileAtCommitRequest): Promise<HistoricalFileContent>
     releaseReleaseCardLocks?(leaseId: string): Promise<void>
-    registerActionSchedule?(request: ActionScheduleRegistrationRequest): Promise<void>
+    registerActionSchedule?(request: ActionScheduleRegistrationRequest): Promise<ActionSchedule>
     registerSequenceSchedule?(request: SequenceScheduleRegistrationRequest): Promise<SequenceSchedule>
     reserveActionConversation?(request: ActionStartRequest): Promise<AgentConversationReservation>
     restartActionRun?(runId: string, request: ActionStartRequest): Promise<string>

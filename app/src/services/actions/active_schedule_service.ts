@@ -23,6 +23,7 @@ import { selectedAgentAccountId } from '../../data/agent_selection'
 import { configService } from '../config/config_service'
 import { dataService, type DataService } from '../data/data_service'
 import { projectAccessService } from '../project/project_access_service'
+import { remoteConnectionService } from '../data/remote_connection_service';
 import { worktreeService, type SequenceWorktreeReservation } from '../project/worktree_service'
 import { register } from '../service_injector'
 import { projectActiveSchedules, type ActiveScheduleItem } from './active_schedule_projection'
@@ -59,6 +60,8 @@ type RateLimitAgent = 'claude' | 'codex'
 
 interface RateLimitAccount { accountId: string; agent: RateLimitAgent }
 
+type ScheduledPrompt = { content: string; id: string };
+const EMPTY_PROMPTS: readonly ScheduledPrompt[] = [];
 const EMPTY_ITEMS: readonly ActiveScheduleItem[] = []
 const INITIAL_SNAPSHOT: ActiveScheduleSnapshot = {
     deletingScheduleIds: [],
@@ -103,6 +106,7 @@ export class ActiveScheduleService extends EventTarget {
     private rateLimitAccounts = new Map<string, RateLimitAccount>()
     private refreshRevision = 0
     private schedules: readonly AnySchedule[] = []
+    private pendingPrompts = new Map<string, ScheduledPrompt[]>();
     private pendingCardIds = new Set<string>()
     private pendingCardActions = new Set<string>()
     private sequenceCardWorktrees = new Map<string, SequenceCardWorktree>()
@@ -116,6 +120,15 @@ export class ActiveScheduleService extends EventTarget {
     }
 
     getSnapshot = () => this.snapshot
+
+    getPendingPrompts = (conversationId: string): readonly ScheduledPrompt[] => this.pendingPrompts.get(conversationId) ?? EMPTY_PROMPTS;
+
+    subscribeConversation = (conversationId: string, listener: () => void) => {
+        const eventName = `pending-conversation:${conversationId}`;
+        this.addEventListener(eventName, listener);
+
+        return () => this.removeEventListener(eventName, listener);
+    };
 
     subscribe = (onStoreChange: () => void) => {
         this.addEventListener('changed', onStoreChange)
@@ -155,6 +168,7 @@ export class ActiveScheduleService extends EventTarget {
         if (this.started) return
 
         this.started = true
+        remoteConnectionService.addEventListener('changed', this.handleConnectionChanged);
         this.dependencies.dataService.addEventListener('changed', this.handleProjectChanged)
         this.dependencies.dataService.addEventListener('repositoryChanged', this.handleRepositoryChanged)
         this.dependencies.actionService.addEventListener(ACTIONS_CHANGED_EVENT, this.handleProjectionSourceChanged)
@@ -167,6 +181,7 @@ export class ActiveScheduleService extends EventTarget {
         if (!this.started) return
 
         this.started = false
+        remoteConnectionService.removeEventListener('changed', this.handleConnectionChanged);
         this.dependencies.dataService.removeEventListener('changed', this.handleProjectChanged)
         this.dependencies.dataService.removeEventListener('repositoryChanged', this.handleRepositoryChanged)
         this.dependencies.actionService.removeEventListener(ACTIONS_CHANGED_EVENT, this.handleProjectionSourceChanged)
@@ -230,7 +245,9 @@ export class ActiveScheduleService extends EventTarget {
             error: null,
         })
         try {
-            await bridge.deleteSchedule(scheduleId)
+            await bridge.deleteSchedule(scheduleId);
+            this.setSchedules(this.schedules.filter(({ id }) => id !== scheduleId));
+            this.publishProjection();
             await this.refresh()
         } catch (error) {
             this.publish({ ...this.snapshot, error: errorMessage(error) })
@@ -257,6 +274,10 @@ export class ActiveScheduleService extends EventTarget {
             : [...this.snapshot.expandedScheduleIds, scheduleId]
         this.publish({ ...this.snapshot, expandedScheduleIds })
     }
+
+    private readonly handleConnectionChanged = () => {
+        if (this.projectKey && remoteConnectionService.getSnapshot().status === 'ready') void this.refresh();
+    };
 
     private readonly handleProjectChanged = () => {
         const nextProjectKey = projectKey(this.dependencies.getProject())
@@ -334,6 +355,7 @@ export class ActiveScheduleService extends EventTarget {
     }
 
     private setSchedules(schedules: readonly AnySchedule[]) {
+        const pendingPrompts = new Map<string, ScheduledPrompt[]>();
         const pendingCardIds = new Set<string>()
         const pendingCardActions = new Set<string>()
         const sequenceCardWorktrees = new Map<string, SequenceCardWorktree>()
@@ -353,7 +375,14 @@ export class ActiveScheduleService extends EventTarget {
                 sequenceCardWorktrees.set(cardInternalId, worktree)
                 continue
             }
-            if (schedule.status !== 'pending' || !schedule.context.cardInternalId) continue
+            if (schedule.status !== 'pending') continue;
+            const { conversationId, id, prompt } = schedule;
+            if (conversationId && prompt) {
+                const prompts = pendingPrompts.get(conversationId) ?? [];
+                prompts.push({ content: prompt, id });
+                pendingPrompts.set(conversationId, prompts);
+            }
+            if (!schedule.context.cardInternalId) continue;
             const { actionId } = schedule
             const cardInternalId = schedule.context.cardInternalId
             pendingCardIds.add(cardInternalId)
@@ -371,6 +400,18 @@ export class ActiveScheduleService extends EventTarget {
         this.pendingCardActions = pendingCardActions
         this.sequenceCardWorktrees = sequenceCardWorktrees
         worktreeService.setSequenceReservations(sequenceReservations)
+        const previousPrompts = this.pendingPrompts;
+        this.pendingPrompts = pendingPrompts;
+        for (const conversationId of new Set([...previousPrompts.keys(), ...pendingPrompts.keys()])) {
+            const previous = previousPrompts.get(conversationId) ?? [];
+            const current = this.getPendingPrompts(conversationId);
+            if (previous.length === current.length && previous.every(({ id, content }, index) =>
+                id === current[index].id && content === current[index].content)) {
+                if (previous.length) pendingPrompts.set(conversationId, previous);
+                continue;
+            }
+            this.dispatchEvent(new Event(`pending-conversation:${conversationId}`));
+        }
         for (const cardInternalId of changedCardIds) {
             if (previousCardIds.has(cardInternalId) !== pendingCardIds.has(cardInternalId)) {
                 this.dispatchEvent(new Event(`pending-card:${cardInternalId}`))

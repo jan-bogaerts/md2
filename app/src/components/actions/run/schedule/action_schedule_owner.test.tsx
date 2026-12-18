@@ -16,7 +16,7 @@ vi.mock('../../../hooks/use_codex_rate_limits', () => ({ useCodexRateLimits: vi.
 vi.mock('../../../hooks/use_project_config', () => ({ useProjectConfig: vi.fn() }))
 vi.mock('../popup/action_popup_defaults', () => ({ defaultScheduleAction: vi.fn() }))
 
-const action = { id: 'implement', label: 'Implement' } as ActionDefinition
+const action = { id: 'implement', label: 'Implement', type: 'agent' } as ActionDefinition;
 const context = { cardInternalId: 'card-1', kind: 'card' as const }
 
 function configureSources() {
@@ -127,7 +127,8 @@ describe('ActionScheduleOwner registration', () => {
     it('registers displayed conversation identity', async () => {
         configureSources()
         vi.mocked(defaultScheduleAction).mockResolvedValue(undefined)
-        renderOpenOwner(createDateStore(), new ActionPromptDraft('Continue work', false), 'conversation-1')
+        const draft = new ActionPromptDraft('Continue work', false);
+        renderOpenOwner(createDateStore(), draft, 'conversation-1');
 
         fireEvent.click(screen.getByRole('button', { name: 'Schedule action' }))
 
@@ -139,6 +140,19 @@ describe('ActionScheduleOwner registration', () => {
             'conversation-1',
             undefined,
         ))
+        await waitFor(() => expect(draft.getSnapshot()).toBe(''));
+    });
+
+    it('flushes again after confirmation and preserves newer editor text', async () => {
+        configureSources();
+        const draft = new ActionPromptDraft('Continue work', false);
+        let confirm!: () => void;
+        vi.mocked(defaultScheduleAction).mockReturnValue(new Promise<void>((resolve) => { confirm = resolve; }));
+        renderOpenOwner(createDateStore(), draft, 'conversation-1');
+        fireEvent.click(screen.getByRole('button', { name: 'Schedule action' }));
+        draft.markdownDraft.addEventListener('flushRequested', () => draft.edit('New edits'));
+        confirm();
+        await waitFor(() => expect(draft.getSnapshot()).toBe('New edits'));
     })
 
     it('reports backend errors through dialogService without crashing form', async () => {
@@ -146,12 +160,14 @@ describe('ActionScheduleOwner registration', () => {
         const error = new Error('Backend unavailable')
         vi.mocked(defaultScheduleAction).mockRejectedValue(error)
         const reportError = vi.spyOn(dialogService, 'error')
-        renderOpenOwner()
+        const draft = new ActionPromptDraft('Keep this', false);
+        renderOpenOwner(createDateStore(), draft, 'conversation-1');
 
         fireEvent.click(screen.getByRole('button', { name: 'Schedule action' }))
 
         await waitFor(() => expect(reportError).toHaveBeenCalledWith(error, { fallbackMessage: 'Could not register schedule' }))
         expect(screen.getByRole('button', { name: 'Schedule action' })).toBeInTheDocument()
+        expect(draft.getSnapshot()).toBe('Keep this');
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
 

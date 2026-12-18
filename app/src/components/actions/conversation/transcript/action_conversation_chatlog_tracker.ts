@@ -1,4 +1,5 @@
 import type { ActionQueuedPrompt } from '../../../../data/action_run_types'
+import { activeScheduleService } from '../../../../services/actions/active_schedule_service';
 import type { AgentConversation, AgentConversationEntry, AgentConversationEventEntry } from '../../../../data/data_types'
 import {
     actionRunRegistry,
@@ -239,6 +240,8 @@ export class ActionConversationChatlogTracker extends EventTarget {
     private unsubscribeConversation: (() => void) | null = null
     private unsubscribeRun: (() => void) | null = null
     private unsubscribeSubmissions: (() => void) | null = null
+    private unsubscribeSchedules: (() => void) | null = null;
+    private scheduleConversationId: string | null = null;
 
     constructor(
         bindingStore: ActionRunBindingStore,
@@ -276,6 +279,7 @@ export class ActionConversationChatlogTracker extends EventTarget {
         this.unsubscribeConversation?.()
         this.unsubscribeRun?.()
         this.unsubscribeSubmissions?.()
+        this.bindSchedules(null);
         this.unsubscribeBinding = null
         this.unsubscribeConversation = null
         this.unsubscribeRun = null
@@ -353,6 +357,15 @@ export class ActionConversationChatlogTracker extends EventTarget {
             : null
     }
 
+    private bindSchedules(conversationId: string | null) {
+        if (this.scheduleConversationId === conversationId) return;
+        this.unsubscribeSchedules?.();
+        this.scheduleConversationId = conversationId;
+        this.unsubscribeSchedules = conversationId
+            ? activeScheduleService.subscribeConversation(conversationId, this.handleSubmissionChange)
+            : null;
+    }
+
     private updateFromSources() {
         const boundRunId = this.bindingStore.getSnapshot()
         const run = boundRunId ? this.runRegistry.getRunStore(boundRunId)?.getSnapshot() ?? null : null
@@ -372,6 +385,7 @@ export class ActionConversationChatlogTracker extends EventTarget {
         const runId = displayingLiveConversation ? run?.runId ?? null : null
         const change = displayingLiveConversation ? run?.conversationChange ?? null : null
 
+        this.bindSchedules(conversation?.id ?? null);
         const submissions = this.runRegistry.getVisibleSubmissions(
             this.conversationStore.actionId, this.conversationStore.context, conversation?.id ?? null, boundRunId,
         )
@@ -411,6 +425,13 @@ export class ActionConversationChatlogTracker extends EventTarget {
             if (sentIds.has(id)) continue;
             const snapshot: ActionConversationPromptSnapshot = {content, prompt: entry, runId, state: dispatchState === 'dispatching' ? 'sending' : 'queued'};
             unsent.set(id, this.updatePrompt(id, snapshot));
+        }
+        if (conversation) {
+            for (const { id, content } of activeScheduleService.getPendingPrompts(conversation.id)) {
+                if (sentIds.has(id) || unsent.has(id)) continue;
+                const snapshot: ActionConversationPromptSnapshot = { content, prompt: null, runId: null, state: 'transmitting' };
+                unsent.set(id, this.updatePrompt(id, snapshot));
+            }
         }
         for (const message of sentMessages) {
             if (message.kind !== 'message') continue;

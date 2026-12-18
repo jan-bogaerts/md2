@@ -1,5 +1,5 @@
 import type { ActionContext } from '../../../../data/action_context'
-import type { ActionScheduleTrigger } from '../../../../data/action_schedule_types'
+import type { ActionSchedule, ActionScheduleTrigger } from '../../../../data/action_schedule_types'
 import { CUSTOM_PROMPT_ACTION_ID, type ActionDefinition } from '../../../../data/action_types'
 import type {
     ActionRunInput,
@@ -23,6 +23,7 @@ import { remoteConnectionService } from '../../../../services/data/remote_connec
 import { RemoteControlConnectionError } from '../../../../services/data/remote_control_connection_error'
 import { projectAccessService } from '../../../../services/project/project_access_service'
 import { activeScheduleService } from '../../../../services/actions/active_schedule_service'
+import { dialogService } from '../../../../services/dialog_service';
 import { cancelElectronAction, restartElectronAction, runElectronAction } from '../../../../services/actions/electron_action_runner'
 import {
     advanceActionForEachRecord,
@@ -210,10 +211,25 @@ export async function defaultScheduleAction(
         ...(action.type === 'agent' ? { prompt } : {}),
         trigger,
     }
-    await bridge.registerActionSchedule(request)
+    const schedule = await bridge.registerActionSchedule(request);
+    if (request.conversationId) {
+        void refreshConversationSchedule(schedule);
+        return;
+    }
     await activeScheduleService.refresh()
     const { error } = activeScheduleService.getSnapshot()
     if (error) throw new Error(error)
+}
+
+async function refreshConversationSchedule(schedule: ActionSchedule) {
+    try {
+        activeScheduleService.applySchedule(schedule);
+        await activeScheduleService.refresh();
+        const { error } = activeScheduleService.getSnapshot();
+        if (error) throw new Error(error);
+    } catch (error) {
+        dialogService.error(error, { title: 'Schedule saved, but the schedule list could not refresh' });
+    }
 }
 
 export function statusColor(status: PopupRunStatus) {
