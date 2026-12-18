@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__2d0dbfda-bbd8-4e5a-a353-108a300ff660.json
 policy:
-branch: b_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission
-worktree: 2
 changedFiles:
   - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts
   - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts

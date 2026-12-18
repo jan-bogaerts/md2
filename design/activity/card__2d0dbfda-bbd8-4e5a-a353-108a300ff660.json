@@ -2948,6 +2948,40 @@
       "startedAt": "2026-12-18T12:16:02.546Z",
       "status": "completed",
       "rootConversationId": "agent-c685c740-03bb-4a1f-b869-e40a8ae59813"
+    },
+    {
+      "commits": [
+        {
+          "commit": "780df9f8c7f3c700e537519671d59352ebfedc65",
+          "committedAt": "2026-12-18T14:29:05+01:00",
+          "deletions": 23,
+          "filePaths": [
+            "app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts",
+            "app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts",
+            "app/src/components/actions/conversation/transcript/action_conversation_rendering.test.tsx",
+            "app/src/components/actions/run/popup/action_popup_defaults.node.test.ts",
+            "app/src/components/actions/run/popup/action_popup_defaults.ts",
+            "app/src/components/actions/run/schedule/action_schedule_owner.test.tsx",
+            "app/src/components/actions/run/schedule/action_schedule_popover.tsx",
+            "app/src/data/electron_action_bridge.ts",
+            "app/src/services/actions/active_schedule_service.node.test.ts",
+            "app/src/services/actions/active_schedule_service.ts",
+            "app/src/services/data/remote_control_action_bridge.node.test.ts",
+            "app/src/services/data/remote_control_action_bridge.ts",
+            "desktop/src/actions/action/action_scheduler_service.test.mjs"
+          ],
+          "filesChanged": 13,
+          "insertions": 238,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-18T14:29:05+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "2d0dbfda-bbd8-4e5a-a353-108a300ff660",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
