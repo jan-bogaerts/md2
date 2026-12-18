@@ -6,6 +6,8 @@ const require = createRequire(import.meta.url);
 const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
 const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createRun } = require('./agent_run_state');
+const { AgentRunnerService } = require('./agent_runner_service');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
 const { CODEX_TASK_TRACKING_INSTRUCTIONS } = require('./agent_task_tracking');
 
@@ -843,6 +845,62 @@ describe('ClaudeStreamingAdapter', () => {
         ]);
     });
 
+    it.each([
+        ['omits', null],
+        ['revises', 'Final reasoning'],
+    ])('keeps one completed reasoning entry when Claude %s thinking after block stop', async (_, revision) => {
+        const { adapter, events, writes } = harness('claude');
+        await adapter.handleMessage(claudeStreamEvent({ message: { id: 'task-message-1' }, type: 'message_start' }));
+        await adapter.handleMessage(claudeStreamEvent({content_block: { thinking: 'Check', type: 'thinking' }, index: 0, type: 'content_block_start'}));
+        for (const thinking of [' the', ' task']) {
+            await adapter.handleMessage(claudeStreamEvent({delta: { thinking, type: 'thinking_delta' }, index: 0, type: 'content_block_delta'}));
+        }
+        const stop = claudeStreamEvent({ index: 0, type: 'content_block_stop' });
+        await adapter.handleMessage(stop);
+        const providerItemId = 'task-message-1:thinking:0';
+        expect(events.at(-1).event).toMatchObject({content: 'Check the task', details: ['Check the task'], providerItemId, status: 'completed', type: 'reasoning'});
+        const countAfterStop = events.length;
+        await adapter.handleMessage(stop);
+        expect(events).toHaveLength(countAfterStop);
+
+        const [task, result] = claudeTaskFixtureEvents();
+        if (revision) task.message.content.unshift({ thinking: revision, type: 'thinking' });
+        await adapter.handleMessage(task);
+        await adapter.handleMessage(result);
+        await adapter.handleMessage({message: { content: [{ text: 'Done', type: 'text' }], id: 'output' }, type: 'assistant'});
+        await adapter.handleMessage({ type: 'result' });
+        await answerClaudeContextUsage(adapter, writes);
+
+        const entries = [{ id: 'prompt', kind: 'message', role: 'user', sequence: 1 }];
+        const conversation = { entries, id: 'conversation', providerSessions: [], status: 'running' };
+        const run = createRun({ agent: 'claude', conversation, id: 'run', nextSequence: 2, request: {} });
+        const service = new AgentRunnerService({ persistConversationCheckpoint: vi.fn() });
+        service.processes.set(run.id, run);
+        await service.handleStreamingEvent(run.id, { conversationId: 'session', type: 'sessionStarted' });
+        for (const event of events) await service.handleStreamingEvent(run.id, event);
+
+        expect(conversation.status).toBe('waitingForInput');
+        expect(conversation.taskList.tasks[0].subject).toBe('Build root');
+        expect(entries.at(-1)).toMatchObject({ content: 'Done', role: 'assistant' });
+        expect(entries.filter(({ type }) => type === 'reasoning')).toMatchObject([
+            { content: revision ?? 'Check the task', providerItemId, status: 'completed' },
+        ]);
+    });
+
+    it('stops only the owning stream when parent and subagent share a thinking index', async () => {
+        const { adapter, events } = harness('claude');
+        for (const parent of [null, SUB_AGENT_TOOL_USE_ID]) {
+            await adapter.handleMessage(claudeStreamEvent({ message: { id: 'shared' }, type: 'message_start' }, parent));
+            await adapter.handleMessage(claudeStreamEvent({content_block: { thinking: parent ? 'child' : 'root', type: 'thinking' }, index: 0, type: 'content_block_start'}, parent));
+        }
+        const stop = { index: 0, type: 'content_block_stop' };
+        await adapter.handleMessage(claudeStreamEvent(stop, SUB_AGENT_TOOL_USE_ID));
+        expect(events.at(-1).event).toMatchObject({content: 'child', parentItemId: SUB_AGENT_TOOL_USE_ID, providerItemId: `${SUB_AGENT_TOOL_USE_ID}:shared:thinking:0`, status: 'completed'});
+        await adapter.handleMessage(claudeStreamEvent(stop));
+        expect(events.at(-1).event).toMatchObject({ content: 'root', providerItemId: 'shared:thinking:0', status: 'completed' });
+        expect(events.at(-1).event).not.toHaveProperty('parentItemId');
+    });
+
     it('streams ordered text, thinking, and tool activity then replaces text with authoritative completion', async () => {
         const { adapter, events } = harness('claude');
 
@@ -866,6 +924,7 @@ describe('ClaudeStreamingAdapter', () => {
             event: { delta: { text: 'dra', type: 'text_delta' }, index: 1, type: 'content_block_delta' },
             type: 'stream_event',
         });
+        await adapter.handleMessage(claudeStreamEvent({ index: 1, type: 'content_block_stop' }));
         await adapter.handleMessage({
             event: { content_block: { id: 'tool-1', input: {}, name: 'Bash', type: 'tool_use' }, index: 2, type: 'content_block_start' },
             type: 'stream_event',
@@ -874,6 +933,7 @@ describe('ClaudeStreamingAdapter', () => {
             event: { delta: { partial_json: '{"command":"npm test"}', type: 'input_json_delta' }, index: 2, type: 'content_block_delta' },
             type: 'stream_event',
         });
+        await adapter.handleMessage(claudeStreamEvent({ index: 2, type: 'content_block_stop' }));
         await adapter.handleMessage({
             message: {
                 content: [

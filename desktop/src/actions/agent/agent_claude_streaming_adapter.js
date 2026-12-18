@@ -507,8 +507,26 @@ class ClaudeStreamingAdapter {
             await this.handleContentBlockDelta(streamEvent, streamKey);
             return;
         }
-        if (streamEvent.type === 'content_block_stop' || streamEvent.type === 'message_delta' || streamEvent.type === 'message_stop') return;
+        if (streamEvent.type === 'content_block_stop') {
+            const activeBlocks = this.streamStates.get(streamKey)?.activeBlocks;
+            const trackedBlock = activeBlocks?.get(streamEvent.index);
+            if (trackedBlock?.block.type !== 'thinking') return;
+            activeBlocks.delete(streamEvent.index);
+            await this.completeReasoning(trackedBlock.providerItemId, trackedBlock.text, streamKey);
+            return;
+        }
+        if (streamEvent.type === 'message_delta' || streamEvent.type === 'message_stop') return;
         ClaudeStreamingAdapter.ignoreProtocolNoise();
+    }
+
+    async completeReasoning(providerItemId, content, streamKey) {
+        const event = {
+            ...eventBase(providerItemId, 'reasoning', 'Thinking', 'completed'),
+            content,
+            details: [content],
+            summary: [],
+        };
+        await this.onEvent({ event: ownedEvent(event, streamKey), type: 'event' });
     }
 
     async handleContentBlockStart(streamEvent, streamKey) {
@@ -661,13 +679,7 @@ class ClaudeStreamingAdapter {
             const providerItemId = block.id ?? namespacedItemId(streamKey, `${messageId}:${block.type}:${index}`);
             if (block.type === 'thinking') {
                 const content = typeof block.thinking === 'string' ? block.thinking : '';
-                const reasoningEvent = {
-                    ...eventBase(providerItemId, 'reasoning', 'Thinking', 'completed'),
-                    content,
-                    details: [content],
-                    summary: [],
-                };
-                await this.onEvent({ event: ownedEvent(reasoningEvent, streamKey), type: 'event' });
+                await this.completeReasoning(providerItemId, content, streamKey);
                 continue;
             }
             if (block.type === 'tool_use') {
