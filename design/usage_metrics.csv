@@ -17130,3 +17130,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-18T10:24:49.220Z,account_usage,claude,default,weekly,10080,2026-12-20T17:00:00.000Z,,,,,,49,1,claude-initial
 2026-12-18T10:27:15.917Z,token_usage,codex,,,,,29120,244306,1217,7,274650,,,codex-initial
 2026-12-18T12:14:49.625Z,token_usage,codex,,,,,4275,189349,1100,0,194724,,,codex-initial
+2026-12-18T12:15:51.542Z,token_usage,codex,,,,,4289,227153,1130,0,232572,,,codex-initial

@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "078e9e39-6153-442f-9a10-f9d5044715be",
       "cardPath": "design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md",
-      "completedAt": null,
+      "completedAt": "2026-12-18T12:15:51.618Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 35471
+        "usedTokens": 39664
       },
       "entries": [
         {
@@ -446,6 +446,219 @@
           "role": "user",
           "sequence": 31,
           "timestamp": "2026-12-18T12:15:15.448Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the adapter and its tests against the proposed fix, then update B_421 and verify the diff.\n\n",
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a28913-f1f9-7ee0-a5b0-f94f0a421015",
+          "role": "assistant",
+          "sequence": 32,
+          "timestamp": "2026-12-18T12:15:18.216Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"message_delta|message_stop|turnEndFallback|activeMessageId|isClaudeTurnEndMessage|resetTurnState\" desktop/src/actions/agent/agent_claude_streaming_adapter.js'",
+          "content": "188:function isClaudeTurnEndMessage(event, streamKey) {\n247:    return { activeBlocks: new Map(), activeMessageId: null, activeTextOrdinal: 0, turnHasAssistantText: false };\n275:        this.turnEndFallbackTimeout = null;\n458:            if (isClaudeTurnEndMessage(event, streamKey)) this.scheduleTurnEndFallback();\n494:            state.activeMessageId = streamEvent.message?.id;\n497:            if (typeof state.activeMessageId !== 'string' || state.activeMessageId.length === 0) {\n510:        if (streamEvent.type === 'content_block_stop' || streamEvent.type === 'message_delta' || streamEvent.type === 'message_stop') return;\n519:        const { activeMessageId } = state;\n520:        if (!Number.isSafeInteger(streamEvent.index) || !validBlock || typeof activeMessageId !== 'string' || activeMessageId.length === 0) {\n526:            ? claudeTextItemId(activeMessageId, state.activeTextOrdinal++)\n527:            : `${activeMessageId}:${block.type}:${streamEvent.index}`;\n627:        const messageId = event.message.id ?? state.activeMessageId;\n722:        await this.resetTurnState();\n739:    async resetTurnState() {\n763:        this.turnEndFallbackTimeout = setTimeout(async () => {\n773:        if (!this.turnEndFallbackTimeout) return;\n774:        clearTimeout(this.turnEndFallbackTimeout);\n775:        this.turnEndFallbackTimeout = null;\n784:        this.turnEndFallbackTimeout = null;\n793:        await this.resetTurnState();\n878:        const messageId = this.streamStates.get(streamKey)?.activeMessageId ?? 'unknown-message';\n",
+          "durationMs": 77,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"message_delta|message_stop|turnEndFallback|activeMessageId|isClaudeTurnEndMessage|resetTurnState\" desktop/src/actions/agent/agent_claude_streaming_adapter.js'",
+          "providerItemId": "exec-cefa0c50-b4ef-4027-ad0d-ac81d698883f",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:23.711Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md'",
+          "content": "---\r\nauthor: \r\nid: B_421\r\ninternalId: 078e9e39-6153-442f-9a10-f9d5044715be\r\ntitle: scheduled task did not see end of conversation\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__078e9e39-6153-442f-9a10-f9d5044715be.json\r\npolicy:\r\n---\r\n\r\nThis was with a claude agent, we had problems in this area before: the system does not go to waitForInput but remains in 'running' even though the agent's state is clearly done: it's prompt is done, it is no longer producing events, it must have sent some kind of end of turn message that we ignored or did not process correctly.\r\n\r\nNote: this was a scheduled task that was supposed to send the prompt once the agent's account-usage had reset.\r\n",
+          "durationMs": 99,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-34",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md'",
+          "providerItemId": "exec-42d3faf8-e799-407d-ba89-0eb5a2a2413a",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:23.743Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Claude|agent|stream\" design/architecture/architectural_decisions.md | Select-Object -First 14'",
+          "content": "",
+          "durationMs": 130,
+          "exitCode": 1,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Claude|agent|stream\" design/architecture/architectural_decisions.md | Select-Object -First 14'",
+          "providerItemId": "exec-1065917b-0ef3-4497-8d43-4502815c4dc6",
+          "sequence": 35,
+          "status": "failed",
+          "timestamp": "2026-12-18T12:15:23.778Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"turn-end fallback|it\\\\(\\\" desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-String \\\"\"'^1[345][0-9][0-9]:\"'",
+          "content": "\r\n1349:describe('ClaudeStreamingAdapter turn-end fallback', () => {\r\n1350:    it('completes a resumed turn whose end_turn message is never followed by a result', async () => {\r\n1375:    it('keeps the result frame as the turn boundary when it arrives in time', async () => {\r\n1417:    it('ignores a late result after fallback without a second boundary or usage', async () => {\r\n1437:    it('accepts a subsequent user turn that completes through its own result', async () => {\r\n1465:    it('stops the grace period when the adapter is disposed', async () => {\r\n1482:    it('dismisses Codex questions with a valid empty answers map', async () => {\r\n1494:    it('initializes, starts one thread, then starts and steers a turn', async () => {\r\n1555:    it('omits task instructions when task tracking is disabled', async () => {\r\n1573:    it('publishes initial, updated, and unavailable account rate-limit runtime events', async () => {\r\n\r\n\r\n",
+          "durationMs": 159,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"turn-end fallback|it\\\\(\\\" desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-String \\\"\"'^1[345][0-9][0-9]:\"'",
+          "providerItemId": "exec-cc9f8e28-26bd-4d7d-9e9d-0fe36132f086",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:23.878Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/B_421*'",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n",
+          "durationMs": 95,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-37",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/B_421*'",
+          "providerItemId": "exec-dd088a89-2677-4798-aaf8-fe94ddd47ab1",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:23.744Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md -TotalCount 20'",
+          "content": "---\r\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\r\n---\r\n\r\n# Architectural decisions\r\n\r\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\r\n\r\n## File naming\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\r\n\r\n## Services and state\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\r\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\r\n",
+          "durationMs": 106,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-38",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md -TotalCount 20'",
+          "providerItemId": "exec-d4acc07a-15e8-4e30-b521-9e19f1a72e61",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:29.544Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Skip 617 -First 22'",
+          "content": "        await this.ensureTurnStarted();\r\n        recordClaudeAssistantUsage(this.messageUsages, event);\r\n        // Only the main agent's messages sample context: a sub agent's window is not the conversation's.\r\n        if (streamKey === null) await this.requestLiveContextWindowUsage();\r\n        if (!Array.isArray(event.message?.content)) {\r\n            await this.emitProtocolError('assistant message missing content', streamKey);\r\n            return;\r\n        }\r\n        const state = this.streamState(streamKey);\r\n        const messageId = event.message.id ?? state.activeMessageId;\r\n        if (typeof messageId !== 'string' || messageId.length === 0) {\r\n            await this.emitProtocolError('missing Claude assistant message id', streamKey);\r\n            return;\r\n        }\r\n        const taskListEvents = this.taskListDecoder.decode(event);\r\n        for (const taskListEvent of taskListEvents) await this.onEvent(taskListEvent);\r\n        const fileEvents = new Map(this.fileResultDecoder.decode(event).map((fileEvent) => [fileEvent.providerItemId, fileEvent]));\r\n        let textOrdinal = 0;\r\n        for (const [index, block] of event.message.content.entries()) {\r\n            if (block.type === 'text' && typeof block.text === 'string') {\r\n                // Same ordinal scheme as streaming so the aggregated copy reconciles regardless of where\r\n                // thinking/tool blocks sit in the aggregated array.\r\n",
+          "durationMs": 254,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-39",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js | Select-Object -Skip 617 -First 22'",
+          "providerItemId": "exec-ece8b25d-7ce0-4b34-ba5e-535f1bab652b",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:29.725Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol -- design/feature_descriptions/B_421*'",
+          "content": "i/lf    w/lf    attr/                 \tdesign/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md\n",
+          "durationMs": 164,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-40",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol -- design/feature_descriptions/B_421*'",
+          "providerItemId": "exec-ade7cf36-9318-4ec6-89dd-657009bc5551",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:29.601Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Skip 1390 -First 25'",
+          "content": "        }\r\n    });\r\n\r\n    it.each([\r\n        ['a tool-use message', [claudeEndTurnAssistant('message-1', [{ id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' }])]],\r\n        ['a sub-agent message', [claudeEndTurnAssistant('message-1', undefined, SUB_AGENT_TOOL_USE_ID)]],\r\n        ['a pending question', [CLAUDE_QUESTION_REQUEST, claudeEndTurnAssistant('message-1')]],\r\n        ['a pending approval', [CLAUDE_APPROVAL_REQUEST, claudeEndTurnAssistant('message-1')]],\r\n        ['later provider activity', [\r\n            claudeEndTurnAssistant('message-1'),\r\n            claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }),\r\n        ]],\r\n    ])('does not fall back after %s', async (_label, messages) => {\r\n        vi.useFakeTimers();\r\n        try {\r\n            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);\r\n            for (const message of messages) await adapter.handleMessage(message);\r\n\r\n            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);\r\n\r\n            expect(turnCompletedEvents(events)).toEqual([]);\r\n        } finally {\r\n            vi.useRealTimers();\r\n        }\r\n    });\r\n",
+          "durationMs": 221,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs | Select-Object -Skip 1390 -First 25'",
+          "providerItemId": "exec-3b1c0018-dc7e-4d55-a7dc-5f43b1c80468",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:29.827Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_421_scheduled_task_did_not_see_end_of_conversation.md",
+          "deletions": 2,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-42",
+          "insertions": 21,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-486c7dac-c1b9-4cb0-b7c3-f82a5eada3f4",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:42.449Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg \"''^(status:|## )\" design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md'",
+          "content": "status: ready for implementation\n## Current state\n## Implementation details\n## Acceptance criteria\n",
+          "durationMs": 56,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-43",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg \"''^(status:|## )\" design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md'",
+          "providerItemId": "exec-a36162fc-0944-4364-93aa-9a7e08cda8e1",
+          "sequence": 43,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:46.199Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_421*'",
+          "content": " ...heduled_task_did_not_see_end_of_conversation.md | 23 ++++++++++++++++++++--\n 1 file changed, 21 insertions(+), 2 deletions(-)\n",
+          "durationMs": 70,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-44",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_421*'",
+          "providerItemId": "exec-0de05c95-0665-4cf8-bb7e-56cbe591c0a5",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:46.199Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_421*'",
+          "content": "",
+          "durationMs": 74,
+          "exitCode": 0,
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_421*'",
+          "providerItemId": "exec-764e3ebc-f020-4775-a664-b46327b2419a",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:15:46.218Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_421](design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md) with all three requested sections and set its status to `ready for implementation`.\n\nThe document passed `git diff --check`. No application code was changed.\n\n",
+          "id": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a28913-f1f9-7ee0-a5b0-f94f0a421015",
+          "role": "assistant",
+          "sequence": 46,
+          "timestamp": "2026-12-18T12:15:51.618Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -456,51 +669,79 @@
           "agent": "codex",
           "conversationId": "01a2888f-11c8-7c12-99db-9a30e5627c90",
           "createdAt": "2026-12-18T09:50:07.710Z",
-          "lastUsedAt": "2026-12-18T12:15:15.506Z",
-          "synchronizedThroughMessageId": "submission-2ce0b4c9-c2ce-450e-8fd3-35f406d0f27e"
+          "lastUsedAt": "2026-12-18T12:15:51.618Z",
+          "synchronizedThroughMessageId": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-18T09:50:07.020Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Trace the scheduled send and Claude completion paths",
+            "subject": "Verify the current behavior and test coverage",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Check available evidence and propose a fix",
+            "subject": "Update B_421 and check the diff",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-18T09:51:28.347Z"
+        "updatedAt": "2026-12-18T12:15:48.875Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 333,
-          "toolMs": 13374
+          "toolMs": 14571
         },
-        "elapsedMs": 86365,
-        "runningStartedAt": "2026-12-18T12:15:15.448Z"
+        "elapsedMs": 122535,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 338889,
-        "inputTokens": 35369,
-        "outputTokens": 1643,
+        "cachedInputTokens": 566042,
+        "inputTokens": 39658,
+        "outputTokens": 2773,
         "reasoningTokens": 8,
-        "totalTokens": 375909
+        "totalTokens": 608481
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "078e9e39-6153-442f-9a10-f9d5044715be",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-18T12:15:51.626Z",
+      "conversationIds": [
+        "agent-608dc703-34eb-4864-89b0-52f11a2f3012"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-ad3d38c9-7130-450d-844b-9810890cd1a3",
+      "origin": {
+        "cardInternalId": "078e9e39-6153-442f-9a10-f9d5044715be",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-18T09:50:07.019Z",
+      "status": "completed",
+      "rootConversationId": "agent-608dc703-34eb-4864-89b0-52f11a2f3012"
+    }
+  ],
   "version": 5
 }
