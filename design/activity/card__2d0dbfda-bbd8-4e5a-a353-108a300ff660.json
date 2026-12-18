@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "2d0dbfda-bbd8-4e5a-a353-108a300ff660",
       "cardPath": "design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md",
-      "completedAt": null,
+      "completedAt": "2026-12-18T09:50:40.660Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 30490
+        "usedTokens": 36012
       },
       "entries": [
         {
@@ -346,6 +346,217 @@
           "role": "user",
           "sequence": 24,
           "timestamp": "2026-12-18T09:49:55.198Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the conversation and schedule lifecycle, then update B_420 with the three sections and requested status.\n\n",
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2888e-e27f-7082-86d1-8364ce323de0",
+          "role": "assistant",
+          "sequence": 25,
+          "timestamp": "2026-12-18T09:49:58.468Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "content": "---\r\nauthor: \r\nid: B_420\r\ninternalId: 2d0dbfda-bbd8-4e5a-a353-108a300ff660\r\ntitle: schedule action still does not set the prompt as in transmission\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__2d0dbfda-bbd8-4e5a-a353-108a300ff660.json\r\npolicy:\r\n---\r\n\r\nWhen we have a conversation that was halted because the user-account's limit was reached, we want to send a next prompt a soon as the account's usage is reset. We have the scheduler for this. however, when we click on 'schedule task', the prompt that the user entered, just remains in the input. this is not ok, the user must have a visual indicator that the prompt is in transmission.\r\n\r\nto check: the user must be able to close the action popup. or even close the react app if it was remote. the action must be scheduled in the desktop electron part and the prompt must be included, so it is `in transmission`\r\n",
+          "durationMs": 44,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-26",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "providerItemId": "exec-98253b68-cf3c-4521-b144-53fb32f060cc",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:02.049Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"schedule|conversation|state ownership|draft\" design/architecture/architectural_decisions.md'",
+          "content": "28:| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\n",
+          "durationMs": 22,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-27",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -i \"schedule|conversation|state ownership|draft\" design/architecture/architectural_decisions.md'",
+          "providerItemId": "exec-8d3f571a-652e-4a48-8f63-b1d738d7d1d4",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:02.623Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Schedules|pending|failed|refresh|subscribe\" app/src/services/actions/active_schedule_service.ts'",
+          "content": "28:import { projectActiveSchedules, type ActiveScheduleItem } from './active_schedule_projection'\n104:    private refreshRevision = 0\n106:    private pendingCardIds = new Set<string>()\n107:    private pendingCardActions = new Set<string>()\n120:    subscribe = (onStoreChange: () => void) => {\n126:    hasPendingActionForCard = (cardInternalId: string) => this.pendingCardIds.has(cardInternalId)\n129:        this.pendingCardActions.has(JSON.stringify([cardInternalId, actionId]))\n133:    subscribeSequenceCard = (cardInternalId: string, onStoreChange: () => void) => {\n140:    subscribeCard = (cardInternalId: string, onStoreChange: () => void) => {\n141:        const eventName = `pending-card:${cardInternalId}`\n147:    subscribeCardAction = (cardInternalId: string, actionId: string, onStoreChange: () => void) => {\n148:        const eventName = `pending-card-action:${JSON.stringify([cardInternalId, actionId])}`\n176:        this.refreshRevision += 1\n177:        this.setSchedules([])\n181:    async refresh() {\n184:            this.setSchedules([])\n189:        if (!bridge?.listActiveSchedules) {\n190:            this.setSchedules([])\n195:        const revision = ++this.refreshRevision\n199:            const schedules = await bridge.listActiveSchedules()\n200:            if (revision !== this.refreshRevision || expectedProjectKey !== this.projectKey) return\n202:            this.setSchedules(schedules)\n205:            if (revision !== this.refreshRevision || expectedProjectKey !== this.projectKey) return\n217:        this.setSchedules(schedules)\n234:            await this.refresh()\n269:        this.refreshRevision += 1\n270:        this.setSchedules([])\n272:        if (nextProjectKey) void this.refresh()\n278:        if (normalizePath(path) === schedulePath) void this.refresh()\n336:    private setSchedules(schedules: readonly AnySchedule[]) {\n337:        const pendingCardIds = new Set<string>()\n338:        const pendingCardActions = new Set<string>()\n344:                if (worktreeBranch && (schedule.status === 'pending' || schedule.status === 'running')) {\n356:            if (schedule.status !== 'pending' || !schedule.context.cardInternalId) continue\n359:            pendingCardIds.add(cardInternalId)\n360:            pendingCardActions.add(JSON.stringify([cardInternalId, actionId]))\n363:        const previousCardIds = this.pendingCardIds\n364:        const previousCardActions = this.pendingCardActions\n366:        const changedCardIds = new Set([...previousCardIds, ...pendingCardIds])\n367:        const changedCardActions = new Set([...previousCardActions, ...pendingCardActions])\n370:        this.pendingCardIds = pendingCardIds\n371:        this.pendingCardActions = pendingCardActions\n375:            if (previousCardIds.has(cardInternalId) !== pendingCardIds.has(cardInternalId)) {\n376:                this.dispatchEvent(new Event(`pending-card:${cardInternalId}`))\n380:            if (previousCardActions.has(key) !== pendingCardActions.has(key)) {\n381:                this.dispatchEvent(new Event(`pending-card-action:${key}`))\n400:        const items = projectActiveSchedules(this.schedules, {\n",
+          "durationMs": 136,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-28",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Schedules|pending|failed|refresh|subscribe\" app/src/services/actions/active_schedule_service.ts'",
+          "providerItemId": "exec-92534708-71db-46f1-b1d7-a24c3905e48c",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:07.660Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"getVisibleSubmissions|subscribeSubmissions|promptDraft\\\\.clear|promptDraft\\\\.set\\\" app/src -g \\\"\"'!*.test.*\" | Select-Object -First 24'",
+          "content": "app/src\\services\\actions\\action_run_registry.ts:513:    getVisibleSubmissions(actionId: string, context: ActionContext, conversationId: string | null, runId: string | null) {\r\napp/src\\services\\actions\\action_run_registry.ts:520:    subscribeSubmissions(actionId: string, context: ActionContext, listener: StoreListener) {\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:48:    subscribeSubmissions: ActionRunRegistry['subscribeSubmissions'];\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:49:    getVisibleSubmissions: ActionRunRegistry['getVisibleSubmissions'];\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:241:    private unsubscribeSubmissions: (() => void) | null = null\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:263:            this.unsubscribeSubmissions = this.runRegistry.subscribeSubmissions(\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:278:        this.unsubscribeSubmissions?.()\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:282:        this.unsubscribeSubmissions = null\r\napp/src\\components\\actions\\conversation\\transcript\\action_conversation_chatlog_tracker.ts:375:        const submissions = this.runRegistry.getVisibleSubmissions(\r\napp/src\\components\\actions\\run\\popup\\action_popup_operations.ts:259:            promptDraft.clearForSend()\r\napp/src\\components\\actions\\run\\popup\\action_popup_operations.ts:268:            promptDraft.clearForSend()\r\napp/src\\components\\actions\\run\\popup\\action_popup_operations.ts:284:        promptDraft.clearForSend()\r\n",
+          "durationMs": 141,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-29",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"getVisibleSubmissions|subscribeSubmissions|promptDraft\\\\.clear|promptDraft\\\\.set\\\" app/src -g \\\"\"'!*.test.*\" | Select-Object -First 24'",
+          "providerItemId": "exec-281115c0-ed85-457f-9064-fe4ed4bbda02",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:08.291Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/action/action_scheduler_service.js | Select-Object -Skip 719 -First 58'",
+          "content": "            }\r\n            let continueFrom = null;\r\n            let submission = null;\r\n            if (schedule.conversationId) {\r\n                try {\r\n                    submission = await this.actionRunnerService.submitConversationPrompt({\r\n                        actionId: schedule.actionId,\r\n                        cardInternalId: schedule.context.cardInternalId ?? null,\r\n                        content: schedule.prompt,\r\n                        conversationId: schedule.conversationId,\r\n                        submissionId: schedule.id,\r\n                    });\r\n                    if (!submission) continueFrom = await this.actionScheduleContinuation(schedule, executionContext);\r\n                } catch (error) {\r\n                    const failure = errorMessage(error);\r\n                    await this.mutateSchedules(executionContext, (schedules) => failActionSchedule(schedules, scheduleId, failure));\r\n                    executionControl.resolveStarted(null);\r\n                    return;\r\n                }\r\n            }\r\n            let runId = submission ? null : allocateActionRunId();\r\n            const conversationId = schedule.conversationId ?? allocateConversationId();\r\n            if (runId) this.runIdsByScheduleId.set(scheduleKey, runId);\r\n            const runningSchedule = { ...schedule, conversationId, status: 'running' };\r\n            await this.mutateSchedules(executionContext, (schedules) => replaceScheduleRecord(schedules, runningSchedule));\r\n            if (executionContext.generation !== this.projectGeneration) return;\r\n            if (executionControl.cancelRequested && !submission) {\r\n                await this.updateScheduleStatus(scheduleId, 'pending', executionContext);\r\n                executionControl.resolveStarted(null);\r\n                return;\r\n            }\r\n            if (submission) {\r\n                runId = await submission.processingRunId;\r\n                if (executionContext.generation !== this.projectGeneration) return;\r\n                this.runIdsByScheduleId.set(scheduleKey, runId);\r\n            } else {\r\n                await this.startScheduledAction(runningSchedule, runId, executionContext, continueFrom);\r\n            }\r\n            executionControl.resolveStarted(runId);\r\n            if (executionControl.cancelRequested) this.actionRunnerService.cancel(runId);\r\n            const result = await this.actionRunnerService.wait(runId);\r\n            const status = scheduleStatusFromResult(result.status);\r\n            await this.updateScheduleStatus(scheduleId, status, executionContext);\r\n        } catch (error) {\r\n            executionControl.resolveStarted(null);\r\n            const schedule = await this.findRunningSchedule(scheduleId, executionContext);\r\n            if (schedule) {\r\n                const failure = errorMessage(error);\r\n                await this.mutateSchedules(executionContext, (schedules) => failActionSchedule(schedules, scheduleId, failure));\r\n            }\r\n        } finally {\r\n            executionControl.resolveStarted(null);\r\n            this.runIdsByScheduleId.delete(scheduleKey);\r\n            this.runningScheduleIds.delete(scheduleKey);\r\n        }\r\n    }\r\n\r\n    async findPendingSchedule(scheduleId, executionContext) {\r\n",
+          "durationMs": 95,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-30",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/action/action_scheduler_service.js | Select-Object -Skip 719 -First 58'",
+          "providerItemId": "exec-6f0d4ba2-1365-49c6-8da1-eafba665376d",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:09.009Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -A12 \"clearForSend|requestFlush\" app/src/services/actions/action_prompt_draft_service.ts'",
+          "content": "126:    clearForSend() {\r\n127-        this.diagramPath = null\r\n128-        this.replace('')\r\n129-        this.preparationRequired = false\r\n130-    }\r\n131-\r\n132-    async prepare(context: ActionContext, load: () => Promise<PreparedActionPrompt>) {\n133-        const contextIdentity = promptPreparationContextIdentity(context)\n134-        if (\n135-            this.preparationContextIdentity !== null\n136-            && this.preparationContextIdentity !== contextIdentity\n137-            && !this.locallyEdited\n138-        ) this.clear()\n--\n176:    requestFlush() {\r\n177:        this.markdownDraft.requestFlush()\r\n178-    }\r\n179-\r\n180-    /** Asks a mounted editor to take keyboard focus. */\r\n181-    requestFocus() {\r\n182-        this.markdownDraft.requestFocus()\r\n183-    }\r\n184-\r\n185-    private readonly handleEditorDraftEdit = (value: string) => {\r\n186-        if (this.editorSnapshot.preparationStatus !== 'ready') return\r\n187-\r\n188-        this.edit(value)\r\n189-    }\r\n--\n244:            if (key.startsWith(prefix)) draft.requestFlush()\r\n245-        }\r\n246-    }\r\n247-\r\n248-    /** Gives a newly created conversation the draft used to start it. */\r\n249-    attachNewConversation(actionId: string, context: ActionContext, conversationId: string) {\n250-        this.moveNewConversationDraft(actionId, context, conversationId)\n251-        this.moveNewConversationDraft(actionId, context, conversationId, 'item')\n252-    }\n253-\n254-    private moveNewConversationDraft(\n255-        actionId: string,\n256-        context: ActionContext,\n--\n264:        draft.requestFlush()\r\n265-        this.drafts.set(conversationKey, draft)\r\n266-        this.drafts.delete(newKey)\r\n267-    }\r\n268-\r\n269-    /** Flushes editor buffers, then removes every exact-empty prompt draft. */\r\n270-    deleteEmptyDrafts() {\r\n271-        for (const [key, draft] of this.drafts) {\r\n272:            draft.requestFlush()\r\n273-            if (draft.getSnapshot().length === 0 && !draft.hasLocalEdits()) this.drafts.delete(key)\r\n274-        }\r\n275-    }\r\n276-\r\n277-    clearAction(actionId: string) {\r\n278-        const prefix = `${actionId}${DRAFT_KEY_SEPARATOR}`\r\n279-        for (const key of this.drafts.keys()) {\r\n280-            if (key.startsWith(prefix)) this.clearByKey(key)\r\n281-        }\r\n282-    }\r\n283-\r\n284-    /** Drop cached prepared defaults while preserving user edits. */\r\n",
+          "durationMs": 27,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-31",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -A12 \"clearForSend|requestFlush\" app/src/services/actions/action_prompt_draft_service.ts'",
+          "providerItemId": "exec-b995eaf6-2703-4639-b229-c32f27e4e4e6",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:13.692Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -A8 \"listActiveSchedules|async startScheduledAction\" desktop/src/actions/action/action_scheduler_service.js'",
+          "content": "437:    async listActiveSchedules() {\n438-        return activeSchedules(await this.loadSchedules());\n439-    }\n440-\n441-    async deleteSchedule(scheduleId) {\n442-        if (typeof scheduleId !== 'string' || scheduleId.length === 0) throw new Error('Missing schedule id');\n443-        const schedules = await this.loadSchedules();\n444-        if (!schedules.some(({ id }) => id === scheduleId)) throw new Error(`Schedule not found: ${scheduleId}`);\n445-\n--\n796:    async startScheduledAction(schedule, runId, executionContext, continueFrom) {\n797-        const context = schedule.context.cardInternalId\n798-            ? { ...await this.resolveCardContext(schedule.context.cardInternalId, executionContext), kind: schedule.context.kind }\n799-            : schedule.context;\n800-        const runInput = {\n801-            ...(schedule.accountId === undefined ? {} : { accountId: schedule.accountId }),\n802-            conversationId: schedule.conversationId,\n803-            ...(continueFrom ? { continueFrom } : {}),\n804-            ...(schedule.prompt === undefined ? {} : { prompt: schedule.prompt }),\n",
+          "durationMs": 98,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n -A8 \"listActiveSchedules|async startScheduledAction\" desktop/src/actions/action/action_scheduler_service.js'",
+          "providerItemId": "exec-dd43c9b3-5a39-43ae-ab05-f736ccecb2f5",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:14.273Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol design/feature_descriptions/B_420*'",
+          "content": "i/lf    w/lf    attr/                 \tdesign/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md\n",
+          "durationMs": 72,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol design/feature_descriptions/B_420*'",
+          "providerItemId": "exec-3b868ad7-e9dd-4eda-97ca-979ef906890c",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:14.807Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-34",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07b016e745c98258016b2501d9200087d2b148dbff6a0cfc4d",
+          "sequence": 34,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-18T09:50:16.658Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md",
+          "deletions": 2,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-35",
+          "insertions": 23,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-2d42e7dd-7c24-40e7-89ef-525e6c0ce6f1",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:29.636Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "content": "",
+          "durationMs": 66,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "providerItemId": "exec-64990311-4919-422a-8ceb-6ee9338dba19",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:33.274Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "content": " ...l_does_not_set_the_prompt_as_in_transmission.md | 25 ++++++++++++++++++++--\n 1 file changed, 23 insertions(+), 2 deletions(-)\n",
+          "durationMs": 65,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-37",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "providerItemId": "exec-40e56b38-f5ce-471b-9926-6da475363d34",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:33.790Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg \"''^status:|''^## \" design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "content": "status: ready for implementation\n## Current state\n## Implementation details\n## Acceptance criteria\n",
+          "durationMs": 21,
+          "exitCode": 0,
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-event-38",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg \"''^status:|''^## \" design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md'",
+          "providerItemId": "exec-60cddb47-2f27-4886-93e9-8c7f501c26a3",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-12-18T09:50:34.256Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_420](design/feature_descriptions/B_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission.md) with all three requested sections and set its status to `ready for implementation`.\n\nVerified the diff. No application code was changed.\n\n",
+          "id": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2888e-e27f-7082-86d1-8364ce323de0",
+          "role": "assistant",
+          "sequence": 39,
+          "timestamp": "2026-12-18T09:50:40.660Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -356,51 +567,79 @@
           "agent": "codex",
           "conversationId": "01a28562-0b31-7ca2-904d-de355bca68be",
           "createdAt": "2026-12-17T19:02:05.977Z",
-          "lastUsedAt": "2026-12-18T09:49:55.307Z",
-          "synchronizedThroughMessageId": "submission-0362e5da-e2ef-4939-a20c-6de7860ff147"
+          "lastUsedAt": "2026-12-18T09:50:40.660Z",
+          "synchronizedThroughMessageId": "agent-turn-d8009551-2f0d-46cd-a9dd-e04cadfcc8fd-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-17T19:02:04.060Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the reported issue and trace the scheduling flow.",
+            "subject": "Verify the schedule and conversation lifecycle against the code and architecture.",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Check the cause against existing tests and propose a fix.",
+            "subject": "Update B_420 and verify the diff.",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-17T19:03:14.332Z"
+        "updatedAt": "2026-12-18T09:50:37.219Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 233,
-          "toolMs": 3505
+          "reasoningMs": 467,
+          "toolMs": 5483
         },
-        "elapsedMs": 77396,
-        "runningStartedAt": "2026-12-18T09:49:55.198Z"
+        "elapsedMs": 122858,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 352458,
-        "inputTokens": 30338,
-        "outputTokens": 1298,
-        "reasoningTokens": 9,
-        "totalTokens": 384103
+        "cachedInputTokens": 565610,
+        "inputTokens": 58117,
+        "outputTokens": 2481,
+        "reasoningTokens": 15,
+        "totalTokens": 626223
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "2d0dbfda-bbd8-4e5a-a353-108a300ff660",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-18T09:50:40.668Z",
+      "conversationIds": [
+        "agent-d9cfc101-a1fe-4fa2-aec9-140432d2fd5f"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-8aef663d-cf66-49ba-80d9-ff5fb7cee8de",
+      "origin": {
+        "cardInternalId": "2d0dbfda-bbd8-4e5a-a353-108a300ff660",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-17T19:02:04.058Z",
+      "status": "completed",
+      "rootConversationId": "agent-d9cfc101-a1fe-4fa2-aec9-140432d2fd5f"
+    }
+  ],
   "version": 5
 }
