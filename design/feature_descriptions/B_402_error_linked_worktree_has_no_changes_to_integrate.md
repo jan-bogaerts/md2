@@ -12,8 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164217713
 sentryOrganization: elastetic
-branch: b_402_error_linked_worktree_has_no_changes_to_integrate
-worktree: 1
 changedFiles:
   - app/src/components/worktree_selector.test.tsx
   - app/src/data/data_types.ts
