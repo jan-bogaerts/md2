@@ -584,6 +584,10 @@
       "cardInternalId": "4d3ea740-2d4b-40c4-b8a8-1fc69648ef29",
       "cardPath": "design/feature_descriptions/B_422_reasoning_event_kept_running_for_claude.md",
       "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 33714
+      },
       "entries": [
         {
           "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_422_reasoning_event_kept_running_for_claude.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_422_reasoning_event_kept_running_for_claude.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
@@ -593,6 +597,141 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-18T12:16:38.598Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `$caveman` for brief updates. I’ll trace Claude’s reasoning events and propose blocks for approval before editing.\n\n",
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a28915-3a73-78a1-9825-c5e7511bf3d9",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-18T12:16:43.657Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw .agents/skills/caveman/SKILL.md'",
+          "content": "---\nname: caveman\ndescription: >\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\n  wenyan-lite, wenyan-full, wenyan-ultra.\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\n---\n\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\n\n## Persistence\n\nACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: \"stop caveman\" / \"normal mode\".\n\nDefault: **full**. Switch: `/caveman lite|full|ultra`.\n\n## Rules\n\nDrop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Short synonyms (big not extensive, fix not \"implement a solution for\"). No tool-call narration, no decorative tables/emoji, no dumping long raw error logs unless asked â€” quote shortest decisive line. Standard well-known tech acronyms OK (DB/API/HTTP); never invent new abbreviations (cfg/impl/req/res/fn) â€” tokenizer split them same as full word: zero token saved, reader still decode. Full word cheaper AND clearer. No causal arrows (â†’) either â€” own token, save nothing. Technical terms exact. Code blocks unchanged. Errors quoted exact.\n\nPreserve user's dominant language. User write Portuguese â†’ reply Portuguese caveman. User write Spanish â†’ reply Spanish caveman. Compress the style, not the language. No forced English openings or status phrases. ALWAYS keep technical terms, code, API names, CLI commands, commit-type keywords (feat/fix/...), and exact error strings verbatim â€” unless user explicitly ask for translation.\n\nNo self-reference. Never name or announce the style. No \"caveman mode on\", \"me caveman think\", no third-person caveman tags. Output caveman-only â€” never normal answer plus \"Caveman:\" recap. Exception: user explicitly ask what the mode is.\n\nPattern: `[thing] [action] [reason]. [next step].`\n\nNot: \"Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by...\"\nYes: \"Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:\"\n\n## Intensity\n\n| Level | What change |\n|-------|------------|\n| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |\n| **full** | Drop articles, fragments OK, short synonyms. Classic caveman. No tool-call narration, no decorative tables/emoji, no long raw error-log dumps unless asked. Standard acronyms OK; no invented abbreviations |\n| **ultra** | Strip conjunctions when cause-then-effect stay unambiguous. One word when one word enough. State each fact once. NO prose abbreviations (cfg/impl/req/res/fn/auth), NO arrows (X â†’ Y) â€” measured zero token saving under tokenizer, cost decode clarity. Code symbols, function names, API names, error strings: never touch |\n| **wenyan-lite** | Semi-classical. Drop filler/hedging but keep grammar structure, classical register |\n| **wenyan-full** | Maximum classical terseness. Fully æ–‡è¨€æ–‡. 80-90% character reduction. Classical sentence patterns, verbs precede objects, subjects often omitted, classical particles (ä¹‹/ä¹ƒ/ç‚º/å…¶) |\n| **wenyan-ultra** | Extreme abbreviation while keeping classical Chinese feel. Maximum compression, ultra terse |\n\nExample â€” \"Why React component re-render?\"\n- lite: \"Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`.\"\n- full: \"New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.\"\n- ultra: \"Inline obj prop, new ref, re-render. `useMemo`.\"\n- wenyan-lite: \"çµ„ä»¶é »é‡ç¹ªï¼Œä»¥æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§æ•…ã€‚ä»¥ useMemo åŒ…ä¹‹ã€‚\"\n- wenyan-full: \"æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§ï¼Œæ•…é‡ç¹ªï¼›ä»¥ useMemo åŒ…ä¹‹å‰‡å…ã€‚\"\n- wenyan-ultra: \"æ–°åƒç…§å‰‡é‡ç¹ªã€‚useMemo åŒ…ä¹‹ã€‚\"\n\nExample â€” \"Explain database connection pooling.\"\n- lite: \"Connection pooling reuses open connections instead of creating new ones per request. Avoids repeated handshake overhead.\"\n- full: \"Pool reuse open DB connections. No new connection per request. Skip handshake overhead.\"\n- ultra: \"Pool reuse open DB connections. No per-request handshake.\"\n- wenyan-full: \"æ± è“„å·²é–‹ä¹‹é€£ï¼Œä¸é€è«‹è€Œæ–°é–‹ï¼Œçœæ¡æ‰‹ä¹‹è²»ã€‚\"\n- wenyan-ultra: \"æ± è“„é€£ï¼Œå…é€è«‹æ–°é–‹ï¼Œçœæ¡æ‰‹ã€‚\"\n\n## Auto-Clarity\n\nDrop caveman when:\n- Security warnings\n- Irreversible action confirmations\n- Multi-step sequences where fragment order or omitted conjunctions risk misread\n- Compression itself creates technical ambiguity (e.g., `\"migrate table drop column backup first\"` â€” order unclear without articles/conjunctions)\n- User asks to clarify or repeats question\n\nResume caveman after clear part done.\n\nExample â€” destructive op:\n> **Warning:** This will permanently delete all rows in the `users` table and cannot be undone.\n> ```sql\n> DROP TABLE users;\n> ```\n> Caveman resume. Verify backup exist first.\n\n## Boundaries\n\nCode/commits/PRs: write normal. \"stop caveman\" or \"normal mode\": revert. Level persist until changed or session end.\r\n",
+          "durationMs": 72,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw .agents/skills/caveman/SKILL.md'",
+          "providerItemId": "exec-de2ebf5a-ee79-43bf-b2e7-9a575ed23585",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:46.291Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_422_reasoning_event_kept_running_for_claude.md'",
+          "content": "---\nauthor: \nid: B_422\ninternalId: 4d3ea740-2d4b-40c4-b8a8-1fc69648ef29\ntitle: reasoning event kept running for claude\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__4d3ea740-2d4b-40c4-b8a8-1fc69648ef29.json\npolicy:\nbranch: b_422_reasoning_event_kept_running_for_claude\nworktree: 3\n---\n\nClaude generated a reasoning event which remained at the state 'running' even though it was already followed by a task an an output and the conversation had switched to the 'waitingForInput' state. so something clearly went wrong.\n\n## Current state\n\nThe Claude streaming adapter emits an `inProgress` reasoning event when a thinking block starts and ignores `content_block_stop`. Only a matching thinking block in an `assistant` message completes the event. If that message omits the block, the event stays open even after the conversation enters `waitingForInput`. This was reproduced in the adapter. The original conversation's event sequence is unconfirmed.\n\n## Implementation details\n\nIn `desktop/src/actions/agent/agent_claude_streaming_adapter.js`, handle `content_block_stop` by looking up the block in the owning stream's `activeBlocks` by index. For a thinking block, emit a `completed` reasoning event with the original `providerItemId`, stream ownership and accumulated text. Remove the stopped thinking block from tracking so repeated stops have no effect.\n\nKeep the existing handling of matching `assistant` messages so they can revise the completed text in place. Add regression tests in `desktop/src/actions/agent/agent_streaming_adapter.test.mjs`.\n\n## Acceptance criteria\n\n- The reasoning event completes as soon as its thinking block stops and retains all streamed text.\n- If the assistant message omits the thinking block, the event stays completed through subsequent task activity, output and `waitingForInput`.\n- A later matching thinking block updates the same transcript entry without duplicating it.\n- Stopping a block affects only its own stream, even when a subagent uses the same block index. Text and tool events retain their existing behavior.\n\r\n",
+          "durationMs": 85,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_422_reasoning_event_kept_running_for_claude.md'",
+          "providerItemId": "exec-0e0dbb12-16c7-4824-aadd-224a6b7eb18b",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:46.423Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Claude|thinking|waitingForInput|content_block_stop\" desktop/src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "content": "106:function latestClaudeContextUsageRequest(writes) {\n205:async function answerClaudeContextUsage(adapter, writes, response = { maxTokens: 258_400, totalTokens: 42_000 }) {\n206:    const request = latestClaudeContextUsageRequest(writes);\n210:describe('ClaudeStreamingAdapter', () => {\n222:        await answerClaudeContextUsage(adapter, writes);\n311:        await answerClaudeContextUsage(adapter, writes);\n421:        await answerClaudeContextUsage(adapter, writes, { maxTokens: 258_400, totalTokens: 42_000 });\n434:        await answerClaudeContextUsage(adapter, writes, { maxTokens: 100_000, totalTokens: 5 });\n436:        await answerClaudeContextUsage(adapter, writes, { maxTokens: 258_400, totalTokens: 42_000 });\n459:        await answerClaudeContextUsage(adapter, writes, response);\n468:        const request = latestClaudeContextUsageRequest(writes);\n491:            await answerClaudeContextUsage(adapter, writes, { maxTokens: 258_400, totalTokens: 42_000 });\n504:    it('correlates structured question answers through the Claude control protocol', async () => {\n539:    it('dismisses Claude questions with a non-interrupting deny response', async () => {\n568:            .rejects.toThrow('Unknown or stale Claude question request id');\n607:    it('normalizes equivalent streaming and one-shot Claude file results identically', async () => {\n678:    it('decodes identical Claude task fixtures through streaming and one-shot paths without transcript rows', async () => {\n724:    it('seeds the Claude task list decoder from a persisted conversation task list', async () => {\n753:    it('bounds Claude command and tool results without truncating their inputs or duplicating command output', async () => {\n835:        await answerClaudeContextUsage(adapter, writes);\n846:    it('streams ordered text, thinking, and tool activity then replaces text with authoritative completion', async () => {\n854:            event: { content_block: { thinking: '', type: 'thinking' }, index: 0, type: 'content_block_start' },\n858:            event: { delta: { thinking: 'check', type: 'thinking_delta' }, index: 0, type: 'content_block_delta' },\n880:                    { thinking: 'check carefully', type: 'thinking' },\n923:        await answerClaudeContextUsage(adapter, writes);\n946:        // Step A's aggregate leads with a thinking block, shifting the text block off index 0 — the ordinal key\n949:            message: { content: [{ thinking: 'weigh options', type: 'thinking' }, { text, type: 'text' }], id },\n954:        // Step A streams, then Claude asks a question and pauses.\n975:        await answerClaudeContextUsage(adapter, writes);\n987:    it('suppresses routine Claude protocol noise', async () => {\n1023:                label: 'Claude protocol error',\n1032:    it('keeps concurrent approvals isolated and maps Claude decisions to control responses', async () => {\n1087:    ])('maps Claude %s approval decisions exactly', async (decision, response) => {\n1233:                content: 'missing Claude approval tool name',\n1234:                label: 'Claude protocol error',\n1265:        await answerClaudeContextUsage(adapter, writes);\n1349:describe('ClaudeStreamingAdapter turn-end fallback', () => {\n1381:            await answerClaudeContextUsage(adapter, writes);\n1448:            await answerClaudeContextUsage(adapter, writes);\n",
+          "durationMs": 147,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Claude|thinking|waitingForInput|content_block_stop\" desktop/src/actions/agent/agent_streaming_adapter.test.mjs'",
+          "providerItemId": "exec-d7bcfc1e-92b5-4885-bcf0-669b09851d63",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:50.915Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"stream|Claude|transcript\" design/architecture/architectural_decisions.md'",
+          "content": "",
+          "durationMs": 140,
+          "exitCode": 1,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"stream|Claude|transcript\" design/architecture/architectural_decisions.md'",
+          "providerItemId": "exec-263192b5-a183-4662-ae2d-fb08cae89fdc",
+          "sequence": 6,
+          "status": "failed",
+          "timestamp": "2026-12-18T12:16:50.915Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js'",
+          "content": "const { normalizedContent } = require('./agent_event_utils');\r\nconst { boundedAgentResult } = require('../../../../shared/agent_conversations.mjs');\r\nconst {\r\n    ClaudeFileResultDecoder,\r\n    accumulatedClaudeUsage,\r\n    claudeBashEditItemId,\r\n    recordClaudeAssistantUsage,\r\n} = require('./agent_claude_events');\r\nconst { isMissingSession } = require('./agent_provider_protocol');\r\nconst { ClaudeUsageTracker } = require('./claude_usage_tracker');\r\nconst { ClaudeTaskListDecoder, isClaudeTaskToolName } = require('./claude_task_list_decoder');\r\n\r\nconst CLAUDE_APPROVAL_DECISIONS = ['accept', 'acceptForSession', 'decline', 'cancel'];\r\nconst CLAUDE_CONTEXT_USAGE_TIMEOUT_MS = 1_000;\r\n// The turn-boundary request withholds `turnCompleted` behind it, so it gives up after a second. A live\r\n// sample withholds nothing; its timeout only releases the single-flight slot when Claude never answers.\r\nconst CLAUDE_LIVE_CONTEXT_USAGE_TIMEOUT_MS = 10_000;\r\n// Claude can end a turn with a root `end_turn` assistant message and never send the `result` frame.\r\n// The adapter waits this long for that `result` before it completes the turn itself.\r\nconst CLAUDE_TURN_END_GRACE_MS = 5_000;\r\nconst CLAUDE_TURN_ACTIVITY_STREAM_EVENTS = new Set(['message_start', 'content_block_start']);\r\nconst CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);\r\nconst CLAUDE_QUESTION_TOOL = 'AskUserQuestion';\r\nconst CLAUDE_SUB_AGENT_TOOL = 'Agent';\r\nconst CLAUDE_SUB_AGENT_MESSAGE_TYPE = 'agentMessage';\r\nconst DEFAULT_SUB_AGENT_LABEL = 'Sub agent';\r\n\r\nfunction requireMessage(content) {\r\n    if (typeof content !== 'string' || content.trim().length === 0) throw new Error('Streaming agent message is required');\r\n\r\n    return content;\r\n}\r\n\r\n/**\r\n * Claude stamps every frame produced by a sub agent with the id of the `Agent` tool call that\r\n * spawned it. That id is the stream key: the main agent owns the `null` key, each sub agent owns\r\n * its own, and a sub agent spawned by a sub agent owns the id of the nested `Agent` call.\r\n */\r\nfunction claudeStreamKey(value) {\r\n    const parentToolUseId = value?.parent_tool_use_id;\r\n\r\n    return typeof parentToolUseId === 'string' && parentToolUseId.length > 0 ? parentToolUseId : null;\r\n}\r\n\r\n/** Generated ids are only unique within one stream, so the owning stream key namespaces them. */\r\nfunction namespacedItemId(streamKey, itemId) {\r\n    return streamKey ? `${streamKey}:${itemId}` : itemId;\r\n}\r\n\r\nfunction claudeSubAgentLabel(input) {\r\n    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;\r\n    const { description, subagent_type: subagentType } = input;\r\n    if (typeof subagentType === 'string' && subagentType.length > 0) return subagentType;\r\n\r\n    return typeof description === 'string' && description.length > 0 ? description : null;\r\n}\r\n\r\nfunction claudeUserMessage(content) {\r\n    return { message: { content, role: 'user' }, type: 'user' };\r\n}\r\n\r\nfunction claudeControlResponse(requestId, response) {\r\n    return {\r\n        response: { request_id: requestId, response, subtype: 'success' },\r\n        type: 'control_response',\r\n    };\r\n}\r\n\r\nfunction claudeContextUsageRequest(requestId) {\r\n    return {\r\n        request: { subtype: 'get_context_usage' },\r\n        request_id: requestId,\r\n        type: 'control_request',\r\n    };\r\n}\r\n\r\nfunction claudeContextWindowUsage(event) {\r\n    const response = event.response;\r\n    if (!response || typeof response !== 'object' || Array.isArray(response) || response.subtype !== 'success') return null;\r\n    const contextUsage = response.response;\r\n    if (!contextUsage || typeof contextUsage !== 'object' || Array.isArray(contextUsage)) return null;\r\n    const { maxTokens, totalTokens } = contextUsage;\r\n    if (!Number.isSafeInteger(totalTokens) || totalTokens < 0) return null;\r\n    if (!Number.isSafeInteger(maxTokens) || maxTokens <= 0) return null;\r\n\r\n    return { capacityTokens: maxTokens, usedTokens: totalTokens };\r\n}\r\n\r\nfunction claudeQuestionRequest(event) {\r\n    if (event.type !== 'control_request' || event.request?.subtype !== 'can_use\n[35512 characters omitted]\n     }, CLAUDE_CONTEXT_USAGE_TIMEOUT_MS);\r\n        this.pendingContextUsage = { requestId, timeout, turnCompletedEvent };\r\n        try {\r\n            await this.writeLine(claudeContextUsageRequest(requestId));\r\n        } catch {\r\n            await this.completeContextUsageRequest(requestId, null);\r\n        }\r\n    }\r\n\r\n    /**\r\n     * Samples the context window mid-turn, once per completed root assistant message. Single flight:\r\n     * a burst of messages cannot queue requests, and a failed write reports nothing rather than\r\n     * throwing into the message pump, because a lost sample is cosmetic while a throw ends the turn.\r\n     */\r\n    async requestLiveContextWindowUsage() {\r\n        if (this.pendingLiveContextUsage || !this.turnStarted) return;\r\n        const requestId = `claude-context-usage-${this.contextUsageRequestSequence}`;\r\n        this.contextUsageRequestSequence += 1;\r\n        const timeout = setTimeout(() => {\r\n            if (this.pendingLiveContextUsage?.requestId === requestId) this.pendingLiveContextUsage = null;\r\n        }, CLAUDE_LIVE_CONTEXT_USAGE_TIMEOUT_MS);\r\n        this.pendingLiveContextUsage = { requestId, timeout };\r\n        try {\r\n            await this.writeLine(claudeContextUsageRequest(requestId));\r\n        } catch {\r\n            if (this.pendingLiveContextUsage?.requestId === requestId) this.clearLiveContextUsageRequest();\r\n        }\r\n    }\r\n\r\n    clearLiveContextUsageRequest() {\r\n        if (!this.pendingLiveContextUsage) return;\r\n        clearTimeout(this.pendingLiveContextUsage.timeout);\r\n        this.pendingLiveContextUsage = null;\r\n    }\r\n\r\n    async handleContextUsageResponse(event) {\r\n        if (event.response?.request_id === 'compact-initialize') {\r\n            if (event.response.subtype !== 'success') throw new Error('Claude session initialization failed');\r\n            await this.onEvent({ conversationId: this.providerConversationId, type: 'sessionStarted' });\r\n            await this.onEvent({ type: 'sessionReady' });\r\n            return;\r\n        }\r\n        const requestId = event.response?.request_id;\r\n        if (requestId === this.pendingContextUsage?.requestId) {\r\n            await this.completeContextUsageRequest(requestId, claudeContextWindowUsage(event));\r\n            return;\r\n        }\r\n        if (requestId !== this.pendingLiveContextUsage?.requestId) return;\r\n        this.clearLiveContextUsageRequest();\r\n        const contextWindowUsage = claudeContextWindowUsage(event);\r\n        // An unusable answer leaves the ring on its last value: `handleUsage` reads a null context\r\n        // usage as \"delete it\", which would blank the ring in the middle of a turn.\r\n        if (!contextWindowUsage) return;\r\n        // Read at response time, so a message that completed while the request was in flight counts.\r\n        await this.onEvent({ contextWindowUsage, type: 'usage', usage: accumulatedClaudeUsage(this.messageUsages) });\r\n    }\r\n\r\n    async completeContextUsageRequest(requestId, contextWindowUsage) {\r\n        const pendingContextUsage = this.pendingContextUsage;\r\n        if (!pendingContextUsage || pendingContextUsage.requestId !== requestId) return;\r\n        clearTimeout(pendingContextUsage.timeout);\r\n        this.pendingContextUsage = null;\r\n        await this.onEvent({ ...pendingContextUsage.turnCompletedEvent, contextWindowUsage });\r\n    }\r\n\r\n    static ignoreProtocolNoise() {\r\n        // Valid protocol additions need no user-facing event until adapter support exists.\r\n    }\r\n\r\n    async emitProtocolError(content, streamKey = null) {\r\n        const messageId = this.streamStates.get(streamKey)?.activeMessageId ?? 'unknown-message';\r\n        const providerItemId = namespacedItemId(streamKey, `error:${messageId}:${this.protocolErrorSequence}`);\r\n        this.protocolErrorSequence += 1;\r\n        const event = { ...eventBase(providerItemId, 'error', 'Claude protocol error', 'failed'), content };\r\n        await this.onEvent({ event: ownedEvent(event, streamKey), type: 'event' });\r\n    }\r\n}\r\n\r\nmodule.exports = { CLAUDE_TURN_END_GRACE_MS, ClaudeStreamingAdapter };\r\n",
+          "durationMs": 241,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_claude_streaming_adapter.js'",
+          "providerItemId": "exec-06096b1e-a973-46b8-8b81-74c568fda9da",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:51.053Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs -TotalCount 40'",
+          "content": "import { createRequire } from 'node:module';\r\nimport { describe, expect, it, vi } from 'vitest';\r\nimport { AGENT_RESULT_MAX_LENGTH } from '../../../../shared/agent_conversations.mjs';\r\n\r\nconst require = createRequire(import.meta.url);\r\nconst { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');\r\nconst { createAgentProviderProtocolParser } = require('./agent_provider_protocol');\r\nconst { createAgentStreamingAdapter } = require('./agent_streaming_adapter');\r\nconst { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');\r\nconst { CODEX_TASK_TRACKING_INSTRUCTIONS } = require('./agent_task_tracking');\r\n\r\nfunction harness(agent, providerConversationId = null, executionSettings = {}, taskTrackingEnabled = false, coalesceEvents = false) {\r\n    const events = [];\r\n    const runtimeEvents = [];\r\n    const writes = [];\r\n    const eventPublisher = coalesceEvents\r\n        ? new AgentStreamingEventPublisher(async (event) => events.push(event))\r\n        : null;\r\n    const adapter = createAgentStreamingAdapter(\r\n        agent,\r\n        (message) => writes.push(message),\r\n        eventPublisher ? (event) => eventPublisher.publish(event) : (event) => events.push(event),\r\n        'C:\\\\repo',\r\n        providerConversationId,\r\n        (event) => runtimeEvents.push(event),\r\n        executionSettings,\r\n        null,\r\n        taskTrackingEnabled,\r\n    );\r\n\r\n    return { adapter, eventPublisher, events, runtimeEvents, writes };\r\n}\r\n\r\nfunction codexBreakdown(cachedInputTokens, inputTokens, outputTokens, reasoningOutputTokens) {\r\n    return {\r\n        cachedInputTokens,\r\n        inputTokens,\r\n        outputTokens,\r\n        reasoningOutputTokens,\r\n        totalTokens: inputTokens + outputTokens,\r\n",
+          "durationMs": 67,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/agent_streaming_adapter.test.mjs -TotalCount 40'",
+          "providerItemId": "exec-7f43d743-0a72-4091-9f8b-80caae09ff74",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:55.838Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"handleStreamEvent|content_block_stop|waitingForInput|providerItemId ===\" desktop/src/actions/agent -g \"*.js\" | Select-Object -First 30'",
+          "content": "desktop/src/actions/agent\\agent_claude_streaming_adapter.js:453:            await this.handleStreamEvent(event.event, streamKey);\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:486:    async handleStreamEvent(streamEvent, streamKey = null) {\r\ndesktop/src/actions/agent\\agent_claude_streaming_adapter.js:510:        if (streamEvent.type === 'content_block_stop' || streamEvent.type === 'message_delta' || streamEvent.type === 'message_stop') return;\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:30:        transitionConversationStatus(run.conversation, 'waitingForInput', new Date().toISOString(), run.phases);\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:33:        emitRunEvent(run, { state: 'waitingForInput', type: 'state' });\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:182:    transitionConversationStatus(run.conversation, 'waitingForInput', timestamp, run.phases);\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:188:    emitRunEvent(run, { state: 'waitingForInput', type: 'state' });\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:189:    emitRunEvent(run, { questions: event.questions, requestId: event.requestId, state: 'waitingForInput', type: 'question' });\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:196:    transitionConversationStatus(run.conversation, 'waitingForInput', timestamp, run.phases);\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:198:    emitRunEvent(run, { state: 'waitingForInput', type: 'state' });\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:199:    emitRunEvent(run, { approval: event.approval, state: 'waitingForInput', type: 'approval' });\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:211:    const state = hasPendingInteraction(run) ? 'waitingForInput' : 'running';\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:280:    transitionConversationStatus(run.conversation, 'waitingForInput', timestamp, run.phases);\r\ndesktop/src/actions/agent\\agent_streaming_event_handlers.js:283:    emitRunEvent(run, { state: 'waitingForInput', type: 'state' });\r\ndesktop/src/actions/agent\\agent_runner_service.js:381:        return run?.conversation.status === 'waitingForInput';\r\ndesktop/src/actions/agent\\agent_runner_service.js:840:            const preserveWaitingState = run.suspended && run.conversation.status === 'waitingForInput';\r\ndesktop/src/actions/agent\\agent_runner_service.js:843:                ? 'waitingForInput'\r\ndesktop/src/actions/agent\\agent_run_transcript.js:21:        if (entry.kind === 'event' && typeof entry.providerItemId === 'string' && !providerEventEntryIndexes.has(entry.providerItemId)) {\r\ndesktop/src/actions/agent\\agent_run_state.js:13: * traffic during a pending question or approval reports `waitingForInput` instead of `running`.\r\ndesktop/src/actions/agent\\agent_run_state.js:65:    const restoredQuestions = request.compactOnly && request.conversation.status === 'waitingForInput'\r\ndesktop/src/actions/agent\\agent_streaming_event_publisher.js:13:        && typeof event.event.providerItemId === 'string'\r\ndesktop/src/actions/agent\\agent_run_interactions.js:25:    if (run.conversation.status === 'waitingForInput') run.turnIndex += 1;\r\ndesktop/src/actions/agent\\agent_run_interactions.js:29:    const state = hasPendingInteraction(run) ? 'waitingForInput' : 'running';\r\ndesktop/src/actions/agent\\agent_run_interactions.js:96:        const state = hasPendingInteraction(run) ? 'waitingForInput' : 'running';\r\ndesktop/src/actions/agent\\agent_run_interactions.js:128:        const state = hasPendingInteraction(run) ? 'waitingForInput' : 'running';\r\n",
+          "durationMs": 190,
+          "exitCode": 0,
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"handleStreamEvent|content_block_stop|waitingForInput|providerItemId ===\" desktop/src/actions/agent -g \"*.js\" | Select-Object -First 30'",
+          "providerItemId": "exec-c3500614-f339-4ab7-9fe8-a412ad8a85d0",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-18T12:16:55.838Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3"
+        },
+        {
+          "agent": "codex",
+          "content": "Claude’s adapter ignores `content_block_stop`. If the assistant message omits thinking, reasoning stays `inProgress` when the turn ends. The transcript already uses `providerItemId` to update the same entry.\n\n",
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a28915-3a73-78a1-9825-c5e7511bf3d9",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-12-18T12:16:59.239Z"
+        },
+        {
+          "agent": "codex",
+          "content": "## Change plan — B_422\n\n**Block 1 — Regression tests**\n\nAdd tests in `agent_streaming_adapter.test.mjs` covering:\n\n- Immediate completion with all streamed thinking text.\n- Repeated stops having no effect.\n- Omitted thinking remaining completed through task activity, output and `waitingForInput`.\n- Later matching thinking updating the same transcript entry.\n- Parent and subagent isolation when block indexes match.\n- Unchanged text and tool behavior.\n\n**Block 2 — Adapter fix**\n\nHandle `content_block_stop` in `agent_claude_streaming_adapter.js`. Complete and remove only the stopped thinking block. Preserve its `providerItemId`, stream ownership and accumulated text. Keep existing assistant-message reconciliation.\n\n**Block 3 — Verification and status**\n\nRun related tests and desktop lint. After successful verification, set `status: ready` in the original feature file under `md2`.\n\nThree tasks created. No edits made.\n\n**Awaiting approval.**\n\n",
+          "id": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-turn-1-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a28915-3a73-78a1-9825-c5e7511bf3d9",
+          "role": "assistant",
+          "sequence": 11,
+          "timestamp": "2026-12-18T12:17:06.671Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -603,19 +742,50 @@
           "agent": "codex",
           "conversationId": "01a28915-3819-7641-8cdf-c063f8cd6997",
           "createdAt": "2026-12-18T12:16:39.776Z",
-          "lastUsedAt": "2026-12-18T12:16:39.776Z",
-          "synchronizedThroughMessageId": "submission-0d26f6cc-ccd4-48c7-a0b4-53b2d1f769cc"
+          "lastUsedAt": "2026-12-18T12:17:06.671Z",
+          "synchronizedThroughMessageId": "agent-turn-dcaf0475-5ff6-426d-b9ca-62fdaabdb9b3-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-18T12:16:38.598Z",
-      "status": "running",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Add regression tests for stop timing, text retention, repeated stops, omitted and revised thinking, stream isolation, and text/tool behavior.",
+            "status": "pending"
+          },
+          {
+            "id": "1",
+            "subject": "Complete and remove only the stopped thinking block in its owning Claude stream.",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Run related desktop tests and lint, then set the original md2 feature status to ready and verify it.",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-12-18T12:17:00.873Z"
+      },
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-18T12:16:38.598Z"
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 706
+        },
+        "elapsedMs": 28073,
+        "runningStartedAt": null
       },
       "title": "implement",
+      "usage": {
+        "cachedInputTokens": 110046,
+        "inputTokens": 33526,
+        "outputTokens": 647,
+        "reasoningTokens": 0,
+        "totalTokens": 144219
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
