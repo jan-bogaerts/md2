@@ -148,6 +148,18 @@ describe('RemoteControlStorageService', () => {
         expect(service.hasPendingPush(PROJECT)).toBe(false);
     });
 
+    it('passes through empty integrations without marking a push pending', async () => {
+        installWebSocket();
+        const service = createService();
+        const socket = await openConnection(service.client);
+        const result = service.integrateWorktree(OPERATION_REQUEST);
+        await flushPromises();
+        await respond(socket, { status: 'noChanges' });
+
+        await expect(result).resolves.toEqual({ status: 'noChanges' });
+        expect(service.hasPendingPush(PROJECT)).toBe(false);
+    });
+
     it.each(pendingPushCases)('marks the affected branch as pending push after $method', async ({ call, method }) => {
         installWebSocket();
         const service = createService();
@@ -157,7 +169,7 @@ describe('RemoteControlStorageService', () => {
 
         expect(socket.request(0).method).toBe(method);
         expect(service.hasPendingPush(PROJECT)).toBe(false);
-        await respond(socket, null);
+        await respond(socket, method === 'integrateWorktree' ? { status: 'completed' } : null);
         await result;
         expect(service.hasPendingPush(PROJECT)).toBe(true);
         expect(service.hasPendingPush({ ...PROJECT, branch: 'other' })).toBe(false);

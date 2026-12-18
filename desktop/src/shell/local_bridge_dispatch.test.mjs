@@ -1018,6 +1018,33 @@ describe('createLocalBridgeDispatch', () => {
         expect(localGitService.appendSystemActivityNow).not.toHaveBeenCalled();
     });
 
+    it('skips branch cleanup and activity when integration has no net changes', async () => {
+        const { dispatch, localGitService, worktreeService } = createDispatch();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        const request = {
+            branchName: 'feature', cardInternalId: 'card-1', deleteBranch: true, project, projectFolder: 'design',
+            worktree: 1, worktreeBranch: 'feature',
+        };
+        worktreeService.integrate.mockResolvedValueOnce({ status: 'noChanges' });
+
+        await expect(dispatch.dataBridge.integrateWorktree(request)).resolves.toEqual({ status: 'noChanges' });
+        expect(worktreeService.park).not.toHaveBeenCalled();
+        expect(worktreeService.deleteBranch).not.toHaveBeenCalled();
+        expect(localGitService.appendSystemActivityNow).not.toHaveBeenCalled();
+    });
+
+    it('clears an empty resolved session without branch cleanup or activity', async () => {
+        const { dispatch, localGitService, worktreeService } = createDispatch();
+        const request = { sessionId: 'session-1' };
+        worktreeService.continueConflict.mockResolvedValueOnce({ status: 'noChanges' });
+
+        await expect(dispatch.dataBridge.continueMergeConflict(request)).resolves.toEqual({ status: 'noChanges' });
+        expect(worktreeService.completeConflict).toHaveBeenCalledWith(request);
+        expect(worktreeService.parkConflict).not.toHaveBeenCalled();
+        expect(worktreeService.deleteBranchConflict).not.toHaveBeenCalled();
+        expect(localGitService.appendSystemActivityNow).not.toHaveBeenCalled();
+    });
+
     it('returns dirty primary changes without branch cleanup or integration activity', async () => {
         const { dispatch, localGitService, worktreeService } = createDispatch();
         const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };

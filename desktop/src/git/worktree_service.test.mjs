@@ -579,7 +579,62 @@ describe('WorktreeService merge conflict lifecycle', () => {
     }, 30_000);
 });
 
+function createEmptyIntegrationHarness(baseBehind) {
+    const project = { branch: 'main', rootPath: resolve('primary') };
+    const record = { branch: 'feature', path: resolve('linked'), status: { baseAhead: 1, baseBehind, dirty: false }, valid: true };
+    const session = { operation: 'integrate', phase: 'squash', projectBranch: project.branch, projectRoot: project.rootPath, repositoryRoot: project.rootPath };
+    const mergeConflictService = {
+        assertMutationAllowed: vi.fn(),
+        listConflictedPaths: vi.fn(async () => []),
+        requireSession: vi.fn(() => session),
+    };
+    const service = new WorktreeService({ mergeConflictService, runGit: vi.fn(async () => '') });
+    service.project = project;
+    service.records = [record];
+    service.enqueueScopedMutation = vi.fn(async (_roots, operation) => operation());
+    service.requireRepositoryMatch = vi.fn();
+    service.readPrimaryChanges = vi.fn(async () => []);
+    service.revalidateRecord = vi.fn()
+        .mockResolvedValueOnce(record)
+        .mockResolvedValue({ ...record, status: { ...record.status, baseAhead: 0, baseBehind: 0 } });
+    service.refreshAfterMutation = vi.fn();
+    service.synchronizeRecord = vi.fn();
+
+    return { project, record, service };
+}
+
 describe('WorktreeService integration synchronization', () => {
+    it('refreshes without merging when rebase removes all outgoing commits', async () => {
+        const { project, record, service } = createEmptyIntegrationHarness(1);
+
+        await expect(service.integrate(project, record.branch)).resolves.toEqual({ status: 'noChanges' });
+        expect(service.executeGit).toHaveBeenCalledWith(record.path, ['rebase', 'main']);
+        expect(service.executeGit).not.toHaveBeenCalledWith(project.rootPath, ['merge', '--squash', record.branch]);
+        expect(service.refreshAfterMutation).toHaveBeenCalledOnce();
+        expect(service.synchronizeRecord).not.toHaveBeenCalled();
+    });
+
+    it('leaves both branches intact when outgoing commits cancel each other out', async () => {
+        const { project, record, service } = createEmptyIntegrationHarness(0);
+
+        await expect(service.integrate(project, record.branch)).resolves.toEqual({ status: 'noChanges' });
+        expect(service.executeGit).toHaveBeenCalledWith(project.rootPath, ['merge', '--squash', record.branch]);
+        expect(service.executeGit).toHaveBeenLastCalledWith(project.rootPath, ['diff', '--cached', '--name-only']);
+        expect(service.refreshAfterMutation).toHaveBeenCalledOnce();
+        expect(service.synchronizeRecord).not.toHaveBeenCalled();
+    });
+
+    it('returns no changes when resolving a squash conflict leaves nothing staged', async () => {
+        const { project, record, service } = createEmptyIntegrationHarness(0);
+        service.requireConflictCheckout = vi.fn();
+        service.resolveConflictWorktree = vi.fn(async () => record);
+
+        await expect(service.continueConflict({ sessionId: 'session-1' })).resolves.toEqual({ status: 'noChanges' });
+        expect(service.executeGit).toHaveBeenLastCalledWith(project.rootPath, ['diff', '--cached', '--name-only']);
+        expect(service.refreshAfterMutation).toHaveBeenCalledOnce();
+        expect(service.synchronizeRecord).not.toHaveBeenCalled();
+    });
+
     it('reports later primary changes without creating a checkpoint commit', async () => {
         const repository = await createRepository();
         const project = { branch: 'main', id: repository.primaryPath, rootPath: repository.primaryPath };
@@ -631,7 +686,7 @@ describe('WorktreeService integration synchronization', () => {
             expect(finalRecord.status.baseBehind).toBe(0);
             expect(readAllRecords).toHaveBeenCalledOnce();
             expect(revalidateRecord).toHaveBeenCalledOnce();
-            await expect(service.integrate(project, 'feature')).rejects.toThrow('Linked worktree has no changes to integrate');
+            await expect(service.integrate(project, 'feature')).resolves.toEqual({ status: 'noChanges' });
         } finally {
             service.stopProject();
             await rm(repository.folderPath, { force: true, recursive: true });

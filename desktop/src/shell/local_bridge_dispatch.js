@@ -423,7 +423,7 @@ function createLocalBridgeDispatch(dependencies) {
             return projectOperationCoordinator.run(request.project.rootPath, async () => {
                 await uncommittedProjectWrites.commit(request.project.rootPath);
                 const integration = await worktreeService.integrate(request.project, request.worktreeBranch, metadata);
-                if (integration.status === 'conflict' || integration.status === 'dirtyPrimary') return integration;
+                if (integration.status !== 'completed') return integration;
                 const progress = await finalizeIntegrationRepository(
                     request.project,
                     request.worktreeBranch,
@@ -458,7 +458,7 @@ function createLocalBridgeDispatch(dependencies) {
             const result = await projectOperationCoordinator.run(session.projectRoot, async () => {
                 await uncommittedProjectWrites.commit(session.projectRoot);
                 const outcome = await worktreeService.continueConflict(request);
-                if (outcome.status === 'conflict') return { activityPath: null, outcome };
+                if (outcome.status !== 'completed') return { activityPath: null, outcome };
                 const progress = await finalizeIntegrationRepository(
                     { branch: session.projectBranch, id: session.projectId, rootPath: session.projectRoot },
                     session.worktreeBranch,
@@ -479,8 +479,9 @@ function createLocalBridgeDispatch(dependencies) {
             });
             const { activityPath, outcome } = result;
             if (outcome.status === 'conflict') return outcome;
-            const completedSession = outcome.session;
             worktreeService.completeConflict(request);
+            if (outcome.status === 'noChanges') return outcome;
+            const completedSession = outcome.session;
 
             return {
                 ...(activityPath ? { activityPath } : {}),

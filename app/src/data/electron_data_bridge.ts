@@ -30,6 +30,7 @@ import type {
     MergeConflictPathRequest,
     MergeConflictSession,
     MergeConflictSessionRequest,
+    WorktreeIntegrationOutcome,
     WorktreeOperationOutcome,
 } from './merge_conflict_types'
 import type { DirtyPrimaryOutcome, PrimaryChange } from './primary_change_types'
@@ -55,10 +56,10 @@ export interface ElectronDataBridge {
     discardWorktreeChanges?(request: WorktreeOperationRequest): Promise<void>
     deleteLocalBranch?(project: ProjectReference, branchName: string): Promise<void>
     hasPendingPush(project: ProjectReference): Promise<boolean>
-    continueMergeConflict?(request: MergeConflictSessionRequest): Promise<WorktreeOperationOutcome>
+    continueMergeConflict?(request: MergeConflictSessionRequest): Promise<WorktreeIntegrationOutcome>
     getMergeConflictSession?(): Promise<MergeConflictSession | null>
     getStartupProjectPath?(): string | null
-    integrateWorktree?(request: IntegrateWorktreeRequest): Promise<WorktreeOperationOutcome | DirtyPrimaryOutcome>
+    integrateWorktree?(request: IntegrateWorktreeRequest): Promise<WorktreeIntegrationOutcome | DirtyPrimaryOutcome>
     initializeLocalProject?(rootPath: string): Promise<ProjectReference>
     launchMergeConflictResolver?(request: MergeConflictPathRequest): Promise<void>
     loadAgentAvailability?(): Promise<Record<string, AgentAvailability>>

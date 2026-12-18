@@ -17,6 +17,8 @@ export type WorktreeOperationOutcome =
     | { activityPath?: string, branchDeleted?: boolean, cardInternalId?: string, status: 'completed' }
     | { session: MergeConflictSession, status: 'conflict' }
 
+export type WorktreeIntegrationOutcome = WorktreeOperationOutcome | { status: 'noChanges' }
+
 export interface MergeConflictPathRequest {
     path: string
     sessionId: string

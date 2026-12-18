@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MergeConflictSession } from '../../data/merge_conflict_types'
+import { dialogService } from '../dialog_service'
 import { MergeConflictService } from './merge_conflict_service'
 
 function session(paths = ['src/one.ts', 'src/two.ts']): MergeConflictSession {
@@ -261,6 +262,21 @@ describe('MergeConflictService', () => {
         expect(completeBranchCleanup).toHaveBeenCalledWith('card-1')
         expect(reloadPaths).toHaveBeenCalledWith(['src/one.ts', 'src/two.ts'])
         expect(service.getSnapshot()).toEqual({ busy: false, continuing: false, session: null })
+    })
+
+    it('closes an empty resolution and informs once without activity or branch cleanup', async () => {
+        const info = vi.spyOn(dialogService, 'info')
+        const continueMergeConflict = vi.fn(async () => ({ status: 'noChanges' }))
+        const harness = createHarness(session([]), { continueMergeConflict })
+        const { completeBranchCleanup, queueIntegratedActivity, reportError, service } = harness
+
+        await service.continue()
+
+        expect(service.getSnapshot()).toEqual({ busy: false, continuing: false, session: null })
+        expect(info).toHaveBeenCalledExactlyOnceWith('There are no changes to integrate.')
+        expect(queueIntegratedActivity).not.toHaveBeenCalled()
+        expect(completeBranchCleanup).not.toHaveBeenCalled()
+        expect(reportError).not.toHaveBeenCalled()
     })
 
     it('aborts session and reloads affected paths', async () => {

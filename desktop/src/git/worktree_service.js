@@ -566,10 +566,11 @@ class WorktreeService {
                 }
                 record = await this.revalidateRecord(record, activeProject.branch);
             }
-            if (record.status.baseAhead <= 0) throw new Error('Linked worktree has no changes to integrate');
+            if (record.status.baseAhead <= 0) return this.finishEmptyIntegration();
 
             try {
                 const integration = await this.performSquashIntegration(activeProject, record);
+                if (!integration) return this.finishEmptyIntegration();
                 await this.synchronizeRecord(activeProject, record);
                 await this.refreshAfterMutation();
 
@@ -635,6 +636,7 @@ class WorktreeService {
                 const integration = externalIntegration ?? (continuesSquashConflict
                     ? await this.completeSquashIntegration(activeProject)
                     : await this.performSquashIntegration(activeProject, record));
+                if (!integration) return this.finishEmptyIntegration();
                 await this.synchronizeRecord(activeProject, record);
                 await this.refreshAfterMutation();
                 const finalSession = {
@@ -768,6 +770,12 @@ class WorktreeService {
         return { ...session.completion, session, status: 'completed' };
     }
 
+    async finishEmptyIntegration() {
+        await this.refreshAfterMutation();
+
+        return { status: 'noChanges' };
+    }
+
     async performSquashIntegration(project, record) {
         await this.runGit(project.rootPath, ['merge', '--squash', record.branch]);
         return this.completeSquashIntegration(project);
@@ -775,7 +783,7 @@ class WorktreeService {
 
     async completeSquashIntegration(project) {
         const stagedPaths = await this.runGit(project.rootPath, ['diff', '--cached', '--name-only']);
-        if (stagedPaths.length === 0) throw new Error('Linked worktree has no changes to integrate');
+        if (stagedPaths.length === 0) return null;
         await this.runGit(project.rootPath, ['commit', '-m', INTEGRATION_COMMIT_MESSAGE]);
         const commit = await this.runGit(project.rootPath, ['rev-parse', 'HEAD']);
 
