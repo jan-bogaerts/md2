@@ -318,6 +318,29 @@ export function useCardMetadataByInternalId(internalId: string | null, service: 
     return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
 
+/** Background cards publish project changes instead of individual field events. */
+export function useBackgroundCardDetails(internalId: string | null) {
+    const previous = useRef<(CardMetadataSnapshot & { content: string }) | null>(null);
+    const subscribe = useCallback((listener: () => void) => {
+        if (!internalId) return () => undefined;
+        dataService.addEventListener('changed', listener);
+
+        return () => dataService.removeEventListener('changed', listener);
+    }, [internalId]);
+    const getSnapshot = useCallback(() => {
+        if (!internalId) return null;
+        const card = dataService.getState().snapshot?.backgroundCards.find(({ header }) => header.internalId === internalId);
+        if (!card) return null;
+        if (previous.current && previous.current.content === card.content && sameCardMetadata(previous.current, card))
+            return previous.current;
+        previous.current = { ...cardMetadataSnapshot(card), content: card.content };
+
+        return previous.current;
+    }, [internalId]);
+
+    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 /** Stable affects-only projection for affects editor. */
 export function useCardAffects(path: string | null, service: DataService = dataService) {
     const snapshotRef = useRef<CardAffectsSnapshot | null>(null)

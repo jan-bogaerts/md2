@@ -1,11 +1,11 @@
 import { alpha, Box, Button, Divider, IconButton, InputBase, Tooltip, Typography } from '@mui/material'
-import type { ChangeEvent, KeyboardEvent } from 'react'
+import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import Close from 'mdi-material-ui/Close'
 import DeleteOutline from 'mdi-material-ui/DeleteOutline'
 import FolderSearchOutline from 'mdi-material-ui/FolderSearchOutline'
 import type { CardTypeConfig, StateConfig } from '../../data/data_types'
-import type { ActionContext } from '../../data/action_context'
+import { cardContext, type ActionContext } from '../../data/action_context';
 import { POPOVER_SIDE_MARGIN, POPOVER_TOP_MARGIN } from '../resizable_popover'
 import { ResizablePopper } from '../resizable_popper'
 import { useRunningActionForContext } from '../hooks/use_action_runs'
@@ -21,7 +21,8 @@ import { CardCommitDiffPanel } from './card_commit_diff_panel'
 import { useCardCommits } from '../hooks/use_card_commits'
 import type { CardCommit } from '../../services/actions/card_commit_history'
 import { openFilesService } from '../../services/open_files_service'
-import { useCardConversationsByInternalId, useCardMetadataByInternalId } from './use_project_card'
+import { useBackgroundCardDetails, useCardConversationsByInternalId, useCardMetadataByInternalId } from './use_project_card';
+import { MarkdownEditor } from '../editor/markdown_editor';
 import { useDialogError } from '../hooks/use_dialog_error'
 import { dialogService } from '../../services/dialog_service'
 import { isWorktreeIntegratable, worktreeService } from '../../services/project/worktree_service'
@@ -42,6 +43,8 @@ const CARD_BODY_POPOVER_WIDTH = 760
 const CARD_BODY_POPOVER_HEIGHT = 620
 export const CARD_BODY_POPOVER_SIZE_KEY = 'md2.cardBodyPopover.size'
 export const CARD_BODY_POPOVER_DIFF_SIZE_KEY = 'md2.cardBodyPopover.diffSize'
+
+function ignoreMarkdownChange() {}
 
 function useBoardDocument(dataSource: CardMarkdownDataSource) {
     const subscribe = useCallback((onStoreChange: () => void) => {
@@ -107,14 +110,17 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
         stackPosition,
         visible,
     } = props
-    const readOnly = useProjectReadOnly()
     const { cardInternalId, diffSelection } = entry
     const anchorElement = entry.anchorElement.isConnected ? entry.anchorElement : entry.fallbackAnchorElement
     const subscribeFocusRequest = useCallback(
         (listener: () => void) => subscribeCardPopupFocusRequest(entry.id, listener),
         [entry.id],
     )
-    const card = useCardMetadataByInternalId(cardInternalId)
+    const activeCard = useCardMetadataByInternalId(cardInternalId);
+    const backgroundCard = useBackgroundCardDetails(activeCard ? null : cardInternalId);
+    const card = activeCard ?? backgroundCard;
+    const readOnly = useProjectReadOnly() || !activeCard;
+    const activeCardId = activeCard?.header.internalId;
     const activity = useCardConversationsByInternalId(cardInternalId)
     const [deleteCardPath, setDeleteCardPath] = useState<string | null>(null)
     const [dataSource] = useState(() => {
@@ -128,15 +134,15 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     const [isFullscreen, setIsFullscreen] = useState(false)
     const [popupContentElement, setPopupContentElement] = useState<HTMLDivElement | null>(null)
     const [titleEdit, setTitleEdit] = useState<TitleEdit>({ cardInternalId: null, title: '' })
-    const titleDraft = titleEdit.cardInternalId === cardInternalId ? titleEdit.title : card?.header.title ?? ''
-    const cardCommits = useCardCommits(card?.header.internalId ?? null)
+    const titleDraft = !readOnly && titleEdit.cardInternalId === cardInternalId ? titleEdit.title : card?.header.title ?? '';
+    const cardCommits = useCardCommits(activeCardId ?? null);
     useWorktrees()
     const assignedRecord = card ? worktreeService.getAssignmentState(card.header).record : null
     const currentWorktreeAvailable = !card?.header.worktreeError && isWorktreeIntegratable(assignedRecord)
-    const selectedCommit = diffSelection?.kind === 'commit' && diffSelection.cardInternalId === cardIdentity
+    const selectedCommit = activeCard && diffSelection?.kind === 'commit' && diffSelection.cardInternalId === cardIdentity
         ? diffSelection.commit
         : null
-    const selectedWorktree = diffSelection?.kind === 'worktree'
+    const selectedWorktree = !!activeCard && diffSelection?.kind === 'worktree';
     const hasSelectedDiff = !!selectedCommit || selectedWorktree
     const missingCardIdentityError = visible && card && !cardIdentity
         ? new Error(`Card identity was not added before opening: ${card.path}`)
@@ -144,8 +150,9 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     useDialogError(missingCardIdentityError, 'Card details could not be opened')
 
     useEffect(() => {
+        if (!activeCardId) return;
         const currentCard = dataService.getState().snapshot?.activeCards
-            .find(({ header }) => header.internalId === cardInternalId)
+            .find(({ header }) => header.internalId === activeCardId);
         if (!currentCard) return
 
         const document = openFilesService.openBoardDocument(currentCard)
@@ -156,7 +163,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
             historyStore.discardDocument(document)
             openFilesService.closeBoardDocument(document)
         }
-    }, [cardInternalId, dataSource, historyStore])
+    }, [activeCardId, dataSource, historyStore]);
 
     useEffect(() => () => {
         historyStore.clear()
@@ -215,7 +222,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     }
 
     const commitTitle = () => {
-        if (!card) return
+        if (!card || readOnly) return;
         const nextTitle = titleDraft.trim()
         if (nextTitle.length === 0) {
             setTitleEdit({ cardInternalId, title: card.header.title })
@@ -245,6 +252,11 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
         kind: 'card',
     }
     const runningRun = useRunningActionForContext(actionContext)
+    const openActions = (event: MouseEvent<HTMLButtonElement>) => {
+        if (!backgroundCard) return;
+        const context = cardContext(backgroundCard, cardTypes);
+        cardPopupService.toggleAction(context, event.currentTarget);
+    };
     const statusLabel = runningRun ? 'Running' : 'Idle'
     const fullscreenSize = `calc(100vw - ${POPOVER_SIDE_MARGIN * 2}px)`
     const fullscreenHeight = `calc(100vh - ${POPOVER_TOP_MARGIN}px)`
@@ -365,13 +377,13 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                     })}
                                     value={titleDraft}
                                 />
-                                <CardCommitMenu
+                                {activeCard ? <CardCommitMenu
                                     commits={cardCommits.commits}
                                     currentWorktreeAvailable={currentWorktreeAvailable}
                                     error={cardCommits.error}
                                     onSelectCommit={selectCommit}
                                     onSelectWorktree={selectWorktree}
-                                />
+                                /> : null}
                                 <Box sx={{
                                     alignItems: 'center',
                                     color: 'text.disabled',
@@ -406,7 +418,18 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                 hidden={hasSelectedDiff}
                                 sx={{ display: hasSelectedDiff ? 'none' : 'flex', flex: 1, flexDirection: 'column', minHeight: 0 }}
                             >
-                                <CardBodyEditor
+                                {backgroundCard ? (
+                                    <Box sx={{ flex: 1, overflowY: 'auto', userSelect: 'text' }}>
+                                        <MarkdownEditor
+                                            hideAttachmentControl
+                                            hideToolbar
+                                            key={backgroundCard.content}
+                                            markdown={backgroundCard.content}
+                                            onChange={ignoreMarkdownChange}
+                                            readOnly
+                                        />
+                                    </Box>
+                                ) : <CardBodyEditor
                                     cardTypes={cardTypes}
                                     dataSource={dataSource}
                                     historyStore={historyStore}
@@ -415,7 +438,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                     onToggleFullscreen={toggleFullscreen}
                                     overlayContainer={popupContentElement}
                                     statusColors={statusColors}
-                                />
+                                />}
                             </Box>
 
                             <Box
@@ -442,22 +465,28 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                         <FolderSearchOutline />
                                     </IconButton>
                                 </Tooltip>
-                                <AgentUsageDisplay usage={cardAgentTokenUsage(activity?.conversations ?? [])} />
+                                {backgroundCard ? (
+                                    <Button onClick={openActions} variant="outlined">Actions</Button>
+                                ) : <AgentUsageDisplay usage={cardAgentTokenUsage(activity?.conversations ?? [])} />}
                                 <Box data-card-details-footer-spacer="true" sx={{ flex: 1 }} />
-                                <CardStateSelector
+                                {backgroundCard ? <Typography variant="body2">{card.header.status}</Typography> : <CardStateSelector
                                     cardPath={card.path}
                                     currentState={card.header.status}
                                     disabled={readOnly}
                                     states={states}
                                     statusColors={statusColors}
-                                />
+                                />}
                                 {!isMobile ? <Button onClick={closePopover} variant="contained">Close</Button> : null}
                             </Box>
                         </Box>
                     ) : null}
                 </MarkdownTypeaheadLayerProvider>
             </ResizablePopper>
-            <CardDeleteDialog cardPath={visible ? deleteCardPath : null} onClose={closeDeleteCardDialog} onDeleteCard={deleteCard} />
+            <CardDeleteDialog
+                cardPath={visible && !readOnly ? deleteCardPath : null}
+                onClose={closeDeleteCardDialog}
+                onDeleteCard={deleteCard}
+            />
         </>
     )
 }

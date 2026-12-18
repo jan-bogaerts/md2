@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CARD_TYPES, type Card } from '../../data/data_types'
 import { actionService } from '../../services/actions/action_service'
@@ -45,6 +45,50 @@ describe('CardBodyPopover with installed MDXEditor', () => {
         for (const document of openFilesService.getRegisteredDocuments()) openFilesService.discardDocument(document)
         vi.restoreAllMocks()
     })
+
+    it.each(['archived', 'released'])('shows %s cards without activity read-only and opens their actions', async (status) => {
+        const path = status === 'released' ? 'design/releases/1/B-172.md' : 'design/archived/B-172.md';
+        const backgroundCard = { ...card, header: { ...card.header, status }, isActive: false, path };
+        const snapshot = { activeCards: [], backgroundCards: [backgroundCard], repositoryFiles: [], workingFolder: 'design' };
+        vi.mocked(dataService.getState).mockReturnValue({ project: null, runningAgents: [], snapshot });
+        const openDocument = vi.spyOn(openFilesService, 'openBoardDocument');
+        const boardClick = vi.fn();
+        cardPopupService.showCardDetails('card-172', document.createElement('button'));
+        render(
+            <AppThemeProvider>
+                <button onClick={boardClick}>Board</button>
+                <CardBodyPopover
+                    cardTypes={DEFAULT_CARD_TYPES}
+                    isMobile={false}
+                    onDeleteCard={vi.fn()}
+                    onOpenAffects={vi.fn()}
+                    states={states}
+                    statusColors={new Map()}
+                    visible
+                />
+            </AppThemeProvider>,
+        );
+
+        expect(await screen.findByText('Persisted body')).not.toHaveAttribute('contenteditable', 'true');
+        expect(document.querySelector('[contenteditable="true"]')).toBeNull();
+        expect(screen.getByDisplayValue('History teardown')).toHaveAttribute('readonly');
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Affects' })).toBeDisabled();
+        expect(screen.queryByRole('combobox', { name: 'Card state' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+        expect(boardClick).toHaveBeenCalledOnce();
+        backgroundCard.content = 'Updated body';
+        backgroundCard.header.title = 'Updated title';
+        act(() => { dataService.dispatchEvent(new Event('changed')); });
+        expect(await screen.findByText('Updated body')).toBeInTheDocument();
+        expect(screen.getByDisplayValue('Updated title')).toBeInTheDocument();
+        expect(openDocument).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        expect(cardPopupService.getSnapshot()).toMatchObject([
+            { cardInternalId: 'card-172', kind: 'card-details' },
+            { context: { cardInternalId: 'card-172', file: path, kind: 'card', state: status, title: 'Updated title' }, kind: 'action' },
+        ]);
+    });
 
     it('clears an active board target during ancestor passive cleanup before history detaches', async () => {
         const anchorElement = document.body.appendChild(document.createElement('button'))

@@ -4443,14 +4443,18 @@ describe('ActionPopup', () => {
             await waitFor(() => expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'Activity file missing' }), {fallbackMessage: 'Could not load card activity'}))
         })
 
-        it('opens conversation from removed action by conversation ID on released card', async () => {
-            const path = 'design/releases/0_7_0/F-010.md'
+        it.each([
+            ['file', 'released', 'design/releases/0_7_0'],
+            ['card', 'released', 'design/releases/0_7_0'],
+            ['card', 'archived', 'design/archive'],
+        ] as const)('opens a removed action conversation from %s context for a %s card', async (kind, state, folder) => {
+            const path = `${folder}/F-010.md`;
             mockBackgroundCard(backgroundCard('card-1', path))
             vi.spyOn(dataService, 'getConfig').mockReturnValue({ ...configService.getProjectConfig(), releasesFolder: 'design/releases' })
             const storedConversation = agentConversation({
                 actionId: 'removed-agent', cardInternalId: 'card-1',
                 entries: [{ content: 'Stored answer', id: 'message-1', kind: 'message', role: 'assistant', timestamp: '2026-08-01T12:01:00.000Z' }],
-                path: 'design/releases/0_7_0/activity/card__card-1.json#conversation=conversation-1',
+                path: `${folder}/activity/card__card-1.json#conversation=conversation-1`,
                 status: 'completed', title: 'Stored discussion',
             })
             const storedActivity = createActivityFile({ cardInternalId: 'card-1', kind: 'card' })
@@ -4460,7 +4464,11 @@ describe('ActionPopup', () => {
             vi.spyOn(dataService, 'loadAgentConversation').mockResolvedValue(storedConversation)
             actionService.loadFromFiles([file(commandDefinition('current'))])
 
-            renderPopup({ cardInternalId: 'card-1', file: path, kind: 'file', state: 'released' })
+            renderPopup({ cardInternalId: 'card-1', file: path, kind, state });
+            if (state === 'archived') {
+                fireEvent.contextMenu(screen.getByRole('group', { name: 'Actions' }));
+                fireEvent.click(screen.getByRole('menuitem', { name: 'Has conversation log' }));
+            }
             fireEvent.click(await screen.findByRole('button', { name: 'removed-agent' }))
             fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Conversation history' }))
             fireEvent.click(await screen.findByRole('option', { name: /Stored discussion/u }))
