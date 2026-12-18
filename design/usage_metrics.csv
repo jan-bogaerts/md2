@@ -17140,3 +17140,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-18T12:19:05.847Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:18.000Z,,,,,,7,0,codex-initial
 2026-12-18T12:21:23.243Z,token_usage,codex,,,,,28705,1876575,7086,213,1912579,,,codex-initial
 2026-12-18T12:23:52.077Z,token_usage,codex,,,,,15477,680655,3381,39,699552,,,codex-initial
+2026-12-18T12:26:57.779Z,token_usage,codex,,,,,42045,632136,2046,103,676330,,,codex-initial
