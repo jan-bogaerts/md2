@@ -437,6 +437,15 @@
           "role": "assistant",
           "sequence": 30,
           "timestamp": "2026-12-18T09:51:33.385Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_421_scheduled_task_did_not_see_end_of_conversation.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-2ce0b4c9-c2ce-450e-8fd3-35f406d0f27e",
+          "kind": "message",
+          "providerTurnId": "01a28913-f1f9-7ee0-a5b0-f94f0a421015",
+          "role": "user",
+          "sequence": 31,
+          "timestamp": "2026-12-18T12:15:15.448Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -447,12 +456,12 @@
           "agent": "codex",
           "conversationId": "01a2888f-11c8-7c12-99db-9a30e5627c90",
           "createdAt": "2026-12-18T09:50:07.710Z",
-          "lastUsedAt": "2026-12-18T09:51:33.385Z",
-          "synchronizedThroughMessageId": "agent-turn-7714903d-686f-403a-96fc-386062a759f2-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-18T12:15:15.506Z",
+          "synchronizedThroughMessageId": "submission-2ce0b4c9-c2ce-450e-8fd3-35f406d0f27e"
         }
       ],
       "startedAt": "2026-12-18T09:50:07.020Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -474,7 +483,7 @@
           "toolMs": 13374
         },
         "elapsedMs": 86365,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-18T12:15:15.448Z"
       },
       "title": "investigate",
       "usage": {
@@ -485,7 +494,7 @@
         "totalTokens": 375909
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
