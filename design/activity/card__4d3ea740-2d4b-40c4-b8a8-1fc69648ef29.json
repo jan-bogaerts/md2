@@ -1453,6 +1453,29 @@
       "startedAt": "2026-12-18T12:16:37.715Z",
       "status": "completed",
       "rootConversationId": "agent-0a0e3b4f-f691-4cf6-9c5c-8a3c5b46e2af"
+    },
+    {
+      "commits": [
+        {
+          "commit": "7c1b51d259180aa1e9bd3fefb86efa021514b40f",
+          "committedAt": "2026-12-18T14:28:56+01:00",
+          "deletions": 8,
+          "filePaths": [
+            "desktop/src/actions/agent/agent_claude_streaming_adapter.js",
+            "desktop/src/actions/agent/agent_streaming_adapter.test.mjs"
+          ],
+          "filesChanged": 2,
+          "insertions": 80,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-18T14:28:56+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "4d3ea740-2d4b-40c4-b8a8-1fc69648ef29",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

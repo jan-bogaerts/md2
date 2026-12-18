@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__4d3ea740-2d4b-40c4-b8a8-1fc69648ef29.json
 policy:
-branch: b_422_reasoning_event_kept_running_for_claude
-worktree: 3
 changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_streaming_adapter.test.mjs
