@@ -3,7 +3,7 @@ author:
 id: B_423
 internalId: 2193a6d5-1a32-4859-a745-cb70c5b092fa
 title: Error: Assigned worktree branch "b_97_snapshot_fro
-status: new
+status: design
 owner: 
 affects:
 agents:

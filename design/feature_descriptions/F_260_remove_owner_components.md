@@ -9,7 +9,7 @@ affects:
 agents:
   - design/activity/card__2775052a-2e84-4466-a320-155c8ec05bac.json
 policy:
-after: ef44d280-d572-4b78-a674-0b17ae3b1d12
+after: 2193a6d5-1a32-4859-a745-cb70c5b092fa
 ---
 
 # Problem
