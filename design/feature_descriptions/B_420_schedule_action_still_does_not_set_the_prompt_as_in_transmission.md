@@ -3,7 +3,7 @@ author:
 id: B_420
 internalId: 2d0dbfda-bbd8-4e5a-a353-108a300ff660
 title: schedule action still does not set the prompt as in transmission
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,20 @@ agents:
 policy:
 branch: b_420_schedule_action_still_does_not_set_the_prompt_as_in_transmission
 worktree: 2
+changedFiles:
+  - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts
+  - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts
+  - app/src/components/actions/conversation/transcript/action_conversation_rendering.test.tsx
+  - app/src/components/actions/run/popup/action_popup_defaults.node.test.ts
+  - app/src/components/actions/run/popup/action_popup_defaults.ts
+  - app/src/components/actions/run/schedule/action_schedule_owner.test.tsx
+  - app/src/components/actions/run/schedule/action_schedule_popover.tsx
+  - app/src/data/electron_action_bridge.ts
+  - app/src/services/actions/active_schedule_service.node.test.ts
+  - app/src/services/actions/active_schedule_service.ts
+  - app/src/services/data/remote_control_action_bridge.node.test.ts
+  - app/src/services/data/remote_control_action_bridge.ts
+  - desktop/src/actions/action/action_scheduler_service.test.mjs
 ---
 
 When we have a conversation that was halted because the user-account's limit was reached, we want to send a next prompt a soon as the account's usage is reset. We have the scheduler for this. however, when we click on 'schedule task', the prompt that the user entered, just remains in the input. this is not ok, the user must have a visual indicator that the prompt is in transmission.
