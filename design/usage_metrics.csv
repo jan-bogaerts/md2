@@ -17148,3 +17148,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-18T13:55:28.289Z,token_usage,codex,,,,,12245,430942,4226,95,447508,,,codex-initial
 2026-12-18T13:56:00.652Z,account_usage,codex,codex,primary,10080,2026-12-22T09:00:18.000Z,,,,,,8,1,codex-initial
 2026-12-18T13:56:14.604Z,token_usage,codex,,,,,31220,451346,1703,34,484303,,,codex-initial
+2026-12-18T14:00:10.493Z,token_usage,codex,,,,,43441,2769357,9202,364,2822364,,,codex-initial
