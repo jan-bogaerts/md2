@@ -3,7 +3,7 @@ author:
 id: B_402
 internalId: ef44d280-d572-4b78-a674-0b17ae3b1d12
 title: Error: Linked worktree has no changes to integrate
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,23 @@ sentryIssueId: 164217713
 sentryOrganization: elastetic
 branch: b_402_error_linked_worktree_has_no_changes_to_integrate
 worktree: 1
+changedFiles:
+  - app/src/components/worktree_selector.test.tsx
+  - app/src/data/data_types.ts
+  - app/src/data/electron_data_bridge.ts
+  - app/src/data/merge_conflict_types.ts
+  - app/src/services/data/local_git_storage_service.node.test.ts
+  - app/src/services/data/local_git_storage_service.ts
+  - app/src/services/data/remote_control_storage_service.node.test.ts
+  - app/src/services/data/remote_control_storage_service.ts
+  - app/src/services/project/merge_conflict_service.node.test.ts
+  - app/src/services/project/merge_conflict_service.ts
+  - app/src/services/project/worktree_service.node.test.ts
+  - app/src/services/project/worktree_service.ts
+  - desktop/src/git/worktree_service.js
+  - desktop/src/git/worktree_service.test.mjs
+  - desktop/src/shell/local_bridge_dispatch.js
+  - desktop/src/shell/local_bridge_dispatch.test.mjs
 ---
 
 ## Current state
