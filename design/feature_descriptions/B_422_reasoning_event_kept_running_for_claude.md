@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__4d3ea740-2d4b-40c4-b8a8-1fc69648ef29.json
 policy:
+branch: b_422_reasoning_event_kept_running_for_claude
+worktree: 3
 ---
 
 Claude generated a reasoning event which remained at the state 'running' even though it was already followed by a task an an output and the conversation had switched to the 'waitingForInput' state. so something clearly went wrong.
