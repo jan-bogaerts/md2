@@ -2818,7 +2818,7 @@
         "costUsd": 3.3086248000000005
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2881,6 +2881,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "272d33e623c6fc36d1ee86968df060661d75bedb",
           "committedAt": "2026-12-08T19:43:40+01:00",
           "deletions": 14,
@@ -2893,8 +2894,7 @@
             "desktop/src/actions/agent/claude_usage_tracker.js"
           ],
           "filesChanged": 6,
-          "insertions": 395,
-          "branch": "dev_main"
+          "insertions": 395
         }
       ],
       "completedAt": "2026-12-08T19:43:40+01:00",
