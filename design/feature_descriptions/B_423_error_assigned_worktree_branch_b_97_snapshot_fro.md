@@ -12,6 +12,8 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 169194008
 sentryOrganization: elastetic
+branch: b_423_error_assigned_worktree_branch_b_97_snapshot_fro
+worktree: 1
 ---
 ## Sentry issue
 
