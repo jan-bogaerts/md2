@@ -17158,3 +17158,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-21T10:54:40.034Z,token_usage,codex,,,,,8291,51392,238,0,59921,,,codex-initial
 2026-12-21T12:53:18.346Z,account_usage,claude,default,weekly,10080,2026-12-27T17:00:00.000Z,,,,,,4,1,claude-initial
 2026-12-21T13:13:18.432Z,account_usage,claude,default,weekly,10080,2026-12-27T17:00:00.000Z,,,,,,5,1,claude-initial
+2026-12-21T13:19:37.556Z,token_usage,codex,,,,,36785,215631,1013,0,253429,,,codex-initial

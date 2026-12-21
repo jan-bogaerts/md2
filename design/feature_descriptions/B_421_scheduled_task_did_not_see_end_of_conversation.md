@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__078e9e39-6153-442f-9a10-f9d5044715be.json
 policy:
-branch: b_421_scheduled_task_did_not_see_end_of_conversation
-worktree: 1
 changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_runner_state.test.mjs
