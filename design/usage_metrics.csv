@@ -17162,3 +17162,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-21T13:21:53.606Z,token_usage,codex,,,,,23311,135260,764,0,159335,,,codex-initial
 2026-12-21T13:21:18.468Z,account_usage,claude,default,weekly,10080,2026-12-27T17:00:00.000Z,,,,,,6,1,claude-initial
 2026-12-21T13:29:18.508Z,account_usage,claude,default,weekly,10080,2026-12-27T17:00:00.000Z,,,,,,7,1,claude-initial
+2026-12-21T14:06:19.468Z,token_usage,codex,,,,,53258,2999377,9052,879,3062566,,,codex-initial

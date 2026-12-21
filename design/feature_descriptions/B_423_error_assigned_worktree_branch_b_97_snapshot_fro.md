@@ -3,7 +3,7 @@ author:
 id: B_423
 internalId: 2193a6d5-1a32-4859-a745-cb70c5b092fa
 title: Error: Assigned worktree branch "b_97_snapshot_fro
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,19 @@ sentryIssueId: 169194008
 sentryOrganization: elastetic
 branch: b_423_error_assigned_worktree_branch_b_97_snapshot_fro
 worktree: 1
+changedFiles:
+  - app/src/components/actions/agent/action_agent_prompt.tsx
+  - app/src/components/actions/run/popup/action_popup.test.tsx
+  - app/src/components/actions/run/popup/action_popup_operations.node.test.ts
+  - app/src/components/actions/run/popup/action_popup_operations.ts
+  - app/src/components/actions/run/popup/action_popup_run_controls.tsx
+  - app/src/components/actions/run/popup/action_popup_runtime.ts
+  - app/src/components/actions/run/popup/action_popup_session.tsx
+  - app/src/components/actions/run/popup/action_popup_session_service.ts
+  - app/src/components/actions/run/popup/action_popup_types.ts
+  - app/src/services/project/worktree_service.node.test.ts
+  - app/src/services/project/worktree_service.ts
+  - app/src/test/action_popup_runtime_fixture.ts
 ---
 ## Sentry issue
 
