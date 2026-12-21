@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__f9721fff-dfa1-43d0-9c16-054f7ada7ec3.json
 policy:
-branch: f_499_improve_run_menu_bar
-worktree: 2
 ---
 On the run menu bar, we currently have an input for every part of the default settings for actions, like agent, account, model, the refresh button,...
 
