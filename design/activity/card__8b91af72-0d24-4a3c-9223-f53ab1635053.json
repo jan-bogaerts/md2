@@ -1292,7 +1292,7 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "8b91af72-0d24-4a3c-9223-f53ab1635053",
       "cardPath": "design/feature_descriptions/B_411_claude_end_not_always_detected.md",
-      "completedAt": null,
+      "completedAt": "2026-12-21T16:08:09.591Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
         "usedTokens": 272709
@@ -4611,7 +4611,7 @@
           "kind": "message",
           "role": "assistant",
           "sequence": 261,
-          "timestamp": "2026-12-21T15:56:13.897Z"
+          "timestamp": "2026-12-21T16:08:09.591Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -4622,7 +4622,7 @@
           "agent": "claude",
           "conversationId": "9f12508d-7032-4547-bc13-552d5249db5c",
           "createdAt": "2026-12-08T18:21:08.354Z",
-          "lastUsedAt": "2026-12-21T15:56:13.897Z",
+          "lastUsedAt": "2026-12-21T16:08:09.591Z",
           "synchronizedThroughMessageId": "agent-turn-671fa153-3355-4711-bcf5-284ab01ab3f7-turn-3-assistant-8",
           "usageBaseline": {
             "costUsd": 8.749215999999999,
@@ -4638,7 +4638,7 @@
         }
       ],
       "startedAt": "2026-12-08T18:21:06.275Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -4772,6 +4772,31 @@
         "kind": "card"
       },
       "type": "system"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-21T16:08:09.606Z",
+      "conversationIds": [
+        "agent-5de43b82-dc08-499f-ab3c-085a5200bdf5"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-bcd815fd-f0cc-4153-9ee2-f66d1bfb15cf",
+      "origin": {
+        "cardInternalId": "8b91af72-0d24-4a3c-9223-f53ab1635053",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "rootConversationId": "agent-5de43b82-dc08-499f-ab3c-085a5200bdf5",
+      "startedAt": "2026-12-21T15:10:11.655Z",
+      "status": "completed"
     }
   ],
   "version": 5

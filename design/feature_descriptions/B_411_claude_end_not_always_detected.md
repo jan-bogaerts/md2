@@ -10,10 +10,13 @@ agents:
   - design/activity/card__8b91af72-0d24-4a3c-9223-f53ab1635053.json
 policy:
 changedFiles:
+  - design/usage_metrics.csv
+  - desktop/src/actions/agent/agent_claude_events.js
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_runner_service.js
   - desktop/src/actions/agent/agent_streaming_adapter.js
   - desktop/src/actions/agent/agent_streaming_adapter.test.mjs
+  - desktop/src/actions/agent/claude_usage_accounting.test.mjs
   - desktop/src/actions/agent/claude_usage_tracker.js
 after: cf4b2996-457a-46ac-8121-58d3fb500cd8
 ---
