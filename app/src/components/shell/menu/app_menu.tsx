@@ -61,10 +61,11 @@ import { DIAGRAM_EDITOR_ROOT_ATTRIBUTE } from '../../../services/shortcuts/diagr
 import { hasActiveScheduleBackend, hasSequenceScheduleBackend } from '../../../data/electron_action_bridge'
 import { cardPopupService } from '../../../services/card_popup_service';
 import type { SearchRegexpAgent } from '../../../services/search/search_types'
-import { AgentMenuControls } from './agent_menu_controls'
+import TuneOutlined from '@mui/icons-material/TuneOutlined';
+import { ActionDefaultsDialog } from './action_defaults_dialog';
 
 type AppMenuTab = 'home' | 'agents' | 'diagram' | 'stats'
-type ProjectDialogMode = 'branch' | 'card' | 'release' | 'schedules'
+type ProjectDialogMode = 'defaults' | 'branch' | 'card' | 'release' | 'schedules'
 
 interface AppMenuProps {
     accessToken: string | null
@@ -186,6 +187,8 @@ export function AppMenu(props: AppMenuProps) {
     const handleOpenCardDialog = () => {
         actions.openNewCardDialog()
     }
+
+    const handleOpenDefaults = () => openDialog('defaults');
 
     const handleOpenActiveSchedules = () => {
         openDialog('schedules')
@@ -405,7 +408,11 @@ export function AppMenu(props: AppMenuProps) {
             </Box>
             <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'agents' ? 'block' : 'none' }}>
                 <Tab>
-                    <AgentMenuControls />
+                    <Section label="Setup">
+                        <Button onClick={handleOpenDefaults} size="small" startIcon={<TuneOutlined fontSize="small" />} variant="outlined">
+                            Action defaults
+                        </Button>
+                    </Section>
                     <Divider flexItem orientation="vertical" sx={{ my: 1.5 }} />
                     <Section label="Actions">
                         <MenuIconButton
@@ -449,6 +456,7 @@ export function AppMenu(props: AppMenuProps) {
                 || projectOpenPhase === 'git-initialization' || projectOpenPhase === 'git-unavailable' ? (
                     <ProjectOpenDialog key={projectOpenPhase} />
                 ) : null}
+            {dialogMode === 'defaults' ? <ActionDefaultsDialog onClose={closeDialog} /> : null}
             {dialogMode === 'schedules' ? (
                 <ActiveSchedulesDialog
                     onClose={closeDialog}
