@@ -1406,6 +1406,12 @@ const CLAUDE_APPROVAL_REQUEST = {
     type: 'control_request',
 };
 
+const ROOT_START = claudeStreamEvent({ message: { id: 'message-1' }, type: 'message_start' });
+const END_DELTA = claudeStreamEvent({ delta: { stop_reason: 'end_turn' }, type: 'message_delta' });
+const MESSAGE_STOP = claudeStreamEvent({ type: 'message_stop' });
+const STREAMED_END = [ROOT_START, END_DELTA, MESSAGE_STOP];
+const TOOL_BLOCK = { id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' };
+
 describe('ClaudeStreamingAdapter turn-end fallback', () => {
     it('completes a resumed turn whose end_turn message is never followed by a result', async () => {
         vi.useFakeTimers();
@@ -1432,11 +1438,14 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
         }
     });
 
-    it('keeps the result frame as the turn boundary when it arrives in time', async () => {
+    it.each([
+        ['assistant', [claudeEndTurnAssistant('message-1')]],
+        ['message_delta', STREAMED_END],
+    ])('keeps a timely result as the turn boundary after %s', async (_source, messages) => {
         vi.useFakeTimers();
         try {
             const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
-            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            for (const message of messages) await adapter.handleMessage(message);
             await adapter.handleMessage(claudeResult('result-1'));
             await answerClaudeContextUsage(adapter, writes);
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
@@ -1452,6 +1461,26 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
     });
 
     it.each([
+        ['end_turn before message_stop', [ROOT_START, END_DELTA]],
+        ['a streamed sub-agent message', STREAMED_END.map(({ event }) => claudeStreamEvent(event, SUB_AGENT_TOOL_USE_ID))],
+        ['sub-agent activity before message_stop', [
+            ROOT_START, END_DELTA, claudeEndTurnAssistant('child', undefined, SUB_AGENT_TOOL_USE_ID), MESSAGE_STOP,
+        ]],
+        ['a streamed tool call', [
+            ROOT_START, claudeStreamEvent({ content_block: TOOL_BLOCK, index: 0, type: 'content_block_start' }), END_DELTA, MESSAGE_STOP,
+        ]],
+        ['a tool call in the aggregate', [...STREAMED_END, claudeEndTurnAssistant('message-1', [TOOL_BLOCK])]],
+        ['a question before message_stop', [ROOT_START, CLAUDE_QUESTION_REQUEST, END_DELTA, MESSAGE_STOP]],
+        ['an approval before message_stop', [ROOT_START, CLAUDE_APPROVAL_REQUEST, END_DELTA, MESSAGE_STOP]],
+        ['a conflicting assistant stop reason', [
+            ...STREAMED_END, { message: { content: [], id: 'message-1', stop_reason: 'max_tokens' }, type: 'assistant' },
+        ]],
+        ['a conflicting delta', [...STREAMED_END, claudeStreamEvent({ delta: { stop_reason: 'tool_use' }, type: 'message_delta' })]],
+        ['a different assistant message', [...STREAMED_END, { message: { content: [], id: 'message-2' }, type: 'assistant' }]],
+        ['new activity during the grace period', [...STREAMED_END, ROOT_START, MESSAGE_STOP]],
+        ['a message change before message_stop', [
+            ROOT_START, END_DELTA, claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }), MESSAGE_STOP,
+        ]],
         ['a tool-use message', [claudeEndTurnAssistant('message-1', [{ id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' }])]],
         ['a sub-agent message', [claudeEndTurnAssistant('message-1', undefined, SUB_AGENT_TOOL_USE_ID)]],
         ['a pending question', [CLAUDE_QUESTION_REQUEST, claudeEndTurnAssistant('message-1')]],
@@ -1468,6 +1497,19 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
 
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
 
+            expect(turnCompletedEvents(events)).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps compaction open after a streamed end_turn', async () => {
+        vi.useFakeTimers();
+        try {
+            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.compact();
+            for (const message of STREAMED_END) await adapter.handleMessage(message);
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
             expect(turnCompletedEvents(events)).toEqual([]);
         } finally {
             vi.useRealTimers();
@@ -1499,11 +1541,14 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
         const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         try {
             const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
-            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            for (const message of STREAMED_END) await adapter.handleMessage(message);
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
 
             await adapter.sendMessage('next');
-            await adapter.handleMessage(claudeEndTurnAssistant('message-2'));
+            await adapter.handleMessage(claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }));
+            await adapter.handleMessage(MESSAGE_STOP);
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+            expect(turnCompletedEvents(events)).toHaveLength(1);
             await adapter.handleMessage(claudeResult('result-2'));
             await answerClaudeContextUsage(adapter, writes);
 
