@@ -12,7 +12,7 @@ export interface CardDragInteractions {
 }
 
 const CardDragSurface = styled('div')(({ theme }) => ({
-    backgroundColor: theme.palette.background.paper,
+    backgroundColor: theme.palette.custom.card,
     border: '1px solid',
     borderColor: theme.palette.divider,
     borderRadius: 10,
@@ -23,11 +23,11 @@ const CardDragSurface = styled('div')(({ theme }) => ({
         boxShadow: 'var(--md2-card-drag-shadow)',
         opacity: 0,
     },
-    '&[data-selected="true"]': { borderColor: theme.palette.primary.main },
     '&:hover': {
-        borderColor: theme.palette.text.disabled,
+        borderColor: theme.palette.custom.borderHover,
         boxShadow: 'var(--md2-card-hover-shadow)',
     },
+    '&[data-selected="true"], &[data-selected="true"]:hover': { borderColor: theme.palette.primary.main },
 }))
 
 const CardDragButton = styled('button')(({ theme }) => ({

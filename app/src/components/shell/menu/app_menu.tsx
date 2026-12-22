@@ -52,6 +52,7 @@ import { Menu } from './menu'
 import { BranchMenuSelect } from './branch_menu_select'
 import { MenuIconButton } from './menu_icon_button'
 import { NewDiagramMenu } from './new_diagram_menu'
+import { NEUTRAL_OUTLINED_BUTTON_SX } from './neutral_outlined_button_sx'
 import { Section } from './section'
 import { Tab } from './tab'
 import { DiagramMenuTab } from '../../diagram_view/commands/diagram_menu_tab'
@@ -268,12 +269,12 @@ export function AppMenu(props: AppMenuProps) {
                 onChange={handleViewModeChange}
                 size="small"
                 sx={{
-                    bgcolor: 'action.selected',
+                    bgcolor: 'custom.segmentTrack',
                     borderRadius: 1,
                     gap: 0.25,
                     p: 0.375,
                     '& .MuiToggleButtonGroup-grouped': { border: 0, borderRadius: '6px !important', height: 28, px: 1.25 },
-                    '& .Mui-selected': { bgcolor: 'background.paper', boxShadow: '0 1px 2px rgba(16,24,40,0.1)' },
+                    '& .Mui-selected': { bgcolor: 'custom.segmentSelected', boxShadow: '0 1px 2px rgba(16,24,40,0.1)' },
                 }}
                 value={viewMode}
             >
@@ -390,12 +391,13 @@ export function AppMenu(props: AppMenuProps) {
                             >
                                 New card
                             </Button>
-                            <Button disabled={!project || readOnly} onClick={handleCreateAction} size="small" variant="outlined">New action</Button>
+                            <Button disabled={!project || readOnly} onClick={handleCreateAction} size="small" sx={NEUTRAL_OUTLINED_BUTTON_SX} variant="outlined">New action</Button>
                             <Button
                                 disabled={readOnly || !actions.isProjectOpen || !hasSequenceScheduleBackend()}
                                 onClick={handleOpenCardSequence}
                                 size="small"
                                 startIcon={<PlaylistAddOutlined fontSize="small" />}
+                                sx={NEUTRAL_OUTLINED_BUTTON_SX}
                                 variant="outlined"
                             >New sequence</Button>
                             <Box sx={{ flex: 1 }} />

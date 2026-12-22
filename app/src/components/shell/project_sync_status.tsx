@@ -12,6 +12,11 @@ export function ProjectSyncStatus({ mobile = false }: { mobile?: boolean }) {
     const isSaving = localSaveState === 'saving'
     const localSaveLabel = isSaving ? 'Saving changes...' : localSaveState === 'dirty' ? 'Dirty' : 'Saved locally'
     const remotePushLabel = isPushing ? 'Pushing...' : hasPendingPush ? 'Changes ready to push' : 'Synced'
+    const localSaveTone = localSaveState === 'saved' ? 'text.secondary' : 'warning.main'
+    const localSaveLabelTone = localSaveState === 'saved' ? 'text.secondary' : 'custom.warningLabel'
+    const isRemotePending = hasPendingPush || isPushing
+    const remotePushTone = isRemotePending ? 'warning.main' : 'text.secondary'
+    const remotePushLabelTone = isRemotePending ? 'custom.warningLabel' : 'text.secondary'
 
     if (mobile) {
         return (
@@ -19,14 +24,16 @@ export function ProjectSyncStatus({ mobile = false }: { mobile?: boolean }) {
                 <MobileStatusRow
                     icon={isSaving ? <CircularProgress aria-label="Saving" color="inherit" size={18} /> : <ContentSaveOutline sx={{ fontSize: 18 }} />}
                     label="Local save"
-                    tone={localSaveState === 'saved' ? 'text.secondary' : 'warning.main'}
+                    tone={localSaveTone}
                     value={localSaveLabel}
+                    valueTone={localSaveLabelTone}
                 />
                 <MobileStatusRow
                     icon={isPushing ? <CircularProgress aria-label="Pushing" color="inherit" size={18} /> : <CloudUploadOutline sx={{ fontSize: 18 }} />}
                     label="Remote push"
-                    tone={hasPendingPush || isPushing ? 'warning.main' : 'text.secondary'}
+                    tone={remotePushTone}
                     value={remotePushLabel}
+                    valueTone={remotePushLabelTone}
                 />
             </>
         )
@@ -37,18 +44,18 @@ export function ProjectSyncStatus({ mobile = false }: { mobile?: boolean }) {
             <Stack
                 direction="row"
                 spacing={0.75}
-                sx={{ alignItems: 'center', color: localSaveState === 'saved' ? 'text.secondary' : 'warning.main' }}
+                sx={{ alignItems: 'center', color: localSaveTone }}
             >
                 {isSaving ? <CircularProgress aria-label="Saving" color="inherit" size={14} /> : <ContentSaveOutline sx={{ fontSize: 14 }} />}
-                <Box component="span">{localSaveLabel}</Box>
+                <Box component="span" sx={{ color: localSaveLabelTone }}>{localSaveLabel}</Box>
             </Stack>
             <Stack
                 direction="row"
                 spacing={0.75}
-                sx={{ alignItems: 'center', color: hasPendingPush || isPushing ? 'warning.main' : 'text.secondary' }}
+                sx={{ alignItems: 'center', color: remotePushTone }}
             >
                 {isPushing ? <CircularProgress aria-label="Pushing" color="inherit" size={14} /> : <CloudUploadOutline sx={{ fontSize: 14 }} />}
-                <Box component="span">{remotePushLabel}</Box>
+                <Box component="span" sx={{ color: remotePushLabelTone }}>{remotePushLabel}</Box>
             </Stack>
         </>
     )

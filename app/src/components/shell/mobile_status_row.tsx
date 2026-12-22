@@ -6,20 +6,24 @@ interface MobileStatusRowProps {
     icon: ReactNode
     label: string
     onClick?: (event: MouseEvent<HTMLElement>) => void
-    tone?: 'error.main' | 'text.secondary' | 'warning.main'
+    tone?: StatusTone
     value: string
+    /** Color of the value text; defaults to `tone`. */
+    valueTone?: StatusTone | 'custom.warningLabel'
 }
+
+type StatusTone = 'error.main' | 'text.secondary' | 'warning.main'
 
 /** Touch-sized status row used only by the mobile project-status section. */
 export function MobileStatusRow(props: MobileStatusRowProps) {
-    const { accessibleName, icon, label, onClick, tone = 'text.secondary', value } = props
+    const { accessibleName, icon, label, onClick, tone = 'text.secondary', value, valueTone = tone } = props
     const content = (
         <>
             <Box sx={{ color: tone, display: 'flex', flexShrink: 0 }}>{icon}</Box>
             <Typography sx={{ color: 'text.secondary', flex: 1, minWidth: 0, textAlign: 'left' }} variant="body2">
                 {label}
             </Typography>
-            <Typography sx={{ color: tone, flexShrink: 0, fontWeight: 600, textAlign: 'right' }} variant="body2">
+            <Typography sx={{ color: valueTone, flexShrink: 0, fontWeight: 600, textAlign: 'right' }} variant="body2">
                 {value}
             </Typography>
         </>

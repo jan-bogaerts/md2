@@ -1,13 +1,14 @@
 import { createTheme, type PaletteMode, type Theme } from '@mui/material'
+import { alpha } from '@mui/material/styles'
 import { DEFAULT_COLOR_SCHEME, type ColorSchemeConfig } from './theme_config'
 import type { ProjectBackgroundShade } from './project_background_shade'
 
 const APP_BORDER_RADIUS = 8
 const LIGHT_CARD_BACKGROUND = '#FCFCFD'
-const DARK_CARD_BACKGROUND = '#222a35'
+const OUTLINED_BORDER_OPACITY = 0.5
 
 const LIGHT_BACKGROUND = { default: '#f4f6f8', paper: '#ffffff' }
-const DARK_BACKGROUND = { default: '#10151c', paper: '#1a212b' }
+const DARK_BACKGROUND = { default: '#171717', paper: '#222224' }
 
 const LIGHT_PROJECT_BACKGROUNDS: Record<ProjectBackgroundShade, string> = {
     amber: '#faf7ef',
@@ -19,12 +20,12 @@ const LIGHT_PROJECT_BACKGROUNDS: Record<ProjectBackgroundShade, string> = {
 }
 
 const DARK_PROJECT_BACKGROUNDS: Record<ProjectBackgroundShade, string> = {
-    amber: '#1b1812',
-    blue: '#101821',
-    green: '#111a17',
-    neutral: '#10151c',
-    purple: '#19151d',
-    red: '#1b1416',
+    amber: '#1b1915',
+    blue: '#15181c',
+    green: '#151a17',
+    neutral: '#171717',
+    purple: '#19161b',
+    red: '#1b1616',
 }
 
 const LIGHT_PALETTE = {
@@ -33,28 +34,97 @@ const LIGHT_PALETTE = {
 }
 
 const DARK_PALETTE = {
-    divider: '#2a3441',
-    text: { disabled: '#697586', primary: '#e6eaf0', secondary: '#9aa4b2' },
+    divider: '#38383B',
+    text: { disabled: '#71717A', primary: '#E4E4E7', secondary: '#C4C4C8' },
+}
+
+const LIGHT_SURFACES = {
+    borderHover: LIGHT_PALETTE.text.disabled,
+    borderStrong: LIGHT_PALETTE.divider,
+    card: LIGHT_BACKGROUND.paper,
+    colHead: LIGHT_PALETTE.text.secondary,
+    column: '#eceff3',
+    hover: '#eceff3',
+    primaryBg: '#f0f3f7',
+    segmentSelected: LIGHT_BACKGROUND.paper,
+    text3: LIGHT_PALETTE.text.secondary,
+    track: '#eceff3',
+}
+
+const DARK_SURFACES = {
+    borderHover: '#606064',
+    borderStrong: '#48484C',
+    card: '#272729',
+    colHead: '#ACACB2',
+    column: '#1D1D1F',
+    hover: '#313133',
+    primaryBg: '#303640',
+    segmentSelected: '#313133',
+    text3: '#A1A1AA',
+    track: '#1D1D1F',
+}
+
+const DARK_PRIMARY_MAIN = '#82A9DE'
+const DARK_SECONDARY_MAIN = '#B49AD5'
+const DARK_STATUS = {
+    error: { main: '#DC8080' },
+    info: { main: '#75B9C9' },
+    success: { main: '#78B88A' },
+    warning: { dark: '#B9873F', main: '#D6A561' },
+}
+const LIGHT_STATUS = {
+    info: { main: '#29a8e0' },
+    success: { main: '#2e7d32' },
+    warning: { dark: '#ed6c02', main: '#f9a825' },
+}
+
+/**
+ * Muted dark equivalents of the built-in card type colors (feature, job, bug) and default column
+ * accents, keyed by lowercase configured color. Custom colors are not listed and render unchanged.
+ */
+const DARK_ACCENT_COLORS: Record<string, string> = {
+    '#1565c0': DARK_PRIMARY_MAIN,
+    '#7b1fa2': DARK_SECONDARY_MAIN,
+    '#d32f2f': DARK_STATUS.error.main,
+    '#9c4dcc': DARK_SECONDARY_MAIN,
+    '#29a8e0': DARK_STATUS.info.main,
+    '#ed6c02': '#C98D5E',
+    '#f9a825': DARK_STATUS.warning.main,
+    '#43a047': DARK_STATUS.success.main,
+}
+
+/** Use the muted dark default unless the user changed the scheme's light variant. */
+function darkRoleMain(configuredLight: string, defaultLight: string, darkDefault: string) {
+    return configuredLight === defaultLight ? darkDefault : configuredLight
 }
 
 function paletteForMode(mode: PaletteMode, colorScheme: ColorSchemeConfig, backgroundShade: ProjectBackgroundShade) {
     const isDark = mode === 'dark'
     const modePalette = isDark ? DARK_PALETTE : LIGHT_PALETTE
+    const surfaces = isDark ? DARK_SURFACES : LIGHT_SURFACES
     const background = isDark ? DARK_BACKGROUND : LIGHT_BACKGROUND
     const projectBackground = isDark ? DARK_PROJECT_BACKGROUNDS[backgroundShade] : LIGHT_PROJECT_BACKGROUNDS[backgroundShade]
-    const track = isDark ? '#151c25' : '#eceff3'
-    const primaryBackground = isDark ? '#202a36' : '#f0f3f7'
+    const primaryMain = isDark
+        ? darkRoleMain(colorScheme.primary.light, DEFAULT_COLOR_SCHEME.primary.light, DARK_PRIMARY_MAIN)
+        : colorScheme.primary.regular
+    const secondaryMain = isDark
+        ? darkRoleMain(colorScheme.secondary.light, DEFAULT_COLOR_SCHEME.secondary.light, DARK_SECONDARY_MAIN)
+        : colorScheme.secondary.regular
+    const status = isDark ? DARK_STATUS : LIGHT_STATUS
 
     return {
         ...modePalette,
+        ...status,
         background,
         action: {
-            hover: track,
-            selected: primaryBackground,
+            hover: surfaces.hover,
+            selected: surfaces.primaryBg,
         },
         custom: {
-            borderHover: modePalette.text.disabled,
-            borderStrong: modePalette.divider,
+            accentColors: isDark ? DARK_ACCENT_COLORS : {},
+            borderHover: surfaces.borderHover,
+            borderStrong: surfaces.borderStrong,
+            card: surfaces.card,
             chartPalette: isDark
                 ? ['#7aa2f7', '#9ece6a', '#e0af68', '#bb9af7', '#7dcfff', '#f7768e', '#73daca', '#c0caf5']
                 : ['#3366cc', '#2e8b57', '#d97706', '#7c3aed', '#0284c7', '#dc2626', '#0f766e', '#64748b'],
@@ -78,28 +148,32 @@ function paletteForMode(mode: PaletteMode, colorScheme: ColorSchemeConfig, backg
                     'duration:tool': ['#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
                     'duration:unmeasured': ['#cbd5e1', '#94a3b8', '#6b7280', '#475569'],
                 },
-            colHead: modePalette.text.secondary,
-            primaryBg: primaryBackground,
+            colHead: surfaces.colHead,
+            column: surfaces.column,
+            neutralActionBorder: isDark ? surfaces.borderStrong : alpha(primaryMain, OUTLINED_BORDER_OPACITY),
+            neutralActionText: isDark ? modePalette.text.secondary : primaryMain,
+            primaryBg: surfaces.primaryBg,
             projectBackground,
-            text3: modePalette.text.secondary,
+            runActive: isDark ? status.success.main : primaryMain,
+            segmentSelected: surfaces.segmentSelected,
+            segmentTrack: isDark ? surfaces.track : surfaces.primaryBg,
+            text3: surfaces.text3,
             text4: modePalette.text.disabled,
-            track,
+            track: surfaces.track,
+            warningLabel: isDark ? modePalette.text.secondary : status.warning.main,
         },
-        info: { main: isDark ? '#4fc3f7' : '#29a8e0' },
         mode,
         primary: {
             contrastText: isDark ? '#0d1420' : '#ffffff',
             dark: colorScheme.primary.dark,
             light: colorScheme.primary.light,
-            main: isDark ? colorScheme.primary.light : colorScheme.primary.regular,
+            main: primaryMain,
         },
         secondary: {
             dark: colorScheme.secondary.dark,
             light: colorScheme.secondary.light,
-            main: isDark ? colorScheme.secondary.light : colorScheme.secondary.regular,
+            main: secondaryMain,
         },
-        success: { main: isDark ? '#43a047' : '#2e7d32' },
-        warning: { dark: '#ed6c02', main: '#f9a825' },
     }
 }
 
@@ -110,9 +184,10 @@ export function createAppTheme(
     backgroundShade: ProjectBackgroundShade = 'neutral',
 ): Theme {
     const isDark = mode === 'dark'
+    const palette = paletteForMode(mode, colorScheme, backgroundShade)
 
     return createTheme({
-        palette: paletteForMode(mode, colorScheme, backgroundShade),
+        palette,
         shape: { borderRadius: APP_BORDER_RADIUS },
         typography: {
             button: { fontWeight: 600, textTransform: 'none' },
@@ -125,11 +200,11 @@ export function createAppTheme(
                 defaultProps: { disableElevation: true },
                 styleOverrides: { root: { borderRadius: APP_BORDER_RADIUS } },
             },
-            MuiCard: { styleOverrides: { root: { backgroundColor: isDark ? DARK_CARD_BACKGROUND : LIGHT_CARD_BACKGROUND } } },
+            MuiCard: { styleOverrides: { root: { backgroundColor: isDark ? palette.custom.card : LIGHT_CARD_BACKGROUND } } },
             MuiCssBaseline: {
                 styleOverrides: {
                     ':root': {
-                        '--md2-card-drag-shadow': isDark ? '0 0 0 1px #455263' : '0 12px 24px rgba(16,24,40,0.18)',
+                        '--md2-card-drag-shadow': isDark ? `0 0 0 1px ${palette.custom.borderHover}` : '0 12px 24px rgba(16,24,40,0.18)',
                         '--md2-card-hover-shadow': isDark ? 'none' : '0 4px 12px rgba(16,24,40,0.12)',
                         '--md2-card-shadow': isDark ? 'none' : '0 1px 2px rgba(16,24,40,0.05)',
                     },

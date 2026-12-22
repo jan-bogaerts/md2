@@ -183,7 +183,7 @@ function completeSentrySettings() {
         cardState: 'to fix',
         cardType: 'Bug',
         organization: 'acme',
-        project: 'frontend',
+        projects: ['frontend'],
     }
 }
 

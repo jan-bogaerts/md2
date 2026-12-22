@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { CardTypeConfig } from '../../data/data_types'
 import { requestOpenNewCardDialog } from '../project_command_events'
 import { CardColumnEndDropTarget } from './card_column_end_drop_target'
+import { resolveAccentColor } from './card_accent_colors'
 import { cardDragDropService } from './card_drag_drop_service'
 import { CardView, type CardHandlers } from './project_card_view'
 import type { VisibleCardColumn } from './use_card_view_columns'
@@ -78,7 +79,7 @@ export function CardColumn(props: CardColumnProps) {
         <Paper
             aria-label={`${columnLabel} column`}
             sx={{
-                bgcolor: 'action.hover',
+                bgcolor: 'custom.column',
                 borderRadius: 1.5,
                 display: 'flex',
                 flex: isMobile ? '0 0 auto' : 1,
@@ -90,10 +91,10 @@ export function CardColumn(props: CardColumnProps) {
             }}
         >
             <Box sx={{ alignItems: 'center', display: 'flex', gap: 1, minHeight: 34, pl: 1, pr: 0.5 }}>
-                <Box sx={{ bgcolor: column.color, borderRadius: '3px', flexShrink: 0, height: 8, width: 8 }} />
+                <Box sx={{ bgcolor: (theme) => resolveAccentColor(theme, column.color), borderRadius: '3px', flexShrink: 0, height: 8, width: 8 }} />
                 <Typography
                     component="h2"
-                    sx={{ color: 'text.secondary', fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' }}
+                    sx={{ color: 'custom.colHead', fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' }}
                 >
                     {columnLabel}
                 </Typography>
