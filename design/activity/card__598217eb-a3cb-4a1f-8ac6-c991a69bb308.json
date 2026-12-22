@@ -1733,6 +1733,31 @@
       "startedAt": "2026-12-22T16:18:05.227Z",
       "status": "completed",
       "rootConversationId": "agent-48059d44-3e81-4b8f-b3b4-e98d10af0bbd"
+    },
+    {
+      "commits": [
+        {
+          "commit": "029935ea1168b0c44fbd93083c88c5f499fd90c8",
+          "committedAt": "2026-12-22T17:31:47+01:00",
+          "deletions": 5,
+          "filePaths": [
+            "desktop/src/actions/action/action_runner_service.js",
+            "desktop/src/actions/action/action_runner_service.test.mjs",
+            "desktop/src/actions/action/action_worktree_run_service.js",
+            "desktop/src/actions/action/action_worktree_run_service.test.mjs"
+          ],
+          "filesChanged": 4,
+          "insertions": 71,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-22T17:31:47+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "598217eb-a3cb-4a1f-8ac6-c991a69bb308",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

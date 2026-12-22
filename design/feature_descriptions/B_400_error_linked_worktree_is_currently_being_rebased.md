@@ -12,8 +12,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164726151
 sentryOrganization: elastetic
-branch: b_400_error_linked_worktree_is_currently_being_rebased
-worktree: 1
 changedFiles:
   - desktop/src/actions/action/action_runner_service.js
   - desktop/src/actions/action/action_runner_service.test.mjs
