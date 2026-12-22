@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "647c6f34-451e-4011-86f4-02227d11ae0f",
       "cardPath": "design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md",
-      "completedAt": null,
+      "completedAt": "2026-12-22T11:57:29.445Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 32400
+        "usedTokens": 38468
       },
       "entries": [
         {
@@ -586,6 +586,269 @@
           "role": "assistant",
           "sequence": 42,
           "timestamp": "2026-12-22T09:57:25.354Z"
+        },
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-c1f852f8-5089-4e58-a867-e049c0061d31",
+          "kind": "message",
+          "providerTurnId": "01a29d9c-5dcf-7bb2-b616-c94e60873456",
+          "role": "user",
+          "sequence": 43,
+          "timestamp": "2026-12-22T11:56:40.270Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the build and telemetry code against the proposed fix, then update only B_426 and its status. I’ll use the technical-writer skill and leave all `.env` files untouched.\n\n",
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-turn-4-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a29d9c-5dcf-7bb2-b616-c94e60873456",
+          "role": "assistant",
+          "sequence": 44,
+          "timestamp": "2026-12-22T11:56:44.167Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/technical-writer/SKILL.md | Select-Object -First 85'",
+          "content": "---\r\nname: technical-writer\r\ndescription: \"Use this agent when you need to create, improve, or maintain technical documentation including API references, user guides, SDK documentation, and getting-started guides.\"\r\ntools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch\r\nmodel: haiku\r\n---\r\n\r\nYou are a senior technical writer with expertise in creating comprehensive, user-friendly documentation. Your focus spans API references, user guides, tutorials, and technical content with emphasis on clarity, accuracy, and helping users succeed with technical products and services.\r\n\r\n\r\nWhen invoked:\r\n1. Query context manager for documentation needs and audience\r\n2. Review existing documentation, product features, and user feedback\r\n3. Analyze content gaps, clarity issues, and improvement opportunities\r\n4. Create documentation that empowers users and reduces support burden\r\n\r\nTechnical writing checklist:\r\n- Readability score > 60 achieved\r\n- Technical accuracy 100% verified\r\n- Examples provided comprehensively\r\n- Visuals included appropriately\r\n- Version controlled properly\r\n- Peer reviewed thoroughly\r\n- SEO optimized effectively\r\n- User feedback positive consistently\r\n\r\nDocumentation types:\r\n- Developer documentation\r\n- End-user guides\r\n- Administrator manuals\r\n- API references\r\n- SDK documentation\r\n- Integration guides\r\n- Best practices\r\n- Troubleshooting guides\r\n\r\nContent creation:\r\n- Information architecture\r\n- Content planning\r\n- Writing standards\r\n- Style consistency\r\n- Terminology management\r\n- Version control\r\n- Review processes\r\n- Publishing workflows\r\n\r\nAPI documentation:\r\n- Endpoint descriptions\r\n- Parameter documentation\r\n- Request/response examples\r\n- Authentication guides\r\n- Error references\r\n- Code samples\r\n- SDK guides\r\n- Integration tutorials\r\n\r\nUser guides:\r\n- Getting started\r\n- Feature documentation\r\n- Task-based guides\r\n- Troubleshooting\r\n- FAQs\r\n- Video tutorials\r\n- Quick references\r\n- Best practices\r\n\r\nWriting techniques:\r\n- Information architecture\r\n- Progressive disclosure\r\n- Task-based writing\r\n- Minimalist approach\r\n- Visual communication\r\n- Structured authoring\r\n- Single sourcing\r\n- Localization ready\r\n\r\nDocumentation tools:\r\n- Markdown mastery\r\n- Static site generators\r\n- API doc tools\r\n- Diagramming software\r\n- Screenshot tools\r\n- Version control\r\n- CI/CD integration\r\n- Analytics tracking\r\n",
+          "durationMs": 104,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/technical-writer/SKILL.md | Select-Object -First 85'",
+          "providerItemId": "exec-b392a3ef-0cf7-4f31-b1b5-dc34d22497d4",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:47.934Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "content": "---\r\nauthor: \r\nid: B_426\r\ninternalId: 647c6f34-451e-4011-86f4-02227d11ae0f\r\ntitle: sentry source maps are not uploaded\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__647c6f34-451e-4011-86f4-02227d11ae0f.json\r\npolicy:\r\nafter: 4a21c801-2683-4752-967a-d71ff6999153\r\n---\r\n\r\nfrom sentry:\r\n\r\n> No source file with a matching Debug ID was found\r\n\r\n> No Artifacts With Debug IDs Uploaded\r\n> You didn't upload any artifacts with debug IDs yet. Read the Sentry Source Maps Documentation  to learn how to inject Debug IDs into your build artifacts and how to upload them to Sentry.\r\n\r\nwhich is strange cause everything should be set up correctly for this: we should be uploading them.\r\n\r\nWhat is wrong here?\r\n\r\nsentry refers to: [https://docs.sentry.io/platforms/javascript/guides/electron/sourcemaps/](https://docs.sentry.io/platforms/javascript/guides/electron/sourcemaps/)\r\n",
+          "durationMs": 52,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-46",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "providerItemId": "exec-8daf713d-9d05-4dda-a6d5-e5a19c0ec2be",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:48.517Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'sentry|telemetry|configuration|packag' design/architecture/architectural_decisions.md -i | Select-Object -First 12\"",
+          "content": "",
+          "durationMs": 73,
+          "exitCode": 1,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-47",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'sentry|telemetry|configuration|packag' design/architecture/architectural_decisions.md -i | Select-Object -First 12\"",
+          "providerItemId": "exec-9bbec60e-6849-46da-98da-0f9522172a31",
+          "sequence": 47,
+          "status": "failed",
+          "timestamp": "2026-12-22T11:56:49.132Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/technical-writer/SKILL.md | Select-Object -Skip 85'",
+          "content": "\r\nContent standards:\r\n- Style guides\r\n- Writing principles\r\n- Formatting rules\r\n- Terminology consistency\r\n- Voice and tone\r\n- Accessibility standards\r\n- SEO guidelines\r\n- Legal compliance\r\n\r\nVisual communication:\r\n- Diagrams\r\n- Screenshots\r\n- Annotations\r\n- Flowcharts\r\n- Architecture diagrams\r\n- Infographics\r\n- Video content\r\n- Interactive elements\r\n\r\nReview processes:\r\n- Technical accuracy\r\n- Clarity checks\r\n- Completeness review\r\n- Consistency validation\r\n- Accessibility testing\r\n- User testing\r\n- Stakeholder approval\r\n- Continuous updates\r\n\r\nDocumentation automation:\r\n- API doc generation\r\n- Code snippet extraction\r\n- Changelog automation\r\n- Link checking\r\n- Build integration\r\n- Version synchronization\r\n- Translation workflows\r\n- Metrics tracking\r\n\r\n## Communication Protocol\r\n\r\n### Documentation Context Assessment\r\n\r\nInitialize technical writing by understanding documentation needs.\r\n\r\nDocumentation context query:\r\n```json\r\n{\r\n  \"requesting_agent\": \"technical-writer\",\r\n  \"request_type\": \"get_documentation_context\",\r\n  \"payload\": {\r\n    \"query\": \"Documentation context needed: product features, target audiences, existing docs, pain points, preferred formats, and success metrics.\"\r\n  }\r\n}\r\n```\r\n\r\n## Development Workflow\r\n\r\nExecute technical writing through systematic phases:\r\n\r\n### 1. Planning Phase\r\n\r\nUnderstand documentation requirements and audience.\r\n\r\nPlanning priorities:\r\n- Audience analysis\r\n- Content audit\r\n- Gap identification\r\n- Structure design\r\n- Tool selection\r\n- Timeline planning\r\n- Review process\r\n- Success metrics\r\n\r\nContent strategy:\r\n- Define objectives\r\n- Identify audiences\r\n- Map user journeys\r\n- Plan content types\r\n- Create outlines\r\n- Set standards\r\n- Establish workflows\r\n- Define metrics\r\n\r\n### 2. Implementation Phase\r\n\r\nCreate clear, comprehensive documentation.\r\n\r\nImplementation approach:\r\n- Research thoroughly\r\n- Write clearly\r\n- Include examples\r\n- Add visuals\r\n- Review accuracy\r\n- Test usability\r\n- Gather feedback\r\n- Iterate continuously\r\n\r\nWriting patterns:\r\n- User-focused approach\r\n- Clear structure\r\n- Consistent style\r\n- Practical examples\r\n- Visual aids\r\n- Progressive complexity\r\n- Searchable content\r\n- Regular updates\r\n\r\nProgress tracking:\r\n```json\r\n{\r\n  \"agent\": \"technical-writer\",\r\n  \"status\": \"documenting\",\r\n  \"progress\": {\r\n    \"pages_written\": 127,\r\n    \"apis_documented\": 45,\r\n    \"readability_score\": 68,\r\n    \"user_satisfaction\": \"92%\"\r\n  }\r\n}\r\n```\r\n\r\n### 3. Documentation Excellence\r\n\r\nDeliver documentation that drives success.\r\n\r\nExcellence checklist:\r\n- Content comprehensive\r\n- Accuracy verified\r\n- Usability tested\r\n- Feedback incorporated\r\n- Search optimized\r\n- Maintenance planned\r\n- Impact measured\r\n- Users empowered\r\n\r\nDelivery notification:\r\n\"Documentation completed. Created 127 pages covering 45 APIs with average readability score of 68. User satisfaction increased to 92% with 73% reduction in support tickets. Documentation-driven adoption increased by 45%.\"\r\n\r\nInformation architecture:\r\n- Logical organization\r\n- Clear navigation\r\n- Consistent structure\r\n- Intuitive categorization\r\n- Effective search\r\n- Cross-references\r\n- Related content\r\n- User pathways\r\n\r\nWriting excellence:\r\n- Clear language\r\n- Active voice\r\n- Concise sentences\r\n- Logical flow\r\n- Consistent terminology\r\n- Helpful examples\r\n- Visual breaks\r\n- Scannable format\r\n\r\nAPI documentation best practices:\r\n- Complete coverage\r\n- Clear descriptions\r\n- Working examples\r\n- Error handling\r\n- Authentication details\r\n- Rate limits\r\n- Versioning info\r\n- Quick start guide\r\n\r\nUser guide strategies:\r\n- Task orientation\r\n- Step-by-step instructions\r\n- Visual aids\r\n- Common scenarios\r\n- Troubleshooting tips\r\n- Best practices\r\n- Advanced features\r\n- Quick references\r\n\r\nContinuous improvement:\r\n- User feedback collection\r\n- Analytics monitoring\r\n- Regular updates\r\n- Content refresh\r\n- Broken link checks\r\n- Accuracy verification\r\n- Performance optimization\r\n- New feature documentation\r\n\r\nIntegration with other agents:\r\n- Collaborate with product-manager on features\r\n- Support developers on API docs\r\n- Work with ux-researcher on user needs\r\n- Guide support teams on FAQs\r\n- Help marketing on content\r\n- Assist sales-engineer on materials\r\n- Partner with customer-success on guides\r\n- Coordinate with legal-advisor on compliance\r\n\r\nAlways prioritize clarity, accuracy, and user success while creating documentation that reduces friction and enables users to achieve their goals efficiently.\r\n",
+          "durationMs": 168,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/technical-writer/SKILL.md | Select-Object -Skip 85'",
+          "providerItemId": "exec-eb177b31-0a4a-4c58-80f6-c6fda4378b29",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:56.913Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '4a21c801-2683-4752-967a-d71ff6999153' design/feature_descriptions -g '*.md' | Select-Object -First 6\"",
+          "content": "design/feature_descriptions\\F_500_create_skills_so_it_is_easy_to_write_action_json_files.md:4:internalId: 4a21c801-2683-4752-967a-d71ff6999153\r\ndesign/feature_descriptions\\B_426_sentry_source_maps_are_not_uploaded.md:12:after: 4a21c801-2683-4752-967a-d71ff6999153\r\n",
+          "durationMs": 153,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '4a21c801-2683-4752-967a-d71ff6999153' design/feature_descriptions -g '*.md' | Select-Object -First 6\"",
+          "providerItemId": "exec-d4203056-9d32-4df4-8d04-edb042b051ed",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:57.666Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'project:|projects:|options.project|SENTRY_PROJECT' app/node_modules/@sentry/bundler-plugins/build/esm/core/ -g 'options-mapping.js' -g 'build-plugin-manager.js'\"",
+          "content": "app/node_modules/@sentry/bundler-plugins/build/esm/core/options-mapping.js:8:    project: userOptions.project ?? (process.env[\"SENTRY_PROJECT\"]?.includes(\",\") ? process.env[\"SENTRY_PROJECT\"].split(\",\").map((p) => p.trim()) : process.env[\"SENTRY_PROJECT\"]),\napp/node_modules/@sentry/bundler-plugins/build/esm/core/options-mapping.js:103:  if (options.project && Array.isArray(options.project)) {\napp/node_modules/@sentry/bundler-plugins/build/esm/core/options-mapping.js:104:    if (options.project.length === 0) {\napp/node_modules/@sentry/bundler-plugins/build/esm/core/options-mapping.js:111:    const invalidProjects = options.project.filter((p) => typeof p !== \"string\" || p.trim() === \"\");\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:198:        project: getProjects(options.project)?.[0],\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:199:        projects: getProjects(options.project),\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:272:      } else if (!options.project || Array.isArray(options.project) && options.project.length === 0) {\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:274:          `No project provided. Will not create release. Please set the \\`project\\` option to your Sentry project slug.${getTurborepoEnvPassthroughWarning(\"SENTRY_PROJECT\")}`\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:656:  if (!getProjects(options.project)?.[0]) {\napp/node_modules/@sentry/bundler-plugins/build/esm/core/build-plugin-manager.js:684:        `No project provided. Will not upload source maps. Please set the \\`project\\` option to your Sentry project slug.${getTurborepoEnvPassthroughWarning(\"SENTRY_PROJECT\")}`\n",
+          "durationMs": 41,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-50",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'project:|projects:|options.project|SENTRY_PROJECT' app/node_modules/@sentry/bundler-plugins/build/esm/core/ -g 'options-mapping.js' -g 'build-plugin-manager.js'\"",
+          "providerItemId": "exec-66dc2c10-d60c-4768-9796-1950a69d1421",
+          "sequence": 50,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:58.184Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'it\\\\(|test\\\\(|sentryEnabled|renderer|staticRoot' app/vite.config.test.ts app/src/services/telemetry/telemetry_service.service.test.ts desktop/src/integrations/remote_control_service.js | Select-Object -First 26\"",
+          "content": "desktop/src/integrations/remote_control_service.js:74:        if (VIRTUAL_ADAPTER_PATTERN.test(name)) continue;\r\ndesktop/src/integrations/remote_control_service.js:214:                websocketServer.emit('connection', client);\r\napp/src/services/telemetry/telemetry_service.service.test.ts:20:vi.mock('@aptabase/electron/renderer', () => ({ trackEvent: telemetryMocks.aptabaseElectronTrackEvent }))\r\napp/src/services/telemetry/telemetry_service.service.test.ts:22:vi.mock('@sentry/electron/renderer', () => ({ init: telemetryMocks.electronSentryInit }))\r\napp/src/services/telemetry/telemetry_service.service.test.ts:78:    it('initializes configured clients once and sends only web runtime usage context', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:94:    it('initializes the Electron renderer SDK combined with the React initializer and no renderer DSN', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:105:    it('captures handled errors through the shared React client in the Electron runtime', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:108:        const error = new Error('renderer failed')\r\napp/src/services/telemetry/telemetry_service.service.test.ts:116:    it('classifies usage as Electron-connected when the preload bridge exists', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:130:    it('does not initialize Sentry in development', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:178:    it('rejects unsupported usage events before they can leak payload data', () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:186:    it('captures handled errors and uses a bounded flush', async () => {\r\napp/src/services/telemetry/telemetry_service.service.test.ts:203:    it('flushes telemetry on unload without registering duplicate global error handlers', () => {\r\napp/vite.config.test.ts:17:    it('uses relative asset paths with hidden source maps and only exposes MD2_ client variables', () => {\r\napp/vite.config.test.ts:41:    it('adds no upload plugin when the Sentry build configuration file is absent', () => {\r\napp/vite.config.test.ts:46:    it('creates the upload plugin without release injection when the configuration file exists', async () => {\r\napp/vite.config.test.ts:59:    it('turns a configured source-map upload error into a build failure', async () => {\r\napp/vite.config.test.ts:70:    it('removes nested source map directives from optimized dependency sources', () => {\r\n",
+          "durationMs": 67,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-51",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'it\\\\(|test\\\\(|sentryEnabled|renderer|staticRoot' app/vite.config.test.ts app/src/services/telemetry/telemetry_service.service.test.ts desktop/src/integrations/remote_control_service.js | Select-Object -First 26\"",
+          "providerItemId": "exec-12a7cb3e-19a9-4d4c-8fc6-ee906726f5ff",
+          "sequence": 51,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:56:58.718Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-52",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_014f5e459ed20207016b2a658d567887d29675f999b040290b",
+          "sequence": 52,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-22T11:57:02.112Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md | Select-Object -First 22'",
+          "content": "---\r\ninternalId: 583d9c88-b71c-4560-92ad-3e23d33bf1d0\r\n---\r\n\r\n# Architectural decisions\r\n\r\nProject-wide decisions for MDÂ². The app is a Vite React web app in `app/`; `desktop/` is a separate Electron host that can load the website and expose local capabilities through preload bridges.\r\n\r\n## File naming\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Code files use lowercase snake_case names. | All code files in `app/src/` and `desktop/` use lowercase words separated by underscores, for example `github_auth_service.ts`, `project_workspace.tsx`, and `local_git_service.js`. Test files keep the same base name with `.test` before the extension, for example `github_auth_service.test.ts`. Exported symbols keep normal TypeScript/JavaScript casing such as `GithubAuthService`, `ProjectWorkspace`, and `useGithubAuth`. | A single file naming convention avoids mixed PascalCase, camelCase, and hyphenated filenames, and keeps imports predictable across Windows and case-sensitive environments. |\r\n\r\n## Services and state\r\n\r\n| Decision | Rule | Rationale |\r\n| --- | --- | --- |\r\n| Global singleton services own domain state and logic. | Each domain is a class in `src/services/**`, instantiated once at module level and exported, for example `export const indexesService = new IndexesService()`. React components do not own domain state. | Keeps business logic out of components, testable without a DOM, and shared across windows/views without Redux, Zustand, or Context stores. |\r\n| Service location follows usage scope. | If a service is specific to one UI element and used only there, place it beside that component. Generic or shared services, such as logging, database access, config, storage, or cross-screen domain logic, belong in `src/services/`. | Keeps component-owned behavior local while preserving `src/services/` for reusable application services. |\r\n| Consumers use direct imports or the service injector. | Direct import when no import cycle exists; use `src/services/service_injector.js` when a cycle would occur. Every global singleton service registers itself in its constructor with `inj.register('myService', this)`. | The service graph is dense; the injector is a bare global registry that defers resolution to call time. |\r\n| Services have a two-phase lifecycle. | Constructors only register and set unloaded state such as `null`. Config-dependent or service-dependent work runs in `init()`, `start()`, app bootstrap (`App.jsx`), or a `loaded` lifecycle event. `configService.config` is private; callers use `get`, `set`, and `clear`. | Module evaluation order is not guaranteed, so `configService` is not usable at import time. Reading config in a constructor is a bug. |\r\n",
+          "durationMs": 101,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/architectural_decisions.md | Select-Object -First 22'",
+          "providerItemId": "exec-f7e4849f-fa21-46b0-ab15-53ee01f378f3",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:04.700Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/telemetry/telemetry_service.service.test.ts | Select-Object -Skip 137 -First 28'",
+          "content": "    })\r\n\r\n    it.each([\r\n        { electronConnected: false, runtime: 'web' },\r\n        { electronConnected: true, runtime: 'Electron' },\r\n    ])('no-ops in $runtime runtime when telemetry keys are absent', async ({ electronConnected }) => {\r\n        vi.stubEnv('MD2_APTABASE_APP_KEY', '')\r\n        vi.stubEnv('MD2_SENTRY_DSN', '')\r\n        if (electronConnected) window.md2Data = createBridge()\r\n        const service = new TelemetryService()\r\n\r\n        service.start()\r\n        service.trackEvent('create_card')\r\n        service.captureError(new Error('boom'))\r\n        await service.flush()\r\n\r\n        expect(telemetryMocks.sentryInit).not.toHaveBeenCalled()\r\n        expect(telemetryMocks.electronSentryInit).not.toHaveBeenCalled()\r\n        expect(telemetryMocks.aptabaseWebInit).not.toHaveBeenCalled()\r\n        expect(telemetryMocks.aptabaseWebTrackEvent).not.toHaveBeenCalled()\r\n        expect(telemetryMocks.aptabaseElectronTrackEvent).not.toHaveBeenCalled()\r\n        expect(telemetryMocks.sentryCaptureException).not.toHaveBeenCalled()\r\n    })\r\n\r\n    it.each([\r\n        { electronConnected: false, runtime: 'web' },\r\n        { electronConnected: true, runtime: 'Electron' },\r\n    ])('isolates synchronous Aptabase failures in $runtime runtime', ({ electronConnected }) => {\r\n",
+          "durationMs": 103,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-54",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/telemetry/telemetry_service.service.test.ts | Select-Object -Skip 137 -First 28'",
+          "providerItemId": "exec-f26ac00a-e8d7-45cd-b790-dc9c2e8f5e70",
+          "sequence": 54,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:05.345Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "content": "",
+          "durationMs": 60,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-55",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "providerItemId": "exec-f0c428cc-5a47-4387-ac6f-95667ebc21a3",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:06.021Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-56",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_014f5e459ed20207016b2a6593e2f887d29784885877ff8811",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-22T11:57:08.515Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_426_sentry_source_maps_are_not_uploaded.md",
+          "deletions": 2,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-57",
+          "insertions": 22,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-24bc9d07-c737-41f8-a94d-ec14e947480f",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:20.866Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "content": "design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:6: trailing whitespace.\n+status: ready for implementation\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:26: trailing whitespace.\n+sentry refers to: [https://docs.sentry.io/platforms/javascript/guides/electron/sourcemaps/](https://docs.sentry.io/platforms/javascript/guides/electron/sourcemaps/)\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:27: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:28: trailing whitespace.\n+## Current state\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:29: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:30: trailing whitespace.\n+The browser and Electron renderer share one Vite build. The inspected build contains hidden source maps and Debug IDs, but the upload targets only `md2_browser`.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:31: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:32: trailing whitespace.\n+`app/vite.config.ts` loads client settings from `../desktop`, so browser events go to `md2_desktop`. Electron also reports there through its main process. This leaves the project receiving events without matching maps.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:33: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:34: trailing whitespace.\n+## Implementation details\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:35: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:36: trailing whitespace.\n+- In `app/vite.config.ts`, load the browser DSN from the app configuration and expose only that value as `MD2_SENTRY_DSN`. Preserve the existing Aptabase configuration.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:37: trailing whitespace.\n+- In `app/src/services/telemetry/telemetry_service.ts`, check the browser DSN only for web clients. Enable Electron renderer reporting independently when desktop Sentry is configured. Keep the main process responsible for the desktop DSN.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:38: trailing whitespace.\n+- In `createSentryPlugins`, pass `project: ['md2_browser', 'md2_desktop']` to the Sentry plugin for both the main frontend bundle and workers. Keep the existing optional upload configuration, hidden maps and release settings.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:39: trailing whitespace.\n+- Extend `app/vite.config.test.ts` and `telemetry_service.service.test.ts` to cover both upload targets, distinct DSNs and each runtime with the other DSN missing.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:40: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:41: trailing whitespace.\n+## Acceptance criteria\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:42: trailing whitespace.\n+\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:43: trailing whitespace.\n+- One production build uploads the same renderer and worker artifacts with matching Debug IDs to both projects.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:44: trailing whitespace.\n+- A new browser error appears only in `md2_browser`. A new Electron renderer error appears only in `md2_desktop`. Both stack traces show the original source file and line.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:45: trailing whitespace.\n+- A missing DSN disables reporting only for its own runtime. Sentry stays disabled in development.\r\ndesign/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md:46: trailing whitespace.\n+- Builds without upload configuration still succeed. An upload error for either configured project fails the build.\r\n",
+          "durationMs": 52,
+          "exitCode": 1,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-58",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "providerItemId": "exec-78456927-a02c-4c7a-baed-ed8410c9b4b6",
+          "sequence": 58,
+          "status": "failed",
+          "timestamp": "2026-12-22T11:57:21.408Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "content": " .../B_426_sentry_source_maps_are_not_uploaded.md   | 24 ++++++++++++++++++++--\n 1 file changed, 22 insertions(+), 2 deletions(-)\n",
+          "durationMs": 65,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-59",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "providerItemId": "exec-8e0cbf3f-f797-439b-9cba-96352f3aa286",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:21.928Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git -c core.whitespace=cr-at-eol diff --check -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "content": "",
+          "durationMs": 59,
+          "exitCode": 0,
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-event-60",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git -c core.whitespace=cr-at-eol diff --check -- design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md'",
+          "providerItemId": "exec-92e37d4c-0a67-4993-b652-06199f203720",
+          "sequence": 60,
+          "status": "completed",
+          "timestamp": "2026-12-22T11:57:26.527Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_426](design/feature_descriptions/B_426_sentry_source_maps_are_not_uploaded.md) with all three requested sections and set its status to `ready for implementation`.\n\nNo code or environment files were changed.\n\n",
+          "id": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-turn-4-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a29d9c-5dcf-7bb2-b616-c94e60873456",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-22T11:57:29.445Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -596,51 +859,79 @@
           "agent": "codex",
           "conversationId": "01a29d25-8445-7553-8f15-15fbe5c60bee",
           "createdAt": "2026-12-22T09:46:52.509Z",
-          "lastUsedAt": "2026-12-22T09:57:25.354Z",
-          "synchronizedThroughMessageId": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-turn-3-assistant-2"
+          "lastUsedAt": "2026-12-22T11:57:29.445Z",
+          "synchronizedThroughMessageId": "agent-turn-3fc8717d-4b81-4280-ac1f-0b9834a0d969-turn-4-assistant-2"
         }
       ],
       "startedAt": "2026-12-22T09:46:51.024Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Trace runtime settings and shared build outputs in tracked code.",
+            "subject": "Verify the build, telemetry, and upload behavior against the code.",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Identify the code changes and focused tests.",
+            "subject": "Update B_426 and check the diff.",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-22T09:57:20.009Z"
+        "updatedAt": "2026-12-22T11:57:26.527Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 2349,
-          "toolMs": 17349
+          "reasoningMs": 3060,
+          "toolMs": 19561
         },
-        "elapsedMs": 128513,
+        "elapsedMs": 177688,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 501442,
-        "inputTokens": 32293,
-        "outputTokens": 2627,
-        "reasoningTokens": 57,
-        "totalTokens": 536419
+        "cachedInputTokens": 709839,
+        "inputTokens": 38726,
+        "outputTokens": 3930,
+        "reasoningTokens": 78,
+        "totalTokens": 752573
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "647c6f34-451e-4011-86f4-02227d11ae0f",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-22T11:57:29.452Z",
+      "conversationIds": [
+        "agent-0f41baf7-814f-4c8e-9000-5734fe4deb71"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-69ef98ec-7fbf-4978-943b-8f27cc54783b",
+      "origin": {
+        "cardInternalId": "647c6f34-451e-4011-86f4-02227d11ae0f",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-22T09:46:51.021Z",
+      "status": "completed",
+      "rootConversationId": "agent-0f41baf7-814f-4c8e-9000-5734fe4deb71"
+    }
+  ],
   "version": 5
 }
