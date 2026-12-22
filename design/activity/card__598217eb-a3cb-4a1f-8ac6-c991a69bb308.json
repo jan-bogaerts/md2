@@ -561,6 +561,279 @@
       },
       "usageSchemaVersion": 1,
       "viewed": false
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "598217eb-a3cb-4a1f-8ac6-c991a69bb308",
+      "cardPath": "design/feature_descriptions/B_400_error_linked_worktree_is_currently_being_rebased.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 27671
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_400_error_linked_worktree_is_currently_being_rebased.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_400_error_linked_worktree_is_currently_being_rebased.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-5e3fe514-7b35-488d-97b8-6d5916175d42",
+          "kind": "message",
+          "providerTurnId": "01a29e8b-ba72-7ff2-ac49-d0afeb4dabf5",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-22T16:18:06.248Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Using the caveman skill. I’ll check B_400 against the code, then propose blocks and wait for approval before edits.\n\n",
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a29e8b-ba72-7ff2-ac49-d0afeb4dabf5",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-22T16:18:11.463Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/caveman/SKILL.md -TotalCount 12'",
+          "content": "---\r\nname: caveman\r\ndescription: >\r\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\r\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\r\n  wenyan-lite, wenyan-full, wenyan-ultra.\r\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\r\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\r\n---\r\n\r\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\r\n\r\n",
+          "durationMs": 51,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content .agents/skills/caveman/SKILL.md -TotalCount 12'",
+          "providerItemId": "exec-502e9b2d-471c-45a4-84c6-60cd99ed8b8d",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:14.463Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_400_error_linked_worktree_is_currently_being_rebased.md'\"",
+          "content": "---\r\nauthor: \r\nid: B_400\r\ninternalId: 598217eb-a3cb-4a1f-8ac6-c991a69bb308\r\ntitle: Error: Linked worktree is currently being rebased:\r\nstatus: ready for implementation\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__598217eb-a3cb-4a1f-8ac6-c991a69bb308.json\r\npolicy:\r\nsentryBaseUrl: https://sentry.io\r\nsentryIssueId: 164726151\r\nsentryOrganization: elastetic\r\nbranch: b_400_error_linked_worktree_is_currently_being_rebased\r\nworktree: 1\r\n---\r\n## Sentry issue\r\n\r\n**Title:** Error: Linked worktree is currently being rebased: C:\\Users\\janbo\\Documents\\dev\\vidsy_workers\\dev2. Finish or abort the rebase, then retry.\r\n\r\n**Message:** Not provided\r\n\r\n**Link:** [Open issue in Sentry](https://elastetic.sentry.io/issues/164726151/)\r\n\r\n**First seen:** 2026-11-30T12:44:43Z\r\n\r\n**Last seen:** 2026-11-30T12:44:43Z\r\n\r\n**Occurrences:** 1\r\n\r\n**Release:** desktop@0.12.1\r\n\r\n**Environment:** production\r\n\r\n**Culprit:** Wre(desktop/renderer/assets/index-uWHIILnx)\r\n\r\n**Event ID:** 773996f3712a424ba1ed18b3361ad3ca\r\n\r\n### Application stack frames\r\n\r\n* `app:///desktop/renderer/assets/index-uWHIILnx.js:151:42300` â€” async Oie.prepare\r\n* `app:///desktop/renderer/assets/index-uWHIILnx.js:736:46196` â€” async uUe\r\n* `app:///desktop/renderer/assets/index-uWHIILnx.js:151:2555` â€” Kre\r\n* `app:///desktop/renderer/assets/index-uWHIILnx.js:151:2423` â€” rh\r\n* `app:///desktop/renderer/assets/index-uWHIILnx.js:151:2275` â€” Wre\r\n\r\nThis seems to happen when updating the worktree (or assinging it) and in the mean time opening the action popup and selecting an action that needs a prompt to be prepared. the prompt does not get prepared correctly, the popup needs to be closed and opened again for the action's prompt to be loaded correctly.\r\n\r\nNot certain what the problem here is, but the worktree is clearly already assigned to the card. Why should we not allow to prepare a prompt cause a git action is still running on the worktree?\r\n\r\n## Current state\r\n\r\n`ActionRunnerService.prepareActionPrompt` calls the same worktree resolver as action execution. During a rebase, Git can temporarily detach HEAD. The live branch check then rejects the assigned worktree. `ActionPromptDraft.prepare` marks the draft as failed and does not retry when the rebase ends.\r\n\r\n## Implementation details\r\n\r\n* For ordinary card and project prompts with an assigned worktree, use `WorktreeService.resolveCachedBranch(project, context.worktreeBranch)`. Use the matched record's path to expand `{{worktree-folder}}` and resolve diagram output paths without querying live Git state.\r\n* Keep assignment checks and the existing handling of primary, sequence and merge-conflict checkouts. Preserve live branch and ownership checks when starting an action.\r\n\r\n## Acceptance criteria\r\n\r\n* During a rebase, selecting an action with a valid cached assignment loads an editable prompt in the open popup. Worktree paths point to the assigned checkout.\r\n* Starting the action remains blocked during the rebase. Once the checkout is valid again, the user can run the edited prompt without reopening the popup.\r\n* Missing, invalid or ambiguous assignments still produce a clear error. The app never substitutes the primary checkout or selects a worktree by display number.\r\n* Regression tests cover prompt preparation during a rebase and verify that execution still validates the live checkout.\r\n",
+          "durationMs": 58,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_400_error_linked_worktree_is_currently_being_rebased.md'\"",
+          "providerItemId": "exec-84e74ef2-7377-4420-95c0-8091f37b9593",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:14.538Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files app | rg 'action_runner|action_prompt_draft|worktree_service'\"",
+          "content": "app\\src\\services\\actions\\electron_action_runner.ts\r\napp\\src\\services\\actions\\electron_action_runner.node.test.ts\r\napp\\src\\services\\actions\\action_prompt_draft_service.ts\r\napp\\src\\services\\actions\\action_prompt_draft_service.node.test.ts\r\napp\\src\\services\\project\\worktree_service.ts\r\napp\\src\\services\\project\\worktree_service.node.test.ts\r\n",
+          "durationMs": 176,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg --files app | rg 'action_runner|action_prompt_draft|worktree_service'\"",
+          "providerItemId": "exec-16f838ca-cb56-4388-843d-125d24196539",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:19.330Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'worktree|prompt' design/architecture/architectural_decisions.md | Select-Object -First 12\"",
+          "content": "28:| The application has one `Card` domain type. | Do not create separate canonical, project, snapshot, or editor card types. The card-owning service holds the loaded cards and exposes focused operations that change only the requested field. React snapshots and editor drafts are read values; they must never replace or merge a complete card. Parser bookkeeping may remain private persistence metadata, but it is not another card model. | One card concept gives state a clear owner and prevents stale copies from overwriting newer worktree, activity, ordering, policy, or body values. |\r\n",
+          "durationMs": 78,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'worktree|prompt' design/architecture/architectural_decisions.md | Select-Object -First 12\"",
+          "providerItemId": "exec-8e3fec8c-dfc2-4d15-ade2-84dcf7a306b4",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:19.215Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(' app/src -g '*.js' -g '*.jsx' | Select-Object -First 55\"",
+          "content": "",
+          "durationMs": 95,
+          "exitCode": 1,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(' app/src -g '*.js' -g '*.jsx' | Select-Object -First 55\"",
+          "providerItemId": "exec-93229294-d1af-447d-85a0-416ed9fa939d",
+          "sequence": 7,
+          "status": "failed",
+          "timestamp": "2026-12-22T16:18:19.280Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(|class ActionRunnerService|class ActionPromptDraft' app/src -g '*.ts' -g '*.tsx' | Select-Object -First 55\"",
+          "content": "app/src\\data\\electron_action_bridge.ts:238:    prepareActionPrompt(request: ActionPromptRequest): Promise<PreparedActionPrompt>\r\napp/src\\data\\electron_action_bridge.node.test.ts:40:        await expect(getElectronActionBridge()?.prepareActionPrompt(request)).resolves.toEqual({ prompt: '' })\r\napp/src\\data\\electron_action_bridge.node.test.ts:56:        await expect(getElectronActionBridge()?.prepareActionPrompt({ actionId: 'main', context: ACTION_CONTEXT }))\r\napp/src\\data\\electron_action_bridge.node.test.ts:70:            ?.prepareActionPrompt({ actionId: 'main', context: ACTION_CONTEXT })\r\napp/src\\services\\data\\remote_control_action_bridge.ts:131:    async prepareActionPrompt(request: ActionPromptRequest): Promise<PreparedActionPrompt> {\r\napp/src\\services\\data\\remote_control_action_bridge.node.test.ts:29:        call: (bridge) => bridge.prepareActionPrompt({ actionId: 'review', context: { kind: 'project' } }),\r\napp/src\\components\\actions\\run\\popup\\action_popup_defaults.ts:122:    const result = await bridge.prepareActionPrompt({ actionId: action.id, context })\r\napp/src\\services\\actions\\action_prompt_draft_service.ts:40:export class ActionPromptDraft {\r\napp/src\\services\\actions\\action_prompt_draft_service.ts:213:export class ActionPromptDraftService {\r\n",
+          "durationMs": 89,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(|class ActionRunnerService|class ActionPromptDraft' app/src -g '*.ts' -g '*.tsx' | Select-Object -First 55\"",
+          "providerItemId": "exec-c6cfff21-08a9-4195-b793-050b1df5e6ef",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:22.996Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(|class ActionRunnerService' desktop -g '*.ts' -g '*.js' | Select-Object -First 55\"",
+          "content": "desktop\\src\\git\\worktree_service.js:431:        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\ndesktop\\src\\git\\worktree_service.js:487:        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\ndesktop\\src\\git\\worktree_service.js:528:        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\ndesktop\\src\\git\\worktree_service.js:828:        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\ndesktop\\src\\git\\worktree_service.js:855:        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\ndesktop\\src\\git\\worktree_service.js:897:    resolveCachedBranch(project, branchName) {\r\ndesktop\\src\\shell\\local_bridge_dispatch.js:808:            return actionRunnerService.prepareActionPrompt(request);\r\ndesktop\\src\\actions\\action\\action_runner_service.js:93:class ActionRunnerService {\r\ndesktop\\src\\actions\\action\\action_runner_service.js:371:    async prepareActionPrompt(request) {\r\n",
+          "durationMs": 78,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'resolveCachedBranch|prepareActionPrompt\\\\(|class ActionRunnerService' desktop -g '*.ts' -g '*.js' | Select-Object -First 55\"",
+          "providerItemId": "exec-716d9a47-6060-4dc2-8cc3-e3c242929375",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:26.231Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'orktree|heckout|prepareActionPrompt|iagram' desktop/src/actions/action/action_runner_service.js\"",
+          "content": "13:const { createDiagramPath, resolveDiagramFile } = require('./action_diagram_output');\n95:        this.actionWorktreeRunService = dependencies?.actionWorktreeRunService;\n100:        this.diagramOutputWatcherFactory = dependencies?.diagramOutputWatcherFactory;\n119:        this.diagramFooter = null;\n120:        this.diagramsFolder = null;\n121:        this.latestDiagramTimestampMs = 0;\n203:        const { actionsFolder, activeCardsFolder, diagramFooter, diagramsFolder, projectFolder, releasesFolder } = paths ?? {};\n214:        this.diagramsFolder = diagramsFolder;\n215:        this.diagramFooter = diagramFooter;\n216:        this.latestDiagramTimestampMs = 0;\n272:        if (startRequest.context.sequenceId || startRequest.context.sequenceCheckoutPath) {\n274:                || !startRequest.context.sequenceCheckoutPath) {\n275:                throw new Error('Sequence checkout context requires its scheduler owner');\n294:        const diagramPath = options.compactTarget ? null : this.resolveStartDiagramPath(startRequest, rootAction);\n307:            diagramFooter: this.diagramFooter,\n308:            diagramsFolder: this.diagramsFolder,\n309:            diagramPath,\n320:            actionWorktreeRunService: this.actionWorktreeRunService,\n325:            diagramOutputWatcherFactory: this.diagramOutputWatcherFactory,\n371:    async prepareActionPrompt(request) {\n378:        const resolution = await this.actionWorktreeRunService.resolve(project, action, promptRequest.context);\n379:        const diagramPath = action.output?.kind === 'diagram' ? this.allocateDiagramPath(action.label) : null;\n380:        const diagramFile = diagramPath === null\n382:            : resolveDiagramFile(resolution.runProject, this.diagramsFolder, diagramPath);\n394:            this.diagramFooter,\n395:            diagramFile,\n400:            ...(diagramPath ? { diagramPath } : {}),\n573:     * predecessor has finished its Git, persistence, and worktree work.\n605:    /** Starts the successor only after the predecessor's completion, which covers commits, activity, and worktree release. */\n661:            ...(predecessor.diagramPath ? { diagramPath: predecessor.diagramPath } : {}),\n840:    handleCardStateChange(cardInternalId, state, checkoutPath = null) {\n842:            const sequenceCheckoutPath = run.context?.sequenceCheckoutPath ?? null;\n843:            const isPrimarySequenceEvent = sequenceCheckoutPath !== null && checkoutPath === null;\n844:            if (!isPrimarySequenceEvent && sequenceCheckoutPath !== checkoutPath) continue;\n858:        if (!this.diagramsFolder) throw new Error('Action runner has no diagramsFolder');\n859:        if (!this.diagramFooter) throw new Error('Action runner has no diagramFooter');\n878:    allocateDiagramPath(actionLabel) {\n879:        const timestampMs = Math.max(this.now(), this.latestDiagramTimestampMs + 1);\n880:        this.latestDiagramTimestampMs = timestampMs;\n882:        return createDiagramPath(actionLabel, this.diagramsFolder, timestampMs);\n885:    resolveStartDiagramPath(startRequest, rootAction) {\n886:        if (rootAction.output?.kind !== 'diagram') {\n887:            if (startRequest.runInput.diagramPath !== undefined) {\n888:                throw new Error('Diagram output path requires a diagram action');\n894:        if (startRequest.context.kind !== 'diagram') throw new Error('Diagram action requires diagram context');\n896:        return startRequest.runInput.diagramPath ?? this.allocateDiagramPath(rootAction.label);\n974:        if (!this.actionWorktreeRunService) throw new Error('Action runner has no worktree run service');\n",
+          "durationMs": 58,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'orktree|heckout|prepareActionPrompt|iagram' desktop/src/actions/action/action_runner_service.js\"",
+          "providerItemId": "exec-720be800-f417-469c-b8c0-7839a919cfe8",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:30.414Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/git/worktree_service.js | Select-Object -Skip 820 -First 96'",
+          "content": "    requireMergeConflictService() {\r\n        if (!this.mergeConflictService) throw new Error('Merge conflict service is not available');\r\n\r\n        return this.mergeConflictService;\r\n    }\r\n\r\n    synchronize(project, worktreeBranch) {\r\n        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\n\r\n        return this.enqueueScopedMutation([project.rootPath, resolution.record.path], async () => {\r\n            const activeProject = this.requireActiveProject(project);\r\n            await this.requireRepositoryMatch(activeProject, resolution.record);\r\n            const record = await this.requireClean(resolution.record, activeProject.branch);\r\n            if (record.branch === activeProject.branch) throw new Error(`Linked worktree is already on the project branch: ${activeProject.branch}`);\r\n            await this.synchronizeRecord(activeProject, record);\r\n            await this.refreshRecordAfterMutation(activeProject, record.path);\r\n        });\r\n    }\r\n\r\n    discard(project, worktreeBranch) {\r\n        return this.enqueueMutation(async () => {\r\n            const { record } = await this.resolveBranch(project, worktreeBranch);\r\n            await this.runGit(record.path, ['reset', '--hard', 'HEAD']);\r\n            try {\r\n                await this.runGit(record.path, ['clean', '-fd']);\r\n            } catch (cleanError) {\r\n                const remainingChanges = await this.runGit(record.path, ['status', '--porcelain']);\r\n                if (remainingChanges.length > 0) throw cleanError;\r\n            }\r\n            await this.refreshAfterMutation();\r\n        });\r\n    }\r\n\r\n    park(project, worktreeBranch) {\r\n        const resolution = this.resolveCachedBranch(project, worktreeBranch);\r\n\r\n        return this.enqueueScopedMutation([project.rootPath, resolution.record.path], async () => {\r\n            const activeProject = this.requireActiveProject(project);\r\n            await this.requireRepositoryMatch(activeProject, resolution.record);\r\n            const record = await this.requireClean(resolution.record, activeProject.branch);\r\n            await this.parkPath(activeProject, record.path);\r\n            await this.refreshRecordAfterMutation(activeProject, record.path);\r\n        });\r\n    }\r\n\r\n    enqueueMutation(operation, allowConflict = false) {\r\n        return this.enqueueScopedMutation(null, operation, allowConflict);\r\n    }\r\n\r\n    enqueueScopedMutation(rootPaths, operation, allowConflict = false) {\r\n        const execute = async () => {\r\n            if (this.refreshPromise) await this.refreshPromise;\r\n            this.stopTimer();\r\n            if (!this.project) throw new Error('Worktree service has no active project');\r\n            if (!allowConflict) this.mergeConflictService?.assertMutationAllowed(this.project.rootPath);\r\n            const activeProject = this.project;\r\n            let mutationRoots = rootPaths;\r\n            if (mutationRoots === null) {\r\n                const records = await this.readWorktreeRecords(activeProject);\r\n                if (this.project !== activeProject) throw new Error('Opened project changed before worktree operation');\r\n                this.records = records;\r\n                this.publish(null);\r\n                mutationRoots = [\r\n                    this.project.rootPath,\r\n                    ...this.records.filter(({ valid }) => valid).map(({ path: recordPath }) => recordPath),\r\n                ];\r\n            }\r\n\r\n            return withGitIndexMutations(mutationRoots, operation);\r\n        };\r\n        const result = this.mutationQueue.then(execute, execute);\r\n        this.mutationQueue = result.catch(() => {});\r\n\r\n        return result;\r\n    }\r\n\r\n    resolveCachedBranch(project, branchName) {\r\n        this.requireActiveProject(project);\r\n        const resolution = resolveWorktreeAssignment(this.records, branchName);\r\n        if (resolution.error) throw new Error(resolution.error);\r\n\r\n        return resolution;\r\n    }\r\n\r\n    async requireClean(record, projectBranch) {\r\n        return requireCleanRecord(await this.revalidateRecord(record, projectBranch));\r\n    }\r\n\r\n    async deleteBranchNow(project, branchName) {\r\n        if (typeof branchName !== 'string' || branchName.length === 0) throw new Error('Missing local branch name');\r\n        await this.runGit(project.rootPath, ['check-ref-format', '--branch', branchName]);\r\n        if (branchName === project.branch) throw new Error(`Project branch cannot be deleted: ${branchName}`);\r\n        if (branchName.startsWith(PARKING_BRANCH_PREFIX)) throw new Error(`Parking branch cannot be deleted: ${branchName}`);\r\n\r\n        const worktrees = parseWorktreeList(await this.runGit(project.rootPath, ['worktree', 'list', '--porcelain']));\r\n        checkoutOwnershipService.assertBranchAvailable(branchName);\r\n",
+          "durationMs": 126,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/git/worktree_service.js | Select-Object -Skip 820 -First 96'",
+          "providerItemId": "exec-75bf40eb-b245-4cf3-8108-829629b33e8c",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:30.482Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l 'prepareActionPrompt|resolveCachedBranch' desktop -g '*test*'\"",
+          "content": "desktop\\src\\shell\\preload.test.mjs\ndesktop\\src\\shell\\local_bridge_dispatch.test.mjs\ndesktop\\src\\actions\\action\\action_runner_service.test.mjs\n",
+          "durationMs": 58,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -l 'prepareActionPrompt|resolveCachedBranch' desktop -g '*test*'\"",
+          "providerItemId": "exec-a19c8feb-5c2e-42c1-a592-c59dc69f4456",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:30.458Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'actionWorktreeRunService\\\\.resolve\\\\(|class ActionWorktreeRunService|prepareActionPrompt\\\\(' desktop/src/actions | Select-Object -First 24\"",
+          "content": "desktop/src/actions\\action\\action_worktree_run_service.js:24:class ActionWorktreeRunService {\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:185:        await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({ prompt: 'Ship {{version}}' });\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:400:        await expect(runner.prepareActionPrompt({ actionId: 'main', context: releasedContext }))\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:622:        await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({prompt: `Review design/F-010.md in C:/worktrees/2; repository C:/repo; active ${path.resolve('C:/repo', 'design/feature_descriptions')}; project ${path.resolve('C:/repo', 'design')}; releases ${path.resolve('C:/repo', 'design/releases')}; actions ${path.resolve('C:/repo', 'actions')}`});\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:651:        const prepared = await runner.prepareActionPrompt({ actionId: 'main', context: diagramContext });\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:665:        await expect(runner.prepareActionPrompt({ actionId: 'main', context: diagramContext }))\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:685:        const prepared = await runner.prepareActionPrompt({ actionId: 'main', context: diagramContext });\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:743:        await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({ prompt: 'Review card\\n\\nCard references:\\n- assets/current.pdf\\n- C:\\\\outside\\\\current.txt' });\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:800:        await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({ prompt: 'Current prompt' });\r\ndesktop/src/actions\\action\\action_runner_service.test.mjs:805:        await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({ prompt: 'Current prompt' });\r\ndesktop/src/actions\\action\\action_runner_service.js:371:    async prepareActionPrompt(request) {\r\ndesktop/src/actions\\action\\action_runner_service.js:378:        const resolution = await this.actionWorktreeRunService.resolve(project, action, promptRequest.context);\r\ndesktop/src/actions\\action\\action_run.js:461:            const resolution = await this.actionWorktreeRunService.resolve(this.project, this.rootAction, this.context);\r\n",
+          "durationMs": 69,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'actionWorktreeRunService\\\\.resolve\\\\(|class ActionWorktreeRunService|prepareActionPrompt\\\\(' desktop/src/actions | Select-Object -First 24\"",
+          "providerItemId": "exec-7083d3f6-0658-4426-9b6c-bd86bf197904",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:33.812Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/action/action_worktree_run_service.js -TotalCount 135'",
+          "content": "const path = require('node:path');\r\nconst crypto = require('node:crypto');\r\nconst { checkoutOwnershipService } = require('../../git/checkout_ownership_service');\r\nconst { ActionCancellationError } = require('./action_cancellation_error');\r\n\r\nfunction requireActionContext(context) {\r\n    if (!context || typeof context !== 'object') throw new Error('Missing action context');\r\n\r\n    return context;\r\n}\r\n\r\nfunction worktreeIndex(context) {\r\n    if (context.worktree === undefined) return null;\r\n    if (typeof context.worktree !== 'string' || !/^[1-9]\\d*$/u.test(context.worktree)) {\r\n        throw new Error(`Invalid worktree index: ${String(context.worktree)}`);\r\n    }\r\n\r\n    const index = Number.parseInt(context.worktree, 10);\r\n    if (!Number.isSafeInteger(index)) throw new Error(`Invalid worktree index: ${context.worktree}`);\r\n\r\n    return index;\r\n}\r\n\r\nclass ActionWorktreeRunService {\r\n    constructor(dependencies) {\r\n        this.mergeConflictService = dependencies.mergeConflictService ?? null;\r\n        this.runLockStates = new Map();\r\n        this.releaseLockLeases = new Map();\r\n        this.worktreeService = dependencies.worktreeService;\r\n    }\r\n\r\n    async execute(primaryProject, action, contextValue, runner) {\r\n        const context = requireActionContext(contextValue);\r\n        const resolution = await this.resolve(primaryProject, action, context);\r\n        const result = await runner(resolution.runProject);\r\n\r\n        return ActionWorktreeRunService.addRunMetadata(\r\n            result,\r\n            resolution.runProject,\r\n            resolution.runWorktree,\r\n        );\r\n    }\r\n\r\n    /** Track one card run while keeping release exclusive. */\r\n    async runWithCardLock(primaryProject, contextValue, operation, options = {}) {\r\n        const context = requireActionContext(contextValue);\r\n        const cardKey = ActionWorktreeRunService.cardKey(primaryProject, context);\r\n        // A sequence run locks its leased checkout without resolving its branch again.\r\n        const rootPath = context.sequenceCheckoutPath ?? (context.worktreeBranch\r\n            ? (await this.worktreeService.resolveBranch(primaryProject, context.worktreeBranch)).record.path\r\n            : primaryProject.rootPath);\r\n        const release = checkoutOwnershipService.acquire(rootPath, context.sequenceId ?? crypto.randomUUID(), false);\r\n        try {\r\n            if (cardKey === null) return await operation();\r\n\r\n            return await this.withRunClaim(cardKey, options, operation);\r\n        } finally {\r\n            release();\r\n        }\r\n    }\r\n\r\n    async resolve(primaryProject, action, context) {\r\n        if (context.kind === 'merge-conflict') {\r\n            if (!this.mergeConflictService) throw new Error('Merge conflict action checkout is not available');\r\n            if (typeof context.conflictSessionId !== 'string' || context.conflictSessionId.length === 0) {\r\n                throw new Error('Merge conflict action requires active session binding');\r\n            }\r\n            const session = this.mergeConflictService.requireSession({ sessionId: context.conflictSessionId });\r\n            await this.worktreeService.requireConflictCheckout(session);\r\n            const branch = session.repositoryRoot === session.projectRoot ? session.projectBranch : session.worktreeBranch;\r\n\r\n            return {\r\n                runProject: { branch, id: session.repositoryRoot, rootPath: session.repositoryRoot },\r\n                runWorktree: session.worktree,\r\n            };\r\n        }\r\n        const hasWorktreeAssignment = context.worktree !== undefined || !!context.worktreeError;\r\n        if (!hasWorktreeAssignment && !action.needsWorkTree) {\r\n            checkoutOwnershipService.assertAvailable(primaryProject.rootPath, context.sequenceId);\r\n            return { runProject: primaryProject, runWorktree: null };\r\n        }\r\n        if (context.worktreeError) throw new Error(context.worktreeError);\r\n        if (context.kind !== 'card' && context.kind !== 'project') {\r\n            const reason = action.needsWorkTree\r\n                ? 'when needsWorkTree is set'\r\n                : 'for worktree run';\r\n            throw new Error(`Action \"${action.label}\" requires card or project context ${reason}`);\r\n        }\r\n\r\n        const index = worktreeIndex(context);\r\n        if (index === null) throw new Error(`Action \"${action.label}\" requires a worktree assignment`);\r\n        if (context.sequenceCheckoutPath) return this.resolveSequenceCheckout(primaryProject, context, index);\r\n\r\n        const resolution = await this.worktreeService.resolveBranch(primaryProject, context.worktreeBranch);\r\n        const { record } = resolution;\r\n        checkoutOwnershipService.assertAvailable(record.path, context.sequenceId);\r\n\r\n        return {\r\n            runProject: { ...primaryProject, branch: record.branch, id: record.path, rootPath: record.path },\r\n            runWorktree: resolution.index,\r\n        };\r\n    }\r\n\r\n    /** A sequence run uses its leased checkout directly; only that checkout's current branch is checked. */\r\n    async resolveSequenceCheckout(primaryProject, context, index) {\r\n        const checkoutPath = context.sequenceCheckoutPath;\r\n        checkoutOwnershipService.assertAvailable(checkoutPath, context.sequenceId);\r\n        const branch = (await this.worktreeService.runGit(checkoutPath, ['branch', '--show-current'])).trim();\r\n        if (branch !== context.worktreeBranch) {\r\n            throw new Error(`Sequence checkout is on ${branch || 'detached HEAD'}, expected ${context.worktreeBranch}: ${checkoutPath}`);\r\n        }\r\n\r\n        return {\r\n            runProject: { ...primaryProject, branch, id: checkoutPath, rootPath: checkoutPath },\r\n            runWorktree: index,\r\n        };\r\n    }\r\n\r\n    async withRunClaim(cardKey, options, operation) {\r\n        const request = this.acquireRunClaim(cardKey, options);\r\n\r\n        try {\r\n            return await operation();\r\n        } finally {\r\n            this.releaseRunClaim(cardKey, request);\r\n        }\r\n    }\r\n\r\n    acquireRunClaim(cardKey, options) {\r\n        const signal = options.signal;\r\n        if (signal?.aborted) throw new ActionCancellationError('Action cancelled');\r\n\r\n        const state = this.runLockStates.get(cardKey) ?? { activeRuns: new Set(), releaseRequest: null };\r\n        if (state.releaseRequest) throw new Error('Cannot start action while card release is in progress');\r\n        const request = {};\r\n",
+          "durationMs": 84,
+          "exitCode": 0,
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/action/action_worktree_run_service.js -TotalCount 135'",
+          "providerItemId": "exec-99160a40-3f68-43ea-a0a4-fd0d4a3ee05b",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-22T16:18:36.580Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "## Change plan — B_400\n\nDuring rebase, Git can temporarily detach HEAD, meaning no branch is currently checked out. Prompt preparation checks live Git state, fails, and leaves the popup draft unusable.\n\n### Block 1 — Separate prompt preparation from execution\n- Resolve assigned card and project prompts through `resolveCachedBranch`.\n- Use cached checkout path for prompt variables and diagram output.\n- Preserve assignment validation and primary, sequence, and merge-conflict handling.\n- Keep live Git and ownership checks for execution.\n\n### Block 2 — Regression tests\n- Verify editable prompt loads during rebase with correct paths.\n- Verify execution remains blocked during rebase and accepts edited prompt afterward.\n- Verify missing, invalid, and ambiguous assignments fail clearly.\n\n### Block 3 — Verification and status\n- Run related tests only and lint.\n- Update original `md2` feature description to `status: ready` after successful verification.\n\nAll three tasks created. No edits made.\n\n**Awaiting approval.**\n\n",
+          "id": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a29e8b-ba72-7ff2-ac49-d0afeb4dabf5",
+          "role": "assistant",
+          "sequence": 15,
+          "timestamp": "2026-12-22T16:18:47.154Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-48059d44-3e81-4b8f-b3b4-e98d10af0bbd",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a29e8b-b835-7a02-83d7-06386b3826df",
+          "createdAt": "2026-12-22T16:18:07.329Z",
+          "lastUsedAt": "2026-12-22T16:18:47.154Z",
+          "synchronizedThroughMessageId": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-turn-1-assistant-2"
+        }
+      ],
+      "startedAt": "2026-12-22T16:18:06.248Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Separate cached prompt preparation from live execution checks in desktop action services.",
+            "status": "pending"
+          },
+          {
+            "id": "1",
+            "subject": "Add regression coverage for prompt editing, checkout validation, and retry after rebase.",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Run related tests and lint, then set the original md2 B_400 status to ready.",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-12-22T16:18:40.476Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 1052
+        },
+        "elapsedMs": 40906,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 192749,
+        "inputTokens": 27490,
+        "outputTokens": 820,
+        "reasoningTokens": 0,
+        "totalTokens": 221059
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
