@@ -5,6 +5,8 @@ import { SentryApiClient, SentryApiError, sentryApiClient } from './sentry_api_c
 import {
     createDefaultSentryProjectSettings,
     normalizeSentryBaseUrl,
+    sentryProjectsError,
+    sentryProjectsKey,
     type SentryProjectSettings,
 } from './sentry_types'
 
@@ -31,24 +33,39 @@ function errorMessage(error: unknown) {
 
 const SENTRY_FORBIDDEN_MESSAGE = 'Sentry denied access. Confirm token has event:read access to configured organization and project.'
 
-function readConnections(storage: Pick<Storage, 'getItem'>): StoredConnections {
+function readConnections(storage: Pick<Storage, 'getItem' | 'setItem'>): StoredConnections {
     const stored = storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)
     if (!stored) return {}
 
     const parsed: unknown = JSON.parse(stored)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Stored Sentry connections are invalid')
 
-    return parsed as StoredConnections
+    const connections: StoredConnections = {};
+    let migrated = false;
+    type LegacySettings = Omit<SentryProjectSettings, 'projects'> & { project: string };
+    for (const [id, settings] of Object.entries(parsed as Record<string, LegacySettings | SentryProjectSettings>)) {
+        if ('project' in settings) {
+            const { project, ...rest } = settings;
+            connections[id] = { ...rest, projects: [project.trim()] };
+            migrated = true;
+        } else {
+            connections[id] = settings;
+        }
+    }
+    if (migrated) storage.setItem(SENTRY_CONNECTION_STORAGE_KEY, JSON.stringify(connections));
+
+    return connections;
 }
 
 function normalizedSettings(settings: SentryProjectSettings): SentryProjectSettings {
     const apiToken = settings.apiToken.trim()
     const organization = settings.organization.trim()
-    const project = settings.project.trim()
+    const projects = settings.projects.map((slug) => slug.trim());
+    const projectsError = sentryProjectsError(projects);
     const environment = settings.environment.trim()
     if (!apiToken) throw new Error('Sentry API token is required')
     if (!organization) throw new Error('Sentry organization is required')
-    if (!project) throw new Error('Sentry project is required')
+    if (projectsError) throw new Error(projectsError);
     if (!environment) throw new Error('Sentry environment is required')
 
     return {
@@ -57,8 +74,14 @@ function normalizedSettings(settings: SentryProjectSettings): SentryProjectSetti
         apiToken,
         environment,
         organization,
-        project,
+        projects,
     }
+}
+
+function selectionChanged(current: SentryProjectSettings, next: SentryProjectSettings) {
+    return current.apiBaseUrl !== next.apiBaseUrl
+        || current.organization !== next.organization
+        || sentryProjectsKey(current.projects) !== sentryProjectsKey(next.projects);
 }
 
 export class SentryConnectionService extends EventTarget {
@@ -106,12 +129,19 @@ export class SentryConnectionService extends EventTarget {
     async connect(settings: SentryProjectSettings) {
         const projectId = this.requireProjectId()
         const apiClient = this.requireApiClient()
-        const nextSettings = normalizedSettings(settings)
-        this.setSnapshot({ errorMessage: null, isAuthenticated: false, isConnecting: true, settings: nextSettings })
-
+        let validatingSlug = '';
         try {
-            await apiClient.validateProject(nextSettings)
-            if (projectId !== this.projectId) return
+            const nextSettings = normalizedSettings(settings);
+            this.setSnapshot({ errorMessage: null, isConnecting: true });
+            for (const slug of nextSettings.projects) {
+                validatingSlug = slug;
+                const request = { ...nextSettings, projects: [slug] };
+                await apiClient.validateProject(request);
+                if (projectId !== this.projectId) return;
+            }
+            validatingSlug = '';
+            const current = this.readProjectSettings(projectId);
+            nextSettings.firstImportConfirmed = !selectionChanged(current, nextSettings) && current.firstImportConfirmed;
             this.writeProjectSettings(projectId, nextSettings)
             this.setSnapshot({
                 errorMessage: null,
@@ -121,31 +151,27 @@ export class SentryConnectionService extends EventTarget {
             })
         } catch (error) {
             if (projectId !== this.projectId) return
+            const prefix = validatingSlug ? `Project "${validatingSlug}": ` : '';
             if (error instanceof SentryApiError && error.status === 401) {
-                this.handleUnauthorized()
-                return
+                this.handleUnauthorized(prefix);
+                return;
             }
-            if (error instanceof SentryApiError && error.status === 403) {
-                this.setSnapshot({ errorMessage: SENTRY_FORBIDDEN_MESSAGE, isConnecting: false })
-                return
-            }
+            const message = error instanceof SentryApiError && error.status === 403
+                ? SENTRY_FORBIDDEN_MESSAGE
+                : errorMessage(error);
             this.setSnapshot({
-                errorMessage: errorMessage(error),
+                errorMessage: prefix + message,
                 isConnecting: false,
-            })
+                settings: validatingSlug && !this.snapshot.isAuthenticated ? normalizedSettings(settings) : this.snapshot.settings,
+            });
         }
     }
 
     saveSettings(settings: SentryProjectSettings) {
         const projectId = this.requireProjectId()
         const current = this.snapshot.settings
-        const identityChanged = normalizeSentryBaseUrl(current.apiBaseUrl) !== normalizeSentryBaseUrl(settings.apiBaseUrl)
-            || current.organization.trim() !== settings.organization.trim()
-            || current.project.trim() !== settings.project.trim()
-        const nextSettings = normalizedSettings({
-            ...settings,
-            firstImportConfirmed: identityChanged ? false : settings.firstImportConfirmed,
-        })
+        const nextSettings = normalizedSettings(settings);
+        if (!this.snapshot.isAuthenticated || selectionChanged(current, nextSettings)) return this.connect(nextSettings);
         this.writeProjectSettings(projectId, nextSettings)
         this.setSnapshot({ settings: nextSettings })
     }
@@ -157,12 +183,12 @@ export class SentryConnectionService extends EventTarget {
         this.setSnapshot({ errorMessage: null, isAuthenticated: false, isConnecting: false, settings })
     }
 
-    handleUnauthorized() {
+    handleUnauthorized(prefix = '') {
         const projectId = this.requireProjectId()
-        const settings = { ...this.snapshot.settings, apiToken: '', automaticImport: false }
-        this.writeProjectSettings(projectId, settings)
+        const settings = { ...this.readProjectSettings(projectId), apiToken: '', automaticImport: false };
+        this.writeProjectSettings(projectId, settings);
         this.setSnapshot({
-            errorMessage: 'Sentry authorization expired. Connect again.',
+            errorMessage: prefix + 'Sentry authorization expired. Connect again.',
             isAuthenticated: false,
             isConnecting: false,
             settings,

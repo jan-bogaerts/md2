@@ -21,11 +21,11 @@ import { useSentryConnection } from '../hooks/use_sentry_connection'
 import { useSentryImport } from '../hooks/use_sentry_import'
 import { sentryConnectionService, type SentryConnectionSnapshot } from '../../services/sentry/sentry_connection_service'
 import { sentryImportService } from '../../services/sentry/sentry_import_service'
-import { isSentryConfigurationComplete, type SentryProjectSettings } from '../../services/sentry/sentry_types'
+import { isSentryConfigurationComplete, sentryProjectsError, type SentryProjectSettings } from '../../services/sentry/sentry_types'
 import { ConfigSubsection } from './config_subsection'
 
 const SENTRY_CONFIG_SECTION_ID = 'sentry'
-const SENTRY_SOURCE_DESCRIPTION = 'Which Sentry issues MD² reads: unresolved issues from one project and one environment.'
+const SENTRY_SOURCE_DESCRIPTION = 'Which Sentry issues MD² reads: unresolved issues from selected projects in one environment.'
 const SENTRY_AUTHENTICATION_DESCRIPTION = 'Token MD² uses to read issues. It is stored only in this browser for this MD² project, never in project files.'
 const SENTRY_CARD_TARGET_DESCRIPTION = 'What each new Sentry issue becomes on the board. Changes apply when you press Connect or Reconnect.'
 const SENTRY_IMPORT_DESCRIPTION = 'Available after connecting. Automatic import checks Sentry every 15 minutes while this project is open and editable. The first import that finds new issues asks for confirmation before creating cards.'
@@ -41,6 +41,18 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
     const readOnly = useProjectReadOnly()
     const [draft, setDraft] = useState(connection.settings)
     const controlsDisabled = !project || readOnly || connection.isConnecting
+    const projectsError = sentryProjectsError(draft.projects);
+    const handleAddProject = () => {
+        setDraft({ ...draft, projects: [...draft.projects, ''] });
+    };
+    const handleRemoveProject = (index: number) => () => {
+        setDraft({ ...draft, projects: draft.projects.filter((_, position) => position !== index) });
+    };
+    const handleProjectChange = (index: number) => (event: ChangeEvent<HTMLInputElement>) => {
+        const projects = [...draft.projects];
+        projects[index] = event.target.value;
+        setDraft({ ...draft, projects });
+    };
     const canConnect = !controlsDisabled && isSentryConfigurationComplete(draft)
     const canImport = !controlsDisabled
         && connection.isAuthenticated
@@ -57,7 +69,8 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
         setDraft((current) => ({ ...current, cardState: event.target.value }))
     }
     const handleConnect = () => {
-        void sentryConnectionService.connect(draft)
+        const settings = { ...draft, automaticImport: connection.settings.automaticImport };
+        void sentryConnectionService.connect(settings);
     }
     const handleDisconnect = () => {
         sentryConnectionService.disconnect()
@@ -75,7 +88,7 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
             <Stack spacing={4}>
                 <Typography component="h3" id="sentry-config-heading" variant="h6">Sentry</Typography>
                 <Typography color="text.secondary" variant="body2">
-                    Connect this MD² project to one Sentry project.
+                    Connect this MD² project to one or more Sentry projects.
                 </Typography>
                 {!project ? <Alert severity="info">Open a project to configure Sentry imports.</Alert> : null}
                 <ConfigSubsection description={SENTRY_SOURCE_DESCRIPTION} id="sentry-source" label="Sentry project">
@@ -108,18 +121,33 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
                         />
                     </Stack>
                     <Stack spacing={1}>
-                        <Typography color="text.secondary" component="label" htmlFor="sentry-project" sx={{ fontWeight: 'fontWeightMedium' }} variant="body2">
-                            Project slug
-                        </Typography>
-                        <TextField
-                            disabled={controlsDisabled}
-                            helperText="Enter project URL identifier from Sentry Project Settings, not its display name."
-                            id="sentry-project"
-                            onChange={updateTextField('project')}
-                            placeholder="frontend"
-                            size="small"
-                            value={draft.project}
-                        />
+                        {draft.projects.map((slug, index) => (
+                            <Stack direction="row" key={index} spacing={1}>
+                                <TextField
+                                    disabled={controlsDisabled}
+                                    fullWidth
+                                    label={index === 0 ? 'Project slug' : `Project slug ${index + 1}`}
+                                    onChange={handleProjectChange(index)}
+                                    placeholder="frontend"
+                                    size="small"
+                                    value={slug}
+                                />
+                                <Button
+                                    aria-label={`Remove project ${index + 1}`}
+                                    disabled={controlsDisabled}
+                                    onClick={handleRemoveProject(index)}
+                                    variant="outlined"
+                                >
+                                    Remove
+                                </Button>
+                            </Stack>
+                        ))}
+                        <FormHelperText error={!!projectsError}>
+                            {projectsError ?? 'Enter the project URL identifier from Sentry Project Settings.'}
+                        </FormHelperText>
+                        <Button disabled={controlsDisabled} onClick={handleAddProject} sx={{ alignSelf: 'flex-start' }} variant="outlined">
+                            Add project
+                        </Button>
                     </Stack>
                     <Stack spacing={1}>
                         <Typography color="text.secondary" component="label" htmlFor="sentry-environment" sx={{ fontWeight: 'fontWeightMedium' }} variant="body2">

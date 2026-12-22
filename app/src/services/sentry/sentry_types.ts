@@ -12,7 +12,7 @@ export interface SentryProjectSettings {
     environment: string
     firstImportConfirmed: boolean
     organization: string
-    project: string
+    projects: string[]
 }
 
 export interface SentryIssueSummary {
@@ -55,7 +55,7 @@ export function createDefaultSentryProjectSettings(): SentryProjectSettings {
         environment: DEFAULT_SENTRY_ENVIRONMENT,
         firstImportConfirmed: false,
         organization: '',
-        project: '',
+        projects: [''],
     }
 }
 
@@ -75,12 +75,26 @@ export function sentryIdentityKey(baseUrl: string, organization: string, issueId
     return `${normalizeSentryBaseUrl(baseUrl).toLowerCase()}\n${organization.trim().toLowerCase()}\n${issueId.trim()}`
 }
 
+export function sentryProjectsError(projects: string[]) {
+    if (!projects.length) return 'Add at least one Sentry project.';
+    const slugs = projects.map((slug) => slug.trim());
+    if (slugs.includes('')) return 'Project slugs cannot be blank.';
+    if (slugs.includes('-1')) return 'Enter a project slug. -1 selects all projects.';
+    if (new Set(slugs).size !== slugs.length) return 'Project slugs must be unique.';
+
+    return null;
+}
+
+export function sentryProjectsKey(projects: string[]) {
+    return JSON.stringify([...projects].sort());
+}
+
 /** True when every Sentry setting needed to connect and import is filled in. */
 export function isSentryConfigurationComplete(settings: SentryProjectSettings) {
     return settings.apiBaseUrl.trim().length > 0
         && settings.apiToken.trim().length > 0
         && settings.organization.trim().length > 0
-        && settings.project.trim().length > 0
+        && !sentryProjectsError(settings.projects)
         && settings.environment.trim().length > 0
         && settings.cardType.length > 0
         && settings.cardState.trim().length > 0

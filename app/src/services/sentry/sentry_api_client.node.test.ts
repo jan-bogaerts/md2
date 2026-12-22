@@ -6,7 +6,7 @@ const request: SentryApiRequest = {
     apiToken: 'secret-token',
     environment: 'production',
     organization: 'acme',
-    project: 'frontend',
+    projects: ['frontend'],
 }
 
 describe('SentryApiClient', () => {
@@ -64,17 +64,30 @@ describe('SentryApiClient', () => {
             .mockResolvedValueOnce(new Response(JSON.stringify([{ id: '2', title: 'Second' }])))
         const client = new SentryApiClient({ fetch: fetchRequest })
 
-        const issues = await client.listUnresolvedIssues(request)
+        const projects = ['frontend', 'desktop'];
+        const issues = await client.listUnresolvedIssues({ ...request, projects });
 
         const firstUrl = new URL(fetchRequest.mock.calls[0][0] as string)
         expect(firstUrl.pathname).toBe('/api/0/organizations/acme/issues/')
         expect(firstUrl.searchParams.get('environment')).toBe('production')
         expect(firstUrl.searchParams.get('limit')).toBe('100')
-        expect(firstUrl.searchParams.get('project')).toBe('frontend')
+        expect(firstUrl.searchParams.getAll('project')).toEqual(projects);
+        const secondUrl = new URL(fetchRequest.mock.calls[1][0] as string);
+        expect(secondUrl.searchParams.getAll('project')).toEqual(projects);
+        expect(secondUrl.searchParams.get('environment')).toBe('production');
+        expect(secondUrl.searchParams.get('query')).toBe('is:unresolved');
         expect(firstUrl.searchParams.get('query')).toBe('is:unresolved')
         expect(fetchRequest.mock.calls[1][0]).toContain('cursor=next')
         expect(issues.map(({ id }) => id)).toEqual(['1', '2'])
     })
+
+    it('rejects repeated pagination cursors instead of repeating pages', async () => {
+        const headers = { Link: '<?cursor=next>; rel="next"; results="true"' };
+        const fetchRequest = vi.fn(async () => new Response('[]', { headers }));
+        const client = new SentryApiClient({ fetch: fetchRequest });
+        await expect(client.listUnresolvedIssues(request)).rejects.toThrow('Invalid Sentry pagination cursor');
+        expect(fetchRequest).toHaveBeenCalledTimes(2);
+    });
 
     it('loads and sanitizes the recommended event', async () => {
         const event = {

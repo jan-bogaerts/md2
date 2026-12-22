@@ -12,6 +12,7 @@ import { sentryConnectionService } from './sentry_connection_service'
 import {
     isSentryConfigurationComplete,
     sentryIdentityKey,
+    sentryProjectsKey,
     type SentryIssueSummary,
     type SentryProjectSettings,
 } from './sentry_types'
@@ -88,7 +89,7 @@ function requestFromSettings(settings: SentryProjectSettings): SentryApiRequest 
         apiToken: settings.apiToken,
         environment: settings.environment,
         organization: settings.organization,
-        project: settings.project,
+        projects: settings.projects,
     }
 }
 
@@ -97,7 +98,7 @@ function scheduleKey(project: ProjectReference, settings: SentryProjectSettings)
         project.id,
         settings.apiBaseUrl,
         settings.organization,
-        settings.project,
+        sentryProjectsKey(settings.projects),
         settings.environment,
         settings.cardType,
         settings.cardState,
@@ -108,6 +109,8 @@ export class SentryImportService extends EventTarget {
     private readonly dependencies: SentryImportServiceDependencies
     private intervalHandle: number | null = null
     private pollPromise: Promise<number> | null = null
+    private activeRequest: AbortController | null = null;
+    private confirmationKey: string | null = null;
     private scheduledKey: string | null = null
     private snapshot = INITIAL_SNAPSHOT
     private started = false
@@ -147,8 +150,8 @@ export class SentryImportService extends EventTarget {
     confirmFirstImport() {
         const confirmation = this.snapshot.confirmation
         if (!confirmation) return Promise.resolve(0)
-        const { connectionService, dataService } = this.dependencies
-        if (dataService.getState().project?.id !== confirmation.projectId) {
+        const { connectionService } = this.dependencies
+        if (!this.confirmationKey || !this.isCurrentRequest(confirmation.projectId, this.confirmationKey)) {
             this.setSnapshot({ confirmation: null })
             return Promise.resolve(0)
         }
@@ -177,7 +180,6 @@ export class SentryImportService extends EventTarget {
             && dataService.isFullProjectLoaded()
             && !projectAccessService.getSnapshot()
             && connection.isAuthenticated
-            && connection.settings.automaticImport
             && isSentryConfigurationComplete(connection.settings)
         if (!canPoll || !project) {
             this.clearSchedule()
@@ -185,10 +187,11 @@ export class SentryImportService extends EventTarget {
         }
 
         const nextKey = scheduleKey(project, connection.settings)
-        if (this.scheduledKey === nextKey) return
+        if (this.scheduledKey === nextKey && (this.intervalHandle !== null) === connection.settings.automaticImport) return;
 
         this.clearSchedule()
-        this.scheduledKey = nextKey
+        this.scheduledKey = nextKey;
+        if (!connection.settings.automaticImport) return;
         void this.poll(false)
         this.intervalHandle = this.dependencies.setInterval(this.handleInterval, SENTRY_POLL_INTERVAL_MS)
     }
@@ -200,21 +203,29 @@ export class SentryImportService extends EventTarget {
     private clearSchedule() {
         if (this.intervalHandle !== null) this.dependencies.clearInterval(this.intervalHandle)
         this.intervalHandle = null
-        this.scheduledKey = null
+        this.scheduledKey = null;
+        this.activeRequest?.abort();
+        this.activeRequest = null;
+        this.pollPromise = null;
+        if (this.snapshot.isPolling) this.setSnapshot({ isPolling: false });
         if (this.snapshot.confirmation) this.setSnapshot({ confirmation: null })
     }
 
     private poll(manual: boolean) {
         if (this.pollPromise) return this.pollPromise
 
-        this.pollPromise = this.runPoll(manual).finally(() => {
+        const request = new AbortController();
+        this.activeRequest = request;
+        this.pollPromise = this.runPoll(manual, request.signal).finally(() => {
+            if (request.signal.aborted) return;
+            this.activeRequest = null;
             this.pollPromise = null
         })
 
         return this.pollPromise
     }
 
-    private async runPoll(manual: boolean) {
+    private async runPoll(manual: boolean, signal: AbortSignal) {
         const { apiClient, connectionService, dataService, projectAccessService } = this.dependencies
         const { project, snapshot } = dataService.getState()
         const connection = connectionService.getSnapshot()
@@ -234,9 +245,10 @@ export class SentryImportService extends EventTarget {
 
         try {
             const issues = await apiClient.listUnresolvedIssues(requestFromSettings(settings))
-            if (!this.isCurrentRequest(projectId, startingKey)) return 0
+            if (signal.aborted || !this.isCurrentRequest(projectId, startingKey)) return 0
             const unseenIssues = uniqueUnseenIssues(issues, dataService.getState().snapshot as ProjectSnapshot, settings)
             if (!settings.firstImportConfirmed && unseenIssues.length > 0) {
+                this.confirmationKey = startingKey;
                 this.setSnapshot({
                     confirmation: { count: unseenIssues.length, projectId },
                     lastSuccessfulPollAt: this.dependencies.now().toISOString(),
@@ -247,11 +259,11 @@ export class SentryImportService extends EventTarget {
             const importedIssues: SentryIssueImportRequest['issues'] = []
             for (const issue of unseenIssues) {
                 if (importedIssues.length > 0) await this.dependencies.wait(SENTRY_EVENT_REQUEST_SPACING_MS)
-                if (!this.isCurrentRequest(projectId, startingKey)) return 0
+                if (signal.aborted || !this.isCurrentRequest(projectId, startingKey)) return 0
                 const event = await apiClient.loadRecommendedEvent(requestFromSettings(settings), issue.id)
                 importedIssues.push({ event: { ...event, environment: event.environment ?? settings.environment }, issue })
             }
-            if (!this.isCurrentRequest(projectId, startingKey)) return 0
+            if (signal.aborted || !this.isCurrentRequest(projectId, startingKey)) return 0
 
             const importRequest: SentryIssueImportRequest = {
                 apiBaseUrl: settings.apiBaseUrl,
@@ -261,7 +273,8 @@ export class SentryImportService extends EventTarget {
                 organization: settings.organization,
                 projectId,
             }
-            const importedFiles = await dataService.cards.importSentryIssues(importRequest)
+            const importedFiles = importedIssues.length > 0 ? await dataService.cards.importSentryIssues(importRequest) : [];
+            if (signal.aborted || !this.isCurrentRequest(projectId, startingKey)) return 0;
             this.setSnapshot({
                 confirmation: null,
                 lastImportCount: importedFiles.length,
@@ -271,11 +284,12 @@ export class SentryImportService extends EventTarget {
 
             return importedFiles.length
         } catch (error) {
+            if (signal.aborted || !this.isCurrentRequest(projectId, startingKey)) return 0;
             connectionService.handleApiError(error)
             this.setSnapshot({ latestError: errorMessage(error) })
             return 0
         } finally {
-            this.setSnapshot({ isPolling: false })
+            if (!signal.aborted) this.setSnapshot({ isPolling: false });
         }
     }
 
@@ -284,6 +298,7 @@ export class SentryImportService extends EventTarget {
         const connection = this.dependencies.connectionService.getSnapshot()
 
         return project?.id === projectId
+            && connection.isAuthenticated
             && connection.projectId === projectId
             && scheduleKey(project, connection.settings) === startingKey
             && !this.dependencies.projectAccessService.getSnapshot()

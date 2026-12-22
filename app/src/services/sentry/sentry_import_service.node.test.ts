@@ -40,7 +40,7 @@ class FakeConnectionService extends EventTarget {
             cardType: 'bug',
             firstImportConfirmed: true,
             organization: 'acme',
-            project: 'frontend',
+            projects: ['frontend'],
         },
     }
     handleApiError = vi.fn()
@@ -204,7 +204,7 @@ describe('SentryImportService', () => {
     it('discards issue results after project identity changes', async () => {
         const setup = createService()
         const pendingIssues = createDeferred<SentryIssueSummary[]>()
-        setup.apiClient.listUnresolvedIssues.mockImplementation(() => pendingIssues.promise)
+        setup.apiClient.listUnresolvedIssues.mockImplementationOnce(() => pendingIssues.promise)
         setup.service.start()
         setup.dataService.changeProject({ branch: 'main', id: 'project-2' })
 
@@ -214,6 +214,54 @@ describe('SentryImportService', () => {
         expect(setup.apiClient.loadRecommendedEvent).not.toHaveBeenCalled()
         expect(setup.dataService.cards.importSentryIssues).not.toHaveBeenCalled()
     })
+
+    it.each([true, false])('confirms combined unseen count once with automatic import %s', async (automaticImport) => {
+        const { apiClient, connectionService, service, dataService } = createService();
+        const projects = ['frontend', 'desktop'];
+        const settings = { ...connectionService.snapshot.settings, projects, automaticImport, firstImportConfirmed: false };
+        connectionService.saveSettings(settings);
+        apiClient.listUnresolvedIssues.mockResolvedValue([issue, issue, { ...issue, id: '101' }]);
+        service.start();
+        await service.importNow();
+        expect(apiClient.listUnresolvedIssues).toHaveBeenCalledWith(expect.objectContaining({ projects, environment: 'production' }));
+        expect(service.getSnapshot().confirmation?.count).toBe(2);
+        expect(dataService.cards.importSentryIssues).not.toHaveBeenCalled();
+        connectionService.saveSettings({ ...settings, projects: ['desktop', 'frontend'] });
+        expect(service.getSnapshot().confirmation?.count).toBe(2);
+        await service.confirmFirstImport();
+        expect(apiClient.loadRecommendedEvent).toHaveBeenCalledTimes(2);
+        expect(service.getSnapshot().confirmation).toBeNull();
+        expect(connectionService.snapshot.settings.firstImportConfirmed).toBe(true);
+    });
+
+    it('discards pending confirmation when manual selection changes', async () => {
+        const { apiClient, connectionService, service } = createService();
+        const settings = { ...connectionService.snapshot.settings, automaticImport: false, firstImportConfirmed: false };
+        connectionService.saveSettings(settings);
+        apiClient.listUnresolvedIssues.mockResolvedValue([issue]);
+        service.start();
+        await service.importNow();
+        expect(service.getSnapshot().confirmation?.count).toBe(1);
+        connectionService.saveSettings({ ...settings, projects: ['desktop'] });
+        expect(service.getSnapshot().confirmation).toBeNull();
+        await service.confirmFirstImport();
+        expect(connectionService.snapshot.settings.firstImportConfirmed).toBe(false);
+    });
+
+    it('starts the new selection immediately and ignores late errors from the previous selection', async () => {
+        const { apiClient, connectionService, service } = createService();
+        const pending = createDeferred<SentryIssueSummary[]>();
+        apiClient.listUnresolvedIssues.mockImplementationOnce(() => pending.promise).mockResolvedValue([issue]);
+        service.start();
+        const previous = service.importNow();
+        connectionService.saveSettings({ ...connectionService.snapshot.settings, projects: ['desktop'], firstImportConfirmed: false });
+        await service.importNow();
+        expect(service.getSnapshot().confirmation?.count).toBe(1);
+        pending.reject(new Error('Previous selection failed'));
+        await previous;
+        expect(connectionService.handleApiError).not.toHaveBeenCalled();
+        expect(service.getSnapshot().latestError).toBeNull();
+    });
 
     it('requires count confirmation before first non-empty import', async () => {
         const setup = createService()

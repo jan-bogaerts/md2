@@ -1,5 +1,5 @@
 import type { SentryIssueEvent, SentryIssueSummary, SentryStackFrame } from './sentry_types'
-import { normalizeSentryBaseUrl } from './sentry_types'
+import { normalizeSentryBaseUrl, sentryProjectsError } from './sentry_types'
 import { getElectronSentryBridge } from '../../data/electron_sentry_bridge'
 
 export interface SentryApiRequest {
@@ -7,7 +7,7 @@ export interface SentryApiRequest {
     apiToken: string
     environment: string
     organization: string
-    project: string
+    projects: string[]
 }
 
 export interface SentryApiClientDependencies {
@@ -151,7 +151,9 @@ function organizationIssuesUrl(request: SentryApiRequest) {
     const baseUrl = normalizeSentryBaseUrl(request.apiBaseUrl)
     const organization = encodeURIComponent(request.organization)
     const url = new URL(`${baseUrl}/api/0/organizations/${organization}/issues/`)
-    url.searchParams.set('project', request.project)
+    const projectsError = sentryProjectsError(request.projects);
+    if (projectsError) throw new Error(projectsError);
+    for (const slug of request.projects) url.searchParams.append('project', slug);
 
     return url
 }
@@ -197,14 +199,21 @@ export class SentryApiClient {
         url.searchParams.set('limit', '100')
         url.searchParams.set('query', 'is:unresolved')
         const issues: SentryIssueSummary[] = []
-        let pageUrl: string | null = url.toString()
+        const seenCursors = new Set<string>();
+        let pageUrl: string | null = url.toString();
 
         while (pageUrl) {
             const response = await this.request(pageUrl, request.apiToken)
             const body: unknown = await response.json()
             if (!Array.isArray(body)) throw new Error('Malformed Sentry issue list response')
             issues.push(...body.map(issueSummary))
-            pageUrl = nextPageUrl(response.headers.get('Link'))
+            pageUrl = nextPageUrl(response.headers.get('Link'));
+            if (!pageUrl) break;
+            const cursor = new URL(pageUrl, url).searchParams.get('cursor');
+            if (!cursor || seenCursors.has(cursor)) throw new Error('Invalid Sentry pagination cursor');
+            seenCursors.add(cursor);
+            url.searchParams.set('cursor', cursor);
+            pageUrl = url.toString();
         }
 
         return issues
