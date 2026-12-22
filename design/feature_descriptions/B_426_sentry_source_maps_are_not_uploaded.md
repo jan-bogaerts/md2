@@ -10,6 +10,8 @@ agents:
   - design/activity/card__647c6f34-451e-4011-86f4-02227d11ae0f.json
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
+branch: b_426_sentry_source_maps_are_not_uploaded
+worktree: 2
 ---
 
 from sentry:
