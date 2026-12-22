@@ -3474,6 +3474,39 @@
       "startedAt": "2026-12-21T13:21:12.411Z",
       "status": "completed",
       "rootConversationId": "agent-392d7d32-a81e-4289-9e37-8213407aa40c"
+    },
+    {
+      "commits": [
+        {
+          "commit": "a764fec0faa88e1079631c26121adf27bdf3b203",
+          "committedAt": "2026-12-22T13:29:10+01:00",
+          "deletions": 10,
+          "filePaths": [
+            "app/src/components/actions/agent/action_agent_prompt.tsx",
+            "app/src/components/actions/run/popup/action_popup.test.tsx",
+            "app/src/components/actions/run/popup/action_popup_operations.node.test.ts",
+            "app/src/components/actions/run/popup/action_popup_operations.ts",
+            "app/src/components/actions/run/popup/action_popup_run_controls.tsx",
+            "app/src/components/actions/run/popup/action_popup_runtime.ts",
+            "app/src/components/actions/run/popup/action_popup_session.tsx",
+            "app/src/components/actions/run/popup/action_popup_session_service.ts",
+            "app/src/components/actions/run/popup/action_popup_types.ts",
+            "app/src/services/project/worktree_service.node.test.ts",
+            "app/src/services/project/worktree_service.ts",
+            "app/src/test/action_popup_runtime_fixture.ts"
+          ],
+          "filesChanged": 12,
+          "insertions": 218,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-22T13:29:10+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "2193a6d5-1a32-4859-a745-cb70c5b092fa",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
