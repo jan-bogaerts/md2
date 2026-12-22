@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__f69d16ae-41fe-4ca1-8d3f-8d83d14bd298.json
 policy:
-branch: j_82_dark_theme_too_blue
-worktree: 1
 changedFiles:
   - app/src/components/actions/run/trigger/card_run_button.tsx
   - app/src/components/card_view/card_accent_colors.node.test.ts

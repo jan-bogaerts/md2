@@ -1865,6 +1865,44 @@
       "startedAt": "2026-12-22T15:38:23.773Z",
       "status": "completed",
       "rootConversationId": "agent-2f22f54c-029e-4888-8f3f-259b97f5ac91"
+    },
+    {
+      "commits": [
+        {
+          "commit": "7e034a435d9c3108a995eb2601d904627450ae49",
+          "committedAt": "2026-12-22T17:16:13+01:00",
+          "deletions": 71,
+          "filePaths": [
+            "app/src/components/actions/run/trigger/card_run_button.tsx",
+            "app/src/components/card_view/card_accent_colors.node.test.ts",
+            "app/src/components/card_view/card_accent_colors.ts",
+            "app/src/components/card_view/card_column.tsx",
+            "app/src/components/card_view/card_drag_overlay.tsx",
+            "app/src/components/card_view/mobile_card_view_menu_item.tsx",
+            "app/src/components/card_view/project_card_drag_container.tsx",
+            "app/src/components/card_view/project_card_view.tsx",
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx",
+            "app/src/components/shell/menu/neutral_outlined_button_sx.ts",
+            "app/src/components/shell/menu/new_diagram_menu.tsx",
+            "app/src/components/shell/mobile_status_row.tsx",
+            "app/src/components/shell/project_sync_status.tsx",
+            "app/src/theme/app_theme.node.test.ts",
+            "app/src/theme/app_theme.ts",
+            "app/src/theme/mui.d.ts"
+          ],
+          "filesChanged": 17,
+          "insertions": 333,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-22T17:16:13+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "f69d16ae-41fe-4ca1-8d3f-8d83d14bd298",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
