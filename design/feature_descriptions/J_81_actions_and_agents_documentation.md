@@ -3,10 +3,11 @@ author:
 id: J_81
 internalId: 116143e4-6136-4ad3-ac46-a0537a754c03
 title: actions and agents documentation
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
+  - design/activity/card__116143e4-6136-4ad3-ac46-a0537a754c03.json
 policy:
 ---
 

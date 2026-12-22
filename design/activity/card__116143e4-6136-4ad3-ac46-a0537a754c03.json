@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "116143e4-6136-4ad3-ac46-a0537a754c03",
+      "cardPath": "design/feature_descriptions/J_81_actions_and_agents_documentation.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/J_81_actions_and_agents_documentation.md. improve the doc",
+          "id": "submission-6a074bf7-7780-4e3c-87b6-72028455cba7",
+          "kind": "message",
+          "providerTurnId": "01a29dce-58c6-7512-9847-60173d93a115",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-22T12:51:14.838Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-400e2c0a-23f5-4fb6-8a48-933e66d65cda",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a29dce-5603-7df2-a8ac-8b262bec26f5",
+          "createdAt": "2026-12-22T12:51:16.039Z",
+          "lastUsedAt": "2026-12-22T12:51:16.039Z",
+          "synchronizedThroughMessageId": "submission-6a074bf7-7780-4e3c-87b6-72028455cba7"
+        }
+      ],
+      "startedAt": "2026-12-22T12:51:14.838Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-22T12:51:14.838Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "116143e4-6136-4ad3-ac46-a0537a754c03",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
