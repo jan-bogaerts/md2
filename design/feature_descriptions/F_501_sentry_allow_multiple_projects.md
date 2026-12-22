@@ -11,7 +11,7 @@ policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 ---
 In the config dialog, we have the 'sentry' tab which has a 'project' section. This currently only supports 1 project. instead we should allow the user to add multiple projects. \
-Each project should be displayed as a horizontal tab, so for each project we have a tab. the user can add and delete tabs. the content of each tab is the same:&#x20;
+I believe we only need to add the possibility to add multiple project slugs?
 
 
 
