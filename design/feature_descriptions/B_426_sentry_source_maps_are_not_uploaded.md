@@ -3,7 +3,7 @@ author:
 id: B_426
 internalId: 647c6f34-451e-4011-86f4-02227d11ae0f
 title: sentry source maps are not uploaded
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -12,6 +12,19 @@ policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 branch: b_426_sentry_source_maps_are_not_uploaded
 worktree: 2
+changedFiles:
+  - app/src/data/electron_sentry_bridge.node.test.ts
+  - app/src/data/electron_sentry_bridge.ts
+  - app/src/services/sentry/sentry_api_client.node.test.ts
+  - app/src/services/telemetry/telemetry_service.service.test.ts
+  - app/src/services/telemetry/telemetry_service.ts
+  - app/vite.config.test.ts
+  - app/vite.config.ts
+  - desktop/main.js
+  - desktop/src/integrations/telemetry.js
+  - desktop/src/integrations/telemetry.test.mjs
+  - desktop/src/shell/preload.js
+  - desktop/src/shell/preload.test.mjs
 ---
 
 from sentry:
