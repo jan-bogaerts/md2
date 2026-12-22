@@ -928,14 +928,14 @@
         "agent-31894074-d2df-4e45-8885-211cdf74badb"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-011c06c8-da61-49b5-aca2-6554ef442e53",
       "origin": {
@@ -944,9 +944,32 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-31894074-d2df-4e45-8885-211cdf74badb",
       "startedAt": "2026-12-22T13:55:40.403Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-31894074-d2df-4e45-8885-211cdf74badb"
+    },
+    {
+      "commits": [
+        {
+          "commit": "ef71a18f84c75dd334ceee8b3377e522700d3ab0",
+          "committedAt": "2026-12-22T15:09:44+01:00",
+          "deletions": 0,
+          "filePaths": [
+            ".github/workflows/build-linux.yml",
+            "build-linux.yml"
+          ],
+          "filesChanged": 1,
+          "insertions": 0,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-22T15:09:44+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "c69e4329-1c96-4d05-a55e-bc731f4b520d",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

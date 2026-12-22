@@ -3,14 +3,13 @@ author:
 id: B_427
 internalId: c69e4329-1c96-4d05-a55e-bc731f4b520d
 title: linux build not  triggered
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__c69e4329-1c96-4d05-a55e-bc731f4b520d.json
 policy:
-branch: b_427_linux_build_not_triggered
-worktree: 2
+after: a6c386b0-c726-4a37-ac80-eec7166228ef
 ---
 we added a script [build-linux.yml](build-linux.yml) to let github auto build a linux installer. but it isn't triggered. most likely missing some config?
 

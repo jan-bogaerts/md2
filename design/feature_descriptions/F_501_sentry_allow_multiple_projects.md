@@ -11,6 +11,7 @@ agents:
 policy:
 branch: f_501_sentry_allow_multiple_projects
 worktree: 1
+after: 116143e4-6136-4ad3-ac46-a0537a754c03
 ---
 Some projects, like for md2, we have multiple (2 for md2) sentry projects, so both should be configurable in the app so we can pull in from both projects
 
