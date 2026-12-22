@@ -3,7 +3,7 @@ author:
 id: F_501
 internalId: a6c386b0-c726-4a37-ac80-eec7166228ef
 title: sentry allow multiple projects
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
