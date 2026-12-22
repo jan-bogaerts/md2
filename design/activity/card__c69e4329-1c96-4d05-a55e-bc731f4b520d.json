@@ -5,10 +5,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "c69e4329-1c96-4d05-a55e-bc731f4b520d",
       "cardPath": "design/feature_descriptions/B_427_linux_build_not_triggered.md",
-      "completedAt": null,
+      "completedAt": "2026-12-22T13:09:27.853Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 23680
+        "usedTokens": 26807
       },
       "entries": [
         {
@@ -282,6 +282,204 @@
           "role": "user",
           "sequence": 20,
           "timestamp": "2026-12-22T13:08:55.600Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll verify the build commands and nearby feature descriptions, then update B_427 and check the diff.\n\n",
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a29dde-84b2-7841-acb2-3e459c233dca",
+          "role": "assistant",
+          "sequence": 21,
+          "timestamp": "2026-12-22T13:08:58.569Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"build|release|workflow\" design/architecture/architectural_decisions.md | Select-Object -First 8'",
+          "content": "40:| Components use the app theme service path. | `App` owns theme mode through `useThemeMode()`, builds the MUI theme with `createAppTheme(mode)`, and provides it through `ThemeProvider`. Components read theme values with MUI APIs such as `useTheme`, `useMediaQuery`, and `sx`; only controls that change the palette mode receive `mode` and `onToggleTheme`. | Theme state, persistence, and palette construction stay centralized while components remain presentation-focused. |\r\n",
+          "durationMs": 219,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-22",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"build|release|workflow\" design/architecture/architectural_decisions.md | Select-Object -First 8'",
+          "providerItemId": "exec-6c85cb84-6efa-4568-951b-b01dd42c7ae0",
+          "sequence": 22,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:02.811Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -i \"''^## |''^status:\" design/feature_descriptions -g \"B_42*.md\" | Select-Object -First 16'",
+          "content": "design/feature_descriptions\\B_424_error_cannot_update_a_card_that_is_not_loaded_60.md:status: new\r\ndesign/feature_descriptions\\B_424_error_cannot_update_a_card_that_is_not_loaded_60.md:## Sentry issue\r\ndesign/feature_descriptions\\B_427_linux_build_not_triggered.md:status: design\r\n",
+          "durationMs": 610,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -i \"''^## |''^status:\" design/feature_descriptions -g \"B_42*.md\" | Select-Object -First 16'",
+          "providerItemId": "exec-eeddb08c-946b-448b-85eb-32479c9fb89d",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:03.127Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "content": "---\r\nauthor: \r\nid: B_427\r\ninternalId: c69e4329-1c96-4d05-a55e-bc731f4b520d\r\ntitle: linux build not  triggered\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__c69e4329-1c96-4d05-a55e-bc731f4b520d.json\r\npolicy:\r\n---\r\n\r\nwe added a script [build-linux.yml](build-linux.yml) to let github auto build a linux installer. but it isn't triggered. most likely missing some config?\r\n",
+          "durationMs": 106,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-24",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "providerItemId": "exec-1241f54a-868a-49d6-8bb6-7ce5e5ff3c0d",
+          "sequence": 24,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:02.609Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\n",
+          "durationMs": 188,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-25",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status --short -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "providerItemId": "exec-d8c02c39-e18e-4f60-856a-2c26cae6e481",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:02.905Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"build:linux|install:all|release|deb\" package.json'",
+          "content": "5:    \"build:linux\": \"node desktop/packaging/build_linux.js\",\n10:    \"install:all\": \"npm install --prefix app && npm install --prefix desktop\"\n",
+          "durationMs": 178,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-26",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"build:linux|install:all|release|deb\" package.json'",
+          "providerItemId": "exec-7aa0536c-00bd-4dc1-8419-bda0cd47ca56",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:02.710Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/packaging/build_linux.js | Select-Object -First 85'",
+          "content": "const { runNpm } = require('./build_windows');\r\n\r\n/** Builds React, then packages the Ubuntu/Debian installer. */\r\nasync function buildLinux(runNpmImplementation = runNpm) {\r\n    await runNpmImplementation(['run', 'build', '--prefix', 'app']);\r\n    await runNpmImplementation(['run', 'package:linux', '--prefix', 'desktop']);\r\n}\r\n\r\nif (require.main === module) {\r\n    buildLinux().catch((error) => {\r\n        console.error(error.message);\r\n        process.exitCode = 1;\r\n    });\r\n}\r\n\r\nmodule.exports = { buildLinux };\r\n",
+          "durationMs": 605,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-27",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/packaging/build_linux.js | Select-Object -First 85'",
+          "providerItemId": "exec-5a67e0f0-1c83-45e0-b0ea-58c2da7c1a46",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:08.539Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "content": "i/lf    w/lf    attr/                 \tdesign/feature_descriptions/B_427_linux_build_not_triggered.md\n",
+          "durationMs": 111,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-28",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "providerItemId": "exec-f39d524c-e3a0-436a-9bef-498e046f7ec2",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:08.090Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"deb|release\" desktop/package.json'",
+          "content": "10:    \"package:linux\": \"electron-builder --config electron-builder.linux.config.cjs --linux deb --x64\",\n",
+          "durationMs": 78,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-29",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"deb|release\" desktop/package.json'",
+          "providerItemId": "exec-1500edbd-cde6-4f0f-a6fe-cfce463c5115",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:07.990Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -i \"''^## (current state|implementation details|acceptance criteria)\" design/feature_descriptions | Select-Object -First 6'",
+          "content": "design/feature_descriptions\\F_381_check_for_codex_cli_updates_at_startup.md:## Current state\r\ndesign/feature_descriptions\\F_501_sentry_allow_multiple_projects.md:## Current state\r\ndesign/feature_descriptions\\F_501_sentry_allow_multiple_projects.md:## Implementation details\r\ndesign/feature_descriptions\\F_501_sentry_allow_multiple_projects.md:## Acceptance criteria\r\ndesign/feature_descriptions\\J_81_actions_and_agents_documentation.md:## Acceptance criteria\r\ndesign/feature_descriptions\\J_78_improve_docs.md:## Acceptance criteria\r\n",
+          "durationMs": 255,
+          "exitCode": 1,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-30",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -i \"''^## (current state|implementation details|acceptance criteria)\" design/feature_descriptions | Select-Object -First 6'",
+          "providerItemId": "exec-a13480ef-886f-44c2-bfca-736dee5b916b",
+          "sequence": 30,
+          "status": "failed",
+          "timestamp": "2026-12-22T13:09:08.189Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_427_linux_build_not_triggered.md",
+          "deletions": 2,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-31",
+          "insertions": 16,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-db930d43-60a3-4a39-bc73-0fd02e4d1131",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:17.920Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "content": "",
+          "durationMs": 45,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "providerItemId": "exec-1c8725ed-b359-4f7d-a3c7-5b7fff840e89",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:21.082Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "content": "diff --git a/design/feature_descriptions/B_427_linux_build_not_triggered.md b/design/feature_descriptions/B_427_linux_build_not_triggered.md\nindex 60cfe13d8..ccd5a3846 100644\n--- a/design/feature_descriptions/B_427_linux_build_not_triggered.md\n+++ b/design/feature_descriptions/B_427_linux_build_not_triggered.md\n@@ -3,7 +3,7 @@ author:\n id: B_427\n internalId: c69e4329-1c96-4d05-a55e-bc731f4b520d\n title: linux build not  triggered\n-status: design\n+status: ready for implementation\n owner: \n affects:\n agents:\n@@ -11,4 +11,18 @@ agents:\n policy:\n ---\n \n-we added a script [build-linux.yml](build-linux.yml) to let github auto build a linux installer. but it isn't triggered. most likely missing some config?\n\\ No newline at end of file\n+we added a script [build-linux.yml](build-linux.yml) to let github auto build a linux installer. but it isn't triggered. most likely missing some config?\n+\n+## Current state\n+\n+The `v1.1.1` tag contains `build-linux.yml` at the repository root. GitHub Actions only discovers workflows in `.github/workflows/`, so the tag push never started the Linux build.\n+\n+## Implementation details\n+\n+Move `build-linux.yml` to `.github/workflows/build-linux.yml` without changing its contents. Include the move on the default branch for manual runs and in the commit targeted by the next release tag. The existing workflow already runs `npm run build:linux` and uploads the resulting `.deb`.\n+\n+## Acceptance criteria\n+\n+- GitHub Actions lists **Build Linux** and offers **Run workflow**.\n+- A manual run on the default branch produces a downloadable `md2-linux-deb` artifact without publishing a release.\n+- Pushing a new tag matching `v*` on a commit containing the moved workflow starts the build automatically and attaches the `.deb` to the corresponding GitHub release.\n",
+          "durationMs": 37,
+          "exitCode": 0,
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- design/feature_descriptions/B_427_linux_build_not_triggered.md'",
+          "providerItemId": "exec-6e99b93e-13c4-479e-9ce5-bd02b48c1be0",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-22T13:09:21.082Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [B_427_linux_build_not_triggered.md](design/feature_descriptions/B_427_linux_build_not_triggered.md) with all three requested sections and set `status` to `ready for implementation`.\n\nVerified the diff. No implementation changes were made.\n\n",
+          "id": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a29dde-84b2-7841-acb2-3e459c233dca",
+          "role": "assistant",
+          "sequence": 34,
+          "timestamp": "2026-12-22T13:09:27.853Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -292,51 +490,79 @@
           "agent": "codex",
           "conversationId": "01a29ddd-685c-7082-88e6-d685b9960954",
           "createdAt": "2026-12-22T13:07:43.251Z",
-          "lastUsedAt": "2026-12-22T13:08:55.653Z",
-          "synchronizedThroughMessageId": "submission-3e18fdc6-1da2-4b07-8473-b502c89d2c59"
+          "lastUsedAt": "2026-12-22T13:09:27.853Z",
+          "synchronizedThroughMessageId": "agent-turn-cb58fa20-e446-4b31-9c7b-c41268ab2988-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-22T13:07:42.574Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read the report and inspect build triggers.",
+            "subject": "Verify the Linux build path and document conventions.",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Check release evidence and recommend a fix.",
+            "subject": "Update B_427 and verify the diff.",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-22T13:08:18.143Z"
+        "updatedAt": "2026-12-22T13:09:23.916Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 0,
-          "toolMs": 5285
+          "toolMs": 7178
         },
-        "elapsedMs": 40355,
-        "runningStartedAt": "2026-12-22T13:08:55.600Z"
+        "elapsedMs": 72608,
+        "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 129789,
-        "inputTokens": 23572,
-        "outputTokens": 797,
+        "cachedInputTokens": 281979,
+        "inputTokens": 26786,
+        "outputTokens": 1626,
         "reasoningTokens": 0,
-        "totalTokens": 154158
+        "totalTokens": 310391
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "c69e4329-1c96-4d05-a55e-bc731f4b520d",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-22T13:09:27.860Z",
+      "conversationIds": [
+        "agent-9bf9db38-5cdf-46d1-aa82-1d53aa3701bd"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-2a2763a2-53d2-47db-a85f-4ac352fc4432",
+      "origin": {
+        "cardInternalId": "c69e4329-1c96-4d05-a55e-bc731f4b520d",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-22T13:07:42.573Z",
+      "status": "completed",
+      "rootConversationId": "agent-9bf9db38-5cdf-46d1-aa82-1d53aa3701bd"
+    }
+  ],
   "version": 5
 }
