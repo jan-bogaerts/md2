@@ -3,7 +3,7 @@ author:
 id: J_82
 internalId: f69d16ae-41fe-4ca1-8d3f-8d83d14bd298
 title: dark theme too blue
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,24 @@ agents:
 policy:
 branch: j_82_dark_theme_too_blue
 worktree: 1
+changedFiles:
+  - app/src/components/actions/run/trigger/card_run_button.tsx
+  - app/src/components/card_view/card_accent_colors.node.test.ts
+  - app/src/components/card_view/card_accent_colors.ts
+  - app/src/components/card_view/card_column.tsx
+  - app/src/components/card_view/card_drag_overlay.tsx
+  - app/src/components/card_view/mobile_card_view_menu_item.tsx
+  - app/src/components/card_view/project_card_drag_container.tsx
+  - app/src/components/card_view/project_card_view.tsx
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
+  - app/src/components/shell/menu/neutral_outlined_button_sx.ts
+  - app/src/components/shell/menu/new_diagram_menu.tsx
+  - app/src/components/shell/mobile_status_row.tsx
+  - app/src/components/shell/project_sync_status.tsx
+  - app/src/theme/app_theme.node.test.ts
+  - app/src/theme/app_theme.ts
+  - app/src/theme/mui.d.ts
 ---
 ## Goal
 
