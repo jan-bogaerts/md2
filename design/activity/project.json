@@ -876,6 +876,44 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "65ad68d5-4ad3-4afe-b861-0bbb00d2505e",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "You are tasked to generate release notes for this app.\n\n* these release notes should be directed towards the end user:\n  * keep it simple and very short, no details\n  * never mention anything about internal workings, nothing about release methods, internal scripts,...\n* &#x20;Before you can render these notes, you need to know the current version. This can be read from the file \\`C:\\Users\\janbo\\Documents\\dev\\md2\\desktop\\package.json\\`.\n* all features descriptions jobs, and bug fixes that need to be included in the release, can be found at \\`C:\\Users\\janbo\\Documents\\dev\\md2\\design\\releases{VERSION}\\\\\\`, where version is read from package.json.\n* &#x20;The release note should be saved at \\`C:\\Users\\janbo\\Documents\\dev\\md2\\design\\releases\\\\{VERSION}\\release_notes.md\\`, where version is read from package.json.\n* the release note is a markdown file that will be used to publish the app on github\n* use single bullet points to describe each new feature. keep it short no detailed explanation needed.\n* don't mention technical details of the models like architecture.",
+          "id": "submission-a42d2373-db64-4c7e-82d7-26385ede6385",
+          "kind": "message",
+          "providerTurnId": "01a29dbf-baf9-70d1-8aae-0ac78d13b3fe",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-22T12:35:17.465Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-2ecda8b8-8ee2-489b-aec4-735fd506a8b9",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a29dbf-ba71-7312-b744-a637c1dcd3f6",
+          "createdAt": "2026-12-22T12:35:18.105Z",
+          "lastUsedAt": "2026-12-22T12:35:18.105Z",
+          "synchronizedThroughMessageId": "submission-a42d2373-db64-4c7e-82d7-26385ede6385"
+        }
+      ],
+      "startedAt": "2026-12-22T12:35:17.465Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-22T12:35:17.465Z"
+      },
+      "title": "write release note",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
