@@ -1280,14 +1280,14 @@
         "agent-2ecda8b8-8ee2-489b-aec4-735fd506a8b9"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-3d75122f-b3a1-4e8c-8b15-59beab92aa53",
       "origin": {
@@ -1295,8 +1295,26 @@
       },
       "rootActionId": "65ad68d5-4ad3-4afe-b861-0bbb00d2505e",
       "rootActionLabel": "write release note",
-      "rootConversationId": "agent-2ecda8b8-8ee2-489b-aec4-735fd506a8b9",
       "startedAt": "2026-12-22T12:35:17.462Z",
+      "status": "completed",
+      "rootConversationId": "agent-2ecda8b8-8ee2-489b-aec4-735fd506a8b9"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-22T12:38:33.331Z",
+      "conversationIds": [],
+      "details": {
+        "command": "powershell.exe -NoProfile -File \"C:\\Users\\janbo\\Documents\\dev\\md2\\scripts\\publish_release.ps1\"",
+        "output": "https://github.com/jan-bogaerts/md2/releases/tag/v1.1.1\r\nTo https://github.com/jan-bogaerts/md2.git\n * [new tag]             v1.1.1 -> v1.1.1\n",
+        "type": "command"
+      },
+      "runId": "action-1e1d44f8-00c7-4444-a7be-40553396c4ff",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "8defd290-97ce-4caf-ad94-a25efbb61798",
+      "rootActionLabel": "publish",
+      "startedAt": "2026-12-22T12:37:40.476Z",
       "status": "completed"
     }
   ],
