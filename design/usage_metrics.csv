@@ -17199,3 +17199,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-22T14:15:41.287Z,token_usage,codex,,,,,21136,125369,1425,7,147937,,,codex-initial
 2026-12-22T14:35:08.625Z,token_usage,codex,,,,,12884,276098,2520,17,291519,,,codex-initial
 2026-12-22T15:38:41.811Z,token_usage,codex,,,,,27043,236095,899,16,264053,,,codex-initial
+2026-12-22T15:40:22.120Z,token_usage,claude,,,,,28,1081818,9871,0,1091717,,,claude-initial
