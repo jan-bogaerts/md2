@@ -3,7 +3,7 @@ author:
 id: B_400
 internalId: 598217eb-a3cb-4a1f-8ac6-c991a69bb308
 title: Error: Linked worktree is currently being rebased:
-status: new
+status: design
 owner: 
 affects:
 agents:
@@ -11,7 +11,6 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164726151
 sentryOrganization: elastetic
-after: 15703fd1-8cf6-4e52-84a4-065fe4f60ab8
 ---
 
 ## Sentry issue
