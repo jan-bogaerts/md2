@@ -780,6 +780,15 @@
           "role": "assistant",
           "sequence": 15,
           "timestamp": "2026-12-22T16:18:47.154Z"
+        },
+        {
+          "content": "go",
+          "id": "submission-a5f9638d-e120-452f-8d7b-78c426a19aa0",
+          "kind": "message",
+          "providerTurnId": "01a29e8d-248c-7d50-86cc-2f5fed0c433a",
+          "role": "user",
+          "sequence": 16,
+          "timestamp": "2026-12-22T16:19:39.786Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -790,12 +799,12 @@
           "agent": "codex",
           "conversationId": "01a29e8b-b835-7a02-83d7-06386b3826df",
           "createdAt": "2026-12-22T16:18:07.329Z",
-          "lastUsedAt": "2026-12-22T16:18:47.154Z",
-          "synchronizedThroughMessageId": "agent-turn-75ac0479-dd1d-4873-a459-ba95c4554495-turn-1-assistant-2"
+          "lastUsedAt": "2026-12-22T16:19:39.922Z",
+          "synchronizedThroughMessageId": "submission-a5f9638d-e120-452f-8d7b-78c426a19aa0"
         }
       ],
       "startedAt": "2026-12-22T16:18:06.248Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -822,7 +831,7 @@
           "toolMs": 1052
         },
         "elapsedMs": 40906,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-22T16:19:39.786Z"
       },
       "title": "implement",
       "usage": {
@@ -833,7 +842,7 @@
         "totalTokens": 221059
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
