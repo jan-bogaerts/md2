@@ -3,13 +3,14 @@ author:
 id: J_82
 internalId: f69d16ae-41fe-4ca1-8d3f-8d83d14bd298
 title: dark theme too blue
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
   - design/activity/card__f69d16ae-41fe-4ca1-8d3f-8d83d14bd298.json
 policy:
-after: 4a21c801-2683-4752-967a-d71ff6999153
+branch: j_82_dark_theme_too_blue
+worktree: 1
 ---
 ## Goal
 
