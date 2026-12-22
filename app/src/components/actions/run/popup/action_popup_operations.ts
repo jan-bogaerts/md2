@@ -111,7 +111,7 @@ function activeRunHasHistoricalDisplay(
     )
 }
 
-function currentCardExecutionContext(context: ActionContext) {
+export function currentCardExecutionContext(context: ActionContext) {
     if (!context.cardInternalId) return context
 
     const snapshot = dataService.getState().snapshot
@@ -228,8 +228,13 @@ async function runWithPrompt(
     }
 }
 
+function cardAssignmentBlocksRun({ context, runValidationError }: ActionPopupOperationInput) {
+    return !!context.cardInternalId && (worktreeService.isAssigningCard(context.cardInternalId) || !!runValidationError);
+}
+
 export async function runPopupAction(input: ActionPopupOperationInput) {
     const { action, bindingStore, context, conversationStore, settingsStore } = input
+    if (cardAssignmentBlocksRun(input)) return;
     const run = currentActionRun(bindingStore)
     if (activeRunHasHistoricalDisplay(run, conversationStore)) return
     const executionContext = currentCardExecutionContext(context)
@@ -310,6 +315,7 @@ export async function answerRestoredConversationQuestions(
     questions: AgentQuestion[],
     answers: Record<string, string[]>,
 ) {
+    if (cardAssignmentBlocksRun(input)) return;
     const content = composeRestoredQuestionAnswers(questions, answers)
     if (content.trim().length === 0) throw new Error('Missing agent question answers')
 
@@ -356,6 +362,7 @@ export async function convertPromptToAction(input: ActionPopupOperationInput) {
 }
 
 export async function saveAndRunPopupAction(input: ActionPopupOperationInput) {
+    if (cardAssignmentBlocksRun(input)) return;
     if (!await convertPromptToAction(input)) return
 
     await runPopupAction(input)

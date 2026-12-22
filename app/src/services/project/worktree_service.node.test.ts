@@ -509,11 +509,14 @@ describe('WorktreeService', () => {
         const assignment = service.setCardWorktree(firstCard.path, first.branch)
         expect(service.isPreparingCard('card-1')).toBe(true)
         expect(service.isPreparingCard('card-2')).toBe(false)
+        expect(service.isAssigningCard('card-1')).toBe(true);
+        expect(service.isAssigningCard('card-2')).toBe(false);
         expect(firstNotifications).toHaveBeenCalledOnce()
         expect(secondNotifications).not.toHaveBeenCalled()
         pendingPreparation.resolve()
         await assignment
 
+        expect(service.isAssigningCard('card-1')).toBe(false);
         expect(service.isPreparingCard('card-1')).toBe(false)
         expect(firstNotifications).toHaveBeenCalledTimes(2)
         expect(secondNotifications).not.toHaveBeenCalled()
@@ -535,6 +538,7 @@ describe('WorktreeService', () => {
 
         const commit = service.commitCardWorktree(assignedCard.path, 'Commit card')
         expect(service.getCardOperationPhase(cardInternalId)).toBe('committing')
+        expect(service.isAssigningCard(cardInternalId)).toBe(false);
         expect(service.getCardOperationPhase('card-2')).toBeNull()
         expect(firstNotifications).toHaveBeenCalledOnce()
         expect(secondNotifications).not.toHaveBeenCalled()

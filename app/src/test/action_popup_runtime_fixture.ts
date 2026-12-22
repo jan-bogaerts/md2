@@ -45,6 +45,7 @@ export function createTestPopupRuntime(
         inputStore: new ActionRunInputStore(),
         resultStore: new ActionRunResultStore(),
         runValidationError: null,
+        assignmentPending: false,
         scheduleStore: new ActionScheduleStore(),
         settingsStore: new ActionRunSettingsStore(action.id, null, context.kind),
         usageValuesService,

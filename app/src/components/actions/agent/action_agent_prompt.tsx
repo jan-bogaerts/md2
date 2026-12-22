@@ -122,7 +122,7 @@ export function ActionAgentPrompt(props: ActionAgentPromptProps) {
         && !sessionActive
         && runStatus !== 'completed'
         && selectedConversation === null
-    const prepare = newConversationDraft && !conversationLoading
+    const prepare = newConversationDraft && !conversationLoading && !runtime.assignmentPending;
     const commandInitialValue = sessionActive && activeActionType === 'agent' ? '' : undefined
     const promptDraft = currentActionPromptDraft(
         action, context, bindingStore, conversationStore, newConversationDraft, commandInitialValue,

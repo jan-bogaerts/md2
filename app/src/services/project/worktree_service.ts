@@ -165,6 +165,10 @@ export class WorktreeService extends EventTarget {
         return this.getCardOperationPhase(cardInternalId) !== null
     }
 
+    isAssigningCard(cardInternalId: string) {
+        return [...this.pendingAssignments.values()].includes(cardInternalId);
+    }
+
     getCardOperationPhase(cardInternalId: string) {
         return this.cardOperationPhases.get(cardInternalId) ?? null
     }
@@ -340,16 +344,20 @@ export class WorktreeService extends EventTarget {
         const request = { branchName, project, worktree, worktreeBranch: selectedBranch };
         this.pendingAssignments.set(selectedBranch, cardInternalId);
         this.pendingAssignments.set(branchName, cardInternalId);
+        let assignmentError: string | null = null;
         this.startCardOperation(cardInternalId, path, 'generic')
         try {
             await storage.prepareWorktree(request)
             if (this.requireProject() !== project) throw new Error('Opened project changed during worktree preparation')
 
             this.requireAssignmentWriter()(path, worktree, branchName)
+        } catch (error) {
+            assignmentError = error instanceof Error && error.message ? error.message : 'Could not update worktree assignment';
+            throw error;
         } finally {
             this.pendingAssignments.delete(selectedBranch);
             this.pendingAssignments.delete(branchName);
-            this.finishCardOperation(cardInternalId)
+            this.finishCardOperation(cardInternalId, assignmentError);
         }
     }
 
@@ -658,9 +666,9 @@ export class WorktreeService extends EventTarget {
         this.dispatchEvent(new Event(cardWorktreeOperationEventType(cardInternalId)))
     }
 
-    private finishCardOperation(cardInternalId: string) {
+    private finishCardOperation(cardInternalId: string, assignmentError: string | null = null) {
         this.cardOperationPhases.delete(cardInternalId)
-        this.dispatchEvent(new Event(cardWorktreeOperationEventType(cardInternalId)))
+        this.dispatchEvent(new CustomEvent(cardWorktreeOperationEventType(cardInternalId), { detail: { assignmentError } }));
     }
 
     private requireCardOperation(path: string) {

@@ -43,6 +43,7 @@ export interface ActionPopupContentProps {
 }
 
 export interface ActionPopupRuntime {
+    assignmentPending: boolean;
     commandLayoutStore: ActionInputLayoutStore;
     agentLayoutStore: ActionInputLayoutStore;
     promptSplitLayoutStore: ActionPromptSplitLayoutStore;
