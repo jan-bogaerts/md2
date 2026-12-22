@@ -3,7 +3,7 @@ author:
 id: B_400
 internalId: 598217eb-a3cb-4a1f-8ac6-c991a69bb308
 title: Error: Linked worktree is currently being rebased:
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,11 @@ sentryIssueId: 164726151
 sentryOrganization: elastetic
 branch: b_400_error_linked_worktree_is_currently_being_rebased
 worktree: 1
+changedFiles:
+  - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_runner_service.test.mjs
+  - desktop/src/actions/action/action_worktree_run_service.js
+  - desktop/src/actions/action/action_worktree_run_service.test.mjs
 ---
 ## Sentry issue
 
