@@ -9,7 +9,8 @@ affects:
 agents:
   - design/activity/card__a6c386b0-c726-4a37-ac80-eec7166228ef.json
 policy:
-after: 4a21c801-2683-4752-967a-d71ff6999153
+branch: f_501_sentry_allow_multiple_projects
+worktree: 1
 ---
 Some projects, like for md2, we have multiple (2 for md2) sentry projects, so both should be configurable in the app so we can pull in from both projects
 
