@@ -29,6 +29,7 @@ changedFiles:
   - desktop/src/git/worktree_service.test.mjs
   - desktop/src/shell/local_bridge_dispatch.js
   - desktop/src/shell/local_bridge_dispatch.test.mjs
+after: 526d615b-ea45-450b-825f-780c3c44b6fd
 ---
 
 ## Current state

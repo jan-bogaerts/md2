@@ -13,6 +13,7 @@ changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_runner_state.test.mjs
   - desktop/src/actions/agent/agent_streaming_adapter.test.mjs
+after: 2d0dbfda-bbd8-4e5a-a353-108a300ff660
 ---
 
 This was with a claude agent, we had problems in this area before: the system does not go to waitForInput but remains in 'running' even though the agent's state is clearly done: it's prompt is done, it is no longer producing events, it must have sent some kind of end of turn message that we ignored or did not process correctly.

@@ -9,7 +9,7 @@ affects:
 agents:
   - design/activity/card__8e2968db-03ec-4d76-ba49-8ba3b6f4bc82.json
 policy:
-after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
+after: e8185fb1-e77d-4372-b182-873f23cb32fb
 changedFiles:
   - app/src/components/actions/run/popup/action_popup.test.tsx
   - app/src/components/card_view/card_body_popover.real.test.tsx

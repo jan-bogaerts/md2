@@ -17,6 +17,7 @@ changedFiles:
   - desktop/package.json
   - desktop/src/git/diff_service.js
   - desktop/src/git/diff_service.test.mjs
+after: ef44d280-d572-4b78-a674-0b17ae3b1d12
 ---
 
 ## Current state

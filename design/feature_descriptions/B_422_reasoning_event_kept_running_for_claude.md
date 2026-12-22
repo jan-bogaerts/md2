@@ -12,6 +12,7 @@ policy:
 changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js
   - desktop/src/actions/agent/agent_streaming_adapter.test.mjs
+after: 078e9e39-6153-442f-9a10-f9d5044715be
 ---
 
 Claude generated a reasoning event which remained at the state 'running' even though it was already followed by a task an an output and the conversation had switched to the 'waitingForInput' state. so something clearly went wrong.

@@ -21,6 +21,7 @@ changedFiles:
   - desktop/src/actions/agent/claude_usage_terminal.test.mjs
   - desktop/src/actions/agent/claude_usage_terminal_host.js
   - desktop/src/actions/agent/claude_usage_terminal_worker.js
+after: c697092c-7609-4f01-a555-7aa96e8f34ce
 ---
 ## Sentry issue
 

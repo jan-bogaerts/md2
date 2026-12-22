@@ -23,6 +23,7 @@ changedFiles:
   - app/src/services/data/remote_control_action_bridge.node.test.ts
   - app/src/services/data/remote_control_action_bridge.ts
   - desktop/src/actions/action/action_scheduler_service.test.mjs
+after: 8e2968db-03ec-4d76-ba49-8ba3b6f4bc82
 ---
 
 When we have a conversation that was halted because the user-account's limit was reached, we want to send a next prompt a soon as the account's usage is reset. We have the scheduler for this. however, when we click on 'schedule task', the prompt that the user entered, just remains in the input. this is not ok, the user must have a visual indicator that the prompt is in transmission.

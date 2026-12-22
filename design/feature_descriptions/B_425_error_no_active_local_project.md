@@ -3,7 +3,7 @@ author:
 id: B_425
 internalId: 526d615b-ea45-450b-825f-780c3c44b6fd
 title: Error: No active local project
-status: design
+status: ready
 owner: 
 affects:
 agents:
@@ -12,6 +12,15 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 170067916
 sentryOrganization: elastetic
+changedFiles:
+  - app/src/services/agents/project_agent_token_usage_service.node.test.ts
+  - app/src/services/agents/project_agent_token_usage_service.ts
+  - app/src/services/project/project_loading.test.ts
+  - app/src/services/project/project_loading.ts
+  - app/src/services/project/project_session_service.service.test.ts
+  - app/src/services/project/project_session_service.ts
+  - desktop/src/actions/agent/project_agent_token_usage.js
+  - desktop/src/actions/agent/project_agent_token_usage.test.mjs
 ---
 ## Sentry issue
 
