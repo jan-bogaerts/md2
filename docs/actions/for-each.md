@@ -2,9 +2,9 @@
 
 For-each runs the same agent action over a JSON dataset. Attach the data when you open an action, then let md² process its records in order while it tracks progress and keeps every result with the conversation.
 
-Use it for repeated work driven by structured data, such as reviewing a list of endpoints, updating several modules, checking repository findings, or producing one result for every item in an inventory.
+Use it for repeated work driven by structured data, such as reviewing a list of endpoints, updating several modules, checking repository findings, or producing one result for every item in an array.
 
-For-each is available for agent actions in the action popup. It is run-specific: the JSON data and settings belong to the draft or conversation, not to the reusable action definition.
+For-each is available for agent actions in the action popup. It is run-specific: the JSON data and settings belong to conversation, not to the reusable action definition or the card itself. What this means: the same card can process multiple json files.
 
 ## Attach JSON data
 
