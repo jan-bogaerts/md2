@@ -1585,14 +1585,14 @@
         "agent-b53d85c8-645f-43f6-9c52-ecfbed41396d"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-41527653-2c2a-42c8-a3f4-08ba66af2a79",
       "origin": {
@@ -1600,8 +1600,26 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-b53d85c8-645f-43f6-9c52-ecfbed41396d",
       "startedAt": "2026-12-21T10:54:23.774Z",
+      "status": "completed",
+      "rootConversationId": "agent-b53d85c8-645f-43f6-9c52-ecfbed41396d"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-22T09:42:58.238Z",
+      "conversationIds": [],
+      "details": {
+        "command": "npm run build:windows",
+        "output": "",
+        "type": "command"
+      },
+      "runId": "action-4337238b-0324-4d2e-9313-0d2fd29d515f",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
+      "rootActionLabel": "build",
+      "startedAt": "2026-12-22T09:40:46.036Z",
       "status": "completed"
     }
   ],
