@@ -3,7 +3,7 @@ author:
 id: B_425
 internalId: 526d615b-ea45-450b-825f-780c3c44b6fd
 title: Error: No active local project
-status: new
+status: design
 owner: 
 affects:
 agents:
