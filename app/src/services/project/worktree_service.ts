@@ -17,8 +17,9 @@ import type {
     WorktreeState,
     WorktreeStatus,
 } from '../../data/data_types'
-import type { WorktreeOperationOutcome } from '../../data/merge_conflict_types'
+import type { WorktreeIntegrationOutcome } from '../../data/merge_conflict_types'
 import type { CancelledIntegrationOutcome } from '../../data/primary_change_types'
+import { dialogService } from '../dialog_service'
 import { register } from '../service_injector'
 import { primaryChangesService } from './primary_changes_service'
 import { PrimaryWorktreeSelectionError } from './worktree_errors'
@@ -162,6 +163,10 @@ export class WorktreeService extends EventTarget {
 
     isPreparingCard(cardInternalId: string) {
         return this.getCardOperationPhase(cardInternalId) !== null
+    }
+
+    isAssigningCard(cardInternalId: string) {
+        return [...this.pendingAssignments.values()].includes(cardInternalId);
     }
 
     getCardOperationPhase(cardInternalId: string) {
@@ -339,16 +344,20 @@ export class WorktreeService extends EventTarget {
         const request = { branchName, project, worktree, worktreeBranch: selectedBranch };
         this.pendingAssignments.set(selectedBranch, cardInternalId);
         this.pendingAssignments.set(branchName, cardInternalId);
+        let assignmentError: string | null = null;
         this.startCardOperation(cardInternalId, path, 'generic')
         try {
             await storage.prepareWorktree(request)
             if (this.requireProject() !== project) throw new Error('Opened project changed during worktree preparation')
 
             this.requireAssignmentWriter()(path, worktree, branchName)
+        } catch (error) {
+            assignmentError = error instanceof Error && error.message ? error.message : 'Could not update worktree assignment';
+            throw error;
         } finally {
             this.pendingAssignments.delete(selectedBranch);
             this.pendingAssignments.delete(branchName);
-            this.finishCardOperation(cardInternalId)
+            this.finishCardOperation(cardInternalId, assignmentError);
         }
     }
 
@@ -377,7 +386,7 @@ export class WorktreeService extends EventTarget {
         }
     }
 
-    async integrateCardWorktree(path: string, deleteBranch: boolean): Promise<WorktreeOperationOutcome | CancelledIntegrationOutcome> {
+    async integrateCardWorktree(path: string, deleteBranch: boolean): Promise<WorktreeIntegrationOutcome | CancelledIntegrationOutcome> {
         const { card, cardInternalId, project, storage, worktree, worktreeBranch } = this.requireCardOperation(path)
         if (!storage.integrateWorktree) throw new Error('Worktree integration requires Electron local mode')
         if (!card.header.internalId) throw new Error(`Cannot integrate card without an internal ID: ${path}`)
@@ -445,7 +454,7 @@ export class WorktreeService extends EventTarget {
         }
     }
 
-    async integrateProjectWorktree(): Promise<WorktreeOperationOutcome | CancelledIntegrationOutcome> {
+    async integrateProjectWorktree(): Promise<WorktreeIntegrationOutcome | CancelledIntegrationOutcome> {
         const { project, storage, worktree, worktreeBranch } = this.requireProjectOperation();
         if (!storage.integrateWorktree) throw new Error('Worktree integration requires Electron local mode')
 
@@ -657,9 +666,9 @@ export class WorktreeService extends EventTarget {
         this.dispatchEvent(new Event(cardWorktreeOperationEventType(cardInternalId)))
     }
 
-    private finishCardOperation(cardInternalId: string) {
+    private finishCardOperation(cardInternalId: string, assignmentError: string | null = null) {
         this.cardOperationPhases.delete(cardInternalId)
-        this.dispatchEvent(new Event(cardWorktreeOperationEventType(cardInternalId)))
+        this.dispatchEvent(new CustomEvent(cardWorktreeOperationEventType(cardInternalId), { detail: { assignmentError } }));
     }
 
     private requireCardOperation(path: string) {
@@ -750,7 +759,7 @@ export class WorktreeService extends EventTarget {
     private async integrateWithPrimaryReview(
         project: ProjectReference,
         request: IntegrateWorktreeRequest,
-    ): Promise<WorktreeOperationOutcome | CancelledIntegrationOutcome> {
+    ): Promise<WorktreeIntegrationOutcome | CancelledIntegrationOutcome> {
         const storage = this.requireStorage()
         if (!storage.integrateWorktree) throw new Error('Worktree integration requires Electron local mode')
 
@@ -761,6 +770,7 @@ export class WorktreeService extends EventTarget {
             outcome = await storage.integrateWorktree(request)
         }
         if (outcome.status === 'dirtyPrimary') throw new Error('Primary worktree still has uncommitted changes after review')
+        if (outcome.status === 'noChanges') dialogService.info('There are no changes to integrate.')
 
         return outcome
     }

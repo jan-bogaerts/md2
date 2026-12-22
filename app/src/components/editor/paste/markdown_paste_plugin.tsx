@@ -17,6 +17,7 @@ import { markdownPasteConfig$ } from './markdown_paste_cell'
 
 const MARKDOWN_MIME_TYPE = 'text/markdown'
 const PLAIN_TEXT_MIME_TYPE = 'text/plain'
+const CODE_MIRROR_SELECTOR = '.cm-editor'
 
 interface ShortcutIntent {
     generation: number
@@ -47,6 +48,11 @@ function clipboardImageFile(clipboardData: DataTransfer) {
     const imageItem = [...clipboardData.items].find(({ kind, type }) => kind === 'file' && type.startsWith('image/'))
 
     return imageItem?.getAsFile() ?? null
+}
+
+/** Uses the event path because CodeMirror may already have detached the pasted-into line. */
+function isCodeMirrorEvent(event: Event) {
+    return event.composedPath().some((target) => target instanceof Element && target.matches(CODE_MIRROR_SELECTOR))
 }
 
 function $selectionPlainText() {
@@ -116,6 +122,8 @@ export function MarkdownPastePlugin() {
 
     const handlePaste = useCallback((event: PasteCommandType) => {
         const shifted = consumeShiftedIntent(pasteIntentRef.current)
+        // CodeMirror already inserted the text; returning true stops Lexical from inserting it again.
+        if (isCodeMirrorEvent(event)) return true
         if (!config || config.readOnly || !('clipboardData' in event) || !event.clipboardData) return false
 
         try {

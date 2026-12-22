@@ -210,6 +210,35 @@ describe('agent provider protocol', () => {
         })]);
     });
 
+    it('reports one-shot Claude Bash edits next to the command transcript', () => {
+        const { events, instance } = parser('claude');
+
+        instance.push(`${JSON.stringify({
+            message: { content: [{ content: 'edited', tool_use_id: 'bash-1', type: 'tool_result' }] },
+            tool_use_result: {
+                bashEditDiff: {
+                    changedFiles: ['design/card.md'],
+                    files: [{ filePath: 'design/card.md', hunks: [{ lines: ['-old', '+new', '+extra'] }] }],
+                    moreFiles: 0,
+                },
+            },
+            type: 'user',
+        })}\n`);
+        instance.finish();
+
+        expect(events[0].providerEvents).toEqual([{
+            content: 'design/card.md',
+            deletions: 1,
+            insertions: 2,
+            label: 'Bash',
+            paths: ['design/card.md'],
+            providerItemId: 'bash-1:bashEditDiff',
+            status: 'completed',
+            type: 'fileChange',
+        }]);
+        expect(events[0].transcriptEvents).toEqual([{ content: 'edited', toolType: 'tool.result' }]);
+    });
+
     it('normalizes Codex usage from the completed turn, splitting cached out of input', () => {
         const { events, instance } = parser('codex');
 

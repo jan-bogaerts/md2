@@ -1,6 +1,7 @@
 import type { ActionContext } from '../../data/action_context'
 import type { StorageService } from '../../data/data_types'
 import type { MergeConflictSession } from '../../data/merge_conflict_types'
+import { dialogService } from '../dialog_service'
 import { register } from '../service_injector'
 
 export interface MergeConflictSnapshot {
@@ -149,8 +150,12 @@ export class MergeConflictService extends EventTarget {
                 return
             }
             const reload = this.closeSession(session.id)
-            if (outcome.activityPath) await dependencies.queueIntegratedActivity(outcome.activityPath)
-            if (outcome.branchDeleted && outcome.cardInternalId) dependencies.completeBranchCleanup(outcome.cardInternalId)
+            if (outcome.status === 'noChanges') {
+                dialogService.info('There are no changes to integrate.')
+            } else {
+                if (outcome.activityPath) await dependencies.queueIntegratedActivity(outcome.activityPath)
+                if (outcome.branchDeleted && outcome.cardInternalId) dependencies.completeBranchCleanup(outcome.cardInternalId)
+            }
             await reload
         } finally {
             this.publish({ ...this.snapshot, busy: false, continuing: false })

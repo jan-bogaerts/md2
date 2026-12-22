@@ -6,8 +6,11 @@ const require = createRequire(import.meta.url);
 const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
 const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createRun } = require('./agent_run_state');
+const { AgentRunnerService } = require('./agent_runner_service');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
 const { CODEX_TASK_TRACKING_INSTRUCTIONS } = require('./agent_task_tracking');
+const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 
 function harness(agent, providerConversationId = null, executionSettings = {}, taskTrackingEnabled = false, coalesceEvents = false) {
     const events = [];
@@ -629,6 +632,52 @@ describe('ClaudeStreamingAdapter', () => {
         expect(streamingCompletion).toEqual(protocolEvents.at(-1).providerEvents[0]);
     });
 
+    it.each([
+        ['the main agent', null],
+        ['a sub agent', SUB_AGENT_TOOL_USE_ID],
+    ])('keeps the command row and adds the one-shot file change for Bash edits by %s', async (_owner, parentToolUseId) => {
+        const parentFields = parentToolUseId ? { parent_tool_use_id: parentToolUseId } : {};
+        const ownerFields = parentToolUseId ? { parentItemId: parentToolUseId } : {};
+        const resultEvent = {
+            ...parentFields,
+            message: { content: [{ content: 'edited', tool_use_id: 'bash-edit', type: 'tool_result' }] },
+            tool_use_result: {
+                bashEditDiff: {
+                    changedFiles: ['design/card.md'],
+                    files: [{ filePath: 'design/card.md', hunks: [{ lines: ['-old', '+new', '+extra'] }] }],
+                    moreFiles: 0,
+                },
+            },
+            type: 'user',
+        };
+        const { adapter, events } = harness('claude');
+        await adapter.handleMessage({
+            ...parentFields,
+            message: {
+                content: [{ id: 'bash-edit', input: { command: 'sed -i s/old/new/ design/card.md' }, name: 'Bash', type: 'tool_use' }],
+                id: 'message-bash-edit',
+            },
+            type: 'assistant',
+        });
+        await adapter.handleMessage(resultEvent);
+        const protocolEvents = [];
+        const parser = createAgentProviderProtocolParser('claude', (event) => protocolEvents.push(event), vi.fn(), 'C:\\repo');
+        parser.push(`${JSON.stringify(resultEvent)}\n`);
+        parser.finish();
+
+        const [commandEvent, fileChangeEvent] = events.slice(-2).map(({ event }) => event);
+        expect(commandEvent).toMatchObject({
+            ...ownerFields,
+            command: 'sed -i s/old/new/ design/card.md',
+            content: 'edited',
+            providerItemId: 'bash-edit',
+            status: 'completed',
+            type: 'commandExecution',
+        });
+        expect(fileChangeEvent).toMatchObject({ deletions: 1, insertions: 2, paths: ['design/card.md'], type: 'fileChange' });
+        expect(fileChangeEvent).toEqual({ ...protocolEvents.at(-1).providerEvents[0], ...ownerFields });
+    });
+
     it('decodes identical Claude task fixtures through streaming and one-shot paths without transcript rows', async () => {
         const fixtureEvents = claudeTaskFixtureEvents();
         const streaming = harness('claude');
@@ -797,6 +846,62 @@ describe('ClaudeStreamingAdapter', () => {
         ]);
     });
 
+    it.each([
+        ['omits', null],
+        ['revises', 'Final reasoning'],
+    ])('keeps one completed reasoning entry when Claude %s thinking after block stop', async (_, revision) => {
+        const { adapter, events, writes } = harness('claude');
+        await adapter.handleMessage(claudeStreamEvent({ message: { id: 'task-message-1' }, type: 'message_start' }));
+        await adapter.handleMessage(claudeStreamEvent({content_block: { thinking: 'Check', type: 'thinking' }, index: 0, type: 'content_block_start'}));
+        for (const thinking of [' the', ' task']) {
+            await adapter.handleMessage(claudeStreamEvent({delta: { thinking, type: 'thinking_delta' }, index: 0, type: 'content_block_delta'}));
+        }
+        const stop = claudeStreamEvent({ index: 0, type: 'content_block_stop' });
+        await adapter.handleMessage(stop);
+        const providerItemId = 'task-message-1:thinking:0';
+        expect(events.at(-1).event).toMatchObject({content: 'Check the task', details: ['Check the task'], providerItemId, status: 'completed', type: 'reasoning'});
+        const countAfterStop = events.length;
+        await adapter.handleMessage(stop);
+        expect(events).toHaveLength(countAfterStop);
+
+        const [task, result] = claudeTaskFixtureEvents();
+        if (revision) task.message.content.unshift({ thinking: revision, type: 'thinking' });
+        await adapter.handleMessage(task);
+        await adapter.handleMessage(result);
+        await adapter.handleMessage({message: { content: [{ text: 'Done', type: 'text' }], id: 'output' }, type: 'assistant'});
+        await adapter.handleMessage({ type: 'result' });
+        await answerClaudeContextUsage(adapter, writes);
+
+        const entries = [{ id: 'prompt', kind: 'message', role: 'user', sequence: 1 }];
+        const conversation = { entries, id: 'conversation', providerSessions: [], status: 'running' };
+        const run = createRun({ agent: 'claude', conversation, id: 'run', nextSequence: 2, request: {} });
+        const service = new AgentRunnerService({ persistConversationCheckpoint: vi.fn() });
+        service.processes.set(run.id, run);
+        await service.handleStreamingEvent(run.id, { conversationId: 'session', type: 'sessionStarted' });
+        for (const event of events) await service.handleStreamingEvent(run.id, event);
+
+        expect(conversation.status).toBe('waitingForInput');
+        expect(conversation.taskList.tasks[0].subject).toBe('Build root');
+        expect(entries.at(-1)).toMatchObject({ content: 'Done', role: 'assistant' });
+        expect(entries.filter(({ type }) => type === 'reasoning')).toMatchObject([
+            { content: revision ?? 'Check the task', providerItemId, status: 'completed' },
+        ]);
+    });
+
+    it('stops only the owning stream when parent and subagent share a thinking index', async () => {
+        const { adapter, events } = harness('claude');
+        for (const parent of [null, SUB_AGENT_TOOL_USE_ID]) {
+            await adapter.handleMessage(claudeStreamEvent({ message: { id: 'shared' }, type: 'message_start' }, parent));
+            await adapter.handleMessage(claudeStreamEvent({content_block: { thinking: parent ? 'child' : 'root', type: 'thinking' }, index: 0, type: 'content_block_start'}, parent));
+        }
+        const stop = { index: 0, type: 'content_block_stop' };
+        await adapter.handleMessage(claudeStreamEvent(stop, SUB_AGENT_TOOL_USE_ID));
+        expect(events.at(-1).event).toMatchObject({content: 'child', parentItemId: SUB_AGENT_TOOL_USE_ID, providerItemId: `${SUB_AGENT_TOOL_USE_ID}:shared:thinking:0`, status: 'completed'});
+        await adapter.handleMessage(claudeStreamEvent(stop));
+        expect(events.at(-1).event).toMatchObject({ content: 'root', providerItemId: 'shared:thinking:0', status: 'completed' });
+        expect(events.at(-1).event).not.toHaveProperty('parentItemId');
+    });
+
     it('streams ordered text, thinking, and tool activity then replaces text with authoritative completion', async () => {
         const { adapter, events } = harness('claude');
 
@@ -820,6 +925,7 @@ describe('ClaudeStreamingAdapter', () => {
             event: { delta: { text: 'dra', type: 'text_delta' }, index: 1, type: 'content_block_delta' },
             type: 'stream_event',
         });
+        await adapter.handleMessage(claudeStreamEvent({ index: 1, type: 'content_block_stop' }));
         await adapter.handleMessage({
             event: { content_block: { id: 'tool-1', input: {}, name: 'Bash', type: 'tool_use' }, index: 2, type: 'content_block_start' },
             type: 'stream_event',
@@ -828,6 +934,7 @@ describe('ClaudeStreamingAdapter', () => {
             event: { delta: { partial_json: '{"command":"npm test"}', type: 'input_json_delta' }, index: 2, type: 'content_block_delta' },
             type: 'stream_event',
         });
+        await adapter.handleMessage(claudeStreamEvent({ index: 2, type: 'content_block_stop' }));
         await adapter.handleMessage({
             message: {
                 content: [
@@ -1300,6 +1407,12 @@ const CLAUDE_APPROVAL_REQUEST = {
     type: 'control_request',
 };
 
+const ROOT_START = claudeStreamEvent({ message: { id: 'message-1' }, type: 'message_start' });
+const END_DELTA = claudeStreamEvent({ delta: { stop_reason: 'end_turn' }, type: 'message_delta' });
+const MESSAGE_STOP = claudeStreamEvent({ type: 'message_stop' });
+const STREAMED_END = [ROOT_START, END_DELTA, MESSAGE_STOP];
+const TOOL_BLOCK = { id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' };
+
 describe('ClaudeStreamingAdapter turn-end fallback', () => {
     it('completes a resumed turn whose end_turn message is never followed by a result', async () => {
         vi.useFakeTimers();
@@ -1326,11 +1439,14 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
         }
     });
 
-    it('keeps the result frame as the turn boundary when it arrives in time', async () => {
+    it.each([
+        ['assistant', [claudeEndTurnAssistant('message-1')]],
+        ['message_delta', STREAMED_END],
+    ])('keeps a timely result as the turn boundary after %s', async (_source, messages) => {
         vi.useFakeTimers();
         try {
             const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
-            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            for (const message of messages) await adapter.handleMessage(message);
             await adapter.handleMessage(claudeResult('result-1'));
             await answerClaudeContextUsage(adapter, writes);
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
@@ -1346,6 +1462,26 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
     });
 
     it.each([
+        ['end_turn before message_stop', [ROOT_START, END_DELTA]],
+        ['a streamed sub-agent message', STREAMED_END.map(({ event }) => claudeStreamEvent(event, SUB_AGENT_TOOL_USE_ID))],
+        ['sub-agent activity before message_stop', [
+            ROOT_START, END_DELTA, claudeEndTurnAssistant('child', undefined, SUB_AGENT_TOOL_USE_ID), MESSAGE_STOP,
+        ]],
+        ['a streamed tool call', [
+            ROOT_START, claudeStreamEvent({ content_block: TOOL_BLOCK, index: 0, type: 'content_block_start' }), END_DELTA, MESSAGE_STOP,
+        ]],
+        ['a tool call in the aggregate', [...STREAMED_END, claudeEndTurnAssistant('message-1', [TOOL_BLOCK])]],
+        ['a question before message_stop', [ROOT_START, CLAUDE_QUESTION_REQUEST, END_DELTA, MESSAGE_STOP]],
+        ['an approval before message_stop', [ROOT_START, CLAUDE_APPROVAL_REQUEST, END_DELTA, MESSAGE_STOP]],
+        ['a conflicting assistant stop reason', [
+            ...STREAMED_END, { message: { content: [], id: 'message-1', stop_reason: 'max_tokens' }, type: 'assistant' },
+        ]],
+        ['a conflicting delta', [...STREAMED_END, claudeStreamEvent({ delta: { stop_reason: 'tool_use' }, type: 'message_delta' })]],
+        ['a different assistant message', [...STREAMED_END, { message: { content: [], id: 'message-2' }, type: 'assistant' }]],
+        ['new activity during the grace period', [...STREAMED_END, ROOT_START, MESSAGE_STOP]],
+        ['a message change before message_stop', [
+            ROOT_START, END_DELTA, claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }), MESSAGE_STOP,
+        ]],
         ['a tool-use message', [claudeEndTurnAssistant('message-1', [{ id: 'tool-1', input: {}, name: 'Read', type: 'tool_use' }])]],
         ['a sub-agent message', [claudeEndTurnAssistant('message-1', undefined, SUB_AGENT_TOOL_USE_ID)]],
         ['a pending question', [CLAUDE_QUESTION_REQUEST, claudeEndTurnAssistant('message-1')]],
@@ -1362,6 +1498,19 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
 
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
 
+            expect(turnCompletedEvents(events)).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps compaction open after a streamed end_turn', async () => {
+        vi.useFakeTimers();
+        try {
+            const { adapter, events } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.compact();
+            for (const message of STREAMED_END) await adapter.handleMessage(message);
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
             expect(turnCompletedEvents(events)).toEqual([]);
         } finally {
             vi.useRealTimers();
@@ -1393,11 +1542,14 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
         const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         try {
             const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
-            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            for (const message of STREAMED_END) await adapter.handleMessage(message);
             await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
 
             await adapter.sendMessage('next');
-            await adapter.handleMessage(claudeEndTurnAssistant('message-2'));
+            await adapter.handleMessage(claudeStreamEvent({ message: { id: 'message-2' }, type: 'message_start' }));
+            await adapter.handleMessage(MESSAGE_STOP);
+            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+            expect(turnCompletedEvents(events)).toHaveLength(1);
             await adapter.handleMessage(claudeResult('result-2'));
             await answerClaudeContextUsage(adapter, writes);
 
@@ -1428,6 +1580,27 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
             expect(turnCompletedEvents(events)).toEqual([]);
         } finally {
             vi.useRealTimers();
+        }
+    });
+});
+
+describe('ClaudeStreamingAdapter result usage failure', () => {
+    it('logs the accounting error and still completes the turn without usage', async () => {
+        const read = vi.spyOn(ClaudeUsageTracker.prototype, 'read').mockImplementation(() => {
+            throw new Error('Invalid provider token usage inputTokens');
+        });
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await adapter.handleMessage(claudeResult('result-1'));
+            await answerClaudeContextUsage(adapter, writes);
+
+            expect(turnCompletedEvents(events)).toEqual([expect.objectContaining({ error: null, type: 'turnCompleted', usage: null })]);
+            expect(consoleError).toHaveBeenCalledWith('[agent:claude-usage]', expect.objectContaining({error: 'Error: Invalid provider token usage inputTokens'}));
+        } finally {
+            consoleError.mockRestore();
+            read.mockRestore();
         }
     });
 });

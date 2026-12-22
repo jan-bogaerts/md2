@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { resolve, sep } from 'node:path'
 import type { Plugin, PluginOption, ViteDevServer } from 'vite'
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 const OPTIMIZED_DEPENDENCY_MAP_PATH_PREFIX = '/node_modules/.vite/deps/'
@@ -120,26 +121,23 @@ function failSourceMapUpload(error: Error): never {
 export function createSentryPlugins(configurationPath: string): PluginOption[] {
     if (!existsSync(configurationPath)) return []
 
-    // The plugin loads SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT from the configuration file.
+    // Both runtimes share the same bundles. The plugin loads credentials from the build configuration.
     // Debug IDs match bundles to source maps, so no release is managed or injected:
     // renderer events keep the release set by the Electron main-process SDK.
     const sentryPluginOptions = {
         errorHandler: failSourceMapUpload,
+        project: ['md2_browser', 'md2_desktop'],
         release: { create: false, finalize: false, inject: false, setCommits: false as const },
     }
 
     return [sentryVitePlugin(sentryPluginOptions)]
 }
 
-export default defineConfig({
+const sharedConfig = defineConfig({
     base: './',
     build: {sourcemap: 'hidden'},
     envDir: '../desktop',
-    envPrefix: 'MD2_',
-    // prismjs (via @lexical/code) only publishes its global `Prism` under `typeof global !== 'undefined'`,
-    // which is false in browsers; its language files then reference that global and crash the built app.
-    // Point `global` at `globalThis` so the assignment runs. See remote-control http serving (F-045).
-    define: {global: 'globalThis'},
+    envPrefix: 'MD2_APTABASE_APP_KEY',
     // The Sentry plugin must stay last so debug IDs and uploads match the final emitted bundles.
     plugins: [react(), dependencySourceMapNoiseFilter(), ...createSentryPlugins(SENTRY_BUILD_CONFIGURATION_PATH)],
     resolve: {
@@ -209,3 +207,15 @@ export default defineConfig({
         ],
     },
 })
+
+export default defineConfig(({ mode }) => {
+    const { MD2_SENTRY_DSN } = loadEnv(mode, import.meta.dirname, 'MD2_SENTRY_DSN');
+    return {
+        ...sharedConfig,
+        define: {
+            // Prism language files need the global Prism assignment in browsers (F-045).
+            global: 'globalThis',
+            'import.meta.env.MD2_SENTRY_DSN': JSON.stringify(MD2_SENTRY_DSN ?? ''),
+        },
+    };
+});

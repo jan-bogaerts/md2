@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { activeScheduleService } from '../../../../services/actions/active_schedule_service';
 import type { AgentConversation, AgentConversationEntry } from '../../../../data/data_types'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge';
 import type { PendingActionSubmission } from '../../../../services/actions/action_run_registry';
@@ -253,6 +254,23 @@ function ActionConversationChat(
 }
 
 describe('ActionConversationChat rendering', () => {
+    it('shows one scheduled follow-up in transmission when reopening a halted conversation', () => {
+        const value = conversation([]);
+        const prompts = vi.spyOn(activeScheduleService, 'getPendingPrompts').mockImplementation((id) =>
+            id === value.id ? [{ content: 'Resume work', id: 'schedule-1' }] : []);
+        try {
+            render(
+                <AppThemeProvider>
+                    <ActionConversationChat conversation={null} selectedConversation={value} status="waitingForInput" />
+                </AppThemeProvider>,
+            );
+            expect(screen.getByLabelText('Pending prompt')).toHaveTextContent('In transmission');
+            expect(screen.getByText('Resume work')).toBeInTheDocument();
+        } finally {
+            prompts.mockRestore();
+        }
+    });
+
     it('keeps the same prompt row mounted before startup and through queued, sending, and sent states', () => {
         const submission: PendingActionSubmission = { content: 'Send this', id: 'submission-1', prompt: null, state: 'transmitting' };
         const { rerender } = render(

@@ -1,14 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { resolveJsonLink, resolveJsonLinkFromRepositoryRoot } from './json_link_path';
 
-const repositoryPaths = ['design/data/config.json', 'root.json', 'design/note.md'];
+const repositoryPaths = [
+    'app/src/project_template/actions/architecture.json',
+    'design/cards/app/src/project_template/actions/architecture.json',
+    'design/data/config.json',
+    'root.json',
+    'design/note.md',
+];
 
 describe('resolveJsonLink', () => {
-    it('resolves relative and project-root JSON links to existing repository paths', () => {
+    it('resolves a repository-relative link from nested Markdown using its canonical path', () => {
+        expect(resolveJsonLink(
+            'design/feature_descriptions/card.md',
+            'APP/src/project_template/actions/ARCHITECTURE.json',
+            'C:/repo',
+            repositoryPaths,
+        )).toEqual({ kind: 'project', path: 'app/src/project_template/actions/architecture.json' });
+    });
+
+    it('keeps document-relative and project-root resolution when no repository-relative match exists', () => {
         expect(resolveJsonLink('design/cards/card.md', '../data/config.json', 'C:/repo', repositoryPaths))
             .toEqual({ kind: 'project', path: 'design/data/config.json' });
         expect(resolveJsonLink('design/cards/card.md', '/root.json', 'C:/repo', repositoryPaths))
             .toEqual({ kind: 'project', path: 'root.json' });
+    });
+
+    it('prefers a repository-relative target over an existing document-relative target', () => {
+        expect(resolveJsonLink(
+            'design/cards/card.md',
+            'app/src/project_template/actions/architecture.json',
+            'C:/repo',
+            repositoryPaths,
+        )).toEqual({ kind: 'project', path: 'app/src/project_template/actions/architecture.json' });
     });
 
     it('resolves absolute links inside the repository back to project paths', () => {

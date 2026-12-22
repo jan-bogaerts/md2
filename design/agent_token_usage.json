@@ -1,12 +1,12 @@
 {
   "projectUsage": {
-    "cachedInputTokens": 3801431331,
-    "inputTokens": 92355555,
+    "cachedInputTokens": 3877676644,
+    "inputTokens": 94538637,
     "legacyTotalTokens": 102187118,
-    "outputTokens": 13713514,
-    "reasoningTokens": 4058887,
-    "totalTokens": 4013746405,
-    "costUsd": 774.2876834499997
+    "outputTokens": 14043605,
+    "reasoningTokens": 4103934,
+    "totalTokens": 4092549938,
+    "costUsd": 790.13984125
   },
   "releases": {
     "0_1_0": {
@@ -133,6 +133,15 @@
       "reasoningTokens": 274615,
       "totalTokens": 241613437,
       "costUsd": 26.1732058
+    },
+    "1.1.1": {
+      "cachedInputTokens": 99250684,
+      "inputTokens": 2900363,
+      "legacyTotalTokens": 0,
+      "outputTokens": 423988,
+      "reasoningTokens": 68466,
+      "totalTokens": 102643501,
+      "costUsd": 20.7222428
     }
   },
   "schemaVersion": 1

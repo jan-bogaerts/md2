@@ -50,6 +50,7 @@ function createPreloadHarness(options = {}) {
         `--md2-bridge-allowed-origins=${encodeURIComponent(JSON.stringify(allowedOrigins))}`,
         `--md2-bridge-trusted-location=${encodeURIComponent(trustedLocation)}`,
         `--md2-desktop-config=${encodeURIComponent(JSON.stringify(desktopConfig))}`,
+        `--md2-sentry-enabled=${options.sentryEnabled ?? false}`,
         ...(options.startupProjectPath ? [`--md2-startup-project=${encodeURIComponent(options.startupProjectPath)}`] : []),
     ];
     const mockedModules = { electron };
@@ -72,6 +73,11 @@ function createPreloadHarness(options = {}) {
 }
 
 describe('preload desktop agent bridge', () => {
+    it.each([true, false])('exposes main-process Sentry reporting state %s', (sentryEnabled) => {
+        const { exposed } = createPreloadHarness({ sentryEnabled });
+        expect(exposed.md2Sentry.reportingEnabled).toBe(sentryEnabled);
+    });
+
     it('exposes only the named desktop bridges through contextBridge', () => {
         const { electron, exposed, window } = createPreloadHarness();
 

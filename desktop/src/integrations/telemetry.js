@@ -58,11 +58,12 @@ function trackEvent(eventName) {
     }
 }
 
-function captureError(error) {
+function captureError(error, context) {
     if (!sentryEnabled || !sentry) return;
 
     try {
-        sentry.captureException(error);
+        if (context) sentry.captureException(error, context);
+        else sentry.captureException(error);
     } catch {
         // Telemetry must not affect desktop behavior.
     }
@@ -116,6 +117,7 @@ async function startElectronTelemetry(options = {}) {
     }
 
     await trackEvent('electron_starting');
+    return { sentryEnabled };
 }
 
 function registerProcessErrorHandlers() {

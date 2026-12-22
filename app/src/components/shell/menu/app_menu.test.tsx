@@ -165,10 +165,10 @@ function renderMenu(isMobile = false, initialProjectOpenResolution: ProjectOpenR
 }
 
 async function openLocalProject() {
-    fireEvent.click(screen.getByRole('button', { name: 'Open project' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open folder' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Folder' }))
     fireEvent.click(screen.getByRole('button', { name: 'Choose local repository folder' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Open project' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Open folder' })).toBeNull())
 }
 
 async function activateLocalProject(bridge: ElectronDataBridge) {
@@ -246,7 +246,7 @@ describe('AppMenu', () => {
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
         expect(screen.getByRole('tab', { name: 'Run' })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Open project' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Open folder' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Commit' })).toBeDisabled()
         expect(screen.getByRole('button', { name: 'Push' })).toBeDisabled()
         expect(screen.getByRole('button', { name: 'Pull' })).toBeDisabled()
@@ -383,8 +383,8 @@ describe('AppMenu', () => {
         fireEvent.mouseOut(commitButton)
         await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument())
 
-        fireEvent.mouseOver(screen.getByRole('button', { name: 'Open project' }))
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('Open project')
+        fireEvent.mouseOver(screen.getByRole('button', { name: 'Open folder' }))
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Open folder')
     })
 
     it('uses the Commit operation for Ctrl+S from a focused control and prevents native save', async () => {
@@ -520,7 +520,7 @@ describe('AppMenu', () => {
 
         const viewSection = screen.getByRole('group', { name: 'View' })
         const projectSection = screen.getByRole('group', { name: 'Project' })
-        const openProjectButton = screen.getByRole('button', { name: 'Open project' })
+        const openProjectButton = screen.getByRole('button', { name: 'Open folder' })
         const branchSelect = screen.getByRole('combobox', { name: 'Switch branch' })
         expect(viewSection.compareDocumentPosition(projectSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
         expect(openProjectButton.compareDocumentPosition(branchSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -563,11 +563,11 @@ describe('AppMenu', () => {
         window.md2Data = bridge
         renderMenu()
 
-        fireEvent.click(screen.getByRole('button', { name: 'Open project' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Open folder' }))
         fireEvent.click(await screen.findByRole('button', { name: 'Folder' }))
         fireEvent.click(screen.getByRole('button', { name: 'Choose local repository folder' }))
 
-        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Open project' })).toBeNull())
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Open folder' })).toBeNull())
         expect(projectSessionService.getSnapshot().isLoading).toBe(true)
 
         projectConfig.resolve({ backgroundShade: 'blue', projectFolder: '', workingFolder: 'design' })
@@ -818,89 +818,24 @@ describe('AppMenu', () => {
         expect(actions.getAllByRole('button')[0]).toHaveAccessibleName('View active schedules')
     })
 
-    it('shows and refreshes the default agent settings', async () => {
-        configService.clear()
-        configService.init({
-            desktopConfig: {
-                agentAccounts: [
-                    { agent: 'codex', id: 'codex-initial', kind: 'initial', name: 'Default' },
-                    { agent: 'claude', id: 'claude-initial', kind: 'initial', name: 'Default' },
-                    { agent: 'codex', configDirectory: 'C:/accounts/work', id: '11111111-1111-4111-8111-111111111111', kind: 'directory', name: 'Work' },
-                ],
-                agentProfiles: [
-                    { command: ['codex'], defaultThinkingLevel: 'none', modelArgument: '--model', models: ['gpt-5'], name: 'codex' },
-                    { command: ['local-agent'], defaultThinkingLevel: 'none', modelArgument: '--model', models: ['local-model'], name: 'local' },
-                ],
-                agentSelection: {
-                    activeAgent: 'codex', permissionMode: 'ask-for-approval',
-                    settingsByAgent: {
-                        codex: { model: 'gpt-5', thinkingLevel: 'high' },
-                        local: { model: 'local-model', thinkingLevel: 'low' },
-                    },
-                },
-            },
-        })
-
-        renderMenu()
-        fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
-
-        expect(screen.getByRole('combobox', { name: 'Default agent' })).toHaveTextContent('codex')
-        expect(screen.getByRole('combobox', { name: 'Default account' })).toHaveTextContent('Initial')
-        expect(screen.getByRole('combobox', { name: 'Default model' })).toHaveTextContent('gpt-5')
-        expect(screen.getByRole('combobox', { name: 'Default reasoning level' })).toHaveTextContent('high')
-        expect(screen.getByRole('combobox', { name: 'Default permission mode' })).toHaveTextContent('Ask for approval')
-
-        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Default account' }))
-        fireEvent.click(screen.getByRole('option', { name: 'Work' }))
-        expect(configService.get('desktop.agentSelection').settingsByAgent.codex.accountId)
-            .toBe('11111111-1111-4111-8111-111111111111')
-
-        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Default permission mode' }))
-        fireEvent.click(screen.getByRole('option', { name: 'Full access — disables approvals' }))
-        expect(configService.get('desktop.agentSelection').permissionMode).toBe('full-access')
-
-        fireEvent.mouseOver(screen.getByRole('combobox', { name: 'Default reasoning level' }))
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('Default reasoning level')
-
-        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Default reasoning level' }))
-        fireEvent.click(screen.getByRole('option', { name: 'max' }))
-        expect(configService.get('desktop.agentSelection').settingsByAgent.codex.thinkingLevel).toBe('max')
-
-        act(() => {
-            const selection = configService.get('desktop.agentSelection')
-            configService.set('desktop.agentSelection', { ...selection, activeAgent: 'local' })
-        })
-
-        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Default agent' })).toHaveTextContent('local'))
-        expect(screen.getByRole('combobox', { name: 'Default model' })).toHaveTextContent('local-model')
-        expect(screen.getByRole('combobox', { name: 'Default reasoning level' })).toHaveTextContent('low')
-        expect(screen.queryByRole('combobox', { name: 'Default account' })).not.toBeInTheDocument()
-        expect(screen.getByDisplayValue('Permissions unsupported')).toBeDisabled()
-    })
-
-    it('keeps unavailable remembered global values visible with validation tooltip', async () => {
-        configService.clear()
-        configService.init({
-            desktopConfig: {
-                agentProfiles: [],
-                agentSelection: {
-                    activeAgent: 'removed-agent',
-                    permissionMode: 'ask-for-approval',
-                    settingsByAgent: { 'removed-agent': { model: 'removed-model', thinkingLevel: 'high' } },
-                },
-            },
-        })
-
-        renderMenu()
-        fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
-
-        const agent = screen.getByRole('combobox', { name: 'Default agent' })
-        expect(agent).toHaveTextContent('removed-agent — unavailable')
-        expect(screen.getByRole('combobox', { name: 'Default model' })).toHaveTextContent('removed-model')
-        expect(screen.getByRole('combobox', { name: 'Default reasoning level' })).toHaveTextContent('high — unavailable')
-        fireEvent.mouseOver(agent)
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('Unknown agent profile in desktop agent selection: removed-agent')
-    })
+    it('opens action defaults from the only Setup button and shows saved changes on reopen', async () => {
+        configService.clear();
+        configService.init({ desktopConfig: {} });
+        renderMenu();
+        fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+        const setup = within(screen.getByRole('group', { name: 'Setup' }));
+        expect(setup.getAllByRole('button')).toHaveLength(1);
+        expect(setup.queryByRole('combobox')).toBeNull();
+        const open = setup.getByRole('button', { name: 'Action defaults' });
+        fireEvent.click(open);
+        const dialog = within(screen.getByRole('dialog', { name: 'Action defaults' }));
+        fireEvent.mouseDown(dialog.getByRole('combobox', { name: 'Default agent' }));
+        fireEvent.click(screen.getByRole('option', { name: 'claude' }));
+        fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+        expect(screen.queryByRole('dialog')).toBeNull();
+        fireEvent.click(open);
+        expect(await screen.findByRole('combobox', { name: 'Default agent' })).toHaveTextContent('claude');
+    });
 
     it('commits pending changes before enabling manual push', async () => {
         const bridge = createBridge()

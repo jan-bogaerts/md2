@@ -140,6 +140,15 @@ describe('runPopupAction startup errors', () => {
         vi.restoreAllMocks()
     })
 
+    it('blocks direct execution before resolving a card with a pending assignment', async () => {
+        const input = operationInput(new ActionRunInputStore());
+        input.context = { ...context, cardInternalId: 'pending-card' };
+        vi.spyOn(worktreeService, 'isAssigningCard').mockReturnValue(true);
+        await runPopupAction(input);
+        expect(input.resultStore.setRunning).not.toHaveBeenCalled();
+        expect(runAction).not.toHaveBeenCalled();
+    });
+
     it('displays missing this-card context without reporting or starting an agent', async () => {
         const projectContext: ActionContext = { kind: 'project' }
         const input = operationInput(new ActionRunInputStore())

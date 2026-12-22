@@ -173,7 +173,7 @@ describe('RemoteControlActionBridge', () => {
 
         expect(socket.request(0)).toMatchObject({ method: 'registerActionSchedule', params: [request] });
         socket.receive({ id: socket.request(0).id, result: { id: 'schedule-1' } });
-        await expect(registration).resolves.toBeUndefined();
+        await expect(registration).resolves.toEqual({ id: 'schedule-1' });
     });
 
     it('reports desktop schedule failures with the remote method prefix', async () => {

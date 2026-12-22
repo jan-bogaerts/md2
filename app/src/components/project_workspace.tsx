@@ -31,6 +31,7 @@ import {
 } from '../services/project/workspace_navigation_service'
 import { mobileCardViewService } from '../services/project/mobile_card_view_service'
 import { projectPersistenceService } from '../services/project/project_persistence_service'
+import { hasConfiguredStatus } from '../services/project/card_status_resolution_service'
 import { CardView } from './card_view/card_view'
 import { MobileCardViewMenu } from './card_view/mobile_card_view_menu'
 import { MobileCardView } from './card_view/mobile_card_view'
@@ -49,6 +50,7 @@ import { SplitLayout } from './shell/split_layout'
 import { AttachmentChoiceDialog } from './editor/attachments/attachment_choice_dialog'
 import { StatsView } from './stats_view/stats_view'
 import { DiagramView } from './diagram_view/diagram_view'
+import { CardStatusResolutionDialog } from './project/card_status_resolution_dialog'
 
 const WORKSPACE_PANEL_PADDING = 3
 
@@ -70,6 +72,12 @@ async function flushAndReportPendingCommits(lifecycleBridge: ElectronLifecycleBr
         dialogService.error(error, { fallbackMessage: 'Pending changes could not be saved before closing' })
         lifecycleBridge.reportFlushResult({ requestId: request.requestId, success: false })
     }
+}
+
+/** Opens a card without a board column in text view instead of searching for a card element that is never rendered. */
+function openUnboardedCardInTextView(path: string) {
+    workspaceViewService.setViewMode('text')
+    workspaceNavigationService.open(path)
 }
 
 function runWorkspaceEdit(action: () => void, fallbackMessage: string) {
@@ -251,6 +259,10 @@ export function ProjectWorkspace(props: ProjectWorkspaceProps) {
                 dialogService.displayError(`Card is not active: ${card.header.id}`, { title: 'Card could not be opened' })
                 return
             }
+            if (!hasConfiguredStatus(card.header.status)) {
+                openUnboardedCardInTextView(card.path)
+                return
+            }
 
             workspaceViewService.selectPath(card.path)
             openCardDetails(card.path, cardInternalId)
@@ -262,6 +274,10 @@ export function ProjectWorkspace(props: ProjectWorkspaceProps) {
             const card = dataService.getState().snapshot?.activeCards.find((candidate) => candidate.path === path)
             if (!card) {
                 dialogService.error(new Error(`Active card no longer exists: ${path}`), { fallbackMessage: 'Card could not be revealed' })
+                return
+            }
+            if (!hasConfiguredStatus(card.header.status)) {
+                openUnboardedCardInTextView(path)
                 return
             }
             if (isMobile) {
@@ -387,6 +403,7 @@ export function ProjectWorkspace(props: ProjectWorkspaceProps) {
                 />
             ) : workspace}
             <AttachmentChoiceDialog />
+            <CardStatusResolutionDialog />
         </Box>
     )
 }

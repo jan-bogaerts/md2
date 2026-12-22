@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { ACTION_RUN_ENDED } = require('../../../../shared/bridge_errors.mjs');
 const { ActionAgentExecutor } = require('./action_agent_executor');
 const { providerSessionAccountId } = require('../agent/agent_conversation');
 const { resolveAgentExecution } = require('../agent/agent_execution');
@@ -417,12 +418,14 @@ class ActionRunnerService {
         const startRequest = validateStartRequest(request);
         this.requireReady();
         assertReleasedCardActionAllowed(startRequest.context, this.releasesFolder);
-        const run = this.requireRun(runId);
+        const { run, result: retainedResult } = this.getRunOrResult(runId);
         this.restartingRuns.add(runId);
         try {
-            this.invalidateCompactAcceptance(run);
-            run.finishAgent();
-            const result = await run.completion;
+            if (run) {
+                this.invalidateCompactAcceptance(run);
+                run.finishAgent();
+            }
+            const result = run ? await run.completion : retainedResult;
             if (result.status !== 'completed') {
                 throw new Error(result.failure ?? `Action run could not be restarted after ${result.status}`);
             }
@@ -452,7 +455,8 @@ class ActionRunnerService {
     }
 
     cancel(runId) {
-        const run = this.requireRun(runId);
+        const { run } = this.getRunOrResult(runId);
+        if (!run) return;
         this.invalidateCompactAcceptance(run);
         run.cancel();
     }
@@ -609,7 +613,8 @@ class ActionRunnerService {
             const continuationPrompt = { ...firstEntry, dispatchState: 'queued' };
             const successorRunId = await this.start(request, { continuationPrompt });
             continuation.entries.shift();
-            const successor = this.requireRun(successorRunId);
+            const successor = this.runs.get(successorRunId);
+            if (!successor) throw new Error(`Unknown action run: ${successorRunId}`);
             continuation.successorRunId = successorRunId;
             continuation.resolveProcessingRun({ runId: successorRunId });
             // Queue operations are chained synchronously, so forwarded prompts keep their submission order.
@@ -820,7 +825,8 @@ class ActionRunnerService {
     }
 
     finishAgentRun(runId) {
-        const run = this.requireRun(runId);
+        const { run } = this.getRunOrResult(runId);
+        if (!run) return;
         this.invalidateCompactAcceptance(run);
         run.finishAgent();
     }
@@ -934,11 +940,23 @@ class ActionRunnerService {
         return [...this.runs.values()].map((run) => ({ label: run.rootAction.label, runId: run.runId }));
     }
 
-    requireRun(runId) {
+    getRunOrResult(runId) {
         const run = this.runs.get(runId);
-        if (!run) throw new Error(`Unknown action run: ${runId}`);
+        if (run) return { run };
 
-        return run;
+        const entry = this.recoveryRunResults.get(runId);
+        if (entry && entry.expiresAt > Date.now()) return { result: entry.result };
+
+        throw new Error(`Unknown action run: ${runId}`);
+    }
+
+    requireRun(runId) {
+        const { run } = this.getRunOrResult(runId);
+        if (run) return run;
+
+        const error = new Error(`Action run already ended: ${runId}`);
+        error.code = ACTION_RUN_ENDED;
+        throw error;
     }
 
     requireReady() {

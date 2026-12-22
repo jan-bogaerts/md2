@@ -155,6 +155,29 @@ describe('registry-owned submissions', () => {
         registry.stop();
     });
 
+    it('preserves unsent text when the terminal event follows a late queue command', async () => {
+        const ended = Object.assign(new Error('Already ended'), { code: 'ACTION_RUN_ENDED' });
+        const startup = deferred<string>();
+        const { registry, emit } = setup({
+            enqueueActionPrompt: vi.fn().mockRejectedValue(ended),
+            startAction: vi.fn(() => startup.promise),
+        });
+        const completion = registry.startRun(action, context, {});
+        emit({ ...eventBase, status: 'running', type: 'run' });
+        const id = registry.beginSubmission(action.id, context, 'First', 'run-1', conversation.id);
+        const pending = registry.enqueueSubmission(id);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(registry.getSubmissions(action.id, context)).toMatchObject([{ id, state: 'transmitting' }]);
+        emit({ ...eventBase, status: 'completed', type: 'run' });
+        await pending;
+        startup.resolve('run-1');
+        await expect(completion).resolves.toMatchObject({ status: 'completed' });
+        expect(registry.getSubmissions(action.id, context)).toMatchObject([
+            { content: 'First', error: 'Run ended before the prompt was sent', id, state: 'failed' },
+        ]);
+        registry.stop();
+    });
+
     it('retains failed text after a queue rejection or a run ending before sending', async () => {
         const { registry, emit } = setup({ enqueueActionPrompt: vi.fn(async () => { throw new Error('Queue unavailable'); }) });
         const first = registry.beginSubmission(action.id, context, 'First', 'run-1', conversation.id);

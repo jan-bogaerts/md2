@@ -24,7 +24,7 @@ import { NO_DRAG_REGION } from '../drag_region'
 import { ResizablePopper } from '../../resizable_popper'
 import { SearchResults } from './search_results'
 import { useProjectConfig } from '../../hooks/use_project_config'
-import { SearchCardPreviewDialog } from './search_card_preview_dialog'
+import { cardPopupService } from '../../../services/card_popup_service';
 import { SEARCH_INPUT_STYLES, SEARCH_SHORTCUT_STYLES } from './search_field_styles';
 
 const RESULTS_MAX_HEIGHT = 420
@@ -71,7 +71,6 @@ export function SearchPanel(props: SearchPanelProps) {
     const [isDismissed, setIsDismissed] = useState(false)
     const [isAgentBusy, setIsAgentBusy] = useState(false)
     const [actionPopupOpen, setActionPopupOpen] = useState(false)
-    const [previewMatch, setPreviewMatch] = useState<SearchMatch | null>(null)
     const [controlElement, setControlElement] = useState<HTMLDivElement | null>(null)
     const resultsElement = useRef<HTMLDivElement | null>(null)
     const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -132,7 +131,7 @@ export function SearchPanel(props: SearchPanelProps) {
         const nextFocusedElement = event.relatedTarget
         if (nextFocusedElement instanceof Node
             && (event.currentTarget.contains(nextFocusedElement) || resultsElement.current?.contains(nextFocusedElement))) return
-        if (actionPopupOpen || previewMatch) return
+        if (actionPopupOpen) return;
 
         onClose()
     }
@@ -240,12 +239,15 @@ export function SearchPanel(props: SearchPanelProps) {
             if (!projectConfig) throw new Error('Cannot classify search result without project configuration')
 
             const { archivedFolder, releasesFolder } = projectConfig
-            const isFormerCard = !!resolvedCard.header.internalId
+            const { internalId } = resolvedCard.header;
+            const isFormerCard = !!internalId
                 && (isPathInFolder(resolvedCard.path, archivedFolder) || isPathInFolder(resolvedCard.path, releasesFolder))
             if (isFormerCard) {
-                setPreviewMatch({ ...match, card: resolvedCard, path: resolvedCard.path })
-                setIsDismissed(true)
-                return
+                if (!controlElement) throw new Error('Cannot open card details without a search anchor');
+                cardPopupService.showCardDetails(internalId, controlElement);
+                setIsDismissed(true);
+                onClose();
+                return;
             }
 
             workspaceNavigationService.open(resolvedCard.path)
@@ -275,11 +277,6 @@ export function SearchPanel(props: SearchPanelProps) {
 
     const closeActionPopup = () => {
         setActionPopupOpen(false)
-        onClose()
-    }
-
-    const closeCardPreview = () => {
-        setPreviewMatch(null)
         onClose()
     }
 
@@ -418,7 +415,6 @@ export function SearchPanel(props: SearchPanelProps) {
                     onClose={closeActionPopup}
                 />
             ) : null}
-            <SearchCardPreviewDialog match={previewMatch} onClose={closeCardPreview} />
         </Box>
     )
 }

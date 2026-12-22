@@ -3,6 +3,7 @@ import { CUSTOM_PROMPT_ACTION_ID, type ActionDefinition } from '../../../../data
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../../../data/electron_action_bridge'
 import { activeScheduleService } from '../../../../services/actions/active_schedule_service'
 import { dataService } from '../../../../services/data/data_service'
+import { dialogService } from '../../../../services/dialog_service';
 import { projectAccessService } from '../../../../services/project/project_access_service'
 import { projectPersistenceService } from '../../../../services/project/project_persistence_service';
 import { actionService } from '../../../../services/actions/action_service';
@@ -81,8 +82,12 @@ describe('defaultScheduleAction', () => {
         expect(refresh).toHaveBeenCalledOnce()
     })
 
-    it('sends captured prompt for agent schedules', async () => {
-        const registerActionSchedule = vi.fn(async () => undefined)
+    it('applies the confirmed follow-up and reports refresh failure separately', async () => {
+        const schedule = { id: 'schedule-1', conversationId: 'conversation-1', prompt: 'Review latest changes' };
+        const registerActionSchedule = vi.fn(async () => schedule);
+        const apply = vi.spyOn(activeScheduleService, 'applySchedule').mockImplementation(() => {});
+        const report = vi.spyOn(dialogService, 'error');
+        vi.spyOn(activeScheduleService, 'getSnapshot').mockReturnValue({ ...activeScheduleService.getSnapshot(), error: 'Offline' });
         setActionBridgeOverride({ registerActionSchedule } as unknown as ElectronActionBridge)
         projectAccessService.setReadOnly(false)
         vi.spyOn(activeScheduleService, 'refresh').mockResolvedValue(undefined)
@@ -94,6 +99,8 @@ describe('defaultScheduleAction', () => {
             action, context, trigger, 'Review latest changes', 'conversation-1', '11111111-1111-4111-8111-111111111111',
         )
 
+        expect(apply).toHaveBeenCalledWith(schedule);
+        expect(report).toHaveBeenCalledWith(new Error('Offline'), { title: expect.stringContaining('Schedule saved') });
         expect(registerActionSchedule).toHaveBeenCalledWith({
             accountId: '11111111-1111-4111-8111-111111111111',
             actionId: 'implement',

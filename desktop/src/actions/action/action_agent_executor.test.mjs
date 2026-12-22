@@ -531,7 +531,7 @@ describe('ActionAgentExecutor', () => {
         expect(request).toMatchObject({
             command: [
                 'claude', '--model', 'default', '--effort', 'medium', '--permission-mode', 'acceptEdits', '--print', '--verbose', '--output-format', 'stream-json',
-                '--include-partial-messages', '--input-format', 'stream-json', '--permission-prompt-tool', 'stdio', '--resume', 'session-1',
+                '--settings', '{"bashEditDiffEnabled":true}', '--include-partial-messages', '--input-format', 'stream-json', '--permission-prompt-tool', 'stdio', '--resume', 'session-1',
             ],
             contextInput: expect.stringContaining('new'),
             providerConversationId: 'session-1',

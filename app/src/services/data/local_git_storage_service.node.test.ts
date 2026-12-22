@@ -33,6 +33,16 @@ function createBridge(overrides: Partial<ElectronDataBridge> = {}): ElectronData
 }
 
 describe('LocalGitStorageService binary write path', () => {
+    it('passes through empty integrations without marking a push pending', async () => {
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' }
+        const integrateWorktree = vi.fn().mockResolvedValue({ status: 'noChanges' })
+        const service = new LocalGitStorageService()
+        service.init({ bridge: createBridge({ integrateWorktree }) })
+
+        await expect(service.integrateWorktree({ project, worktree: 1, worktreeBranch: 'feature' })).resolves.toEqual({ status: 'noChanges' })
+        expect(service.hasPendingPush(project)).toBe(false)
+    })
+
     it('forwards project root exclusion to the Electron bridge', async () => {
         const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' }
         const loadProject = vi.fn().mockResolvedValue({ files: [], workingFolder: 'design' })

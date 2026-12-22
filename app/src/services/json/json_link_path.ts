@@ -66,11 +66,16 @@ function projectPathFromAbsolutePath(absolutePath: string, projectRootPath: stri
     return normalizedAbsolutePath.slice(rootPrefix.length);
 }
 
-function projectTarget(path: string, repositoryPaths: readonly string[]): JsonLinkTarget {
+function findRepositoryPath(path: string, repositoryPaths: readonly string[]) {
     const normalizedPath = normalizePath(path);
-    const repositoryPath = repositoryPaths.find((candidate) => (
+    return repositoryPaths.find((candidate) => (
         normalizePath(candidate).toLowerCase() === normalizedPath.toLowerCase()
     ));
+}
+
+function projectTarget(path: string, repositoryPaths: readonly string[]): JsonLinkTarget {
+    const normalizedPath = normalizePath(path);
+    const repositoryPath = findRepositoryPath(normalizedPath, repositoryPaths);
 
     return { kind: 'project', path: repositoryPath ?? normalizedPath };
 }
@@ -119,6 +124,9 @@ export function resolveJsonLink(
     } catch {
         return null;
     }
+    const repositoryPath = findRepositoryPath(decodedPath, repositoryPaths);
+    if (repositoryPath) return { kind: 'project', path: repositoryPath };
+
     const resolvedPath = resolveSegments(sourcePath, decodedPath);
     if (!resolvedPath) return null;
 

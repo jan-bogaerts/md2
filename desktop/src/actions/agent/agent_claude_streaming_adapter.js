@@ -3,6 +3,7 @@ const { boundedAgentResult } = require('../../../../shared/agent_conversations.m
 const {
     ClaudeFileResultDecoder,
     accumulatedClaudeUsage,
+    claudeBashEditItemId,
     recordClaudeAssistantUsage,
 } = require('./agent_claude_events');
 const { isMissingSession } = require('./agent_provider_protocol');
@@ -17,7 +18,7 @@ const CLAUDE_LIVE_CONTEXT_USAGE_TIMEOUT_MS = 10_000;
 // Claude can end a turn with a root `end_turn` assistant message and never send the `result` frame.
 // The adapter waits this long for that `result` before it completes the turn itself.
 const CLAUDE_TURN_END_GRACE_MS = 5_000;
-const CLAUDE_TURN_ACTIVITY_STREAM_EVENTS = new Set(['message_start', 'content_block_start']);
+const CLAUDE_TURN_ACTIVITY_STREAM_EVENTS = new Set(['message_start', 'content_block_start', 'content_block_delta']);
 const CLAUDE_FILE_TOOLS = new Set(['Edit', 'MultiEdit', 'NotebookEdit', 'Write']);
 const CLAUDE_QUESTION_TOOL = 'AskUserQuestion';
 const CLAUDE_SUB_AGENT_TOOL = 'Agent';
@@ -183,16 +184,9 @@ function isClaudeMissingSessionResult(event, providerConversationId) {
     return event.errors.includes(`No conversation found with session ID: ${providerConversationId}`);
 }
 
-/** A root assistant message that ends the turn without a tool call is a fallback turn-end candidate. */
-function isClaudeTurnEndMessage(event, streamKey) {
-    if (streamKey !== null || event.message?.stop_reason !== 'end_turn' || !Array.isArray(event.message.content)) return false;
-
-    return !event.message.content.some((block) => block?.type === 'tool_use');
-}
-
 /** Frames that prove the provider is still working on the turn, so a pending fallback must not fire. */
 function isClaudeTurnActivity(event) {
-    if (event.type === 'assistant' || event.type === 'user') return true;
+    if (event.type === 'user') return true;
     if (event.type === 'control_request') return event.request?.subtype === 'can_use_tool';
 
     return event.type === 'stream_event' && CLAUDE_TURN_ACTIVITY_STREAM_EVENTS.has(event.event?.type);
@@ -271,6 +265,7 @@ class ClaudeStreamingAdapter {
         this.claudeUsageTracker = claudeUsageTracker ?? new ClaudeUsageTracker(providerConversationId);
         this.turnStarted = false;
         this.compaction = null;
+        this.rootMessage = null;
         this.turnEndFallbackTimeout = null;
         // Set after a fallback completion until the next turn starts: a late `result` then only
         // updates the usage baseline instead of completing the turn a second time.
@@ -381,7 +376,10 @@ class ClaudeStreamingAdapter {
             await this.handleContextUsageResponse(event);
             return;
         }
-        if (isClaudeTurnActivity(event)) this.cancelTurnEndFallback();
+        if (isClaudeTurnActivity(event)) {
+            this.cancelTurnEndFallback();
+            if (this.rootMessage) this.rootMessage.stopReason = null;
+        }
         const questionRequest = claudeQuestionRequest(event);
         if (questionRequest) {
             if (this.pendingQuestions.has(questionRequest.requestId)) {
@@ -421,6 +419,7 @@ class ClaudeStreamingAdapter {
         this.claudeUsageTracker.observe(event);
         if (event.type === 'conversation_reset') {
             if (event.parent_tool_use_id) return;
+            this.rootMessage = null;
             this.cancelTurnEndFallback();
             this.awaitingLateResult = false;
             this.messageUsages.clear();
@@ -453,8 +452,9 @@ class ClaudeStreamingAdapter {
             return;
         }
         if (event.type === 'assistant') {
+            const shouldSchedule = this.trackAssistantTurnEnd(event.message, streamKey);
             await this.handleAssistantCompletion(event, streamKey);
-            if (isClaudeTurnEndMessage(event, streamKey)) this.scheduleTurnEndFallback();
+            if (shouldSchedule) this.scheduleTurnEndFallback();
             return;
         }
         if (event.type === 'user') {
@@ -475,6 +475,26 @@ class ClaudeStreamingAdapter {
         ClaudeStreamingAdapter.ignoreProtocolNoise();
     }
 
+    /** A matching aggregate can add usage without changing the streamed turn deadline. */
+    trackAssistantTurnEnd(message, streamKey) {
+        if (streamKey !== null) {
+            this.cancelTurnEndFallback();
+            if (this.rootMessage) this.rootMessage.stopReason = null;
+            return false;
+        }
+        if (this.rootMessage && message?.id !== this.rootMessage.id) this.rootMessage = null;
+        const validContent = Array.isArray(message?.content);
+        const hasToolUse = this.rootMessage?.hasToolUse || (validContent && message.content.some((block) => block?.type === 'tool_use'));
+        if (this.rootMessage) {
+            this.rootMessage.hasToolUse = hasToolUse;
+            if (validContent && !hasToolUse && message.stop_reason == null) return false;
+            this.rootMessage.stopReason = null;
+        }
+        this.cancelTurnEndFallback();
+
+        return validContent && !hasToolUse && message.stop_reason === 'end_turn';
+    }
+
     async ensureTurnStarted() {
         if (this.turnStarted) return;
         this.awaitingLateResult = false;
@@ -491,10 +511,13 @@ class ClaudeStreamingAdapter {
             await this.ensureTurnStarted();
             const state = this.streamState(streamKey);
             state.activeMessageId = streamEvent.message?.id;
+            if (streamKey === null) this.rootMessage = null;
             state.activeBlocks.clear();
             state.activeTextOrdinal = 0;
             if (typeof state.activeMessageId !== 'string' || state.activeMessageId.length === 0) {
                 await this.emitProtocolError('message_start missing message id', streamKey);
+            } else if (streamKey === null) {
+                this.rootMessage = { hasToolUse: false, id: state.activeMessageId, stopReason: null };
             }
             return;
         }
@@ -506,8 +529,39 @@ class ClaudeStreamingAdapter {
             await this.handleContentBlockDelta(streamEvent, streamKey);
             return;
         }
-        if (streamEvent.type === 'content_block_stop' || streamEvent.type === 'message_delta' || streamEvent.type === 'message_stop') return;
+        if (streamEvent.type === 'content_block_stop') {
+            const activeBlocks = this.streamStates.get(streamKey)?.activeBlocks;
+            const trackedBlock = activeBlocks?.get(streamEvent.index);
+            if (trackedBlock?.block.type !== 'thinking') return;
+            activeBlocks.delete(streamEvent.index);
+            await this.completeReasoning(trackedBlock.providerItemId, trackedBlock.text, streamKey);
+            return;
+        }
+        if (streamKey === null && this.rootMessage) {
+            const stopReason = streamEvent.delta?.stop_reason;
+            if (streamEvent.type === 'message_delta' && stopReason != null) {
+                this.rootMessage.stopReason = stopReason;
+                if (stopReason !== 'end_turn') this.cancelTurnEndFallback();
+                return;
+            }
+            if (streamEvent.type === 'message_stop') {
+                const { hasToolUse, stopReason: reason } = this.rootMessage;
+                this.rootMessage.stopReason = null;
+                if (reason === 'end_turn' && !hasToolUse) this.scheduleTurnEndFallback();
+                return;
+            }
+        }
         ClaudeStreamingAdapter.ignoreProtocolNoise();
+    }
+
+    async completeReasoning(providerItemId, content, streamKey) {
+        const event = {
+            ...eventBase(providerItemId, 'reasoning', 'Thinking', 'completed'),
+            content,
+            details: [content],
+            summary: [],
+        };
+        await this.onEvent({ event: ownedEvent(event, streamKey), type: 'event' });
     }
 
     async handleContentBlockStart(streamEvent, streamKey) {
@@ -553,6 +607,7 @@ class ClaudeStreamingAdapter {
             return;
         }
         if (block.type === 'tool_use') {
+            if (streamKey === null && this.rootMessage) this.rootMessage.hasToolUse = true;
             this.rememberSubAgent(block);
             if (isClaudeTaskToolName(block.name)) return;
             this.toolBlocks.set(providerItemId, trackedBlock);
@@ -660,13 +715,7 @@ class ClaudeStreamingAdapter {
             const providerItemId = block.id ?? namespacedItemId(streamKey, `${messageId}:${block.type}:${index}`);
             if (block.type === 'thinking') {
                 const content = typeof block.thinking === 'string' ? block.thinking : '';
-                const reasoningEvent = {
-                    ...eventBase(providerItemId, 'reasoning', 'Thinking', 'completed'),
-                    content,
-                    details: [content],
-                    summary: [],
-                };
-                await this.onEvent({ event: ownedEvent(reasoningEvent, streamKey), type: 'event' });
+                await this.completeReasoning(providerItemId, content, streamKey);
                 continue;
             }
             if (block.type === 'tool_use') {
@@ -696,7 +745,10 @@ class ClaudeStreamingAdapter {
             const result = boundedAgentResult(normalizedContent(block.content) ?? '');
             if (toolEvent.type === 'commandExecution') toolEvent.content = result;
             else if (!Object.hasOwn(toolEvent, 'output')) toolEvent.output = result;
-            await this.onEvent({ event: ownedEvent(toolEvent, trackedTool?.streamKey ?? null), type: 'event' });
+            const streamKey = trackedTool?.streamKey ?? null;
+            await this.onEvent({ event: ownedEvent(toolEvent, streamKey), type: 'event' });
+            const bashEditEvent = fileEvents.get(claudeBashEditItemId(block.tool_use_id));
+            if (bashEditEvent) await this.onEvent({ event: ownedEvent(bashEditEvent, streamKey), type: 'event' });
         }
     }
 
@@ -716,7 +768,7 @@ class ClaudeStreamingAdapter {
             || isMissingSession('claude', event, this.turnStarted)
         );
         await this.resetTurnState();
-        const usage = this.claudeUsageTracker.read(event, accumulatedClaudeUsage(this.messageUsages));
+        const usage = this.readResultUsage(event);
         this.messageUsages.clear();
         const compaction = this.compaction;
         this.compaction = null;
@@ -731,8 +783,23 @@ class ClaudeStreamingAdapter {
         await this.requestContextWindowUsage(turnCompletedEvent);
     }
 
+    /**
+     * Reads the turn usage from a root `result`. An accounting failure is logged and reported as
+     * unknown usage, so it can never stop the turn from completing.
+     */
+    readResultUsage(event) {
+        try {
+            return this.claudeUsageTracker.read(event, accumulatedClaudeUsage(this.messageUsages));
+        } catch (error) {
+            console.error('[agent:claude-usage]', { error: String(error), providerConversationId: this.claudeUsageTracker.conversationId });
+
+            return null;
+        }
+    }
+
     /** Clears every per-turn record; shared by the `result` completion and the fallback completion. */
     async resetTurnState() {
+        this.rootMessage = null;
         for (const requestId of this.pendingApprovals.keys()) {
             this.pendingApprovals.delete(requestId);
             await this.onEvent({ requestId, type: 'approvalResolved' });

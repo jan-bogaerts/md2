@@ -838,11 +838,11 @@ describe('WorktreeSelector', () => {
         expect(reportError).not.toHaveBeenCalled()
     })
 
-    it('closes the unassign dialog without unassigning when commit and integrate is cancelled in the change review', async () => {
+    it.each(['cancelled', 'noChanges'] as const)('closes the unassign dialog without unassigning when integration returns %s', async (status) => {
         const dirtyWorktree = { ...worktrees[0], status: { ...worktrees[0].status, dirty: true } }
         vi.spyOn(worktreeService, 'getCardCommitMessage').mockReturnValue('F-1: Card')
         vi.spyOn(worktreeService, 'commitCardWorktree').mockResolvedValue(undefined)
-        const integrateCardWorktree = vi.spyOn(worktreeService, 'integrateCardWorktree').mockResolvedValue({ status: 'cancelled' })
+        const integrateCardWorktree = vi.spyOn(worktreeService, 'integrateCardWorktree').mockResolvedValue({ status })
         const setCardWorktree = vi.spyOn(worktreeService, 'setCardWorktree').mockResolvedValue(undefined)
         const reportError = vi.spyOn(dialogService, 'error')
         renderAssignedWorktree(dirtyWorktree)

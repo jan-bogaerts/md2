@@ -1,13 +1,12 @@
-// const fs = require('node:fs');
-// const os = require('node:os');
-// const path = require('node:path');
+const fs = require('node:fs');
+const path = require('node:path');
 const util = require('node:util');
 
-const AGENT_LOGGING_ENABLED = false;
+const AGENT_LOGGING_ENABLED = true;
 
-// const AGENT_LOG_PATH = path.join(os.tmpdir(), 'md2-agent-debug.log');
+const AGENT_LOG_PATH = path.join(process.cwd(), 'md2-agent-debug.log');
 
-// let agentLogStream = null;
+let agentLogStream = null;
 
 function formatAgentLogEntry(values, timestamp = new Date()) {
     const content = util.formatWithOptions({ colors: false, depth: null }, ...values);
@@ -15,26 +14,25 @@ function formatAgentLogEntry(values, timestamp = new Date()) {
     return `${timestamp.toISOString()} ${content}`;
 }
 
-// function handleAgentLogError(error) {
-//     console.error('[agent:log-error]', error);
-// }
+function handleAgentLogError(error) {
+    console.error('[agent:log-error]', error);
+}
 
-// function getAgentLogStream() {
-//     if (agentLogStream) return agentLogStream;
+function getAgentLogStream() {
+    if (agentLogStream) return agentLogStream;
 
-//     agentLogStream = fs.createWriteStream(AGENT_LOG_PATH, { flags: 'a' });
-//     agentLogStream.on('error', handleAgentLogError);
+    agentLogStream = fs.createWriteStream(AGENT_LOG_PATH, { flags: 'a' });
+    agentLogStream.on('error', handleAgentLogError);
 
-//     return agentLogStream;
-// }
+    return agentLogStream;
+}
 
-/** Writes temporary agent diagnostics when agent logging is enabled. */
+/** Writes agent diagnostics to the working folder when agent logging is enabled. */
 function logAgentEvent(...values) {
     if (!AGENT_LOGGING_ENABLED) return;
 
     console.log(...values);
-    // disabled for now. can be used again for later testing if needed
-    // getAgentLogStream().write(`${formatAgentLogEntry(values)}\n`);
+    getAgentLogStream().write(`${formatAgentLogEntry(values)}\n`);
 }
 
 module.exports = { formatAgentLogEntry, logAgentEvent };

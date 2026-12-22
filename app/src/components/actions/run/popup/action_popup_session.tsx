@@ -1,3 +1,4 @@
+import { LinearProgress } from '@mui/material';
 import { AgentAction } from './agent_action'
 import { CommandAction } from './command_action'
 import type { ActionPopupContentProps, ActionPopupRuntime } from './action_popup_types'
@@ -12,6 +13,7 @@ export function ActionPopupSession(props: ActionPopupSessionProps) {
 
     return (
         <>
+            {runtime.assignmentPending ? <LinearProgress aria-label="Preparing worktree" /> : null}
             {action.type === 'agent'
                 ? (
                     <AgentAction

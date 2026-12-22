@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CardHeader, Card, ProjectSnapshot } from '../../../data/data_types'
 import { actionService } from '../../../services/actions/action_service'
+import { cardPopupService } from '../../../services/card_popup_service';
 import { dataService } from '../../../services/data/data_service'
 import { ACTIONS_CHANGED_EVENT } from '../../../services/actions/action_service_events'
 import { workspaceNavigationService } from '../../../services/project/workspace_navigation_service'
@@ -110,6 +111,7 @@ describe('SearchControl', () => {
     afterEach(cleanup)
     afterEach(() => {
         vi.mocked(dataService.getState).mockRestore()
+        cardPopupService.clear();
         actionService.clear()
         workspaceViewService.setViewMode('cards')
         window.localStorage.removeItem('search-panel-results-size')
@@ -614,7 +616,7 @@ describe('SearchControl', () => {
         ['desktop', false, 'Regular document', 'design/history/regular.md', false],
         ['mobile', true, 'History note', 'design/history/note.md', true],
         ['mobile', true, 'Archived note', 'design/archived/old.md', true],
-    ])('opens %s file result %s with a pointer', async (_mode, isMobile, title, path, isPreview) => {
+    ])('opens %s file result %s with a pointer', async (_mode, isMobile, title, path, opensDetails) => {
         const user = userEvent.setup()
         const listener = vi.fn()
         workspaceNavigationService.addEventListener('open', listener)
@@ -626,8 +628,9 @@ describe('SearchControl', () => {
         await waitForSearchDelay()
         await user.click(screen.getByRole('button', { name: new RegExp(title, 'u') }))
 
-        if (isPreview) {
-            expect(screen.getByRole('dialog', { name: 'Card preview' })).toBeInTheDocument()
+        expect(screen.queryByRole('dialog', { name: 'Search dropdown' })).not.toBeInTheDocument();
+        if (opensDetails) {
+            expect(cardPopupService.getSnapshot()).toMatchObject([{ kind: 'card-details' }]);
             expect(listener).not.toHaveBeenCalled()
         } else {
             expect((listener.mock.calls[0][0] as CustomEvent<{ path: string }>).detail.path).toBe(path)
@@ -681,9 +684,9 @@ describe('SearchControl', () => {
     })
 
     it.each([
-        ['released', 'History note', 'H-1', '# Note\n\nHidden secret text.'],
-        ['archived', 'Archived note', 'A-1', '# Old\n\nArchived body text.'],
-    ])('opens a read-only preview for a %s card without workspace navigation', (_kind, title, id, body) => {
+        ['released', 'History note', 'released-note'],
+        ['archived', 'Archived note', 'archived-note'],
+    ])('opens and raises the same %s card popup without workspace navigation', (_kind, title, cardInternalId) => {
         const openListener = vi.fn()
         const revealListener = vi.fn()
         workspaceNavigationService.addEventListener('open', openListener)
@@ -693,16 +696,17 @@ describe('SearchControl', () => {
         typeQuery(title)
         fireEvent.click(screen.getByRole('button', { name: new RegExp(title, 'u') }))
 
-        const preview = screen.getByRole('dialog', { name: 'Card preview' })
-        expect(within(preview).getByText(id)).toBeInTheDocument()
-        expect(within(preview).getByText(title)).toBeInTheDocument()
-        expect(within(preview).getByRole('textbox')).toHaveValue(body)
-        expect(within(preview).getByRole('textbox')).toHaveAttribute('readonly')
+        const [details] = cardPopupService.getSnapshot();
+        expect(details).toMatchObject({ cardInternalId, kind: 'card-details' });
+        expect(screen.queryByRole('dialog', { name: 'Search dropdown' })).not.toBeInTheDocument();
+        cardPopupService.showCardDetails('other', document.body);
+        typeQuery(title);
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(title, 'u') }));
+        expect(cardPopupService.getSnapshot()).toHaveLength(2);
+        expect(cardPopupService.getSnapshot().at(-1)).toBe(details);
         expect(openListener).not.toHaveBeenCalled()
         expect(revealListener).not.toHaveBeenCalled()
 
-        fireEvent.click(within(preview).getByRole('button', { name: 'Close' }))
-        expect(screen.queryByRole('dialog', { name: 'Card preview' })).not.toBeInTheDocument()
         expect(screen.queryByRole('dialog', { name: 'Search dropdown' })).not.toBeInTheDocument()
         workspaceNavigationService.removeEventListener('open', openListener)
         workspaceNavigationService.removeEventListener('revealCard', revealListener)
@@ -719,10 +723,20 @@ describe('SearchControl', () => {
             fireEvent.click(screen.getByRole('button', { name: new RegExp(title, 'u') }))
 
             expect(listener).toHaveBeenCalledTimes(1)
-            expect(screen.queryByRole('dialog', { name: 'Card preview' })).not.toBeInTheDocument()
+            expect(cardPopupService.getSnapshot()).toHaveLength(0);
             workspaceNavigationService.removeEventListener('open', listener)
         },
     )
+
+    it('reports a removed archived result without opening card details', () => {
+        render(<><DialogDisplay /><SearchControl /></>);
+        typeQuery('Archived note');
+        vi.mocked(dataService.getState).mockReturnValue({project: null, runningAgents: [], snapshot: { ...snapshot, backgroundCards: [] }});
+        fireEvent.click(screen.getByRole('button', { name: /Archived note/ }));
+
+        expect(screen.getByText('Search result no longer exists: design/archived/old.md')).toBeInTheDocument();
+        expect(cardPopupService.getSnapshot()).toHaveLength(0);
+    });
 
     it('reports a result removed after search and does not navigate stale data', () => {
         const originalActiveCards = snapshot.activeCards
@@ -737,6 +751,7 @@ describe('SearchControl', () => {
         fireEvent.click(screen.getByRole('button', { name: /Alpha feature/ }))
 
         expect(screen.getByText('Search result no longer exists: design/F-1-alpha.md')).toBeInTheDocument()
+        expect(cardPopupService.getSnapshot()).toHaveLength(0);
         expect(openListener).not.toHaveBeenCalled()
         expect(revealListener).not.toHaveBeenCalled()
         snapshot.activeCards = originalActiveCards

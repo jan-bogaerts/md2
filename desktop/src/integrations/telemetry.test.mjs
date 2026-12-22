@@ -49,7 +49,7 @@ describe('desktop telemetry', () => {
     it('initializes configured clients and emits electron_starting without domain details', async () => {
         const telemetry = loadTelemetry();
 
-        await startTelemetry(telemetry);
+        await expect(startTelemetry(telemetry)).resolves.toEqual({ sentryEnabled: true });
 
         expect(telemetryMocks.sentry.init).toHaveBeenCalledWith({ dsn: 'sentry-dsn' });
         expect(telemetryMocks.aptabase.initialize).toHaveBeenCalledWith('aptabase-key');
@@ -59,7 +59,7 @@ describe('desktop telemetry', () => {
     it('no-ops when keys are absent', async () => {
         const telemetry = loadTelemetry();
 
-        await startTelemetry(telemetry, {});
+        await expect(startTelemetry(telemetry, {})).resolves.toEqual({ sentryEnabled: false });
         telemetry.captureError(new Error('boom'));
         await telemetry.trackEvent('electron_stop');
         await telemetry.flush();
@@ -73,7 +73,7 @@ describe('desktop telemetry', () => {
     it('does not initialize Sentry in development', async () => {
         const telemetry = loadTelemetry();
 
-        await startTelemetry(telemetry, undefined, true);
+        await expect(startTelemetry(telemetry, undefined, true)).resolves.toEqual({ sentryEnabled: false });
         telemetry.captureError(new Error('boom'));
 
         expect(telemetryMocks.sentry.init).not.toHaveBeenCalled();
@@ -93,6 +93,17 @@ describe('desktop telemetry', () => {
         expect(telemetryMocks.sentry.captureException).toHaveBeenCalledWith(error);
         expect(telemetryMocks.aptabase.trackEvent).toHaveBeenCalledWith('electron_stop', { runtime: 'electron_main' });
         expect(telemetryMocks.sentry.flush).toHaveBeenCalledWith(25);
+    });
+
+    it('passes diagnostic context to Sentry when supplied', async () => {
+        const telemetry = loadTelemetry();
+        const error = new Error('parse failed');
+        const context = { extra: { attempt: 'stdout', screenExcerpt: 'usage report' } };
+
+        await startTelemetry(telemetry);
+        telemetry.captureError(error, context);
+
+        expect(telemetryMocks.sentry.captureException).toHaveBeenCalledWith(error, context);
     });
 
     it('rejects unsupported Electron usage events', async () => {

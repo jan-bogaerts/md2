@@ -36,6 +36,7 @@ import { normalizePath } from '../../../shared/path_utils.mjs'
 import { mergeStats } from './stats/project_stats_loader'
 import { calculateActivityStatsOutsideMainThread } from './stats/project_stats_worker_client'
 import { ReleaseBlockedByRunningActionsError } from './release_blocked_by_running_actions_error'
+import { ReleaseBlockedByAssignedWorktreesError } from './release_blocked_by_assigned_worktrees_error'
 
 export interface ReleaseOperationsDeps {
     applyMoves(moves: MoveFile[], workingFolder: string): void
@@ -52,9 +53,7 @@ function requireNoAssignedWorktrees(releaseCards: ProjectSnapshot['activeCards']
     const assignedCardIds = releaseCards
         .filter((card) => card.header.worktree !== null && card.header.worktree !== undefined)
         .map((card) => card.header.id)
-    if (assignedCardIds.length > 0) {
-        throw new Error(`Cannot complete release. Unassign worktrees from cards: ${assignedCardIds.join(', ')}.`)
-    }
+    if (assignedCardIds.length > 0) throw new ReleaseBlockedByAssignedWorktreesError(assignedCardIds)
 }
 
 /** Refuses a release while any agent run is in flight, whatever card or project it belongs to. */

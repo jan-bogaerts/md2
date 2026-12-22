@@ -78,7 +78,11 @@ export function ActionSchedulePopover(
             const prompt = promptDraft.getSnapshot()
             const trigger = createScheduleTrigger(store.getSnapshot(), sources)
             await defaultScheduleAction(action, context, trigger, prompt, conversationId ?? undefined, accountId)
-            store.close()
+            if (action.type === 'agent' && conversationId) {
+                promptDraft.requestFlush();
+                if (promptDraft.getSnapshot() === prompt) promptDraft.clearForSend();
+            }
+            store.close();
         } catch (error) {
             dialogService.error(error, { fallbackMessage: 'Could not register schedule' })
         }

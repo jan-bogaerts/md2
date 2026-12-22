@@ -17,7 +17,7 @@ import { ActionUsageValuesService } from './action_usage_values_service'
 import type { ActionPopupRuntime } from './action_popup_types'
 import type { ActionRunHistoryEntry } from '../../../../data/electron_action_bridge'
 
-type ActionPopupBindings = Omit<ActionPopupRuntime, 'runValidationError' | 'settingsStore'>
+type ActionPopupBindings = Omit<ActionPopupRuntime, 'assignmentPending' | 'runValidationError' | 'settingsStore'>
 
 /** Creates the stores whose lifecycle follows one selected action and canonical context identity. */
 export function createActionPopupBindings(

@@ -4,7 +4,7 @@ import type { ActionRunEvent } from '../../data/action_run_types'
 import type { AgentConversation, AgentConversationEntry } from '../../data/data_types'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge'
 import { actionPromptDraftService } from './action_prompt_draft_service'
-import { ActionRunRegistry, advanceActionForEachRecord } from './action_run_registry'
+import { ActionRunRegistry, actionRunRegistry, advanceActionForEachRecord } from './action_run_registry'
 import { actionVersionRequestService } from './action_version_request_service'
 import { register } from '../service_injector'
 
@@ -74,6 +74,34 @@ describe('ActionRunRegistry', () => {
 
         expect(advance).toHaveBeenCalledWith('run-1')
     })
+
+    it('waits for the terminal event when a step arrives late and handles the reverse order', async () => {
+        const ended = Object.assign(new Error('Already ended'), { code: 'ACTION_RUN_ENDED' });
+        const { bridge, emit } = bridgeWithEvents({ advanceActionForEachRecord: vi.fn().mockRejectedValue(ended) });
+        setActionBridgeOverride(bridge);
+        actionRunRegistry.start();
+        try {
+            emit(runEvent('running'));
+            const advance = advanceActionForEachRecord('run-1');
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            expect(await Promise.race([advance, 'pending'])).toBe('pending');
+            expect(getActiveRun(actionRunRegistry)?.runId).toBe('run-1');
+
+            emit(runEvent('completed'));
+            await expect(advance).resolves.toBeUndefined();
+            await expect(advanceActionForEachRecord('run-1')).resolves.toBeUndefined();
+            expect(getActiveRun(actionRunRegistry)).toBeNull();
+        } finally {
+            actionRunRegistry.stop();
+        }
+    });
+
+    it('propagates unknown run errors', async () => {
+        const error = new Error('Unknown action run: missing');
+        const { bridge } = bridgeWithEvents({ advanceActionForEachRecord: vi.fn().mockRejectedValue(error) });
+        setActionBridgeOverride(bridge);
+        await expect(advanceActionForEachRecord('missing')).rejects.toBe(error);
+    });
 
     it('keeps version request scoped to its run until terminal event', () => {
         const { bridge, emit } = bridgeWithEvents()

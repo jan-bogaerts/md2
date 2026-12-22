@@ -636,6 +636,29 @@ describe('AgentRunnerService published run status', () => {
 });
 
 describe('AgentRunnerService state handling', () => {
+    it('counts running agents from process start until process close', async () => {
+        const child = new EventEmitter();
+        child.pid = 42;
+        child.stdin = new PassThrough();
+        child.stdout = new PassThrough();
+        child.stderr = new PassThrough();
+        const service = new AgentRunnerService({
+            executableResolver: { find: vi.fn(async () => '/tools/agent') },
+            persistConversation: vi.fn(async () => undefined),
+            persistConversationCheckpoint: vi.fn(async () => undefined),
+            spawn: vi.fn(() => child),
+        });
+        const project = { rootPath: resolve(import.meta.dirname, '../../../..') };
+        const request = { agent: 'generic', command: ['fake-agent'], projectFolder: 'design', prompt: 'Start work' };
+
+        expect(service.getRunningAgentCount()).toBe(0);
+        await service.start(project, request, vi.fn(), vi.fn(), vi.fn());
+        expect(service.getRunningAgentCount()).toBe(1);
+
+        child.emit('close', 0);
+        await vi.waitFor(() => expect(service.getRunningAgentCount()).toBe(0));
+    });
+
     it.each(['codex', 'claude'])('persists acknowledged %s session before a cancelled terminal conversation', async (agent) => {
         const checkpoint = Promise.withResolvers();
         const persistConversationCheckpoint = vi.fn(() => checkpoint.promise);
@@ -2749,15 +2772,26 @@ describe('AgentRunnerService Claude turn-end fallback', () => {
         return run.onEvent.mock.calls.map(([event]) => event).filter((event) => event.type === type);
     }
 
-    it('persists waitingForInput once and ignores a late result after the grace period', async () => {
+    it.each(['assistant', 'message_delta'])('persists waitingForInput once after %s end_turn and ignores a late result', async (source) => {
         vi.useFakeTimers();
         const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         try {
             const { persistConversationCheckpoint, run, service, usageMetricsService } = resumedClaudeRun();
-            await run.streamingAdapter.handleMessage(endTurnAssistant('message-1'));
+            const assistant = endTurnAssistant('message-1');
+            if (source === 'message_delta') {
+                const streamEvents = [
+                    { message: { id: assistant.message.id }, type: 'message_start' },
+                    { delta: { stop_reason: 'end_turn' }, type: 'message_delta' },
+                    { type: 'message_stop' },
+                ];
+                for (const event of streamEvents) await run.streamingAdapter.handleMessage({ event, type: 'stream_event' });
+                delete assistant.message.stop_reason;
+                await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS - 1);
+            }
+            await run.streamingAdapter.handleMessage(assistant);
             expect(run.conversation.status).toBe('running');
 
-            await vi.advanceTimersByTimeAsync(CLAUDE_TURN_END_GRACE_MS);
+            await vi.advanceTimersByTimeAsync(source === 'message_delta' ? 1 : CLAUDE_TURN_END_GRACE_MS);
 
             expect(run.conversation.status).toBe('waitingForInput');
             expect(persistConversationCheckpoint).toHaveBeenLastCalledWith(expect.objectContaining({conversation: expect.objectContaining({ status: 'waitingForInput' })}));

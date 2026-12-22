@@ -135,6 +135,11 @@ class AgentRunnerService {
         this.runningConversationIds = new Set();
     }
 
+    /** Returns number of provider processes still owned by this service. */
+    getRunningAgentCount() {
+        return this.processes.size;
+    }
+
     /** Creates one provider-owned session without creating or persisting an md2 conversation. */
     async forkProviderSession(project, request) {
         const rootPath = requireRootPath(project);

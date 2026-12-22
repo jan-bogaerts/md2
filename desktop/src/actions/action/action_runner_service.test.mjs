@@ -419,6 +419,45 @@ describe('ActionRunnerService', () => {
         expect(start).toHaveBeenCalledWith(request);
     });
 
+    it('restarts a completed run after wait without consuming recovery', async () => {
+        const { runner } = createRunner();
+        const request = { actionId: 'main', context, runInput: {} };
+        const runId = await runner.start(request);
+        await runner.wait(runId);
+        const replacement = await runner.restart(runId, request);
+
+        expect(replacement).not.toBe(runId);
+        await expect(runner.wait(replacement)).resolves.toMatchObject({ status: 'completed' });
+        expect(runner.loadRunRecoverySnapshot([runId]).terminalResults).toMatchObject([{ runId, status: 'completed' }]);
+    });
+
+    it('rejects restart after cancellation without starting a replacement', async () => {
+        const { runner } = createRunner([actionFile('main', { userInput: { type: 'version' } })]);
+        const request = { actionId: 'main', context, runInput: {} };
+        const runId = await runner.start(request);
+        runner.cancel(runId);
+        await runner.wait(runId);
+        const start = vi.spyOn(runner, 'start');
+
+        await expect(runner.restart(runId, request)).rejects.toThrow('Action cancelled');
+        expect(start).not.toHaveBeenCalled();
+    });
+
+    it('reports the retained status when no failure message exists', async () => {
+        const { runner } = createRunner();
+        const request = { actionId: 'main', context, runInput: {} };
+        const result = { failure: null, runId: 'old-run', status: 'cancelled' };
+        runner.recoveryRunResults.set(result.runId, { expiresAt: Infinity, result });
+
+        await expect(runner.restart(result.runId, request)).rejects.toThrow('Action run could not be restarted after cancelled');
+    });
+
+    it('rejects restart of an unknown run', async () => {
+        const { runner } = createRunner();
+        const request = { actionId: 'main', context, runInput: {} };
+        await expect(runner.restart('unknown', request)).rejects.toThrow('Unknown action run: unknown');
+    });
+
     it('does not overlap or restart after old run persistence fails', async () => {
         const { promise, resolve } = Promise.withResolvers();
         const { runner } = createRunner();
@@ -871,6 +910,8 @@ describe('ActionRunnerService', () => {
 
             expect(runner.loadRunRecoverySnapshot([runId]).terminalResults).toHaveLength(1);
             vi.advanceTimersByTime(5 * 60 * 1000);
+            const request = { actionId: 'main', context, runInput: {} };
+            await expect(runner.restart(runId, request)).rejects.toThrow(`Unknown action run: ${runId}`);
             expect(runner.loadRunRecoverySnapshot([runId]).terminalResults).toEqual([]);
         } finally {
             vi.useRealTimers();
@@ -896,6 +937,30 @@ describe('ActionRunnerService', () => {
         expect(result.status).toBe('cancelled');
         expect(commandRunner.mock.calls.map((call) => call[0])).toEqual([project]);
         expect(localGitService.appendActionActivity.mock.calls[0][1]).toBe('design');
+    });
+
+    it('ignores late finish and cancel without publishing events or consuming recovery', async () => {
+        const { runner } = createRunner();
+        const runId = await runner.start({ actionId: 'main', context, runInput: {} });
+        await runner.wait(runId);
+        const publish = vi.spyOn(runner, 'publish');
+
+        runner.finishAgentRun(runId);
+        runner.cancel(runId);
+
+        expect(publish).not.toHaveBeenCalled();
+        expect(runner.loadRunRecoverySnapshot([runId]).terminalResults).toMatchObject([{ runId, status: 'completed' }]);
+    });
+
+    it('distinguishes late active commands from unknown run IDs', async () => {
+        const { runner } = createRunner();
+        const runId = await runner.start({ actionId: 'main', context, runInput: {} });
+        await runner.wait(runId);
+
+        await expect(runner.sendAgentMessage(runId, 'late')).rejects.toMatchObject({ code: 'ACTION_RUN_ENDED' });
+        expect(() => runner.advanceForEachRecord(runId)).toThrow(expect.objectContaining({ code: 'ACTION_RUN_ENDED' }));
+        await expect(runner.sendAgentMessage('unknown', 'late')).rejects.toThrow('Unknown action run: unknown');
+        expect(() => runner.finishAgentRun('unknown')).toThrow('Unknown action run: unknown');
     });
 
     it('delegates cancel and rejects unknown run id', async () => {

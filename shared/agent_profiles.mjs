@@ -30,8 +30,11 @@ function buildCodexOutputCommand(command, searchEnabled) {
     return [...command, ...(searchEnabled ? ['--search'] : []), 'exec', '--json']
 }
 
+// Claude reports no patch for files edited through its Bash tool unless this setting is enabled.
+const CLAUDE_OUTPUT_SETTINGS = JSON.stringify({ bashEditDiffEnabled: true })
+
 function buildClaudeOutputCommand(command) {
-    return [...command, '--print', '--verbose', '--output-format', 'stream-json']
+    return [...command, '--print', '--verbose', '--output-format', 'stream-json', '--settings', CLAUDE_OUTPUT_SETTINGS]
 }
 
 function buildClaudeStreamingCommand(command) {

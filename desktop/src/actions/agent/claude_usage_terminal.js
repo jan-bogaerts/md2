@@ -1,7 +1,7 @@
 const nodePty = require('node-pty');
 const { Terminal } = require('@xterm/headless');
 const { CLAUDE_USAGE_POLL_REASONS, logUsagePollStage, usageScreenExcerpt } = require('./claude_usage_diagnostics');
-const { parseClaudeUsageOutput } = require('./claude_usage_parsing');
+const { isCompleteClaudeUsageReport, parseClaudeUsageOutput } = require('./claude_usage_parsing');
 
 const CLAUDE_USAGE_TERMINAL_COLUMNS = 140;
 const CLAUDE_USAGE_TERMINAL_ROWS = 45;
@@ -120,11 +120,15 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
             if (error) reject(error);
             else resolve(result);
         };
-        const finishWithoutUsage = (reason, screen) => finish({
-            payload: null,
-            reason,
-            screenExcerpt: usageScreenExcerpt(screen ?? ''),
-        });
+        const finishWithoutUsage = (reason, screen) => {
+            const screenText = screen ?? '';
+            finish({
+                payload: null,
+                reason,
+                reportScreen: isCompleteClaudeUsageReport(screenText) ? screenText : '',
+                screenExcerpt: usageScreenExcerpt(screenText),
+            });
+        };
         // The two waits have different expected durations, so each gets its own deadline; a single
         // one would leave the record unable to say which of them expired.
         const startReportDeadline = () => {
@@ -191,6 +195,7 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
             if (!payload && exitCode !== 0) {
                 const error = new Error('Claude usage terminal failed');
                 error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;
+                error.reportScreen = isCompleteClaudeUsageReport(screen) ? screen : '';
                 error.screenExcerpt = usageScreenExcerpt(screen);
                 finish(null, error);
                 return;

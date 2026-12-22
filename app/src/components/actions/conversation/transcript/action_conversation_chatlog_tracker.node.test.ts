@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { activeScheduleService } from '../../../../services/actions/active_schedule_service';
 import type { AgentConversation, AgentConversationEntry, AgentConversationEventEntry } from '../../../../data/data_types'
 import type { ActionRun, ActionRunRegistry } from '../../../../services/actions/action_run_registry'
 import type { ActionRunBindingStore } from '../../run/state/action_run_binding_store'
@@ -184,10 +185,59 @@ function setup(initialRun: ActionRun) {
         frames,
     )
 
+    onTestFinished(() => tracker.unload());
     return { bindingStore, conversationStore, frames, registry, tracker }
 }
 
 describe('ActionConversationChatlogTracker', () => {
+    it('restores a scheduled prompt only in its conversation and hands it to the active queue once', () => {
+        const value = conversation('conversation-1', []);
+        const { registry, tracker, conversationStore } = setup(run('run-1', value));
+        const scheduled = { id: 'schedule-1', content: 'Continue' };
+        const prompts = vi.spyOn(activeScheduleService, 'getPendingPrompts')
+            .mockImplementation((id) => id === value.id ? [scheduled] : []);
+        try {
+            tracker.load();
+            expect(tracker.getPrompt(scheduled.id)?.getSnapshot()).toMatchObject({ content: 'Continue', state: 'transmitting' });
+            conversationStore.select(conversation('other', [], 'completed'));
+            expect(tracker.getEvolvingGroups()).toHaveLength(0);
+            conversationStore.select(null);
+            tracker.unload();
+            tracker.load();
+            expect(tracker.getEvolvingGroups().map(({ key }) => key)).toEqual([scheduled.id]);
+            const queued = { ...scheduled, dispatchState: 'queued' as const, revision: 0 };
+            registry.setRun({ ...run('run-1', value), queuedPrompts: [queued] });
+            expect(tracker.getPrompt(scheduled.id)?.getSnapshot().state).toBe('queued');
+            expect(tracker.getEvolvingGroups()).toHaveLength(1);
+            registry.setRun(run('run-1', { ...value, entries: [message(scheduled.id, 'user', scheduled.content)] }));
+            expect(tracker.getPrompt(scheduled.id)?.getSnapshot().state).toBe('sent');
+            expect(tracker.getEvolvingGroups()).toHaveLength(1);
+        } finally {
+            tracker.unload();
+            prompts.mockRestore();
+        }
+    });
+
+    it('retires the scheduled row when disk continuation starts with a different message id', () => {
+        const value = conversation('conversation-1', []);
+        const { registry, tracker } = setup(run('run-1', value));
+        const prompts = vi.spyOn(activeScheduleService, 'getPendingPrompts').mockReturnValue([]);
+        try {
+            tracker.load();
+            prompts.mockReturnValue([{ id: 'schedule-1', content: 'Continue' }]);
+            activeScheduleService.dispatchEvent(new Event('pending-conversation:conversation-1'));
+            expect(tracker.getEvolvingGroups()).toHaveLength(1);
+            prompts.mockReturnValue([]);
+            activeScheduleService.dispatchEvent(new Event('pending-conversation:conversation-1'));
+            expect(tracker.getEvolvingGroups()).toHaveLength(0);
+            registry.setRun(run('run-1', { ...value, entries: [message('actual', 'user', 'Continue')] }));
+            expect(tracker.getEvolvingGroups().map(({ key }) => key)).toEqual(['actual']);
+        } finally {
+            tracker.unload();
+            prompts.mockRestore();
+        }
+    });
+
     it('keeps one current-turn message object through queue and sent acknowledgements', () => {
         const value = conversation('conversation-1', []);
         const { registry, tracker } = setup(run('run-1', value));

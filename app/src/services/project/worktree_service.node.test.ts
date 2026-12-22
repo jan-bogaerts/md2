@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { dialogService } from '../dialog_service'
 import type { Card, ProjectReference, ProjectSnapshot, StorageService, WorktreeRecord, WorktreeState } from '../../data/data_types'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge'
 import { createDeferred } from '../test_support/data_service_test_support'
@@ -508,11 +509,14 @@ describe('WorktreeService', () => {
         const assignment = service.setCardWorktree(firstCard.path, first.branch)
         expect(service.isPreparingCard('card-1')).toBe(true)
         expect(service.isPreparingCard('card-2')).toBe(false)
+        expect(service.isAssigningCard('card-1')).toBe(true);
+        expect(service.isAssigningCard('card-2')).toBe(false);
         expect(firstNotifications).toHaveBeenCalledOnce()
         expect(secondNotifications).not.toHaveBeenCalled()
         pendingPreparation.resolve()
         await assignment
 
+        expect(service.isAssigningCard('card-1')).toBe(false);
         expect(service.isPreparingCard('card-1')).toBe(false)
         expect(firstNotifications).toHaveBeenCalledTimes(2)
         expect(secondNotifications).not.toHaveBeenCalled()
@@ -534,6 +538,7 @@ describe('WorktreeService', () => {
 
         const commit = service.commitCardWorktree(assignedCard.path, 'Commit card')
         expect(service.getCardOperationPhase(cardInternalId)).toBe('committing')
+        expect(service.isAssigningCard(cardInternalId)).toBe(false);
         expect(service.getCardOperationPhase('card-2')).toBeNull()
         expect(firstNotifications).toHaveBeenCalledOnce()
         expect(secondNotifications).not.toHaveBeenCalled()
@@ -700,6 +705,35 @@ describe('WorktreeService', () => {
             worktree: 1,
             worktreeBranch: assignedCard.header.branch,
         })
+    })
+
+    it('informs once and retains the card assignment and branch when integration has no changes', async () => {
+        const info = vi.spyOn(dialogService, 'info')
+        const { emit, storage } = createStorage()
+        storage.integrateWorktree = vi.fn(async () => ({ status: 'noChanges' as const }))
+        const service = new WorktreeService()
+        const assignedCard = card('design/F-1.md', 'Assigned', 1)
+        const { clearCardBranch, queueIntegratedActivity, unassignCardWorktree } = initService(service, storage, snapshot([assignedCard]))
+        emit(project, [first])
+
+        await expect(service.integrateCardWorktree(assignedCard.path, true)).resolves.toEqual({ status: 'noChanges' })
+        expect(info).toHaveBeenCalledExactlyOnceWith('There are no changes to integrate.')
+        expect(queueIntegratedActivity).not.toHaveBeenCalled()
+        expect(unassignCardWorktree).not.toHaveBeenCalled()
+        expect(clearCardBranch).not.toHaveBeenCalled()
+    })
+
+    it('informs once when project integration has no changes', async () => {
+        const info = vi.spyOn(dialogService, 'info')
+        const { emit, storage } = createStorage()
+        storage.integrateWorktree = vi.fn(async () => ({ status: 'noChanges' as const }))
+        const service = new WorktreeService()
+        initService(service, storage)
+        emit(project, [first])
+        service.setProjectActionWorktree(first.branch)
+
+        await expect(service.integrateProjectWorktree()).resolves.toEqual({ status: 'noChanges' })
+        expect(info).toHaveBeenCalledExactlyOnceWith('There are no changes to integrate.')
     })
 
     it('asks desktop to clean branch, then clears renderer assignment after successful integration', async () => {

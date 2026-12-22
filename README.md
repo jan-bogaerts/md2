@@ -10,7 +10,7 @@
 
 ## What md² does
 
-md² organizes AI-assisted development around feature cards instead of disconnected chats, terminals, and worktree folders. Cards, actions, conversations, and project documentation stay in your Git repository, where both you and your coding agents can use them.
+md² organizes AI-assisted development around feature cards and diagrams instead of disconnected chats, terminals, and worktree folders. Cards, designs actions and conversations stay in your Git repository, where both you and your coding agents can use them.
 
 md² starts the [Codex CLI](https://github.com/openai/codex) and [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) already installed and authenticated on your machine. It does not call model APIs directly, and either CLI is optional when using md² as a Markdown-backed project board.
 

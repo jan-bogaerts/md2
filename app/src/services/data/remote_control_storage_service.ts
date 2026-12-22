@@ -31,6 +31,7 @@ import type {
     MergeConflictPathRequest,
     MergeConflictSession,
     MergeConflictSessionRequest,
+    WorktreeIntegrationOutcome,
     WorktreeOperationOutcome,
 } from '../../data/merge_conflict_types';
 import type { DirtyPrimaryOutcome, PrimaryChange } from '../../data/primary_change_types';
@@ -275,9 +276,9 @@ export class RemoteControlStorageService implements StorageService {
         await this.client.request('pushWorktree', [request]);
     }
 
-    async integrateWorktree(request: IntegrateWorktreeRequest): Promise<WorktreeOperationOutcome | DirtyPrimaryOutcome> {
-        const outcome = await this.client.request<WorktreeOperationOutcome | DirtyPrimaryOutcome>('integrateWorktree', [request]);
-        this.pendingPushBranches.add(request.project.branch);
+    async integrateWorktree(request: IntegrateWorktreeRequest): Promise<WorktreeIntegrationOutcome | DirtyPrimaryOutcome> {
+        const outcome = await this.client.request<WorktreeIntegrationOutcome | DirtyPrimaryOutcome>('integrateWorktree', [request]);
+        if (outcome.status !== 'noChanges') this.pendingPushBranches.add(request.project.branch);
 
         return outcome;
     }
@@ -298,8 +299,8 @@ export class RemoteControlStorageService implements StorageService {
         await this.client.request('abortMergeConflict', [request]);
     }
 
-    async continueMergeConflict(request: MergeConflictSessionRequest): Promise<WorktreeOperationOutcome> {
-        return this.client.request<WorktreeOperationOutcome>('continueMergeConflict', [request]);
+    async continueMergeConflict(request: MergeConflictSessionRequest): Promise<WorktreeIntegrationOutcome> {
+        return this.client.request<WorktreeIntegrationOutcome>('continueMergeConflict', [request]);
     }
 
     async launchMergeConflictResolver(request: MergeConflictPathRequest): Promise<void> {

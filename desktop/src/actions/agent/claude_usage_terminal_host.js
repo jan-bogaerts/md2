@@ -13,6 +13,7 @@ function inconclusiveResult(reason, error = null) {
         error: error instanceof Error ? error.message : undefined,
         payload: null,
         reason,
+        reportScreen: '',
         screenExcerpt: '',
         unavailable: false,
     };

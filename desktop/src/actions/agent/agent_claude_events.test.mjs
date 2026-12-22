@@ -18,6 +18,18 @@ function assistant(content) {
     return { message: { content }, type: 'assistant' };
 }
 
+function bashResult(bashEditDiff) {
+    return {
+        message: { content: [{ content: 'done', tool_use_id: 'bash-1', type: 'tool_result' }] },
+        tool_use_result: { bashEditDiff, stderr: '', stdout: 'done' },
+        type: 'user',
+    };
+}
+
+function changedFile(filePath, lines) {
+    return { filePath, hunks: [{ lines }] };
+}
+
 describe('claude event decoders', () => {
     it('joins assistant text blocks and ignores other block types', () => {
         expect(claudeAssistantText(assistant([
@@ -292,5 +304,82 @@ describe('claude event decoders', () => {
 
         expect(completed).toHaveLength(2);
         expect(completed.every((event) => !Object.hasOwn(event, 'insertions'))).toBe(true);
+    });
+});
+
+describe('claude Bash edit diffs', () => {
+    const changedPath = resolve(ROOT_PATH, 'src', 'changed.js');
+    const createdPath = resolve(ROOT_PATH, 'src', 'created.js');
+    const deletedPath = resolve(ROOT_PATH, 'src', 'deleted.js');
+    const outsidePath = resolve(ROOT_PATH, '..', 'outside', 'secret.md');
+
+    it('sums changed, created and deleted files into one completed file change', () => {
+        const events = new ClaudeFileResultDecoder(ROOT_PATH).decode(bashResult({
+            changedFiles: [changedPath, createdPath, deletedPath],
+            files: [
+                changedFile(changedPath, [' kept', '-old', '+new']),
+                { ...changedFile(createdPath, ['+first', '+second']), created: true },
+                { ...changedFile(deletedPath, ['-gone']), deleted: true },
+            ],
+            moreFiles: 0,
+        }));
+
+        expect(events).toEqual([{
+            content: [changedPath, createdPath, deletedPath].join('\n'),
+            deletions: 2,
+            insertions: 3,
+            label: 'Bash',
+            paths: ['src/changed.js', 'src/created.js', 'src/deleted.js'],
+            providerItemId: 'bash-1:bashEditDiff',
+            status: 'completed',
+            type: 'fileChange',
+        }]);
+    });
+
+    it.each([
+        ['files are left out', { files: [changedFile(changedPath, ['+new'])], moreFiles: 1 }],
+        ['a changed file has no diff', { files: [changedFile(changedPath, ['+new'])], moreFiles: 0 }],
+        ['a hunk is malformed', { files: [changedFile(changedPath, ['+new']), changedFile(createdPath, ['bad'])], moreFiles: 0 }],
+        ['hunks are missing', { files: [changedFile(changedPath, ['+new']), { filePath: createdPath }], moreFiles: 0 }],
+    ])('keeps the paths but omits the counts when %s', (_reason, diff) => {
+        const [event] = new ClaudeFileResultDecoder(ROOT_PATH)
+            .decode(bashResult({ ...diff, changedFiles: [changedPath, createdPath] }));
+
+        expect(event).toMatchObject({ paths: ['src/changed.js', 'src/created.js'], status: 'completed' });
+        expect(event).not.toHaveProperty('deletions');
+        expect(event).not.toHaveProperty('insertions');
+    });
+
+    it.each([
+        ['absent', undefined],
+        ['empty', { changedFiles: [], files: [], moreFiles: 0 }],
+        ['unavailable', { files: [], moreFiles: 0, unavailable: true }],
+    ])('creates no event for an %s diff', (_reason, diff) => {
+        expect(new ClaudeFileResultDecoder(ROOT_PATH).decode(bashResult(diff))).toEqual([]);
+    });
+
+    it('creates no event for a failed command, whose result is a plain string', () => {
+        expect(new ClaudeFileResultDecoder(ROOT_PATH).decode({
+            message: { content: [{ content: 'Exit code 1', is_error: true, tool_use_id: 'bash-1', type: 'tool_result' }] },
+            tool_use_result: 'Error: Exit code 1',
+            type: 'user',
+        })).toEqual([]);
+    });
+
+    it('ignores a diff that cannot be matched to one of several tool results', () => {
+        const event = bashResult({ changedFiles: [changedPath], files: [changedFile(changedPath, ['+new'])], moreFiles: 0 });
+        event.message.content.push({ content: 'other', tool_use_id: 'bash-2', type: 'tool_result' });
+
+        expect(new ClaudeFileResultDecoder(ROOT_PATH).decode(event)).toEqual([]);
+    });
+
+    it('drops paths outside the project while counting every file', () => {
+        const [event] = new ClaudeFileResultDecoder(ROOT_PATH).decode(bashResult({
+            changedFiles: [changedPath, outsidePath],
+            files: [changedFile(changedPath, ['+new']), changedFile(outsidePath, ['-old'])],
+            moreFiles: 0,
+        }));
+
+        expect(event).toMatchObject({ deletions: 1, insertions: 1, paths: ['src/changed.js'] });
     });
 });

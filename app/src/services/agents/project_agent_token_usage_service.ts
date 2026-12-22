@@ -1,18 +1,12 @@
-import type { CardActivityFile } from '../../../../shared/card_activity.mjs'
-import { parseActivityFileForMigration } from '../../../../shared/card_activity.mjs'
 import {
-    addSummaryUsage,
     agentTokenUsageFilePath,
     createAgentTokenUsageSummary,
-    emptySummaryUsage,
-    legacySummaryUsage,
     parseAgentTokenUsageSummary,
     serializeAgentTokenUsageSummary,
     type AgentTokenUsageSummary,
 } from '../../../../shared/agent_token_usage_summary.mjs'
 import type { ProjectConfig, ProjectReference, ProjectWatchEvent, StorageService } from '../../data/data_types'
-
-const CARD_ACTIVITY_FILE = /(?:^|\/)card__[^/]+\.json$/u
+import { dialogService } from '../dialog_service'
 
 interface LoadedProjectUsage {
     config: ProjectConfig
@@ -21,60 +15,11 @@ interface LoadedProjectUsage {
     storage: StorageService
 }
 
-function releaseNameForActivity(activityPath: string, releasesFolder: string) {
-    const normalizedActivityPath = activityPath.replace(/\\/gu, '/')
-    const normalizedReleasesFolder = releasesFolder.replace(/\\/gu, '/').replace(/^\/+|\/+$/gu, '')
-    const prefix = `${normalizedReleasesFolder}/`
-    if (!normalizedActivityPath.startsWith(prefix)) return null
-    const releaseName = normalizedActivityPath.slice(prefix.length).split('/')[0]
-
-    return releaseName.length > 0 ? releaseName : null
-}
-
-function legacyActivityUsage(activity: CardActivityFile) {
-    const hasCost = activity.conversations.some((conversation) => conversation.usage?.costUsd !== undefined)
-    const costUsd = activity.conversations.reduce((total, conversation) => total + (conversation.usage?.costUsd ?? 0), 0)
-    const totalTokens = activity.conversations.reduce((total, conversation) => total + (conversation.usage?.totalTokens ?? 0), 0)
-
-    return legacySummaryUsage(totalTokens, hasCost ? costUsd : undefined)
-}
-
 export function createProjectAgentTokenUsageFile(projectFolder: string) {
     return {
         content: serializeAgentTokenUsageSummary(createAgentTokenUsageSummary()),
         path: agentTokenUsageFilePath(projectFolder),
     }
-}
-
-// TEMPORARY: Internal migration only. Remove after existing internal projects have generated their summary file.
-async function migrateProjectSummary(
-    project: ProjectReference,
-    config: ProjectConfig,
-    storage: StorageService,
-    repositoryFiles: string[],
-) {
-    if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')
-    const activityPaths = repositoryFiles.filter((path) => CARD_ACTIVITY_FILE.test(path.replace(/\\/gu, '/')))
-    const projectUsages = []
-    const releaseUsages = new Map<string, ReturnType<typeof emptySummaryUsage>[]>()
-    for (const activityPath of activityPaths) {
-        let usage
-        try {
-            const activityFile = await storage.loadTextFile(project, activityPath)
-            usage = legacyActivityUsage(parseActivityFileForMigration(activityFile.content))
-        } catch {
-            continue
-        }
-        projectUsages.push(usage)
-        const releaseName = releaseNameForActivity(activityPath, config.releasesFolder)
-        if (!releaseName) continue
-        releaseUsages.set(releaseName, [...(releaseUsages.get(releaseName) ?? []), usage])
-    }
-    const releases = Object.fromEntries(
-        [...releaseUsages.entries()].map(([name, usages]) => [name, addSummaryUsage(usages)]),
-    )
-
-    return createAgentTokenUsageSummary(addSummaryUsage(projectUsages), releases)
 }
 
 export class ProjectAgentTokenUsageService extends EventTarget {
@@ -110,14 +55,14 @@ export class ProjectAgentTokenUsageService extends EventTarget {
         this.loadedProject = loadedProject
         this.pendingRepositoryChange = null
 
-        await this.enqueueOperation(loadedProject, () => this.loadOrMigrateSummary(loadedProject))
+        await this.enqueueOperation(loadedProject, () => this.loadOrCreateSummary(loadedProject))
     }
 
     async refresh(): Promise<void> {
         const loadedProject = this.loadedProject
         if (!loadedProject) return
 
-        await this.enqueueOperation(loadedProject, () => this.loadOrMigrateSummary(loadedProject))
+        await this.enqueueOperation(loadedProject, () => this.loadOrCreateSummary(loadedProject))
     }
 
     handleRepositoryChange(event: ProjectWatchEvent) {
@@ -155,52 +100,50 @@ export class ProjectAgentTokenUsageService extends EventTarget {
         }
     }
 
-    private async loadOrMigrateSummary(loadedProject: LoadedProjectUsage) {
+    private async loadOrCreateSummary(loadedProject: LoadedProjectUsage) {
         const { config, project, storage } = loadedProject
         const summaryPath = agentTokenUsageFilePath(config.projectFolder)
-        const repositoryFiles = await storage.listRepositoryFiles(project)
-        if (!this.isCurrentProject(loadedProject)) return
-        if (repositoryFiles.includes(summaryPath)) {
-            await this.loadStoredSummary(loadedProject)
-            return
+        if (config.includeProjectFolderInGit) {
+            const files = await storage.listRepositoryFiles(project)
+            if (!this.isCurrentProject(loadedProject)) return
+            if (!files.includes(summaryPath)) return this.createMissingSummary(loadedProject)
         }
 
-        await this.migrateAndCommitSummary(loadedProject, repositoryFiles)
-    }
-
-    private async loadStoredSummary(loadedProject: LoadedProjectUsage) {
-        const { config, project, storage } = loadedProject
+        // Local-only project files are excluded from Git's repository listing.
         if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')
-        const summaryPath = agentTokenUsageFilePath(config.projectFolder)
+        let summaryFile
         try {
-            const summaryFile = await storage.loadTextFile(project, summaryPath)
-            const summary = parseAgentTokenUsageSummary(summaryFile.content)
-            if (!this.isCurrentProject(loadedProject)) return
-
-            this.setSummary(summary)
+            summaryFile = await storage.loadTextFile(project, summaryPath)
         } catch (error) {
-            const currentRepositoryFiles = await storage.listRepositoryFiles(project)
             if (!this.isCurrentProject(loadedProject)) return
-            if (currentRepositoryFiles.includes(summaryPath)) throw error
-
-            await this.migrateAndCommitSummary(loadedProject, currentRepositoryFiles)
+            if (config.includeProjectFolderInGit) {
+                const files = await storage.listRepositoryFiles(project)
+                if (files.includes(summaryPath)) throw error
+            } else {
+                const missing = error instanceof Error && ('code' in error ? error.code === 'ENOENT' : /\bENOENT\b/u.test(error.message))
+                if (!missing) throw error
+            }
+            return this.createMissingSummary(loadedProject)
         }
+        if (this.isCurrentProject(loadedProject)) this.setSummary(parseAgentTokenUsageSummary(summaryFile.content))
     }
 
-    private async migrateAndCommitSummary(loadedProject: LoadedProjectUsage, repositoryFiles: string[]) {
-        const { config, project, storage } = loadedProject
-        const summaryPath = agentTokenUsageFilePath(config.projectFolder)
-        const summary = await migrateProjectSummary(project, config, storage, repositoryFiles)
+    private async createMissingSummary(loadedProject: LoadedProjectUsage) {
         if (!this.isCurrentProject(loadedProject)) return
-        await storage.commit({
-            branch: project.branch,
-            files: [{ content: serializeAgentTokenUsageSummary(summary), path: summaryPath }],
-            message: 'Add project agent token usage summary',
-        })
-        if (config.pushMode === 'auto') await storage.push(project)
+        const { config, project, storage } = loadedProject
+        const file = createProjectAgentTokenUsageFile(config.projectFolder)
+        dialogService.warning(`${file.path} is missing. It will be recreated with empty usage totals.`)
+        const request = { branch: project.branch, files: [file] }
+        if (config.includeProjectFolderInGit) {
+            await storage.commit({ ...request, message: 'Add project agent token usage summary' })
+            if (config.pushMode === 'auto') await storage.push(project)
+        } else {
+            if (!storage.writeFiles) throw new Error('Local project file writing is not available')
+            await storage.writeFiles(request)
+        }
         if (!this.isCurrentProject(loadedProject)) return
 
-        this.setSummary(summary)
+        this.setSummary(createAgentTokenUsageSummary())
     }
 
     private async enqueueOperation(loadedProject: LoadedProjectUsage, operation: () => Promise<void>) {
@@ -234,12 +177,7 @@ export class ProjectAgentTokenUsageService extends EventTarget {
             this.pendingRepositoryChange = null
             this.repositoryChangeInProgress = changeKind
             try {
-                if (changeKind === 'removed') {
-                    await this.enqueueOperation(loadedProject, () => this.loadOrMigrateSummary(loadedProject))
-                    continue
-                }
-
-                await this.enqueueOperation(loadedProject, () => this.loadOrMigrateSummary(loadedProject))
+                await this.enqueueOperation(loadedProject, () => this.loadOrCreateSummary(loadedProject))
             } finally {
                 this.repositoryChangeInProgress = null
             }

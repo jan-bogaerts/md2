@@ -19,6 +19,7 @@ import type {
     MergeConflictPathRequest,
     MergeConflictSession,
     MergeConflictSessionRequest,
+    WorktreeIntegrationOutcome,
     WorktreeOperationOutcome,
 } from './merge_conflict_types'
 import type { DirtyPrimaryOutcome, PrimaryChange } from './primary_change_types'
@@ -555,10 +556,10 @@ export interface StorageService {
     listRepositoryFiles(project: ProjectReference): Promise<string[]>
     listTopLevelFolders(project: ProjectReference): Promise<TopLevelFolderReference[]>
     loadPendingPush?(project: ProjectReference): Promise<void>
-    integrateWorktree?(request: IntegrateWorktreeRequest): Promise<WorktreeOperationOutcome | DirtyPrimaryOutcome>
+    integrateWorktree?(request: IntegrateWorktreeRequest): Promise<WorktreeIntegrationOutcome | DirtyPrimaryOutcome>
     trashPrimaryChange?(request: TrashPrimaryChangeRequest): Promise<PrimaryChange[]>
     abortMergeConflict?(request: MergeConflictSessionRequest): Promise<void>
-    continueMergeConflict?(request: MergeConflictSessionRequest): Promise<WorktreeOperationOutcome>
+    continueMergeConflict?(request: MergeConflictSessionRequest): Promise<WorktreeIntegrationOutcome>
     getMergeConflictSession?(): Promise<MergeConflictSession | null>
     launchMergeConflictResolver?(request: MergeConflictPathRequest): Promise<void>
     markMergeConflictResolved?(request: MergeConflictPathRequest): Promise<MergeConflictSession>

@@ -331,6 +331,53 @@ function selectPromptText(textbox: HTMLTextAreaElement, start: number, end: numb
     fireEvent.select(textbox)
 }
 
+function beginPendingAssignment(preparation: Promise<void>) {
+    mockCodexAvailable();
+    const assignedCard = {
+        path: context.file,
+        header: { id: 'F-010', internalId: 'pending-card', title: 'Card', worktreeValue: null, branch: null, worktreeError: null },
+    } as Card;
+    const snapshot = { activeCards: [assignedCard], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' };
+    vi.spyOn(dataService, 'getState').mockReturnValue({ project, runningAgents: [], snapshot });
+    const storage = worktreeStorage();
+    storage.prepareWorktree = vi.fn(() => preparation);
+    worktreeService.init({
+        assignCardWorktree: (_path, index, branch) => {
+            assignedCard.header.worktreeValue = String(index);
+            assignedCard.header.branch = branch;
+            dataService.dispatchEvent(new Event(cardFieldChangedEvent(assignedCard.path, 'worktree')));
+        },
+        cardSeparatorProvider: () => '-',
+        clearCardBranch: vi.fn(),
+        flushPendingChanges: vi.fn(async () => undefined),
+        projectFolderProvider: () => 'design',
+        projectProvider: () => project,
+        queueIntegratedActivity: vi.fn(async () => undefined),
+        snapshotProvider: () => snapshot,
+        storageProvider: () => storage,
+        unassignCardWorktree: vi.fn(),
+    });
+    const prepareActionPrompt = vi.fn(async () => ({ prompt: 'Assigned prompt' }));
+    const startAction = vi.fn(async () => 'assigned-run');
+    vi.spyOn(dataService, 'listAgentConversations').mockResolvedValue([]);
+    window.md2Actions = {
+        loadCardActivity: vi.fn(async ({ cardInternalId }: { cardInternalId: string }) =>
+            createActivityFile({ cardInternalId, kind: 'card' })),
+        reserveActionConversation: vi.fn(async () => ({
+            activityPath: 'design/activity/card__pending-card.json',
+            conversationId: 'assigned-conversation',
+            reference: 'design/activity/card__pending-card.json#conversation=assigned-conversation',
+        })),
+        onActionRun: vi.fn(() => vi.fn()),
+        prepareActionPrompt,
+        startAction,
+    } as unknown as typeof window.md2Actions;
+    actionService.loadFromFiles([file(agentDefinition('pending-review', { label: 'Review' }))]);
+    const assignment = worktreeService.setCardWorktree(assignedCard.path, 'feature');
+    const popupContext = { ...context, cardInternalId: 'pending-card' };
+    return { assignment, popupContext, prepareActionPrompt, startAction };
+}
+
 describe('ActionPopup', () => {
     beforeEach(async () => {
         vi.spyOn(agentCapabilitiesService, 'getCatalogSnapshot').mockImplementation(snapshotCatalogFixture);
@@ -2320,6 +2367,101 @@ describe('ActionPopup', () => {
             context: { kind: 'project', worktree: '1', worktreeBranch: 'feature' },
         }))
     })
+
+    it('waits for assignment and prepares and runs once on the newly assigned branch', async () => {
+        const preparation = deferredValue<void>();
+        const { assignment, popupContext, prepareActionPrompt, startAction } = beginPendingAssignment(preparation.promise);
+        renderPopup(popupContext);
+        expect(screen.getByRole('progressbar', { name: 'Preparing worktree' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(prepareActionPrompt).not.toHaveBeenCalled();
+        expect(startAction).not.toHaveBeenCalled();
+
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([validWorktree, { ...validWorktree, branch: 'f-010-card' }]);
+        await act(async () => {
+            preparation.resolve();
+            await assignment;
+        });
+        const assignedContext = expect.objectContaining({ cardInternalId: 'pending-card', worktree: '2', worktreeBranch: 'f-010-card' });
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(prepareActionPrompt).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ context: assignedContext }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled());
+        await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+        await waitFor(() => expect(startAction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ context: assignedContext })));
+    });
+
+    it('keeps an edited prompt and blocks Send and Ctrl+Enter until assignment completes', async () => {
+        const preparation = deferredValue<void>();
+        const { assignment, popupContext, prepareActionPrompt, startAction } = beginPendingAssignment(preparation.promise);
+        const draft = actionPromptDraftService.getDraft('pending-review', popupContext, null, { prepare: false });
+        draft.edit('Keep this edit');
+        renderPopup(popupContext);
+        const prompt = within(screen.getByLabelText('Prompt')).getByRole('textbox');
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        fireEvent.keyDown(prompt, { ctrlKey: true, key: 'Enter' });
+        expect(startAction).not.toHaveBeenCalled();
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([{ ...validWorktree, branch: 'f-010-card' }]);
+        await act(async () => {
+            preparation.resolve();
+            await assignment;
+        });
+        expect(prompt).toHaveValue('Keep this edit');
+        expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+        expect(prepareActionPrompt).not.toHaveBeenCalled();
+        act(() => draft.clear());
+    });
+
+    it('ends loading on assignment failure without preparing against the primary checkout', async () => {
+        const preparation = rejectableDeferred<void>();
+        const { assignment, popupContext, prepareActionPrompt } = beginPendingAssignment(preparation.promise);
+        renderPopup(popupContext);
+        await act(async () => {
+            preparation.reject(new Error('Checkout failed'));
+            await expect(assignment).rejects.toThrow('Checkout failed');
+        });
+        expect(screen.queryByRole('progressbar', { name: 'Preparing worktree' })).not.toBeInTheDocument();
+        expect(screen.getByRole('alert')).toHaveTextContent('Checkout failed');
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        expect(prepareActionPrompt).not.toHaveBeenCalled();
+    });
+
+    it('blocks a branch still missing after assignment', async () => {
+        const preparation = deferredValue<void>();
+        const { assignment, popupContext, prepareActionPrompt } = beginPendingAssignment(preparation.promise);
+        renderPopup(popupContext);
+        await act(async () => {
+            preparation.resolve();
+            await assignment;
+        });
+        expect(screen.getByRole('alert')).toHaveTextContent(/is unavailable/u);
+        expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+        expect(prepareActionPrompt).not.toHaveBeenCalled();
+    });
+
+    it.each(['close', 'switch'])('ignores late assignment after popup %s', async (operation) => {
+        const preparation = deferredValue<void>();
+        const { assignment, popupContext, prepareActionPrompt } = beginPendingAssignment(preparation.promise);
+        const onClose = vi.fn();
+        const view = render(
+            <AppThemeProvider><ActionPopup anchorElement={document.body} context={popupContext} onClose={onClose} /></AppThemeProvider>,
+        );
+        if (operation === 'close') view.unmount();
+        else {
+            const other = { ...context, cardInternalId: 'other-card', file: 'design/other.md' };
+            view.rerender(
+                <AppThemeProvider><ActionPopup anchorElement={document.body} context={other} onClose={onClose} /></AppThemeProvider>,
+            );
+            const otherContext = expect.objectContaining({ cardInternalId: 'other-card' });
+            await waitFor(() => expect(prepareActionPrompt).toHaveBeenCalledWith(expect.objectContaining({ context: otherContext })));
+        }
+        vi.spyOn(worktreeService, 'getRecords').mockReturnValue([{ ...validWorktree, branch: 'f-010-card' }]);
+        await act(async () => {
+            preparation.resolve();
+            await assignment;
+        });
+        expect(prepareActionPrompt).toHaveBeenCalledTimes(operation === 'close' ? 0 : 1);
+    });
 
     it('prepares an unedited card prompt again after its worktree assignment changes', async () => {
         const otherWorktree = { ...validWorktree, branch: 'other', path: 'C:/other' }
@@ -4443,14 +4585,18 @@ describe('ActionPopup', () => {
             await waitFor(() => expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'Activity file missing' }), {fallbackMessage: 'Could not load card activity'}))
         })
 
-        it('opens conversation from removed action by conversation ID on released card', async () => {
-            const path = 'design/releases/0_7_0/F-010.md'
+        it.each([
+            ['file', 'released', 'design/releases/0_7_0'],
+            ['card', 'released', 'design/releases/0_7_0'],
+            ['card', 'archived', 'design/archive'],
+        ] as const)('opens a removed action conversation from %s context for a %s card', async (kind, state, folder) => {
+            const path = `${folder}/F-010.md`;
             mockBackgroundCard(backgroundCard('card-1', path))
             vi.spyOn(dataService, 'getConfig').mockReturnValue({ ...configService.getProjectConfig(), releasesFolder: 'design/releases' })
             const storedConversation = agentConversation({
                 actionId: 'removed-agent', cardInternalId: 'card-1',
                 entries: [{ content: 'Stored answer', id: 'message-1', kind: 'message', role: 'assistant', timestamp: '2026-08-01T12:01:00.000Z' }],
-                path: 'design/releases/0_7_0/activity/card__card-1.json#conversation=conversation-1',
+                path: `${folder}/activity/card__card-1.json#conversation=conversation-1`,
                 status: 'completed', title: 'Stored discussion',
             })
             const storedActivity = createActivityFile({ cardInternalId: 'card-1', kind: 'card' })
@@ -4460,7 +4606,11 @@ describe('ActionPopup', () => {
             vi.spyOn(dataService, 'loadAgentConversation').mockResolvedValue(storedConversation)
             actionService.loadFromFiles([file(commandDefinition('current'))])
 
-            renderPopup({ cardInternalId: 'card-1', file: path, kind: 'file', state: 'released' })
+            renderPopup({ cardInternalId: 'card-1', file: path, kind, state });
+            if (state === 'archived') {
+                fireEvent.contextMenu(screen.getByRole('group', { name: 'Actions' }));
+                fireEvent.click(screen.getByRole('menuitem', { name: 'Has conversation log' }));
+            }
             fireEvent.click(await screen.findByRole('button', { name: 'removed-agent' }))
             fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Conversation history' }))
             fireEvent.click(await screen.findByRole('option', { name: /Stored discussion/u }))

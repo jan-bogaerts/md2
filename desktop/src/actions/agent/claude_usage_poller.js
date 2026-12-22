@@ -1,6 +1,11 @@
 const crossSpawn = require('cross-spawn');
-const { CLAUDE_USAGE_POLL_REASONS, logUsagePollFailure, usageScreenExcerpt } = require('./claude_usage_diagnostics');
-const { parseClaudeUsageOutput } = require('./claude_usage_parsing');
+const {
+    CLAUDE_USAGE_POLL_REASONS,
+    logUsagePollFailure,
+    reportCompleteUsageParseFailure,
+    usageScreenExcerpt,
+} = require('./claude_usage_diagnostics');
+const { isCompleteClaudeUsageReport, parseClaudeUsageOutput } = require('./claude_usage_parsing');
 const { createUtilityProcessTerminalPoll } = require('./claude_usage_terminal_host');
 
 const CLAUDE_USAGE_POLL_COOLDOWN_MS = 120_000;
@@ -74,6 +79,7 @@ class ClaudeUsagePoller {
         this.readyTimeoutMs = dependencies.readyTimeoutMs ?? CLAUDE_USAGE_READY_TIMEOUT_MS;
         this.reportTimeoutMs = dependencies.reportTimeoutMs ?? CLAUDE_USAGE_REPORT_TIMEOUT_MS;
         this.processTimeoutMs = dependencies.processTimeoutMs ?? CLAUDE_USAGE_PROCESS_TIMEOUT_MS;
+        this.reportParseFailure = dependencies.reportParseFailure ?? reportCompleteUsageParseFailure;
         this.abortTerminalPoll = null;
         this.activePoll = null;
         this.lastPollStartedAt = Number.NEGATIVE_INFINITY;
@@ -168,6 +174,7 @@ class ClaudeUsagePoller {
         }
         const fallback = await this.pollTerminal(request, observedAt);
         if (!fallback.payload) {
+            if (fallback.reportScreen) this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen });
             this.reportFailure(request, startedAt, {
                 attempt: 'pty',
                 error: fallback.error,
@@ -201,10 +208,14 @@ class ClaudeUsagePoller {
             // A usage report that arrived is worth keeping even when the exit itself failed or timed out.
             const payload = parseClaudeUsageOutput(stdout, observedAt);
             if (payload || this.stopped) return { payload, unavailable: false };
+            const screenExcerpt = usageScreenExcerpt(stdout);
+            if (isCompleteClaudeUsageReport(stdout)) {
+                this.reportParseFailure({ attempt: 'stdout', reportScreen: stdout });
+            }
             this.reportFailure(request, startedAt, {
                 attempt: 'stdout',
                 reason: CLAUDE_USAGE_POLL_REASONS.stdoutUnparsed,
-                screenExcerpt: usageScreenExcerpt(stdout),
+                screenExcerpt,
             });
 
             return { payload: null, unavailable: false };

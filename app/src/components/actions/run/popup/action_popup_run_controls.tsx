@@ -124,7 +124,8 @@ export function ActionPopupRunControls(props: ActionPopupRunControlsProps) {
         runDisabledMessage: settings.runDisabledMessage,
         runStatus,
     };
-    const runDisabled = browsingHistory || actionPopupRunDisabled(
+    const assignmentBlocked = runtime.assignmentPending || (!!assignmentContext.cardInternalId && !!runValidationError);
+    const runDisabled = assignmentBlocked || browsingHistory || actionPopupRunDisabled(
         action,
         runState,
         runPromptDraft.getSnapshot(),

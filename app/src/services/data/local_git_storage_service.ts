@@ -32,6 +32,7 @@ import type {
     MergeConflictPathRequest,
     MergeConflictSession,
     MergeConflictSessionRequest,
+    WorktreeIntegrationOutcome,
     WorktreeOperationOutcome,
 } from '../../data/merge_conflict_types'
 import type { DirtyPrimaryOutcome, PrimaryChange } from '../../data/primary_change_types'
@@ -225,12 +226,12 @@ export class LocalGitStorageService implements StorageService {
         else this.pendingPushBranches.delete(project.branch)
     }
 
-    async integrateWorktree(request: IntegrateWorktreeRequest): Promise<WorktreeOperationOutcome | DirtyPrimaryOutcome> {
+    async integrateWorktree(request: IntegrateWorktreeRequest): Promise<WorktreeIntegrationOutcome | DirtyPrimaryOutcome> {
         const bridge = this.requireBridge()
         if (!bridge.integrateWorktree) throw new Error('Electron local Git bridge cannot integrate worktrees')
 
         const outcome = await bridge.integrateWorktree(request)
-        this.pendingPushBranches.add(request.project.branch)
+        if (outcome.status !== 'noChanges') this.pendingPushBranches.add(request.project.branch)
 
         return outcome
     }
@@ -257,7 +258,7 @@ export class LocalGitStorageService implements StorageService {
         await bridge.abortMergeConflict(request)
     }
 
-    async continueMergeConflict(request: MergeConflictSessionRequest): Promise<WorktreeOperationOutcome> {
+    async continueMergeConflict(request: MergeConflictSessionRequest): Promise<WorktreeIntegrationOutcome> {
         const bridge = this.requireBridge()
         if (!bridge.continueMergeConflict) throw new Error('Electron local Git bridge cannot continue merge conflicts')
 

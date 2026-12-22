@@ -17,7 +17,7 @@ describe('SentryApiClient', () => {
 
     it('uses desktop bridge for default requests when available', async () => {
         const requestBridge = vi.fn(async () => ({ body: '{}', headers: { link: null, retryAfter: null }, status: 200 }))
-        window.md2Sentry = { request: requestBridge }
+        window.md2Sentry = { reportingEnabled: false, request: requestBridge };
         const client = new SentryApiClient()
 
         await client.validateProject(request)

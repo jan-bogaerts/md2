@@ -70,6 +70,7 @@ describe('TelemetryService', () => {
 
     afterEach(() => {
         delete window.md2Data
+        delete window.md2Sentry;
         vi.unstubAllEnvs()
         vi.useRealTimers()
         vi.restoreAllMocks()
@@ -93,6 +94,7 @@ describe('TelemetryService', () => {
 
     it('initializes the Electron renderer SDK combined with the React initializer and no renderer DSN', () => {
         window.md2Data = createBridge()
+        window.md2Sentry = { reportingEnabled: true, request: vi.fn() };
         const service = new TelemetryService()
 
         service.start()
@@ -102,8 +104,10 @@ describe('TelemetryService', () => {
         expect(telemetryMocks.sentryInit).not.toHaveBeenCalled()
     })
 
-    it('captures handled errors through the shared React client in the Electron runtime', () => {
+    it('captures Electron errors when the browser DSN is missing', () => {
+        vi.stubEnv('MD2_SENTRY_DSN', '');
         window.md2Data = createBridge()
+        window.md2Sentry = { reportingEnabled: true, request: vi.fn() };
         const service = new TelemetryService()
         const error = new Error('renderer failed')
         service.start()
@@ -112,6 +116,16 @@ describe('TelemetryService', () => {
 
         expect(telemetryMocks.sentryCaptureException).toHaveBeenCalledWith(error)
     })
+
+    it('keeps Electron reporting disabled when only the browser DSN is configured', () => {
+        window.md2Data = createBridge();
+        window.md2Sentry = { reportingEnabled: false, request: vi.fn() };
+        const service = new TelemetryService();
+        service.start();
+
+        expect(telemetryMocks.electronSentryInit).not.toHaveBeenCalled();
+        expect(telemetryMocks.sentryInit).not.toHaveBeenCalled();
+    });
 
     it('classifies usage as Electron-connected when the preload bridge exists', () => {
         window.md2Data = createBridge()
@@ -126,6 +140,17 @@ describe('TelemetryService', () => {
             { runtime: 'react_electron' },
         )
     })
+
+    it('does not initialize Electron Sentry in development', () => {
+        vi.stubEnv('PROD', false);
+        window.md2Data = createBridge();
+        window.md2Sentry = { reportingEnabled: true, request: vi.fn() };
+        const service = new TelemetryService();
+        service.start();
+
+        expect(telemetryMocks.electronSentryInit).not.toHaveBeenCalled();
+        expect(telemetryMocks.sentryInit).not.toHaveBeenCalled();
+    });
 
     it('does not initialize Sentry in development', () => {
         vi.stubEnv('PROD', false)

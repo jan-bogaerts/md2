@@ -11,7 +11,7 @@ import type {
     AgentConversationReservation,
     PreparedActionPrompt,
 } from '../../data/action_run_types';
-import type { AnySchedule } from '../../data/action_schedule_types';
+import type { ActionSchedule, AnySchedule } from '../../data/action_schedule_types';
 import type { AgentModelCatalog, AgentModelCatalogRequest } from '../../data/agent_model_catalog';
 import type { AgentConversation, AgentRunEvent } from '../../data/data_types';
 import type { AgentAvailability } from '../../data/electron_data_bridge';
@@ -220,8 +220,8 @@ export class RemoteControlActionBridge implements ElectronActionBridge {
         await this.client.request('releaseReleaseCardLocks', [leaseId]);
     }
 
-    async registerActionSchedule(request: ActionScheduleRegistrationRequest): Promise<void> {
-        await this.client.request('registerActionSchedule', [request]);
+    async registerActionSchedule(request: ActionScheduleRegistrationRequest): Promise<ActionSchedule> {
+        return this.client.request<ActionSchedule>('registerActionSchedule', [request]);
     }
 
     async listActiveSchedules(): Promise<AnySchedule[]> {

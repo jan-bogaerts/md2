@@ -1,3 +1,4 @@
+import { ACTION_RUN_ENDED } from '../../../../shared/bridge_errors.mjs';
 import { actionContextIdentity } from '../../data/action_context'
 import type { ActionContext } from '../../data/action_context'
 import type { ActionDefinition } from '../../data/action_types'
@@ -361,63 +362,6 @@ export async function cancelActionRun(runId: string) {
     await bridge.cancelActionRun(runId)
 }
 
-export async function advanceActionForEachRecord(runId: string) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.advanceActionForEachRecord) throw new Error('Advancing step-by-step for-each requires Electron')
-
-    await bridge.advanceActionForEachRecord(runId)
-}
-
-export async function sendActionMessage(runId: string, content: string) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.sendActionMessage) throw new Error('Streaming agent messaging requires Electron')
-
-    await bridge.sendActionMessage(runId, content)
-}
-
-export async function deleteActionQueuedPrompt(runId: string, promptId: string, revision: number) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.deleteActionQueuedPrompt) throw new Error('Deleting queued agent prompts requires Electron')
-
-    await bridge.deleteActionQueuedPrompt(runId, promptId, revision)
-}
-
-export async function editActionQueuedPrompt(runId: string, promptId: string, revision: number, content: string) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.editActionQueuedPrompt) throw new Error('Editing queued agent prompts requires Electron')
-
-    await bridge.editActionQueuedPrompt(runId, promptId, revision, content)
-}
-
-export async function answerActionQuestion(
-    runId: string,
-    requestId: number | string | null,
-    answers: Record<string, string[]>,
-) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.answerActionQuestion) throw new Error('Streaming agent questions require Electron')
-
-    await bridge.answerActionQuestion(runId, requestId, answers)
-}
-
-export async function dismissActionQuestions(runId: string, requestId: number | string | null) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.dismissActionQuestions) throw new Error('Dismissing streaming agent questions requires Electron')
-
-    await bridge.dismissActionQuestions(runId, requestId)
-}
-
-export async function answerActionApproval(
-    runId: string,
-    requestId: AgentApprovalRequestId,
-    decision: AgentApprovalDecision,
-) {
-    const bridge = getElectronActionBridge()
-    if (!bridge?.answerActionApproval) throw new Error('Streaming agent approvals require Electron')
-
-    await bridge.answerActionApproval(runId, requestId, decision)
-}
-
 export async function finishActionRun(runId: string) {
     const bridge = getElectronActionBridge()
     if (!bridge?.finishActionRun) throw new Error('Finishing a streaming agent requires Electron')
@@ -579,6 +523,27 @@ export class ActionRunRegistry extends EventTarget {
         return () => this.removeEventListener(eventType, listener);
     }
 
+    /** The terminal event can arrive before or after a late command's rejection. */
+    async awaitActiveCommand<T>(runId: string, command: Promise<T>): Promise<T | undefined> {
+        try {
+            return await command;
+        } catch (error) {
+            if (!(error instanceof Error && 'code' in error && error.code === ACTION_RUN_ENDED)) throw error;
+            // Observe state without consuming a result reserved for a pending start or restart.
+            const run = this.runs.get(runId)?.getSnapshot();
+            if (!run || TERMINAL_STATUSES.has(run.status as ActionRunTerminalStatus)) return undefined;
+            await new Promise<void>((resolve) => {
+                const unsubscribe = this.subscribeRun(runId, () => {
+                    const current = this.runs.get(runId)?.getSnapshot();
+                    if (current && !TERMINAL_STATUSES.has(current.status as ActionRunTerminalStatus)) return;
+                    unsubscribe();
+                    resolve();
+                });
+            });
+            return undefined;
+        }
+    }
+
     /** Sends one already captured submission and records its acceptance or failure. */
     async enqueueSubmission(id: string) {
         const owner = this.submissionOwners.get(id);
@@ -588,8 +553,9 @@ export class ActionRunRegistry extends EventTarget {
         try {
             const bridge = getElectronActionBridge();
             if (!bridge?.enqueueActionPrompt) throw new Error('Agent prompt queue requires Electron');
-            const prompt = await bridge.enqueueActionPrompt(owner.runId, submission.content, id);
-            this.acceptSubmission(id, prompt);
+            const command = bridge.enqueueActionPrompt(owner.runId, submission.content, id);
+            const prompt = await this.awaitActiveCommand(owner.runId, command);
+            if (prompt) this.acceptSubmission(id, prompt);
         } catch (error) {
             this.failSubmission(id, error instanceof Error ? error.message : 'Could not send agent message');
         }
@@ -1464,3 +1430,60 @@ export class ActionRunRegistry extends EventTarget {
 }
 
 export const actionRunRegistry = new ActionRunRegistry()
+
+export async function advanceActionForEachRecord(runId: string) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.advanceActionForEachRecord) throw new Error('Advancing step-by-step for-each requires Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.advanceActionForEachRecord(runId));
+}
+
+export async function sendActionMessage(runId: string, content: string) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.sendActionMessage) throw new Error('Streaming agent messaging requires Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.sendActionMessage(runId, content));
+}
+
+export async function deleteActionQueuedPrompt(runId: string, promptId: string, revision: number) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.deleteActionQueuedPrompt) throw new Error('Deleting queued agent prompts requires Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.deleteActionQueuedPrompt(runId, promptId, revision));
+}
+
+export async function editActionQueuedPrompt(runId: string, promptId: string, revision: number, content: string) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.editActionQueuedPrompt) throw new Error('Editing queued agent prompts requires Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.editActionQueuedPrompt(runId, promptId, revision, content));
+}
+
+export async function answerActionQuestion(
+    runId: string,
+    requestId: number | string | null,
+    answers: Record<string, string[]>,
+) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.answerActionQuestion) throw new Error('Streaming agent questions require Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.answerActionQuestion(runId, requestId, answers));
+}
+
+export async function dismissActionQuestions(runId: string, requestId: number | string | null) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.dismissActionQuestions) throw new Error('Dismissing streaming agent questions requires Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.dismissActionQuestions(runId, requestId));
+}
+
+export async function answerActionApproval(
+    runId: string,
+    requestId: AgentApprovalRequestId,
+    decision: AgentApprovalDecision,
+) {
+    const bridge = getElectronActionBridge()
+    if (!bridge?.answerActionApproval) throw new Error('Streaming agent approvals require Electron')
+
+    await actionRunRegistry.awaitActiveCommand(runId, bridge.answerActionApproval(runId, requestId, decision));
+}

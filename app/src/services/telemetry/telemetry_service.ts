@@ -3,6 +3,7 @@ import { init as initAptabase, trackEvent as trackWebAptabaseEvent } from '@apta
 import { init as initElectronRendererSentry } from '@sentry/electron/renderer'
 import * as Sentry from '@sentry/react'
 import { getElectronDataBridge } from '../../data/electron_data_bridge'
+import { getElectronSentryBridge } from '../../data/electron_sentry_bridge';
 import { register } from '../service_injector'
 
 export type TelemetryRuntime = 'react_web' | 'react_electron'
@@ -91,7 +92,9 @@ export class TelemetryService {
             ? trackElectronAptabaseEvent
             : trackWebAptabaseEvent
         this.aptabaseEnabled = hasValue(import.meta.env.MD2_APTABASE_APP_KEY)
-        this.sentryEnabled = import.meta.env.PROD && hasValue(import.meta.env.MD2_SENTRY_DSN)
+        this.sentryEnabled = import.meta.env.PROD && (this.runtime === 'react_electron'
+            ? !!getElectronSentryBridge()?.reportingEnabled
+            : hasValue(import.meta.env.MD2_SENTRY_DSN));
 
         if (this.sentryEnabled) {
             try {

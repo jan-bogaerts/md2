@@ -28,6 +28,7 @@ import { claudeRateLimitService } from '../agents/claude_rate_limit_service'
 import { projectAccessService, READ_ONLY_PROJECT_ERROR } from './project_access_service'
 import { DIALOG_SERVICE_EVENT, dialogService } from '../dialog_service'
 import { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'
+import { ReleaseBlockedByAssignedWorktreesError } from '../release_blocked_by_assigned_worktrees_error'
 import { telemetryService } from '../telemetry/telemetry_service'
 
 const DEFAULT_FOLDER_VALUES = {
@@ -421,6 +422,35 @@ describe('ProjectSessionService storage activation', () => {
         dialogService.removeEventListener(DIALOG_SERVICE_EVENT, listener)
     })
 
+    it('shows assigned worktrees as a release block without reporting to Sentry', async () => {
+        const error = new ReleaseBlockedByAssignedWorktreesError(['F-1', 'F-3'])
+        const listener = vi.fn()
+        const captureError = vi.spyOn(telemetryService, 'captureError').mockImplementation(() => undefined)
+        vi.spyOn(dataService.releases, 'getReleaseBranchCandidates').mockRejectedValueOnce(error)
+        dialogService.addEventListener(DIALOG_SERVICE_EVENT, listener)
+        const service = new ProjectSessionService()
+
+        await expect(service.getReleaseBranchCandidates()).rejects.toBe(error)
+
+        expect(service.getSnapshot().errorMessage).toBe(error.message)
+        expect(listener).toHaveBeenCalledWith(expect.objectContaining({ detail: expect.objectContaining({ message: error.message, severity: 'error' }) }))
+        expect(captureError).not.toHaveBeenCalled()
+        dialogService.removeEventListener(DIALOG_SERVICE_EVENT, listener)
+    })
+
+    it('reports unexpected release preparation failures to Sentry', async () => {
+        const error = new Error('Branch listing failed')
+        const captureError = vi.spyOn(telemetryService, 'captureError').mockImplementation(() => undefined)
+        const showError = vi.spyOn(dialogService, 'error')
+        vi.spyOn(dataService.releases, 'getReleaseBranchCandidates').mockRejectedValueOnce(error)
+        const service = new ProjectSessionService()
+
+        await expect(service.getReleaseBranchCandidates()).rejects.toBe(error)
+
+        expect(showError).toHaveBeenCalledWith(error, { fallbackMessage: 'Release preparation failed' })
+        expect(captureError).toHaveBeenCalledWith(error)
+    })
+
     it('reports unexpected release failures to Sentry', async () => {
         const error = new Error('Storage failed')
         const captureError = vi.spyOn(telemetryService, 'captureError').mockImplementation(() => undefined)
@@ -719,7 +749,10 @@ describe('ProjectSessionService storage activation', () => {
         expect(bridge.commit).not.toHaveBeenCalled()
         expect(bridge.writeFiles).toHaveBeenCalledWith({
             branch: 'main',
-            files: expect.arrayContaining([expect.objectContaining({ path: 'design/actions/implement.json' })]),
+            files: expect.arrayContaining([
+                expect.objectContaining({ path: 'design/actions/implement.json' }),
+                expect.objectContaining({ path: 'design/agent_token_usage.json' }),
+            ]),
         })
         expect(bridge.saveProjectConfig).toHaveBeenLastCalledWith(project, expect.objectContaining({ includeProjectFolderInGit: false }))
     })
@@ -790,6 +823,7 @@ describe('ProjectSessionService storage activation', () => {
         )
 
         const commitRequest = vi.mocked(bridge.commit).mock.calls[0][0]
+        expect(commitRequest.files).toContainEqual(expect.objectContaining({ path: 'design/agent_token_usage.json' }))
         expect(commitRequest.files.some(({ path }) => path === 'design/actions/complete.json')).toBe(false)
         expect(commitRequest.files).toContainEqual(expect.objectContaining({ path: 'design/actions/implement.json' }))
     })
