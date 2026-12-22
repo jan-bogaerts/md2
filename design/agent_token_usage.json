@@ -133,6 +133,15 @@
       "reasoningTokens": 274615,
       "totalTokens": 241613437,
       "costUsd": 26.1732058
+    },
+    "1.1.1": {
+      "cachedInputTokens": 99250684,
+      "inputTokens": 2900363,
+      "legacyTotalTokens": 0,
+      "outputTokens": 423988,
+      "reasoningTokens": 68466,
+      "totalTokens": 102643501,
+      "costUsd": 20.7222428
     }
   },
   "schemaVersion": 1

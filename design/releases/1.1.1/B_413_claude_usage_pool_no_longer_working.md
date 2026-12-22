@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__e8185fb1-e77d-4372-b182-873f23cb32fb.json
+  - design/releases/1.1.1/card__e8185fb1-e77d-4372-b182-873f23cb32fb.json
 policy:
 changedFiles:
   - desktop/src/actions/agent/claude_usage_diagnostics.js

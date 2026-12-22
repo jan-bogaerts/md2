@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json
+  - design/releases/1.1.1/card__e213cb2e-8290-46f5-bc4a-f2e14ddedfdd.json
 policy:
 changedFiles:
   - app/src/components/shell/codex_rate_limit_status.grouped.test.tsx

@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__2fbc2499-c1ce-43d4-9ac6-d6a0634e9846.json
+  - design/releases/1.1.1/card__2fbc2499-c1ce-43d4-9ac6-d6a0634e9846.json
 policy:
 changedFiles:
   - app/src/components/card_view/card_view.test.tsx

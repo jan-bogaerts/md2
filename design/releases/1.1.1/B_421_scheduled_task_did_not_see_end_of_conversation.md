@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__078e9e39-6153-442f-9a10-f9d5044715be.json
+  - design/releases/1.1.1/card__078e9e39-6153-442f-9a10-f9d5044715be.json
 policy:
 changedFiles:
   - desktop/src/actions/agent/agent_claude_streaming_adapter.js

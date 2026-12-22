@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__e2fe7b2e-6211-44e1-a057-607c94a74b2d.json
+  - design/releases/1.1.1/card__e2fe7b2e-6211-44e1-a057-607c94a74b2d.json
 policy:
 changedFiles:
   - desktop/src/actions/action/action_command_executor.js

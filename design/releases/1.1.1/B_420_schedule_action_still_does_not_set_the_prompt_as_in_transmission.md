@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__2d0dbfda-bbd8-4e5a-a353-108a300ff660.json
+  - design/releases/1.1.1/card__2d0dbfda-bbd8-4e5a-a353-108a300ff660.json
 policy:
 changedFiles:
   - app/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.node.test.ts

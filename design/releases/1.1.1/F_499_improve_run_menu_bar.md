@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__f9721fff-dfa1-43d0-9c16-054f7ada7ec3.json
+  - design/releases/1.1.1/card__f9721fff-dfa1-43d0-9c16-054f7ada7ec3.json
 policy:
 after: 2193a6d5-1a32-4859-a745-cb70c5b092fa
 ---
