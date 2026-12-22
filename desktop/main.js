@@ -355,7 +355,7 @@ function registerThemeBridge() {
     });
 }
 
-function createWindow(projectPath) {
+function createWindow(projectPath, sentryEnabled) {
     const mode = resolveThemeMode(store.get(THEME_MODE_STORE_KEY));
     const desktopConfig = readDesktopConfig(store);
     const rendererTarget = resolveRendererTarget(app.isPackaged, __dirname);
@@ -366,6 +366,7 @@ function createWindow(projectPath) {
         `--md2-bridge-allowed-origins=${encodeURIComponent(JSON.stringify(bridgeAllowedOrigins))}`,
         `--md2-bridge-trusted-location=${encodeURIComponent(rendererTarget.trustedLocation)}`,
         `--md2-desktop-config=${encodeURIComponent(JSON.stringify(desktopConfig))}`,
+        `--md2-sentry-enabled=${sentryEnabled}`,
     ];
     if (projectPath) additionalArguments.push(`--md2-startup-project=${encodeURIComponent(projectPath)}`);
     nativeTheme.themeSource = mode;
@@ -451,7 +452,7 @@ async function stopAndQuit() {
 }
 
 app.whenReady().then(async () => {
-    await electronTelemetryStarted;
+    const { sentryEnabled } = await electronTelemetryStarted;
     registerApplicationStateBridge(ipcMain, applicationStateStore);
     registerConfigBridge();
     registerLocalBridge();
@@ -462,12 +463,12 @@ app.whenReady().then(async () => {
     const getPrimaryWindow = () => BrowserWindow.getAllWindows()[0] ?? null;
     registerUpdateBridge({ getWindow: getPrimaryWindow, ipcMain, updateService });
     registerRecentProjectsJumpList({ app, applicationStateStore, errorReporter: captureError });
-    createWindow(startupProjectPath);
+    createWindow(startupProjectPath, sentryEnabled);
     void updateService.checkForUpdate();
 
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) {
-            createWindow(null);
+            createWindow(null, sentryEnabled);
         }
     });
 });

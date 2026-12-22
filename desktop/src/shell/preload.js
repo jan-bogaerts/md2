@@ -304,7 +304,10 @@ if (!isAllowedOrigin()) {
         listImageFiles: (settings) => ipcRenderer.invoke(REMARKABLE_LIST_IMAGE_FILES_CHANNEL, settings),
         testConnection: (settings) => ipcRenderer.invoke(REMARKABLE_TEST_CONNECTION_CHANNEL, settings),
     };
-    const sentryBridge = { request: (request) => ipcRenderer.invoke(SENTRY_REQUEST_CHANNEL, request) };
+    const sentryBridge = {
+        reportingEnabled: readArgumentValue('md2-sentry-enabled') === 'true',
+        request: (request) => ipcRenderer.invoke(SENTRY_REQUEST_CHANNEL, request),
+    };
     const fileBridge = { getPathForFile: (file) => webUtils.getPathForFile(file) };
     const startupProjectPath = readStartupProjectPath();
     const dataBridge = {

@@ -11,7 +11,7 @@ describe('getElectronSentryBridge', () => {
     })
 
     it('returns installed desktop bridge', () => {
-        const bridge = { request: async () => ({ body: '{}', headers: { link: null, retryAfter: null }, status: 200 }) }
+        const bridge = { reportingEnabled: false, request: async () => ({ body: '{}', headers: { link: null, retryAfter: null }, status: 200 }) };
         window.md2Sentry = bridge
 
         expect(getElectronSentryBridge()).toBe(bridge)

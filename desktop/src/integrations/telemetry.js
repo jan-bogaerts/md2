@@ -117,6 +117,7 @@ async function startElectronTelemetry(options = {}) {
     }
 
     await trackEvent('electron_starting');
+    return { sentryEnabled };
 }
 
 function registerProcessErrorHandlers() {

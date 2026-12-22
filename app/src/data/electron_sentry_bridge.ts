@@ -13,6 +13,7 @@ export interface ElectronSentryResponse {
 }
 
 export interface ElectronSentryBridge {
+    readonly reportingEnabled: boolean;
     request(request: ElectronSentryRequest): Promise<ElectronSentryResponse>
 }
 
