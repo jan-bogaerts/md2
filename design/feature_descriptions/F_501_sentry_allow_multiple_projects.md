@@ -10,5 +10,8 @@ agents:
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 ---
+In the config dialog, we have the 'sentry' tab which has a 'project' section
+
+
 
 for md2, we have 2 sentry projects, so both should be configurable in the app so we can pull in from both projects

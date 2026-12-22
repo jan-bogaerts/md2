@@ -5,7 +5,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "116143e4-6136-4ad3-ac46-a0537a754c03",
       "cardPath": "design/feature_descriptions/J_81_actions_and_agents_documentation.md",
-      "completedAt": "2026-12-22T12:56:43.360Z",
+      "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 31503
@@ -480,6 +480,15 @@
           "role": "assistant",
           "sequence": 33,
           "timestamp": "2026-12-22T12:56:43.360Z"
+        },
+        {
+          "content": "ok, now update the actual doc file",
+          "id": "submission-bff66564-56cd-4ce1-a0d5-1afed6b7cf80",
+          "kind": "message",
+          "providerTurnId": "01a29dd4-3e34-7813-af2f-8ab59831e2a4",
+          "role": "user",
+          "sequence": 34,
+          "timestamp": "2026-12-22T12:57:41.738Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -490,12 +499,12 @@
           "agent": "codex",
           "conversationId": "01a29dce-5603-7df2-a8ac-8b262bec26f5",
           "createdAt": "2026-12-22T12:51:16.039Z",
-          "lastUsedAt": "2026-12-22T12:56:43.360Z",
-          "synchronizedThroughMessageId": "agent-turn-09b4ade2-399a-46c8-914d-b62ed62893eb-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-22T12:57:42.255Z",
+          "synchronizedThroughMessageId": "submission-bff66564-56cd-4ce1-a0d5-1afed6b7cf80"
         }
       ],
       "startedAt": "2026-12-22T12:51:14.838Z",
-      "status": "completed",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -517,7 +526,7 @@
           "toolMs": 2636
         },
         "elapsedMs": 79889,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-22T12:57:41.738Z"
       },
       "title": "+",
       "usage": {
@@ -543,14 +552,14 @@
         "agent-400e2c0a-23f5-4fb6-8a48-933e66d65cda"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-69d54a0e-13a6-4672-8194-dae77d5edf82",
       "origin": {
@@ -559,9 +568,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-400e2c0a-23f5-4fb6-8a48-933e66d65cda",
       "startedAt": "2026-12-22T12:51:14.837Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-400e2c0a-23f5-4fb6-8a48-933e66d65cda"
     }
   ],
   "version": 5
