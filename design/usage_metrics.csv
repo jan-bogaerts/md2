@@ -17173,3 +17173,5 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-22T09:46:51.900Z,account_usage,codex,codex,primary,10080,2026-12-28T09:21:51.000Z,,,,,,1,1,codex-initial
 2026-12-22T09:48:30.772Z,token_usage,codex,,,,,30809,344885,1965,57,377716,,,codex-initial
 2026-12-22T09:50:11.813Z,token_usage,codex,,,,,21135,251906,1008,8,274057,,,codex-initial
+2026-12-22T09:56:14.364Z,token_usage,codex,,,,,221,30767,117,0,31105,,,codex-initial
+2026-12-22T09:57:25.354Z,token_usage,codex,,,,,1263,125790,545,0,127598,,,codex-initial
