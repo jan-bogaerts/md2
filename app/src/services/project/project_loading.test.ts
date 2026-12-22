@@ -379,7 +379,8 @@ describe('ProjectLoading', () => {
 
             expect(loadTextFile).not.toHaveBeenCalled()
             expect(commit).toHaveBeenCalledWith(expect.objectContaining({files: [expect.objectContaining({ path: 'design/agent_token_usage.json' })]}))
-            expect(warnings.messages).toEqual([])
+            expect(bridge.loadProjectRoot).toHaveBeenCalledBefore(commit)
+            expect(warnings.messages).toEqual([expect.stringContaining('will be recreated')])
             expect(captureError).not.toHaveBeenCalled()
         } finally {
             warnings.stop()
@@ -2812,9 +2813,9 @@ describe('ProjectLoading', () => {
             }),
         })
         const service = createDataService()
-        const warnings = recordDialogMessages('warning')
         service.init({ storage })
         await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        const warnings = recordDialogMessages('warning')
 
         try {
             service.cards.updateCardBody(persistedFile.path, '# Root\n\nRenamed right after saving')

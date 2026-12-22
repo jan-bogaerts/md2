@@ -277,6 +277,8 @@ export class ProjectLoading {
                 await this.loadPendingPush(project)
             }
 
+            // Loading the root activates the desktop project before any summary write.
+            const projectFiles = await storage.loadProjectRoot(project, config.workingFolder)
             try {
                 await projectAgentTokenUsageService.load(project, config, storage, reportAgentTokenUsageFailure)
             } catch (error) {
@@ -284,7 +286,6 @@ export class ProjectLoading {
             }
 
             await this.loadActions(project, config.actionsFolder)
-            const projectFiles = await storage.loadProjectRoot(project, config.workingFolder)
             const cardFiles = excludeAgentInstructionFiles(projectFiles.files, projectFiles.files.map(({ path }) => path))
             const externalImportPaths = cardFiles
                 .filter((file) => isExternalCardImportCandidate(file, config.workingFolder))

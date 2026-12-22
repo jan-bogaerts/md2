@@ -10,6 +10,7 @@ const { createRun } = require('./agent_run_state');
 const { AgentRunnerService } = require('./agent_runner_service');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
 const { CODEX_TASK_TRACKING_INSTRUCTIONS } = require('./agent_task_tracking');
+const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 
 function harness(agent, providerConversationId = null, executionSettings = {}, taskTrackingEnabled = false, coalesceEvents = false) {
     const events = [];
@@ -1579,6 +1580,27 @@ describe('ClaudeStreamingAdapter turn-end fallback', () => {
             expect(turnCompletedEvents(events)).toEqual([]);
         } finally {
             vi.useRealTimers();
+        }
+    });
+});
+
+describe('ClaudeStreamingAdapter result usage failure', () => {
+    it('logs the accounting error and still completes the turn without usage', async () => {
+        const read = vi.spyOn(ClaudeUsageTracker.prototype, 'read').mockImplementation(() => {
+            throw new Error('Invalid provider token usage inputTokens');
+        });
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            const { adapter, events, writes } = harness('claude', RESUMED_CLAUDE_SESSION_ID);
+            await adapter.handleMessage(claudeEndTurnAssistant('message-1'));
+            await adapter.handleMessage(claudeResult('result-1'));
+            await answerClaudeContextUsage(adapter, writes);
+
+            expect(turnCompletedEvents(events)).toEqual([expect.objectContaining({ error: null, type: 'turnCompleted', usage: null })]);
+            expect(consoleError).toHaveBeenCalledWith('[agent:claude-usage]', expect.objectContaining({error: 'Error: Invalid provider token usage inputTokens'}));
+        } finally {
+            consoleError.mockRestore();
+            read.mockRestore();
         }
     });
 });

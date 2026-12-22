@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { parseActivityFileForMigration } = require('../../../../shared/card_activity.mjs');
 const {
     addSummaryUsage,
     agentTokenUsageFilePath,
@@ -71,69 +70,6 @@ function usageDelta(previous, next) {
     return delta;
 }
 
-function normalizedPath(value) {
-    return value.replace(/\\/gu, '/');
-}
-
-function releaseNameForActivity(relativePath, releasesFolder) {
-    const normalizedReleasesFolder = normalizedPath(releasesFolder).replace(/^\/+|\/+$/gu, '');
-    const normalizedActivityPath = normalizedPath(relativePath);
-    const prefix = `${normalizedReleasesFolder}/`;
-    if (!normalizedActivityPath.startsWith(prefix)) return null;
-    const releaseName = normalizedActivityPath.slice(prefix.length).split('/')[0];
-
-    return releaseName.length > 0 ? releaseName : null;
-}
-
-async function cardActivityPaths(folderPath) {
-    if (!await pathExists(folderPath)) return [];
-    const paths = [];
-    const entries = await fs.promises.readdir(folderPath, { withFileTypes: true });
-    for (const entry of entries) {
-        const entryPath = path.join(folderPath, entry.name);
-        if (entry.isDirectory()) paths.push(...await cardActivityPaths(entryPath));
-        else if (/^card__.+\.json$/u.test(entry.name)) paths.push(entryPath);
-    }
-
-    return paths;
-}
-
-// TEMPORARY: Internal migration only. Remove after existing internal projects have generated their summary file.
-async function migrateSummary(rootPath, projectFolder, releasesFolder) {
-    const absoluteProjectFolder = ensureInsideRoot(rootPath, path.join(rootPath, projectFolder));
-    const activityPaths = await cardActivityPaths(absoluteProjectFolder);
-    const projectUsages = [];
-    const releaseUsages = new Map();
-    for (const activityPath of activityPaths) {
-        let usage;
-        try {
-            const activity = parseActivityFileForMigration(await fs.promises.readFile(activityPath, 'utf8'));
-            const costUsd = activity.conversations.reduce((total, conversation) => total + (conversation.usage?.costUsd ?? 0), 0);
-            const hasCost = activity.conversations.some((conversation) => conversation.usage?.costUsd !== undefined);
-            const totalTokens = activity.conversations.reduce((total, conversation) => total + (conversation.usage?.totalTokens ?? 0), 0);
-            usage = legacySummaryUsage(totalTokens, hasCost ? costUsd : undefined);
-        } catch {
-            continue;
-        }
-        projectUsages.push(usage);
-        const relativePath = normalizedPath(path.relative(rootPath, activityPath));
-        const releaseName = releaseNameForActivity(relativePath, releasesFolder);
-        if (!releaseName) continue;
-        releaseUsages.set(releaseName, [...(releaseUsages.get(releaseName) ?? []), usage]);
-    }
-    const releases = Object.fromEntries([...releaseUsages.entries()].map(([name, usages]) => [name, addSummaryUsage(usages)]));
-
-    return createAgentTokenUsageSummary(addSummaryUsage(projectUsages), releases);
-}
-
-async function loadOrMigrateSummary(summaryPath, rootPath, projectFolder, releasesFolder) {
-    if (await pathExists(summaryPath)) {
-        return parseAgentTokenUsageSummary(await fs.promises.readFile(summaryPath, 'utf8'));
-    }
-
-    return migrateSummary(rootPath, projectFolder, releasesFolder);
-}
-
 async function reportTokenUsageFailure(error, dependencies) {
     const reportError = dependencies.reportError ?? captureError;
     try {
@@ -144,11 +80,10 @@ async function reportTokenUsageFailure(error, dependencies) {
 }
 
 async function persistConversationAndProjectUsage(run, dependencies = {}) {
-    const { activityOrigin, activityProject, projectFolder, releasesFolder } = run.request;
+    const { activityOrigin, activityProject, projectFolder } = run.request;
     if (!activityProject) throw new Error('Missing agent activityProject');
     if (!activityOrigin) throw new Error('Missing agent activityOrigin');
     if (typeof projectFolder !== 'string') throw new Error('Missing agent projectFolder');
-    if (typeof releasesFolder !== 'string') throw new Error('Missing agent releasesFolder');
     const rootPath = requireRootPath(activityProject);
     const deferProjectWriteQueue = run.request.deferProjectWriteQueue === true;
     const projectWrites = dependencies.uncommittedProjectWrites ?? uncommittedProjectWrites;
@@ -170,7 +105,9 @@ async function persistConversationAndProjectUsage(run, dependencies = {}) {
             const previousUsage = conversationSummaryUsage(storedConversation);
             const nextUsage = conversationSummaryUsage(run.conversation);
             const delta = usageDelta(previousUsage, nextUsage);
-            const summary = await loadOrMigrateSummary(summaryPath, rootPath, projectFolder, releasesFolder);
+            const summary = await pathExists(summaryPath)
+                ? parseAgentTokenUsageSummary(await fs.promises.readFile(summaryPath, 'utf8'))
+                : createAgentTokenUsageSummary();
             nextSummary = {
                 ...summary,
                 projectUsage: addSummaryUsage([summary.projectUsage, delta]),
@@ -196,4 +133,4 @@ async function persistConversationAndProjectUsage(run, dependencies = {}) {
     }, { markProjectWrite: !deferProjectWriteQueue }));
 }
 
-module.exports = { conversationSummaryUsage, migrateSummary, persistConversationAndProjectUsage, usageDelta };
+module.exports = { conversationSummaryUsage, persistConversationAndProjectUsage, usageDelta };

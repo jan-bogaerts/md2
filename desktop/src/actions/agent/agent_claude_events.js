@@ -281,6 +281,24 @@ function normalizeClaudeModelUsage(usage) {
     return normalizeClaudeUsage(providerUsage);
 }
 
+/**
+ * Reads `model_usage_since_last_result`: Claude's own per-result usage, so no baseline subtraction is
+ * needed. Cost is included only when every model reports one. Returns null when the field is absent.
+ */
+function claudeUsageSinceLastResult(event) {
+    const usageSinceLastResult = event.model_usage_since_last_result;
+    if (event.type !== 'result' || usageSinceLastResult === undefined) return null;
+    if (!usageSinceLastResult || typeof usageSinceLastResult !== 'object' || Array.isArray(usageSinceLastResult)) {
+        throw new Error('Invalid Claude model usage since last result');
+    }
+    const modelUsages = Object.values(usageSinceLastResult);
+    const tokens = sumAgentTokenUsage(modelUsages.map(normalizeClaudeModelUsage));
+    const hasCost = modelUsages.length > 0 && modelUsages.every(({ costUSD }) => typeof costUSD === 'number');
+    const costUsd = hasCost ? modelUsages.reduce((total, { costUSD }) => total + costUSD, 0) : undefined;
+
+    return validateAgentTokenUsage({ ...tokens, ...(costUsd !== undefined ? { costUsd } : {}) });
+}
+
 /** Read whole-tree cumulative model counters when present; otherwise retain per-turn usage. */
 function claudeUsage(event, fallbackUsage = null) {
     if (event.type !== 'result') return null;
@@ -319,5 +337,6 @@ module.exports = {
     claudeFileToolEvent,
     claudeTranscriptEvents,
     claudeUsage,
+    claudeUsageSinceLastResult,
     recordClaudeAssistantUsage,
 };

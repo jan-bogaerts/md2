@@ -768,7 +768,7 @@ class ClaudeStreamingAdapter {
             || isMissingSession('claude', event, this.turnStarted)
         );
         await this.resetTurnState();
-        const usage = this.claudeUsageTracker.read(event, accumulatedClaudeUsage(this.messageUsages));
+        const usage = this.readResultUsage(event);
         this.messageUsages.clear();
         const compaction = this.compaction;
         this.compaction = null;
@@ -781,6 +781,20 @@ class ClaudeStreamingAdapter {
             return;
         }
         await this.requestContextWindowUsage(turnCompletedEvent);
+    }
+
+    /**
+     * Reads the turn usage from a root `result`. An accounting failure is logged and reported as
+     * unknown usage, so it can never stop the turn from completing.
+     */
+    readResultUsage(event) {
+        try {
+            return this.claudeUsageTracker.read(event, accumulatedClaudeUsage(this.messageUsages));
+        } catch (error) {
+            console.error('[agent:claude-usage]', { error: String(error), providerConversationId: this.claudeUsageTracker.conversationId });
+
+            return null;
+        }
     }
 
     /** Clears every per-turn record; shared by the `result` completion and the fallback completion. */

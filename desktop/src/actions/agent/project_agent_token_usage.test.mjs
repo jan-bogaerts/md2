@@ -97,7 +97,7 @@ describe('project agent token usage persistence', () => {
         expect((await summary(rootPath)).projectUsage.totalTokens).toBe(30);
     });
 
-    it('includes legacy version-three activity during first summary migration', async () => {
+    it('counts only new usage when the summary is missing', async () => {
         const { commitTrackedPaths, rootPath, run } = await harness();
         const reportError = vi.fn();
         const legacyActivityPath = join(rootPath, 'design', 'activity', 'card__legacy.json');
@@ -118,33 +118,8 @@ describe('project agent token usage persistence', () => {
         );
 
         expect(reportError).not.toHaveBeenCalled();
-        expect((await summary(rootPath)).projectUsage).toMatchObject({ legacyTotalTokens: 7, totalTokens: 8 });
-        expect(JSON.parse(await readFile(legacyActivityPath, 'utf8')).version).toBe(3);
-    });
-
-    it('skips activity with unrecognized legacy permissions during first summary migration', async () => {
-        const { commitTrackedPaths, rootPath, run } = await harness();
-        const reportError = vi.fn();
-        const invalidActivityPath = join(rootPath, 'design', 'activity', 'card__invalid.json');
-        await mkdir(join(rootPath, 'design', 'activity'), { recursive: true });
-        await writeFile(invalidActivityPath, JSON.stringify({
-            actionSettings: {},
-            conversations: [],
-            origin: { cardInternalId: 'invalid', kind: 'card' },
-            records: [{
-                details: { accessLevel: 'read-only', agent: 'codex', approvalPolicy: 'never', type: 'agent' },
-                type: 'action',
-            }],
-            version: 3,
-        }));
-
-        await expect(persistConversationAndProjectUsage(
-            run('card-1', {cachedInputTokens: 0, inputTokens: 1, outputTokens: 0, reasoningTokens: 0, totalTokens: 1}),
-            { commitTrackedPaths, reportError },
-        )).resolves.toMatchObject({ summary: expect.any(Object) });
-
         expect((await summary(rootPath)).projectUsage).toMatchObject({ legacyTotalTokens: 0, totalTokens: 1 });
-        expect(reportError).not.toHaveBeenCalled();
+        expect(JSON.parse(await readFile(legacyActivityPath, 'utf8')).version).toBe(3);
     });
 
     it('preserves malformed summary content but still persists terminal conversation activity', async () => {

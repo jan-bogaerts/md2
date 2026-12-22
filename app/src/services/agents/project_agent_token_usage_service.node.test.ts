@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { CommitRequest, ProjectConfig, StorageService } from '../../data/data_types'
-import { createActivityFile } from '../../../../shared/card_activity.mjs'
 import {
     createAgentTokenUsageSummary,
     legacySummaryUsage,
@@ -17,50 +16,6 @@ const config: ProjectConfig = {
     pushMode: 'manual',
     releasesFolder: 'design/history',
     workingFolder: 'design/active',
-}
-
-function activity(cardInternalId: string, totalTokens: number) {
-    const value = createActivityFile({ cardInternalId, kind: 'card' })
-    value.conversations.push({
-        actionId: 'review',
-        cardInternalId,
-        cardPath: `design/${cardInternalId}.md`,
-        completedAt: '2026-08-17T10:01:00.000Z',
-        entries: [],
-        hasExplicitTitle: true,
-        id: `conversation-${cardInternalId}`,
-        providerSessions: [],
-        startedAt: '2026-08-17T10:00:00.000Z',
-        status: 'completed',
-        title: 'Review',
-        usage: { cachedInputTokens: 2, inputTokens: 3, outputTokens: 4, reasoningTokens: 1, totalTokens },
-        viewed: true,
-    })
-
-    return JSON.stringify(value)
-}
-
-function legacyActivity(cardInternalId: string, totalTokens: number, version: 1 | 2 | 3 | 4) {
-    const value = JSON.parse(activity(cardInternalId, totalTokens))
-    value.version = version
-    if (version < 3) delete value.actionSettings
-
-    return JSON.stringify(value)
-}
-
-function activityWithUnrecognizedLegacyPermissions(cardInternalId: string) {
-    const value = JSON.parse(legacyActivity(cardInternalId, 99, 3))
-    value.records = [{
-        details: {
-            accessLevel: 'read-only',
-            agent: 'codex',
-            approvalPolicy: 'never',
-            type: 'agent',
-        },
-        type: 'action',
-    }]
-
-    return JSON.stringify(value)
 }
 
 function deferred<T>() {
@@ -100,54 +55,39 @@ function storage(files: Record<string, string>) {
 }
 
 describe('ProjectAgentTokenUsageService', () => {
-    it('migrates every card activity total into project and existing-release legacy baselines', async () => {
-        const files = {
-            'design/activity/card__active.json': activity('active', 10),
-            'design/history/v1/card__released.json': activity('released', 20),
-            'design/activity/project.json': activity('ignored-project-file', 999),
-        }
-        const harness = storage(files)
+    it('creates an empty summary once without reading historical activity', async () => {
+        const harness = storage({ 'design/activity/card__active.json': '{}' })
         const service = new ProjectAgentTokenUsageService()
-        const reportFailure = vi.fn()
+        await service.load(project, config, harness.storage, vi.fn())
 
-        await service.load(project, config, harness.storage, reportFailure)
-
-        expect(service.getSnapshot()?.projectUsage).toMatchObject({ legacyTotalTokens: 30, totalTokens: 30 })
-        expect(service.getSnapshot()?.releases.v1).toMatchObject({ legacyTotalTokens: 20, totalTokens: 20 })
-        const committed = harness.commit.mock.calls[0][0].files[0]
-        expect(committed.path).toBe('design/agent_token_usage.json')
-        expect(committed.content).not.toContain('card__')
-        expect(harness.storage.loadTextFile).not.toHaveBeenCalledWith(project, 'design/agent_token_usage.json')
-        expect(reportFailure).not.toHaveBeenCalled()
+        expect(harness.storage.loadTextFile).not.toHaveBeenCalled()
+        await service.refresh()
+        expect(harness.commit).toHaveBeenCalledOnce()
+        expect(service.getSnapshot()).toEqual(createAgentTokenUsageSummary())
     })
 
-    it.each([1, 2, 3, 4] as const)('migrates version %s card activity into the summary', async (version) => {
-        const activityPath = `design/activity/card__legacy-${version}.json`
-        const harness = storage({ [activityPath]: legacyActivity(`legacy-${version}`, 12, version) })
+    it('recreates a missing local-only summary without a Git commit', async () => {
+        const harness = storage({})
+        harness.storage.writeFiles = vi.fn()
+        vi.mocked(harness.storage.loadTextFile!).mockRejectedValueOnce(new Error('ENOENT: no such file'))
         const service = new ProjectAgentTokenUsageService()
-        const reportFailure = vi.fn()
 
-        await service.load(project, config, harness.storage, reportFailure)
+        await service.load(project, { ...config, includeProjectFolderInGit: false }, harness.storage, vi.fn())
 
-        expect(service.getSnapshot()?.projectUsage).toMatchObject({ legacyTotalTokens: 12, totalTokens: 12 })
-        expect(harness.commit).toHaveBeenCalledOnce()
-        expect(reportFailure).not.toHaveBeenCalled()
+        expect(harness.storage.writeFiles).toHaveBeenCalledOnce()
+        expect(harness.commit).not.toHaveBeenCalled()
+        expect(service.getSnapshot()).toEqual(createAgentTokenUsageSummary())
     })
 
-    it('skips activity with unrecognized legacy permissions and migrates remaining activity', async () => {
-        const files = {
-            'design/activity/card__invalid.json': activityWithUnrecognizedLegacyPermissions('invalid'),
-            'design/activity/card__valid.json': activity('valid', 12),
-        }
-        const harness = storage(files)
+    it('preserves local-only usage even when Git omits the file', async () => {
+        const harness = storage({ 'design/agent_token_usage.json': summary(25) })
+        vi.mocked(harness.storage.listRepositoryFiles).mockResolvedValue([])
         const service = new ProjectAgentTokenUsageService()
-        const reportFailure = vi.fn()
 
-        await service.load(project, config, harness.storage, reportFailure)
+        await service.load(project, { ...config, includeProjectFolderInGit: false }, harness.storage, vi.fn())
 
-        expect(service.getSnapshot()?.projectUsage).toMatchObject({ legacyTotalTokens: 12, totalTokens: 12 })
-        expect(harness.commit).toHaveBeenCalledOnce()
-        expect(reportFailure).not.toHaveBeenCalled()
+        expect(service.getSnapshot()?.projectUsage.totalTokens).toBe(25)
+        expect(harness.commit).not.toHaveBeenCalled()
     })
 
     it('reports and preserves a malformed existing summary', async () => {
@@ -177,7 +117,7 @@ describe('ProjectAgentTokenUsageService', () => {
         expect(reportFailure).not.toHaveBeenCalled()
     })
 
-    it('preserves an unreadable existing summary without migrating', async () => {
+    it('preserves an unreadable existing summary without overwriting it', async () => {
         const failure = new Error('Summary read failed')
         const harness = storage({ 'design/agent_token_usage.json': summary() })
         harness.storage.loadTextFile = vi.fn(async () => {
@@ -192,7 +132,7 @@ describe('ProjectAgentTokenUsageService', () => {
         expect(reportFailure).not.toHaveBeenCalled()
     })
 
-    it('reloads an added or changed stored summary without migration', async () => {
+    it('reloads an added or changed stored summary without writing', async () => {
         const files = { 'design/agent_token_usage.json': summary(10) }
         const harness = storage(files)
         const service = new ProjectAgentTokenUsageService()
@@ -207,7 +147,7 @@ describe('ProjectAgentTokenUsageService', () => {
         expect(reportFailure).not.toHaveBeenCalled()
     })
 
-    it('migrates without reporting when a listed summary disappears before reading', async () => {
+    it('creates an empty summary when a listed summary disappears before reading', async () => {
         const files = { 'design/agent_token_usage.json': summary(10) }
         const harness = storage(files)
         const service = new ProjectAgentTokenUsageService()
@@ -229,7 +169,7 @@ describe('ProjectAgentTokenUsageService', () => {
 
     it('rebuilds a removed summary once when removal events overlap', async () => {
         const files: Record<string, string> = {
-            'design/activity/card__active.json': activity('active', 15),
+            'design/activity/card__active.json': '{}',
             'design/agent_token_usage.json': summary(5),
         }
         const harness = storage(files)
@@ -243,7 +183,7 @@ describe('ProjectAgentTokenUsageService', () => {
         service.handleRepositoryChange({ changeKind: 'removed', path: 'design/agent_token_usage.json' })
 
         await vi.waitFor(() => expect(harness.commit).toHaveBeenCalledOnce())
-        expect(service.getSnapshot()?.projectUsage.totalTokens).toBe(15)
+        expect(service.getSnapshot()?.projectUsage.totalTokens).toBe(0)
         expect(harness.storage.loadTextFile).not.toHaveBeenCalledWith(project, 'design/agent_token_usage.json')
         expect(reportFailure).not.toHaveBeenCalled()
     })
@@ -264,22 +204,18 @@ describe('ProjectAgentTokenUsageService', () => {
         expect(harness.commit).not.toHaveBeenCalled()
     })
 
-    it('does not apply or commit migration work superseded by another branch load', async () => {
-        const activityLoad = deferred<{ content: string; path: string }>()
-        const firstHarness = storage({ 'design/activity/card__active.json': activity('active', 15) })
-        firstHarness.storage.loadTextFile = vi.fn(async (_project, path) => {
-            if (path !== 'design/activity/card__active.json') throw new Error(`Unexpected path ${path}`)
-
-            return activityLoad.promise
-        })
+    it('does not create a summary for a superseded branch', async () => {
+        const listing = deferred<string[]>()
+        const firstHarness = storage({})
+        vi.mocked(firstHarness.storage.listRepositoryFiles).mockReturnValue(listing.promise)
         const secondHarness = storage({ 'design/agent_token_usage.json': summary(25) })
         const service = new ProjectAgentTokenUsageService()
         const reportFailure = vi.fn()
         const firstLoad = service.load(project, config, firstHarness.storage, reportFailure)
-        await vi.waitFor(() => expect(firstHarness.storage.loadTextFile).toHaveBeenCalledOnce())
+        await vi.waitFor(() => expect(firstHarness.storage.listRepositoryFiles).toHaveBeenCalledOnce())
 
         const secondLoad = service.load({ ...project, branch: 'other' }, config, secondHarness.storage, reportFailure)
-        activityLoad.resolve({ content: activity('active', 15), path: 'design/activity/card__active.json' })
+        listing.resolve([])
         await Promise.all([firstLoad, secondLoad])
 
         expect(firstHarness.commit).not.toHaveBeenCalled()

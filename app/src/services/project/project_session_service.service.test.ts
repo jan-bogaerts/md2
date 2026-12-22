@@ -749,7 +749,10 @@ describe('ProjectSessionService storage activation', () => {
         expect(bridge.commit).not.toHaveBeenCalled()
         expect(bridge.writeFiles).toHaveBeenCalledWith({
             branch: 'main',
-            files: expect.arrayContaining([expect.objectContaining({ path: 'design/actions/implement.json' })]),
+            files: expect.arrayContaining([
+                expect.objectContaining({ path: 'design/actions/implement.json' }),
+                expect.objectContaining({ path: 'design/agent_token_usage.json' }),
+            ]),
         })
         expect(bridge.saveProjectConfig).toHaveBeenLastCalledWith(project, expect.objectContaining({ includeProjectFolderInGit: false }))
     })
@@ -820,6 +823,7 @@ describe('ProjectSessionService storage activation', () => {
         )
 
         const commitRequest = vi.mocked(bridge.commit).mock.calls[0][0]
+        expect(commitRequest.files).toContainEqual(expect.objectContaining({ path: 'design/agent_token_usage.json' }))
         expect(commitRequest.files.some(({ path }) => path === 'design/actions/complete.json')).toBe(false)
         expect(commitRequest.files).toContainEqual(expect.objectContaining({ path: 'design/actions/implement.json' }))
     })

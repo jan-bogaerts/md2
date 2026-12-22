@@ -69,6 +69,26 @@ function reportedUsages(harness) {
     return harness.onEvent.mock.calls.map(([event]) => event.usage).filter((usage) => !!usage);
 }
 
+/**
+ * One-shot runs surface an invalid usage reading as a thrown error. A streaming run logs it and still
+ * completes the turn without usage, so an accounting failure cannot leave the turn running.
+ */
+async function expectRejectedUsage(harness, result) {
+    if (harness.mode === 'one-shot') {
+        await expect(deliver(harness, result)).rejects.toThrow('Invalid provider token usage');
+        return;
+    }
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+        await deliver(harness, result);
+
+        expect(consoleError).toHaveBeenCalledWith('[agent:claude-usage]', expect.objectContaining({error: expect.stringContaining('Invalid provider token usage')}));
+        expect(harness.onEvent.mock.calls.at(-1)[0]).toMatchObject({ error: null, type: 'turnCompleted', usage: null });
+    } finally {
+        consoleError.mockRestore();
+    }
+}
+
 describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution', (mode) => {
     it('includes subagent tokens even when main-agent result usage is complete', async () => {
         const harness = accountingHarness(mode);
@@ -231,14 +251,14 @@ describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution
         result.modelUsage.child.cacheCreationInputTokens = -1;
         result.modelUsage.child.cacheReadInputTokens = 10;
 
-        await expect(deliver(harness, result)).rejects.toThrow('Invalid provider token usage');
+        await expectRejectedUsage(harness, result);
     });
 
     it('rejects counter regression within a session without replacing its last valid baseline', async () => {
         const harness = accountingHarness(mode);
         await deliver(harness, resultMessage(100, 20, 0.10, 'result-1'));
 
-        await expect(deliver(harness, resultMessage(10, 2, 0.04, 'regressed'))).rejects.toThrow('Invalid provider token usage');
+        await expectRejectedUsage(harness, resultMessage(10, 2, 0.04, 'regressed'));
 
         expect(harness.run.claudeUsageTracker.usageBaseline.costUsd).toBe(0.10);
     });
@@ -263,5 +283,66 @@ describe('ClaudeUsageTracker fallback usage', () => {
         tracker.recordFallbackUsage(fallbackUsage);
 
         expect(tracker.usageBaseline).toEqual({});
+    });
+});
+
+describe('ClaudeUsageTracker after a resumed Claude process', () => {
+    // Shapes from a logged Claude Code 2.1.346 resume: the new process restarts its cumulative
+    // counters, so they are lower than the baseline the previous process persisted.
+    const PERSISTED_BASELINE = {
+        costUsd: 3.52,
+        resultId: 'previous-result',
+        tokens: { cachedInputTokens: 7_283_532, inputTokens: 106, outputTokens: 29_352, reasoningTokens: 0, totalTokens: 7_312_990 },
+    };
+    const OPUS_PROCESS_USAGE = {
+        cacheCreationInputTokens: 66_460,
+        cacheReadInputTokens: 3_412_776,
+        costUSD: 1.70,
+        inputTokens: 52,
+        outputTokens: 24_519,
+    };
+    const PROCESS_MODEL_USAGE = { 'claude-opus-5-5': OPUS_PROCESS_USAGE };
+    const PROCESS_USAGE = {
+        cachedInputTokens: 3_479_236,
+        inputTokens: 52,
+        outputTokens: 24_519,
+        reasoningTokens: 0,
+        totalTokens: 3_503_807,
+    };
+
+    function resumedResult(extraFields = {}) {
+        return {
+            modelUsage: PROCESS_MODEL_USAGE,
+            session_id: 'session-1',
+            total_cost_usd: 1.70,
+            type: 'result',
+            uuid: 'resumed-result',
+            ...extraFields,
+        };
+    }
+
+    it('uses the per-result model usage Claude reports since its last result', () => {
+        const tracker = new ClaudeUsageTracker('session-1', PERSISTED_BASELINE);
+
+        const usage = tracker.read(resumedResult({ model_usage_since_last_result: PROCESS_MODEL_USAGE }));
+
+        expect(usage).toEqual({ ...PROCESS_USAGE, costUsd: 1.70 });
+        expect(tracker.usageBaseline).toEqual({ costUsd: 1.70, resultId: 'resumed-result', tokens: PROCESS_USAGE });
+    });
+
+    it('starts a new baseline when the first result of a resumed process is below the persisted one', () => {
+        const tracker = new ClaudeUsageTracker('session-1', PERSISTED_BASELINE);
+
+        const usage = tracker.read(resumedResult());
+
+        expect(usage).toEqual({ ...PROCESS_USAGE, costUsd: 1.70 });
+        expect(tracker.usageBaseline.tokens).toEqual(PROCESS_USAGE);
+    });
+
+    it('still rejects a counter regression after the first result of the process', () => {
+        const tracker = new ClaudeUsageTracker('session-1', PERSISTED_BASELINE);
+        tracker.read(resumedResult());
+
+        expect(() => tracker.read(resultMessage(10, 2, 0.04, 'regressed'))).toThrow('Invalid provider token usage');
     });
 });

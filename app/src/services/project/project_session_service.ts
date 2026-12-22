@@ -29,6 +29,7 @@ import { projectPersistenceService } from './project_persistence_service'
 import { projectAccessService } from './project_access_service'
 import { ReleaseBlockedByRunningActionsError } from '../release_blocked_by_running_actions_error'
 import { ReleaseBlockedByAssignedWorktreesError } from '../release_blocked_by_assigned_worktrees_error'
+import { createProjectAgentTokenUsageFile } from '../agents/project_agent_token_usage_service'
 import { createDefaultActionFiles } from '../../project_template/project_template'
 import { projectFolderGitInclusionService } from './project_folder_git_inclusion_service'
 
@@ -107,10 +108,10 @@ function createGithubStorage(accessToken: string | null, isReadOnly = false) {
 
 /** Derives card states from the working folder when the stored config never declared any. */
 async function withDerivedStates(storage: StorageService, project: ProjectReference, config: ProjectConfig, hasStoredStates: boolean) {
-    if (hasStoredStates) return config
-
     const resolvedConfig = resolveProjectConfigPaths(config)
     const projectFiles = await storage.loadProjectRoot(project, resolvedConfig.workingFolder)
+    if (hasStoredStates) return config
+
     const { activeCards } = markdownParsingService.splitCards(projectFiles.files, resolvedConfig.workingFolder)
 
     return { ...config, states: mergeStatesWithDefaults(deriveStatesFromCards(activeCards)) }
@@ -532,15 +533,16 @@ export class ProjectSessionService extends EventTarget {
             const nextConfig = await withDerivedStates(storage, project, projectConfig, storedConfig?.states !== undefined)
             configService.loadProjectConfig(nextConfig)
             await storage.saveProjectConfig(project, nextConfig)
-            const defaultActionFiles = createDefaultActionFiles(resolvedConfig.actionsFolder)
-                .filter(({ path }) => !existingFilePaths.has(path))
+            const defaultFiles = createDefaultActionFiles(resolvedConfig.actionsFolder)
+            if (!resolution.hasProjectConfig) defaultFiles.push(createProjectAgentTokenUsageFile(resolvedConfig.projectFolder))
+            const missingFiles = defaultFiles.filter(({ path }) => !existingFilePaths.has(path))
 
-            if (defaultActionFiles.length > 0 && localOnlyStorage) {
-                await localOnlyStorage.writeFiles({ branch: project.branch, files: defaultActionFiles })
-            } else if (defaultActionFiles.length > 0) {
+            if (missingFiles.length > 0 && localOnlyStorage) {
+                await localOnlyStorage.writeFiles({ branch: project.branch, files: missingFiles })
+            } else if (missingFiles.length > 0) {
                 await storage.commit({
                     branch: project.branch,
-                    files: defaultActionFiles,
+                    files: missingFiles,
                     message: 'Add default MD² actions',
                 })
             }
