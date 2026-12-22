@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "a6c386b0-c726-4a37-ac80-eec7166228ef",
+      "cardPath": "design/feature_descriptions/F_501_sentry_allow_multiple_projects.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/F_501_sentry_allow_multiple_projects.md. investigate what is happening, how we can improve it so we can support multiple sentry projects in the same md2 project. report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-235b835f-42ad-4ecd-9fde-377266085850",
+          "kind": "message",
+          "providerTurnId": "01a29dda-0431-7b90-9a8d-4e58c3267d43",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-22T13:03:59.729Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-90d1bafa-cf18-4cd5-9399-dd60c6d14cd8",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a29dda-01ea-7e41-8628-18b7a9b411e3",
+          "createdAt": "2026-12-22T13:04:00.819Z",
+          "lastUsedAt": "2026-12-22T13:04:00.819Z",
+          "synchronizedThroughMessageId": "submission-235b835f-42ad-4ecd-9fde-377266085850"
+        }
+      ],
+      "startedAt": "2026-12-22T13:03:59.729Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-22T13:03:59.729Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "a6c386b0-c726-4a37-ac80-eec7166228ef",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
