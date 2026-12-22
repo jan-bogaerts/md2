@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "f69d16ae-41fe-4ca1-8d3f-8d83d14bd298",
+      "cardPath": "design/feature_descriptions/J_82_dark_theme_too_blue.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/J_82_dark_theme_too_blue.md. can you propose some better styling for the dark theme?",
+          "id": "submission-3274693d-4975-480d-8b88-8846abeedaf3",
+          "kind": "message",
+          "providerTurnId": "01a29e1a-cd9c-7233-bfac-1eddc091a854",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-22T14:14:45.536Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-74bef5e9-3f90-4d87-afcc-20bca7640c5d",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a29e1a-cb1a-7871-b253-3af2b17625c1",
+          "createdAt": "2026-12-22T14:14:46.665Z",
+          "lastUsedAt": "2026-12-22T14:14:46.665Z",
+          "synchronizedThroughMessageId": "submission-3274693d-4975-480d-8b88-8846abeedaf3"
+        }
+      ],
+      "startedAt": "2026-12-22T14:14:45.536Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-22T14:14:45.536Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "f69d16ae-41fe-4ca1-8d3f-8d83d14bd298",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
