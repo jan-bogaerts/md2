@@ -375,7 +375,7 @@ class ActionRunnerService {
         const project = { ...this.project };
         const action = await this.loadRootAction(promptRequest.actionId);
         if (action.type !== 'agent') throw new Error('Cannot prepare a prompt for a command action');
-        const resolution = await this.actionWorktreeRunService.resolve(project, action, promptRequest.context);
+        const resolution = await this.actionWorktreeRunService.resolve(project, action, promptRequest.context, { forPrompt: true });
         const diagramPath = action.output?.kind === 'diagram' ? this.allocateDiagramPath(action.label) : null;
         const diagramFile = diagramPath === null
             ? null

@@ -1,10 +1,12 @@
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import runModule from './action_worktree_run_service.js';
 
 const require = createRequire(import.meta.url);
 const { ActionWorktreeRunService } = runModule;
 const { checkoutOwnershipService } = require('../../git/checkout_ownership_service');
+const { WorktreeService } = require('../../git/worktree_service');
 const primaryProject = { branch: 'main', id: 'C:/repo', rootPath: 'C:/repo' };
 const cardProject = { branch: 'card', error: null, path: 'C:/worktrees/card', valid: true };
 
@@ -25,6 +27,29 @@ function runWithCardLock(runService, context, operation, options = {}) {
 }
 
 describe('ActionWorktreeRunService', () => {
+    it('uses the cached project branch even when its display number has changed', async () => {
+        const worktreeService = { resolveCachedBranch: vi.fn(() => ({ index: 1, record: cardProject })) };
+        const runService = new ActionWorktreeRunService({ worktreeService });
+        const context = { kind: 'project', worktree: '6', worktreeBranch: 'card' };
+        const resolution = await runService.resolve(primaryProject, action(true), context, { forPrompt: true });
+        expect(worktreeService.resolveCachedBranch).toHaveBeenCalledWith(primaryProject, 'card');
+        expect(resolution).toMatchObject({ runProject: { rootPath: cardProject.path }, runWorktree: 1 });
+    });
+
+    it.each([
+        [undefined, [cardProject], 'no stored branch'],
+        ['missing', [cardProject], 'is unavailable'],
+        ['card', [{ ...cardProject, valid: false, error: 'Missing checkout' }], 'Missing checkout'],
+        ['card', [cardProject, { ...cardProject, path: 'C:/other' }], 'matches multiple checkouts'],
+    ])('rejects prompt preparation for branch %s with cached records %j (%s)', async (worktreeBranch, records, error) => {
+        const worktreeService = new WorktreeService({ runGit: vi.fn() });
+        worktreeService.project = { ...primaryProject, rootPath: path.resolve(primaryProject.rootPath) };
+        worktreeService.records = records;
+        const runService = new ActionWorktreeRunService({ worktreeService });
+        const context = { kind: 'card', worktree: '1', worktreeBranch };
+        await expect(runService.resolve(primaryProject, action(), context, { forPrompt: true })).rejects.toThrow(error);
+    });
+
     it('routes by the captured branch while reporting the current display number', async () => {
         const runService = service();
         const runner = vi.fn(async () => result());
