@@ -32,25 +32,26 @@ The app bar creates a diagram, writes its JSON and project index, then switches 
 
 ## Implementation details
 
-* Store unique diagram IDs in link order in the card's Markdown header. Extend header parsing and serialization for this nested list. Treat absent links as empty and preserve unrelated fields and body edits.
+* Store each diagram's JSON file path once, in link order, relative to the project root. Agents can then read the file directly from the card without looking up an ID. Extend header parsing and serialization for this nested list. Treat absent links as empty and preserve unrelated fields and body edits.
 
   ```yaml
   metadata:
     diagrams:
-      - 4962c85c-9383-4fa5-86cc-34cc2ea15407
+      - design/diagrams/test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json
   ```
 
-* Resolve the card by `cardInternalId`. Update only `Card.header.metadata.diagrams` through the card service and its existing save queue. Subscribe the menu to link changes for that card and resolve current labels from the index.
-* Place Diagrams between Delete and token usage. List linked diagrams and `+`. Reuse the app bar's type menu. After `createEmptyDiagram` persists both files, append the returned ID and call `startCreation`. For an existing link, load its record with `navigateToSavedDiagram` and start editing once that source loads. Keep Board active.
+* Resolve the card by `cardInternalId`. Update only `Card.header.metadata.diagrams` through the card service and its existing save queue. Subscribe the menu to link changes for that card. Match each path to `record.path` in the diagram index for its label and internal ID.
+* Place Diagrams between Delete and token usage. List linked diagrams and `+`. Reuse the app bar's type menu. After `createEmptyDiagram` persists both files, append `record.path` and call `startCreation(record.id)`. For an existing link, call `navigateToSavedDiagram(record.id)` and start editing once that source loads. Keep Board active.
 * Let `cardPopupService` select either a diff or a diagram per popup. Show `DiagramNewPane` and editing controls over the mounted card body. Only the active editor owns the shared session and diagram shortcuts.
-* When a saved copy is confirmed, replace the originating card's link with the copy ID in place. Subsequent saves reuse that copy during the session. Before switching editors, showing a diff or closing, flush pending edits and link updates. If saving fails or newer edits remain, keep the editor open and report the problem through `dialogService`.
+* After each confirmed save, replace the originating card's previous path in place if the saved record's path changed. The first edit creates a copy and later title changes can rename its file. Keep the previous path if the diagram save fails.
+* Before switching editors, showing a diff or closing, flush pending edits and link updates. If saving fails or newer edits remain, keep the editor open and report the problem through `dialogService`.
 
 ## Acceptance criteria
 
 * A card without links shows only `+` in the menu. Its choices match New diagram. Cancelling leaves the card unchanged.
-* Creating two diagrams lists each once on that card only. Selecting either opens it inside the popup. After editing, renaming and reloading, the link opens the latest saved content under its current label.
+* Creating two diagrams lists each once on that card only. Selecting either opens it inside the popup. After editing and renaming in the popup, an agent can read the latest JSON directly at the stored path. Reloading shows the current label and content.
 * Exiting the diagram restores the card draft. Switching popups never sends edits to another card. Existing diff and app-bar flows still work.
-* Read-only cards prevent creation and editing. Failed creation adds no link. Missing diagrams remain identifiable and leave other links usable. A failed link write can be retried without creating another diagram.
+* Read-only cards prevent creation and editing. Failed creation adds no link. If the file or index entry is missing, show the unavailable path and keep other links usable. A failed link write can be retried without creating another diagram.
 
 ## Affected files
 
