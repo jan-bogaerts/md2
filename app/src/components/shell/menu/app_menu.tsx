@@ -65,8 +65,11 @@ import type { SearchRegexpAgent } from '../../../services/search/search_types'
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import { ActionDefaultsDialog } from './action_defaults_dialog';
 
-type AppMenuTab = 'home' | 'agents' | 'diagram' | 'stats'
-type ProjectDialogMode = 'defaults' | 'branch' | 'card' | 'release' | 'schedules'
+import { homepage } from '../../../../package.json';
+import { AboutDialog } from './about_dialog';
+
+type AppMenuTab = 'home' | 'agents' | 'about' | 'diagram' | 'stats';
+type ProjectDialogMode = 'defaults' | 'branch' | 'card' | 'release' | 'schedules' | 'about';
 
 interface AppMenuProps {
     accessToken: string | null
@@ -83,6 +86,7 @@ interface AppMenuProps {
 const MENU_TABS: { label: string; value: AppMenuTab }[] = [
     { label: 'Home', value: 'home' },
     { label: 'Run', value: 'agents' },
+    { label: 'About', value: 'about' },
 ]
 const DIAGRAM_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Diagram', value: 'diagram' }
 const STATS_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Stats', value: 'stats' }
@@ -190,6 +194,7 @@ export function AppMenu(props: AppMenuProps) {
     }
 
     const handleOpenDefaults = () => openDialog('defaults');
+    const handleOpenAbout = () => openDialog('about');
 
     const handleOpenActiveSchedules = () => {
         openDialog('schedules')
@@ -444,6 +449,14 @@ export function AppMenu(props: AppMenuProps) {
                     </Section>
                 </Tab>
             </Box>
+            <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'about' ? 'block' : 'none' }}>
+                <Tab>
+                    <Section label="Application">
+                        <Button onClick={handleOpenAbout} size="small" variant="outlined">About</Button>
+                        <Button href={homepage} target="_blank" rel="noopener noreferrer" size="small" variant="outlined">Help</Button>
+                    </Section>
+                </Tab>
+            </Box>
             {viewMode === 'diagrams' ? (
                 <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
                     <DiagramMenuTab />
@@ -459,6 +472,7 @@ export function AppMenu(props: AppMenuProps) {
                     <ProjectOpenDialog key={projectOpenPhase} />
                 ) : null}
             {dialogMode === 'defaults' ? <ActionDefaultsDialog onClose={closeDialog} /> : null}
+            {dialogMode === 'about' ? <AboutDialog onClose={closeDialog} /> : null}
             {dialogMode === 'schedules' ? (
                 <ActiveSchedulesDialog
                     onClose={closeDialog}

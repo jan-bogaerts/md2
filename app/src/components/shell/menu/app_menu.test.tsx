@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event';
+import { version } from '../../../../package.json';
 import type { UseGithubAuthResult } from '../../../auth/use_github_auth'
 import type { StorageService } from '../../../data/data_types'
 import type { ElectronDataBridge } from '../../../data/electron_data_bridge'
@@ -242,7 +244,8 @@ describe('AppMenu', () => {
     it('renders the requested top-level menu tabs and home sections', () => {
         renderMenu()
 
-        expect(screen.getByRole('tab', { name: 'Home' })).toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About']);
+        expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeInTheDocument();
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
         expect(screen.getByRole('tab', { name: 'Run' })).toBeInTheDocument()
@@ -276,6 +279,43 @@ describe('AppMenu', () => {
         expect(screen.getByRole('button', { name: 'New action', hidden: true })).not.toBeVisible()
         expect(screen.getByRole('button', { name: 'New diagram', hidden: true })).not.toBeVisible()
     })
+
+    it.each(['Close', 'Escape', 'outside click'])('keeps About selected after dismissal by %s', async dismissal => {
+        const user = userEvent.setup();
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        const help = screen.getByRole('link', { name: 'Help' });
+        expect(help).toHaveAttribute('href', 'https://jan-bogaerts.github.io/md2/');
+        expect(help).toHaveAttribute('target', '_blank');
+        expect(help).toHaveAttribute('rel', 'noopener noreferrer');
+
+        await user.click(screen.getByRole('button', { name: 'About' }));
+        const dialog = screen.getByRole('dialog', { name: 'About' });
+        const contents = within(dialog);
+        expect(contents.getByRole('img', { name: 'MD² application icon' })).toHaveAttribute('src', `${import.meta.env.BASE_URL}favicon.svg`);
+        expect(contents.getByText('MD²')).toBeInTheDocument();
+        expect(contents.getByText(`Version ${version}`)).toBeInTheDocument();
+        expect(contents.getByText('Copyright © 2026 Elastetic')).toBeInTheDocument();
+
+        if (dismissal === 'Close') await user.click(contents.getByRole('button', { name: 'Close' }));
+        else if (dismissal === 'Escape') await user.keyboard('{Escape}');
+        else await user.click(dialog.parentElement!);
+
+        expect(dialog).not.toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'About', selected: true })).toBeInTheDocument();
+    });
+
+    it('keeps About and Help available in a read-only project', async () => {
+        const user = userEvent.setup();
+        await activateLocalProject(createBridge());
+        projectAccessService.setReadOnly(true);
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', 'https://jan-bogaerts.github.io/md2/');
+        await user.click(screen.getByRole('button', { name: 'About' }));
+        expect(screen.getByRole('dialog', { name: 'About' })).toBeInTheDocument();
+    });
 
     it('opens folder setup when restoring a project that needs folder choices', async () => {
         const resolution: ProjectOpenResolution = {
@@ -593,6 +633,7 @@ describe('AppMenu', () => {
 
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
         fireEvent.click(screen.getByRole('button', { name: 'Diagrams view' }))
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
 
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
@@ -612,6 +653,7 @@ describe('AppMenu', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Stats view' }))
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Stats']);
         fireEvent.click(screen.getByRole('tab', { name: 'Stats' }))
 
         expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')

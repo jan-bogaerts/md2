@@ -1,5 +1,8 @@
 {
   "name": "app",
+  "productName": "MD²",
+  "copyright": "Copyright © 2026 Elastetic",
+  "homepage": "https://jan-bogaerts.github.io/md2/",
   "private": true,
   "version": "1.1.1",
   "type": "module",

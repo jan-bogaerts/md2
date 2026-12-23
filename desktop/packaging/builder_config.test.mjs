@@ -5,12 +5,12 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
+const { copyright, homepage, productName } = require('../../app/package.json');
 const {
     APP_ID,
     DEFAULT_RFC3161_TIMESTAMP_SERVER,
     EXECUTABLE_NAME,
     LINUX_ARTIFACT_NAME,
-    PRODUCT_NAME,
     SIGNING_SECRETS_PATH,
     createBuilderConfig,
     createLinuxBuilderConfig,
@@ -28,7 +28,8 @@ describe('electron-builder configuration', () => {
             beforeBuild: expect.any(Function),
             extraMetadata: { main: 'desktop/main.js' },
             forceCodeSigning: true,
-            productName: PRODUCT_NAME,
+            copyright,
+            productName,
             win: {
                 executableName: EXECUTABLE_NAME,
                 icon: 'build/md2.ico',
@@ -58,9 +59,10 @@ describe('electron-builder configuration', () => {
             extraMetadata: {
                 main: 'desktop/main.js',
                 desktopName: `${EXECUTABLE_NAME}.desktop`,
-                homepage: expect.stringMatching(/^https:\/\//u),
+                homepage,
             },
-            productName: PRODUCT_NAME,
+            copyright,
+            productName,
             linux: {
                 artifactName: LINUX_ARTIFACT_NAME,
                 executableName: EXECUTABLE_NAME,
