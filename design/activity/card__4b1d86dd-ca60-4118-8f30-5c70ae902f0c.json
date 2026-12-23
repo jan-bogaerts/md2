@@ -1525,7 +1525,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 143372
+        "usedTokens": 146037
       },
       "entries": [
         {
@@ -6787,6 +6787,157 @@
           "role": "user",
           "sequence": 377,
           "timestamp": "2026-12-23T15:38:45.168Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll replace the text button with a diagram icon and keep the accessible label and tooltip.\n\n",
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a38e-0fc0-7f73-ad4c-190c719ad2bc",
+          "role": "assistant",
+          "sequence": 378,
+          "timestamp": "2026-12-23T15:38:50.322Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'IconButton|icon button' design/STYLE_GUIDE.md | Select-Object -First 8\"",
+          "content": "70:- **Fixed heights (px):** menu row 44, ribbon 52, status bar 32, section header 40, tab row 40, standard button / control 34, dense icon button 26–28, input 42.\r\n102:- **Ghost icon button** (`IconButton`): transparent → hover `bgcolor: track` (or `background.paper` on a colored panel) + `color: primary.main`. Override MUI's default circular hover tint via `sx`.\r\n115:- **Buttons:** `Button variant=\"contained\"` = the single CTA per surface; `variant=\"outlined\"` = secondary; `variant=\"text\"` = tertiary. Icon-only → `IconButton` in a `Tooltip`. Don't use `Link` or text `Button` where an action button belongs (that reproduces the old text-link look).\r\n134:4. Hover **and** focus states on every interactive element (§7); icon buttons have tooltip + `aria-label`.\r\n",
+          "durationMs": 374,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-379",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'IconButton|icon button' design/STYLE_GUIDE.md | Select-Object -First 8\"",
+          "providerItemId": "exec-48cc89fb-effa-4934-bfde-c54086816e91",
+          "sequence": 379,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:38:56.553Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/card_view/card_diagram_menu.tsx'",
+          "content": "import { Button, Menu, MenuItem } from '@mui/material';\r\nimport { useState, useSyncExternalStore, type MouseEvent } from 'react';\r\nimport { cardPopupService } from '../../services/card_popup_service';\r\nimport { dialogService } from '../../services/dialog_service';\r\nimport { diagramViewService } from '../../services/diagrams/diagram_view_service';\r\nimport type { EmptyDiagramChoice } from '../../services/diagrams/empty_diagram_factory';\r\nimport { NewDiagramChoices } from '../shell/menu/new_diagram_choices';\r\nimport { useCardDiagrams } from './use_project_card';\r\n\r\ninterface CardDiagramMenuProps {\r\n    entryId: string;\r\n    path: string;\r\n    readOnly: boolean;\r\n}\r\n\r\nexport function CardDiagramMenu({ entryId, path, readOnly }: CardDiagramMenuProps) {\r\n    const links = useCardDiagrams(path) ?? [];\r\n    const index = useSyncExternalStore(diagramViewService.subscribeIndex, diagramViewService.getIndexSnapshot);\r\n    const [anchor, setAnchor] = useState<HTMLElement | null>(null);\r\n    const [creating, setCreating] = useState(false);\r\n    const [files, setFiles] = useState<Set<string> | null>(null);\r\n    const open = async (event: MouseEvent<HTMLButtonElement>) => {\r\n        setAnchor(event.currentTarget);\r\n        setFiles(null);\r\n        if (!links.length) return;\r\n        try {\r\n            await diagramViewService.open();\r\n            setFiles(await diagramViewService.availableDiagramPaths());\r\n        } catch (error) {\r\n            dialogService.error(error, { fallbackMessage: 'Diagram links could not be loaded' });\r\n            setFiles(new Set());\r\n        }\r\n    };\r\n    const close = () => {\r\n        setAnchor(null);\r\n        setCreating(false);\r\n    };\r\n    const showChoices = () => setCreating(true);\r\n    const choose = (choice: EmptyDiagramChoice | string) => {\r\n        close();\r\n        void cardPopupService.openDiagram(entryId, choice);\r\n    };\r\n    const select = (link: string) => () => choose(link);\r\n\r\n    return (\r\n        <>\r\n            <Button disabled={readOnly} onClick={open} size=\"small\">Diagrams</Button>\r\n            <NewDiagramChoices anchor={creating ? anchor : null} onChoose={choose} onClose={close} />\r\n            <Menu anchorEl={anchor} onClose={close} open={!!anchor && !creating}>\r\n                {links.map(link => {\r\n                    const record = files?.has(link) && Object.values(index.diagrams).find(item => item.path === link);\r\n\r\n                    return (\r\n                        <MenuItem disabled={!record} key={link} onClick={select(link)}>\r\n                            {record ? record.label : files ? `Unavailable: ${link}` : link}\r\n                        </MenuItem>\r\n                    );\r\n                })}\r\n                <MenuItem onClick={showChoices}>+</MenuItem>\r\n            </Menu>\r\n        </>\r\n    );\r\n}\r\n",
+          "durationMs": 87,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-380",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/card_view/card_diagram_menu.tsx'",
+          "providerItemId": "exec-129ccb62-8a38-4156-a3a6-0dc4061a73b5",
+          "sequence": 380,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:38:56.319Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command Get-Location",
+          "content": "\r\nPath                            \r\n----                            \r\nC:\\Users\\janbo\\Documents\\dev\\md2\r\n\r\n\r\n",
+          "durationMs": 77,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-381",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command Get-Location",
+          "providerItemId": "exec-3e0aaeef-c635-4266-8b1a-936ea388478c",
+          "sequence": 381,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:38:56.435Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'CardDiagramMenu|aria-label=\\\"Delete\\\"|Diagrams|DiagramIcon|AccountTree|GraphOutline' app/src/components/card_view -g \\\"card_body_popover*\\\" -g \\\"app_menu.tsx\\\" app/src/components/shell/menu/app_menu.tsx\"",
+          "content": "app/src/components/shell/menu/app_menu.tsx:16:import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined'\napp/src/components/shell/menu/app_menu.tsx:294:                <Tooltip title=\"Diagrams view\">\napp/src/components/shell/menu/app_menu.tsx:295:                    <ToggleButton aria-label=\"Diagrams view\" value=\"diagrams\">\napp/src/components/shell/menu/app_menu.tsx:296:                        <AccountTreeOutlined fontSize=\"small\" />\napp/src/components/shell/menu/app_menu.tsx:297:                        <Box component=\"span\" sx={{ ml: 0.75 }}>Diagrams</Box>\napp/src/components/card_view\\card_body_popover_editor.test.tsx:97:        await user.click(screen.getByRole('button', { name: 'Diagrams' }));\napp/src/components/card_view\\card_body_popover_editor.test.tsx:113:        vi.spyOn(diagramViewService, 'flushQueuedDiagrams').mockResolvedValue();\napp/src/components/card_view\\card_body_popover_editor.test.tsx:122:        const diagrams = screen.getByRole('button', { name: 'Diagrams' });\napp/src/components/card_view\\card_body_popover.tsx:12:import { CardDiagramMenu } from './card_diagram_menu';\napp/src/components/card_view\\card_body_popover.tsx:466:                                <CardDiagramMenu entryId={entry.id} path={card.path} readOnly={readOnly} />\n",
+          "durationMs": 67,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-382",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'CardDiagramMenu|aria-label=\\\"Delete\\\"|Diagrams|DiagramIcon|AccountTree|GraphOutline' app/src/components/card_view -g \\\"card_body_popover*\\\" -g \\\"app_menu.tsx\\\" app/src/components/shell/menu/app_menu.tsx\"",
+          "providerItemId": "exec-c16dd048-3e3e-45d7-9761-e2c1fd26aa8c",
+          "sequence": 382,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:38:56.502Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-383",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0e759422b8acf519016b2beb146e3887d285167aee1cfd3704",
+          "sequence": 383,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T15:38:59.154Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\app\\src\\components\\card_view\\card_body_popover_editor.test.tsx\nupdate: C:\\Users\\janbo\\Documents\\dev\\md2\\app\\src\\components\\card_view\\card_diagram_menu.tsx",
+          "deletions": 2,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-384",
+          "insertions": 19,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-8d4de813-d911-49a4-ab02-638657a931f1",
+          "sequence": 384,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:39:06.399Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@1.1.2 lint\n> eslint .\n\n",
+          "durationMs": 30118,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-385",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-08ccf4e6-0101-485e-a1d5-c6185879e6c4",
+          "sequence": 385,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:39:41.451Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run typecheck'",
+          "content": "\n> app@1.1.2 typecheck\n> tsc --noEmit\n\n",
+          "durationMs": 18752,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-386",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run typecheck'",
+          "providerItemId": "exec-48036386-bade-4e5f-8ef4-113a80fd6785",
+          "sequence": 386,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:39:30.402Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- card_body_popover_editor.test.tsx'",
+          "content": "\n> app@1.1.2 test\n> vitest run card_body_popover_editor.test.tsx\n\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2/app\n\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)\n   Start at  16:39:13\n   Duration  8.28s (transform 2.33s, setup 146ms, import 4.88s, tests 1.79s, environment 1.31s)\n\n",
+          "durationMs": 9862,
+          "exitCode": 0,
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-event-387",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- card_body_popover_editor.test.tsx'",
+          "providerItemId": "exec-5d9b270b-e01e-444d-8c80-520fdbb044d9",
+          "sequence": 387,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:39:21.519Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\app"
+        },
+        {
+          "agent": "codex",
+          "content": "Replaced the text button with the same diagram icon used in the app bar. Added tooltip and accessible label.\n\nAll 4 related tests, lint and TypeScript passed.\n\n",
+          "id": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a38e-0fc0-7f73-ad4c-190c719ad2bc",
+          "role": "assistant",
+          "sequence": 388,
+          "timestamp": "2026-12-23T15:39:47.251Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -6797,47 +6948,47 @@
           "agent": "codex",
           "conversationId": "01a2a341-22c3-71c0-8453-036986d16c38",
           "createdAt": "2026-12-23T14:14:45.071Z",
-          "lastUsedAt": "2026-12-23T15:38:46.129Z",
-          "synchronizedThroughMessageId": "submission-0295d854-dd6e-4944-96e7-766f13da690d"
+          "lastUsedAt": "2026-12-23T15:39:47.251Z",
+          "synchronizedThroughMessageId": "agent-turn-1a8f3451-4d6c-4013-a16c-d3fb9f8284c5-turn-1-assistant-2"
         }
       ],
       "startedAt": "2026-12-23T14:14:44.399Z",
-      "status": "running",
+      "status": "waitingForInput",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Check diagram menu callers and control dependencies",
+            "subject": "Check footer and existing diagram icons",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Show disabled controls on Board without an open diagram",
+            "subject": "Replace the text trigger and update regression coverage",
             "status": "completed"
           },
           {
             "id": "2",
-            "subject": "Run related tests, lint and typecheck",
+            "subject": "Verify related tests, lint and types",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-23T15:37:15.663Z"
+        "updatedAt": "2026-12-23T15:39:44.224Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 83427,
-          "toolMs": 452749
+          "reasoningMs": 83558,
+          "toolMs": 484022
         },
-        "elapsedMs": 1130743,
-        "runningStartedAt": "2026-12-23T15:38:45.168Z"
+        "elapsedMs": 1192826,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 11940181,
-        "inputTokens": 144162,
-        "outputTokens": 25561,
-        "reasoningTokens": 2221,
-        "totalTokens": 12112125
+        "cachedInputTokens": 12662867,
+        "inputTokens": 146864,
+        "outputTokens": 26327,
+        "reasoningTokens": 2232,
+        "totalTokens": 12838290
       },
       "usageSchemaVersion": 1,
       "viewed": true
