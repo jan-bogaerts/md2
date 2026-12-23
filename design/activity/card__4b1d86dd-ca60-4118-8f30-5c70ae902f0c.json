@@ -1607,14 +1607,14 @@
         "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-4d9d8adf-c4a1-4cb2-ad2f-dae06ea600e6",
       "origin": {
@@ -1623,9 +1623,31 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a",
       "startedAt": "2026-12-23T14:12:29.436Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
+    },
+    {
+      "commits": [
+        {
+          "commit": "97010de9a6a1093edf004fcb2124284c6ce95ce6",
+          "committedAt": "2026-12-23T15:14:31+01:00",
+          "deletions": 7,
+          "filePaths": [
+            "design/feature_descriptions/F_497_diagrams_linked_to_cards.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 8,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-23T15:14:31+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
