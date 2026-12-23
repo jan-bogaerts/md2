@@ -26,7 +26,8 @@ on the app bar we currently have 2 tabs: home & run. we need to add a 3th: about
 
 * Add `about` to `AppMenuTab` and append About to `MENU_TABS` after Run. Selecting it shows a panel with two controls, About and Help. Only the About button opens the dialog.
 * Use the existing menu dialog state and a themed MUI dialog with Close at bottom right. Load `favicon.svg` relative to `import.meta.env.BASE_URL`, as the toolbar does, so the icon also loads in packaged builds.
-* Share the product name, copyright and documentation URL between desktop packaging and the app through one JSON file. Read the version from `app/package.json` at build time. The release script updates both app and desktop versions together.
+* Move the product name, copyright and documentation URL from `desktop/packaging/builder_config.js` into `app/package.json` as `productName`, `copyright` and `homepage`. Keep the npm package name `app` unchanged.
+* At build time, About reads `productName`, `version` and `copyright` from `app/package.json`. Help uses `homepage`. The release script already updates both app and desktop versions together.
 * Render Help as a button linking to [the documentation home page](https://jan-bogaerts.github.io/md2/) with `target="_blank"` and `rel="noopener noreferrer"`. Electron already sends external HTTPS links to the system browser.
 
 ## Acceptance criteria
@@ -34,9 +35,11 @@ on the app bar we currently have 2 tabs: home & run. we need to add a 3th: about
 * Home remains selected at startup. About appears third, before Diagram or Stats when present. Both actions work without an open project and in read-only mode.
 * About shows the app icon, MD², the running build’s version and “Copyright © 2026 Elastetic”. Close, Escape or clicking outside dismisses the dialog and leaves About selected.
 * Help opens the documentation in the system browser on desktop or a new tab in the web app. The current workspace stays open.
+* Windows and Linux packages retain their existing product name and copyright. The Linux package homepage matches the Help link.
 
 ## Affected files
 
 * `app/src/components/shell/menu/app_menu.tsx` and new `about_dialog.tsx` beside it own the tab, actions and dialog.
-* New `shared/app_info.json` supplies the product details currently in `desktop/packaging/builder_config.js`. Update the builder to read them.
+* `app/package.json` holds the shared product details. `desktop/packaging/builder_config.js` reads them and keeps its existing packaging logic.
 * `app/src/components/shell/menu/app_menu.test.tsx` covers tab order, dialog contents, dismissal and the Help link.
+* `desktop/packaging/builder_config.test.mjs` checks both platforms’ package metadata against `app/package.json`.
