@@ -46,7 +46,6 @@ function renderPopover(isMobile = false) {
                 cardTypes={DEFAULT_CARD_TYPES}
                 isMobile={isMobile}
                 onDeleteCard={vi.fn(async () => undefined)}
-                onOpenAffects={vi.fn()}
                 states={states}
                 statusColors={statusColors}
                 visible
@@ -137,7 +136,7 @@ describe('CardBodyPopover state selector', () => {
         } else {
             expect(selector?.nextElementSibling).toBeNull()
             expect(within(footer as HTMLElement).getByRole('button', { name: 'Delete' })).toBeInTheDocument()
-            expect(within(footer as HTMLElement).getByRole('button', { name: 'Affects' })).toBeInTheDocument()
+            expect(within(footer as HTMLElement).queryByRole('button', { name: 'Affects' })).not.toBeInTheDocument()
             expect(within(footer as HTMLElement).queryByRole('button', { name: 'Open in file mode' })).not.toBeInTheDocument()
         }
     })

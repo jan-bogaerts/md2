@@ -1,6 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CARD_TYPES, type Card } from '../../data/data_types'
+import userEvent from '@testing-library/user-event';
+import { cardFieldChangedEvent, dataService, REPOSITORY_FILES_CHANGED_EVENT } from '../../services/data/data_service';
+import { projectAccessService } from '../../services/project/project_access_service';
 import { AppThemeProvider } from '../../theme/theme_provider'
 import { cardMarkdownDataSource } from '../editor/data_sources/card_markdown_data_source'
 import { CardPropertiesPanel } from './card_properties_panel'
@@ -15,6 +18,11 @@ const card: Card = {
 }
 
 function renderPanel(activeCard: Card = card, cardTypes = DEFAULT_CARD_TYPES) {
+    vi.spyOn(dataService, 'getRepositoryFiles').mockReturnValue(['old.ts', 'new.ts', card.path]);
+    const updateAffects = vi.spyOn(cardMarkdownDataSource, 'updateActiveCardAffects').mockImplementation((_binding, _id, paths) => {
+        activeCard.header.affects = paths;
+        dataService.dispatchEvent(new Event(cardFieldChangedEvent(activeCard.path, 'affects')));
+    });
     vi.spyOn(cardMarkdownDataSource, 'getActiveCard').mockReturnValue(activeCard)
     const updateAuthor = vi.spyOn(cardMarkdownDataSource, 'updateActiveCardHeaderField').mockImplementation(() => undefined)
     const updateTitle = vi.spyOn(cardMarkdownDataSource, 'updateActiveCardTitle').mockImplementation(() => undefined)
@@ -30,7 +38,7 @@ function renderPanel(activeCard: Card = card, cardTypes = DEFAULT_CARD_TYPES) {
         </AppThemeProvider>,
     )
 
-    return { togglePolicy, updateAuthor, updateTitle, updateType }
+    return { togglePolicy, updateAffects, updateAuthor, updateTitle, updateType }
 }
 
 describe('CardPropertiesPanel', () => {
@@ -49,11 +57,67 @@ describe('CardPropertiesPanel', () => {
         expect(properties.getByText('Affects')).toBeInTheDocument()
         expect(properties.getByText('Changed files')).toBeInTheDocument()
         expect(properties.getByText('Policy')).toBeInTheDocument()
-        expect(properties.getAllByText('None')).toHaveLength(2)
+        expect(properties.getByPlaceholderText('None')).toHaveAccessibleName('Add affected file');
+        expect(properties.getByText('None')).toBeInTheDocument();
         expect(properties.queryByText('Owner')).not.toBeInTheDocument()
         expect(properties.queryByText('Agents')).not.toBeInTheDocument()
         expect(properties.queryByText('Internal ID')).not.toBeInTheDocument()
     })
+
+    it('saves each selection and removal while action updates stay in Changed files', async () => {
+        const activeCard = { ...card, header: { ...card.header, changedFiles: ['auto.ts'] } };
+        const { updateAffects } = renderPanel(activeCard);
+        const input = screen.getByRole('combobox', { name: 'Add affected file' });
+        await userEvent.click(input);
+        expect(screen.queryByRole('option', { name: card.path })).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole('option', { name: 'old.ts' }));
+        expect(updateAffects).toHaveBeenLastCalledWith('list-card', 'card-1', ['old.ts']);
+        await userEvent.type(input, 'new.ts{Enter}');
+        expect(updateAffects).toHaveBeenLastCalledWith('list-card', 'card-1', ['old.ts', 'new.ts']);
+        expect(screen.getByText('auto.ts')).toBeVisible();
+
+        act(() => {
+            activeCard.header.changedFiles = ['action.ts'];
+            dataService.dispatchEvent(new Event(cardFieldChangedEvent(card.path, 'changedFiles')));
+        });
+        expect(screen.getByText('action.ts')).toBeVisible();
+        expect(screen.getByText('old.ts')).toBeVisible();
+        expect(screen.getByText('new.ts')).toBeVisible();
+        await userEvent.click(input);
+        await userEvent.keyboard('{Backspace}{Backspace}');
+        expect(updateAffects).toHaveBeenNthCalledWith(3, 'list-card', 'card-1', ['old.ts']);
+        expect(updateAffects).toHaveBeenLastCalledWith('list-card', 'card-1', []);
+        expect(screen.getByText('action.ts')).toBeVisible();
+    });
+
+    it('filters suggestions and rejects duplicate, unknown and self paths', async () => {
+        const { updateAffects } = renderPanel({ ...card, header: { ...card.header, affects: ['old.ts'] } });
+        const input = screen.getByRole('combobox', { name: 'Add affected file' });
+        await userEvent.type(input, '.ts');
+        expect(screen.getAllByRole('option')).toHaveLength(1);
+        expect(screen.getByRole('option', { name: 'new.ts' })).toBeVisible();
+        for (const path of ['old.ts', 'missing.ts', card.path]) {
+            await userEvent.clear(input);
+            await userEvent.type(input, path + '{Enter}');
+        }
+        expect(updateAffects).not.toHaveBeenCalled();
+    });
+
+    it('offers files published while Properties is open', async () => {
+        renderPanel();
+        await userEvent.type(screen.getByRole('combobox', { name: 'Add affected file' }), 'later');
+        expect(screen.queryByRole('option')).not.toBeInTheDocument();
+        vi.mocked(dataService.getRepositoryFiles).mockReturnValue(['later.ts']);
+        act(() => dataService.dispatchEvent(new Event(REPOSITORY_FILES_CHANGED_EVENT)));
+        expect(screen.getByRole('option', { name: 'later.ts' })).toBeVisible();
+    });
+
+    it('keeps affected files read-only when the project is read-only', () => {
+        vi.spyOn(projectAccessService, 'getSnapshot').mockReturnValue(true);
+        renderPanel({ ...card, header: { ...card.header, affects: ['old.ts'] } });
+        expect(screen.getByText('old.ts')).toBeVisible();
+        expect(screen.getByRole('combobox', { name: 'Add affected file' })).toHaveAttribute('readonly');
+    });
 
     it('shows changed files with full comma-separated value in title', () => {
         renderPanel({ ...card, header: { ...card.header, changedFiles: ['app/src/a.ts', 'desktop/main.js'] } })

@@ -116,7 +116,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -158,7 +157,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -188,7 +186,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -227,7 +224,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -252,7 +248,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -305,7 +300,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -346,7 +340,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -380,7 +373,6 @@ describe('CardBodyPopover commit diff', () => {
             cardTypes: DEFAULT_CARD_TYPES,
             isMobile: false,
             onDeleteCard: vi.fn(async () => undefined),
-            onOpenAffects: vi.fn(),
             states,
             statusColors: new Map<string, string>(),
             visible: true,
@@ -425,7 +417,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -468,7 +459,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -513,7 +503,6 @@ describe('CardBodyPopover commit diff', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible

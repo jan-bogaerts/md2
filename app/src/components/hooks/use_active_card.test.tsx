@@ -23,7 +23,7 @@ function sourceWithCard(initialCard: Card) {
     const owner = Object.assign(new EventTarget(), {
         cards: {
             deletePastedImage: vi.fn(), savePastedImageForCard: vi.fn(),
-            toggleCardPolicy: vi.fn(), updateCardBody: vi.fn(), updateCardHeaderFields: vi.fn(),
+            toggleCardPolicy: vi.fn(), updateCardAffects: vi.fn(), updateCardBody: vi.fn(), updateCardHeaderFields: vi.fn(),
             updateCardTitle: vi.fn(), updateCardType: vi.fn(),
         },
         getState: () => ({ branch: 'main', project: { branch: 'main', id: 'project' }, runningAgents: [], snapshot }),

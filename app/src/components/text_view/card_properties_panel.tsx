@@ -13,6 +13,8 @@ import { useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { getCardType } from '../../data/action_context'
 import { defaultColumnAccent, type CardTypeConfig } from '../../data/data_types'
 import { cardMarkdownDataSource, type CardBinding, type CardMarkdownDataSource } from '../editor/data_sources/card_markdown_data_source'
+import { CardAffectsEditor } from './card_affects_editor';
+import { useCardFilePaths } from './use_card_file_paths';
 import { useActiveCard } from '../hooks/use_active_card'
 
 const AUTO_MERGE_POLICY_KEY = 'autoMerge'
@@ -84,9 +86,7 @@ export function CardPropertiesPanel(props: CardPropertiesPanelProps) {
     const titleDraft = titleEdit.documentId === documentId && titleEdit.baseline === title ? titleEdit.value : title
     const autoMergeEnabled = card?.header.policy[AUTO_MERGE_POLICY_KEY] ?? false
     const policyValue = autoMergeEnabled ? AUTO_MERGE_POLICY_VALUE : MANUAL_POLICY_VALUE
-    const affects = card?.header.affects ?? []
-    const affectsValue = affects.length > 0 ? affects.join(', ') : 'None'
-    const changedFiles = card?.header.changedFiles ?? []
+    const changedFiles = useCardFilePaths(card, 'changedFiles');
     const changedFilesValue = changedFiles.length > 0 ? changedFiles.join(', ') : 'None'
     const statusValue = card?.header.status ?? 'None'
     const statusColor = card?.header.status
@@ -232,15 +232,9 @@ export function CardPropertiesPanel(props: CardPropertiesPanelProps) {
                         value={authorDraft}
                     />
                 </Box>
-                <Box sx={rowSx}>
+                <Box sx={{ ...rowSx, height: 'auto', minHeight: 36 }}>
                     <Box sx={labelSx}><DriveFileMoveOutlined sx={{ fontSize: 14 }} />Affects</Box>
-                    <Typography
-                        noWrap
-                        sx={{ color: affects.length > 0 ? 'text.primary' : 'custom.text4', fontSize: 13, minWidth: 0 }}
-                        title={affectsValue}
-                    >
-                        {affectsValue}
-                    </Typography>
+                    {card && <CardAffectsEditor key={documentId} binding={binding} card={card} dataSource={dataSource} />}
                 </Box>
                 <Box sx={rowSx}>
                     <Box sx={labelSx}><PolicyOutlined sx={{ fontSize: 14 }} />Policy</Box>

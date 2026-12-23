@@ -41,7 +41,6 @@ function renderPopover() {
                 cardTypes={DEFAULT_CARD_TYPES}
                 isMobile={false}
                 onDeleteCard={vi.fn(async () => undefined)}
-                onOpenAffects={vi.fn()}
                 states={states}
                 statusColors={new Map()}
                 visible
@@ -121,7 +120,6 @@ describe('CardBodyPopover editor cleanup', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible

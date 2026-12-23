@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { orderByAfter } from '../../data/card_ordering'
 import type { CommitRequest, MarkdownFile, ProjectSnapshot, StorageService } from '../../data/data_types'
+import { searchProject } from '../search/search_project';
 import { configService } from '../config/config_service'
 import { projectPersistenceService } from '../project/project_persistence_service'
 import { DIALOG_SERVICE_EVENT, dialogService, type DialogServiceMessage, type DialogSeverity } from '../dialog_service'
@@ -2101,6 +2102,32 @@ describe('CardOperations', () => {
         expect(committed.files[0].content).not.toContain('app/src/app.tsx')
         expect(committed.files[0].content.endsWith('\n\n# Root')).toBe(true)
     })
+
+    it('reopens manual Affects separately from action changes and searches only current entries', async () => {
+        configService.init();
+        const { storage } = createMovePersistenceStorage(files);
+        const service = createDataService();
+        service.init({ storage });
+        const project = { branch: 'main', id: 'project' };
+        await service.projectLoading.openProject(project);
+        const path = 'design/F-1-root.md';
+        service.cards.addCardChangedFiles('root-card', path, ['automatic.ts']);
+        service.cards.updateCardAffects(path, ['manual.ts']);
+        service.cards.addCardChangedFiles('root-card', path, ['later.ts']);
+        await service.cards.flushPendingCommits();
+
+        const reopened = createDataService();
+        reopened.init({ storage });
+        await reopened.projectLoading.openProject(project);
+        const { snapshot } = reopened.getState();
+        if (!snapshot) throw new Error('Expected reopened project');
+        const card = snapshot.activeCards.find(({ header }) => header.internalId === 'root-card');
+        expect(card?.header.affects).toEqual(['manual.ts']);
+        expect(card?.header.changedFiles).toEqual(['automatic.ts', 'later.ts']);
+        const options = { includeActions: false, includeBackgroundBody: false, mode: 'text' as const };
+        expect(searchProject(snapshot, 'manual.ts', options).active).toMatchObject([{ field: 'affects' }]);
+        expect(searchProject(snapshot, 'app/src/app.tsx', options).active).toHaveLength(0);
+    });
 
     it('reports commit flush failures and keeps pending edits for retry', async () => {
         configService.init()

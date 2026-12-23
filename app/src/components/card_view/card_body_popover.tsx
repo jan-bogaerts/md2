@@ -3,7 +3,6 @@ import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import Close from 'mdi-material-ui/Close'
 import DeleteOutline from 'mdi-material-ui/DeleteOutline'
-import FolderSearchOutline from 'mdi-material-ui/FolderSearchOutline'
 import type { CardTypeConfig, StateConfig } from '../../data/data_types'
 import { cardContext, type ActionContext } from '../../data/action_context';
 import { POPOVER_SIDE_MARGIN, POPOVER_TOP_MARGIN } from '../resizable_popover'
@@ -66,7 +65,6 @@ interface CardBodyPopoverProps {
     cardTypes: CardTypeConfig[]
     isMobile: boolean
     onDeleteCard: (path: string) => Promise<void>
-    onOpenAffects: (path: string) => void
     states: StateConfig[]
     statusColors: Map<string, string>
     visible: boolean
@@ -104,7 +102,6 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
         entry,
         isMobile,
         onDeleteCard,
-        onOpenAffects,
         states,
         statusColors,
         stackPosition,
@@ -210,10 +207,6 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     const openDeleteCardDialog = () => {
         if (!card) return
         setDeleteCardPath(card.path)
-    }
-
-    const openAffects = () => {
-        if (card) onOpenAffects(card.path)
     }
 
     const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -458,11 +451,6 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                 <Tooltip title="Delete">
                                     <IconButton aria-label="Delete" color="error" disabled={readOnly} onClick={openDeleteCardDialog}>
                                         <DeleteOutline />
-                                    </IconButton>
-                                </Tooltip>
-                                <Tooltip title="Affects">
-                                    <IconButton aria-label="Affects" disabled={readOnly} onClick={openAffects}>
-                                        <FolderSearchOutline />
                                     </IconButton>
                                 </Tooltip>
                                 {backgroundCard ? (

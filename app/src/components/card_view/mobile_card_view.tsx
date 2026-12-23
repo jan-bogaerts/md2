@@ -1,13 +1,12 @@
 import { Box } from '@mui/material'
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
 import type { DragEndEvent, DragMoveEvent, DragStartEvent } from '@dnd-kit/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { buildCardColumns } from '../../data/card_ordering'
 import type { CardTypeConfig, StateConfig } from '../../data/data_types'
 import { dataService } from '../../services/data/data_service'
 import { dialogService } from '../../services/dialog_service'
 import { workspaceViewService } from '../../services/project/workspace_view_service'
-import { AffectsEditorDialog } from './affects_editor_dialog'
 import { CardBodyPopover } from './card_body_popover'
 import { cardPopupService } from '../../services/card_popup_service'
 import { CardColumn } from './card_column'
@@ -55,7 +54,6 @@ export function MobileCardView(props: MobileCardViewProps) {
     const { cardTypes, states, statusColors } = props
     const columns = useCardViewColumns(states)
     const selectedColumn = useMobileCardViewColumn(columns)
-    const [openAffectsPath, setOpenAffectsPath] = useState<string | null>(null)
     const rootElementRef = useRef<HTMLDivElement>(null)
     const wasVisibleRef = useRef<boolean | null>(null)
     const sensors = useSensors(
@@ -66,10 +64,6 @@ export function MobileCardView(props: MobileCardViewProps) {
     const clearActiveCard = useCallback(() => {
         cardDragDropService.endDrag()
     }, [])
-
-    const handleCloseAffects = () => {
-        setOpenAffectsPath(null)
-    }
 
     useEffect(() => {
         const updateVisibility = () => {
@@ -85,7 +79,6 @@ export function MobileCardView(props: MobileCardViewProps) {
 
             queueMicrotask(() => {
                 cardPopupService.closeCardDetails()
-                setOpenAffectsPath((currentPath) => currentPath === null ? currentPath : null)
                 clearActiveCard()
             })
         }
@@ -157,7 +150,6 @@ export function MobileCardView(props: MobileCardViewProps) {
             await dataService.cards.moveCard(path, 'archived', targetIndex)
             workspaceViewService.clearSelectedPath(path)
             cardPopupService.closeCardDetailsByInternalId(card.header.internalId)
-            if (openAffectsPath === path) setOpenAffectsPath(null)
         } catch (error) {
             dialogService.error(error, { fallbackMessage: `Card archive failed: ${path}` })
             throw error
@@ -171,7 +163,6 @@ export function MobileCardView(props: MobileCardViewProps) {
             await dataService.cards.deleteCard(path)
             workspaceViewService.clearSelectedPath(path)
             cardPopupService.closeCardDetailsByInternalId(card.header.internalId)
-            if (openAffectsPath === path) setOpenAffectsPath(null)
         } catch (error) {
             dialogService.error(error, { fallbackMessage: `Card delete failed: ${path}` })
             throw error
@@ -186,10 +177,6 @@ export function MobileCardView(props: MobileCardViewProps) {
 
     const handleTogglePolicy = (path: string, policyKey: string) => {
         void runCardEdit(() => dataService.cards.toggleCardPolicy(path, policyKey), `Policy toggle failed: ${path}`)
-    }
-
-    const handleAffectsChange = (path: string, affects: string[]) => {
-        void runCardEdit(() => dataService.cards.updateCardAffects(path, affects), `Affects update failed: ${path}`)
     }
 
     return (
@@ -228,12 +215,10 @@ export function MobileCardView(props: MobileCardViewProps) {
                     cardTypes={cardTypes}
                     isMobile
                     onDeleteCard={handleDeleteCard}
-                    onOpenAffects={setOpenAffectsPath}
                     states={states}
                     statusColors={statusColors}
                     visible
                 />
-                <AffectsEditorDialog cardPath={openAffectsPath} onClose={handleCloseAffects} onSave={handleAffectsChange} />
             </DndContext>
         </Box>
     )

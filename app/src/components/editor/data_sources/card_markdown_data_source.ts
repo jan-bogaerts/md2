@@ -1,5 +1,6 @@
 import type { DataService } from '../../../services/data/data_service'
 import type { CardType } from '../../../data/data_types'
+import { projectAccessService } from '../../../services/project/project_access_service'
 import { dialogService } from '../../../services/dialog_service'
 import {
     openFilesService,
@@ -17,7 +18,7 @@ import { saveAndInsertPastedImage } from '../../../services/data/card_image_oper
 export type CardBinding = Exclude<MarkdownBindingKind, 'list-action'>
 type CardMarkdownOwner = EventTarget & Pick<DataService, 'getState'> & {
     cards: Pick<DataService['cards'],
-        'deletePastedImage' | 'savePastedImageForCard' | 'toggleCardPolicy' | 'updateCardBody'
+        'deletePastedImage' | 'savePastedImageForCard' | 'toggleCardPolicy' | 'updateCardAffects' | 'updateCardBody'
         | 'updateCardHeaderFields' | 'updateCardTitle' | 'updateCardType'>
 }
 type ListCardOwner = EventTarget & Pick<OpenFilesService, 'getSnapshot'>
@@ -107,6 +108,18 @@ export class CardMarkdownDataSource extends MarkdownDataSourceBase {
         if (key !== 'author') throw new Error(`Unsupported editable card header field: ${key}`)
 
         this.requireService().cards.updateCardHeaderFields(document.path, { [key]: value })
+    }
+
+    updateActiveCardAffects(binding: CardBinding, cardInternalId: string, affects: string[]) {
+        const document = this.getActiveDocument(binding);
+        if (!document || !cardInternalId || document.getObject().header.internalId !== cardInternalId) return;
+        if (projectAccessService.getSnapshot()) return;
+
+        try {
+            this.requireService().cards.updateCardAffects(document.path, affects);
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: `Affects update failed: ${document.path}` });
+        }
     }
 
     toggleActiveCardPolicy(binding: CardBinding, policyKey: string) {
