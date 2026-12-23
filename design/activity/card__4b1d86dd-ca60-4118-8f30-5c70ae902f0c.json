@@ -6462,14 +6462,14 @@
         "agent-9a4b998f-f823-4451-8a2e-6c4864b012c5"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-4e6af7cb-40b6-45b2-bf0b-31342c3a5d63",
       "origin": {
@@ -6478,9 +6478,62 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-9a4b998f-f823-4451-8a2e-6c4864b012c5",
       "startedAt": "2026-12-23T15:10:15.562Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-9a4b998f-f823-4451-8a2e-6c4864b012c5"
+    },
+    {
+      "commits": [
+        {
+          "commit": "6522f1920796737cde000e09397d61b6e5e909b4",
+          "committedAt": "2026-12-23T16:24:49+01:00",
+          "deletions": 59,
+          "filePaths": [
+            "app/src/components/card_view/card_body_popover.tsx",
+            "app/src/components/card_view/card_body_popover_editor.test.tsx",
+            "app/src/components/card_view/card_diagram_menu.tsx",
+            "app/src/components/card_view/card_diagram_panel.tsx",
+            "app/src/components/card_view/use_project_card.ts",
+            "app/src/components/diagram_view/commands/diagram_menu_tab.tsx",
+            "app/src/components/diagram_view/diagram_view.tsx",
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx",
+            "app/src/components/shell/menu/new_diagram_choices.tsx",
+            "app/src/components/shell/menu/new_diagram_menu.tsx",
+            "app/src/data/data_types.ts",
+            "app/src/services/card_popup_diagrams.test.ts",
+            "app/src/services/card_popup_service.ts",
+            "app/src/services/data/card_events.ts",
+            "app/src/services/data/card_mutations.ts",
+            "app/src/services/data/card_operations.test.ts",
+            "app/src/services/data/card_operations.ts",
+            "app/src/services/data/data_service.ts",
+            "app/src/services/data/markdown_parsing_service.node.test.ts",
+            "app/src/services/data/markdown_parsing_service.ts",
+            "app/src/services/diagrams/diagram_save_service.test.ts",
+            "app/src/services/diagrams/diagram_save_service.ts",
+            "app/src/services/diagrams/diagram_view_service.test.ts",
+            "app/src/services/diagrams/diagram_view_service.ts",
+            "app/src/services/project/workspace_view_service.ts",
+            "app/src/services/shortcuts/diagram_keyboard_shortcut_service.test.ts",
+            "app/src/services/shortcuts/diagram_keyboard_shortcut_service.ts",
+            "app/src/services/shortcuts/keyboard_shortcut_service.node.test.ts",
+            "app/src/services/shortcuts/keyboard_shortcut_service.ts",
+            "shared/markdown_header_fields.d.mts",
+            "shared/markdown_header_fields.mjs"
+          ],
+          "filesChanged": 32,
+          "insertions": 741,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-23T16:24:49+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
