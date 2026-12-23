@@ -1272,7 +1272,7 @@
       "actionId": "6e05571a-e93b-4e56-be1a-520efa28fd3f",
       "cardInternalId": null,
       "cardPath": null,
-      "completedAt": null,
+      "completedAt": "2026-12-23T15:24:44.082Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 23333
@@ -1532,7 +1532,7 @@
           "providerTurnId": "01a2a37e-5b16-7c02-b6ed-87db6d8e39ce",
           "role": "assistant",
           "sequence": 19,
-          "timestamp": "2026-12-23T15:23:13.326Z"
+          "timestamp": "2026-12-23T15:24:44.082Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1543,12 +1543,12 @@
           "agent": "codex",
           "conversationId": "01a2a37e-5a8e-7b01-8b36-9f4e662f59cf",
           "createdAt": "2026-12-23T15:21:37.093Z",
-          "lastUsedAt": "2026-12-23T15:23:13.326Z",
+          "lastUsedAt": "2026-12-23T15:24:44.082Z",
           "synchronizedThroughMessageId": "agent-turn-82b4c391-4887-4086-b961-d94150ed1aa5-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-23T15:21:36.404Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -1636,6 +1636,32 @@
       "rootActionLabel": "publish",
       "startedAt": "2026-12-22T12:37:40.476Z",
       "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-23T15:24:44.090Z",
+      "conversationIds": [
+        "agent-c30fbfb6-8f46-4727-a84b-57e48ea5be61"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-a7888f29-e0b3-4e31-a705-1f404c29c5bd",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "6e05571a-e93b-4e56-be1a-520efa28fd3f",
+      "rootActionLabel": "merge",
+      "startedAt": "2026-12-23T15:21:36.167Z",
+      "status": "completed",
+      "rootConversationId": "agent-c30fbfb6-8f46-4727-a84b-57e48ea5be61"
     }
   ],
   "version": 5
