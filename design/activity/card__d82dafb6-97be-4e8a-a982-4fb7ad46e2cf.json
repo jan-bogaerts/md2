@@ -1971,7 +1971,7 @@
         "totalTokens": 1068226
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2109,6 +2109,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "ad3db178980103e168709612f2ef306010c576ab",
           "committedAt": "2026-12-23T16:09:41+01:00",
           "deletions": 10,
@@ -2121,8 +2122,7 @@
             "desktop/packaging/builder_config.test.mjs"
           ],
           "filesChanged": 6,
-          "insertions": 98,
-          "branch": "dev_main"
+          "insertions": 98
         }
       ],
       "completedAt": "2026-12-23T16:09:41+01:00",
