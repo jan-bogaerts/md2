@@ -1522,10 +1522,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
       "cardPath": "design/feature_descriptions/F_497_diagrams_linked_to_cards.md",
-      "completedAt": "2026-12-23T15:21:21.127Z",
+      "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 126903
+        "usedTokens": 134014
       },
       "entries": [
         {
@@ -6242,6 +6242,108 @@
           "role": "assistant",
           "sequence": 337,
           "timestamp": "2026-12-23T15:21:21.127Z"
+        },
+        {
+          "content": "now the app menu tab says:\n\n> Open a diagram in a card to use the editing tools.\n\nwhen no diagram is open. this is not ok. just show the menu, but disable it, don't show any weird text like this",
+          "id": "submission-6221430e-4131-4543-be20-38ccf8526fa0",
+          "kind": "message",
+          "providerTurnId": "01a2a38a-9f68-7202-ac11-0519dcad0e27",
+          "role": "user",
+          "sequence": 338,
+          "timestamp": "2026-12-23T15:35:00.059Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll replace the message with disabled diagram controls and verify they become usable when a card diagram opens.\n\n",
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a38a-9f68-7202-ac11-0519dcad0e27",
+          "role": "assistant",
+          "sequence": 339,
+          "timestamp": "2026-12-23T15:35:05.774Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/commands/diagram_menu_tab.tsx'",
+          "content": "import { Divider } from '@mui/material';\r\nimport { useSyncExternalStore } from 'react';\r\nimport {\r\n    diagramEditSessionService,\r\n    type DiagramEditSessionService,\r\n} from '../../../services/diagrams/diagram_edit_session_service';\r\nimport {\r\n    diagramViewService,\r\n    type DiagramViewService,\r\n} from '../../../services/diagrams/diagram_view_service';\r\nimport { Section } from '../../shell/menu/section';\r\nimport { Tab } from '../../shell/menu/tab';\r\nimport { DiagramAddControl } from '../creation_tools/diagram_add_control';\r\nimport { DiagramChangeReviewButton } from '../review/diagram_change_review_button';\r\nimport { DiagramComparisonMenuControl } from '../comparison/diagram_comparison_menu_control';\r\nimport { DiagramCopyButton } from './diagram_copy_button';\r\nimport { DiagramCutButton } from './diagram_cut_button';\r\nimport { DiagramDeleteButton } from './diagram_delete_button';\r\nimport { DiagramEditButton } from './diagram_edit_button';\r\nimport { DiagramLegendButton } from '../legend/diagram_legend_button';\r\nimport { DiagramMenuToolButton } from '../creation_tools/diagram_menu_tool_button';\r\nimport { DiagramMetadataButton } from './diagram_metadata_button';\r\nimport { DiagramPasteButton } from './diagram_paste_button';\r\nimport { DiagramFormattingControls } from '../formatting/diagram_formatting_controls';\r\nimport { DiagramFormatPasteButton } from './diagram_format_paste_button';\r\n\r\n/** Diagram app-menu content. Changing diagram state rerenders only subscribed leaf controls. */\r\nexport function DiagramMenuTab({\r\n    embedded = false,\r\n    session = diagramEditSessionService,\r\n    viewService = diagramViewService,\r\n}: {\r\n    embedded?: boolean;\r\n    session?: DiagramEditSessionService;\r\n    viewService?: DiagramViewService;\r\n}) {\r\n    const editSession = useSyncExternalStore(\r\n        session.read.subscribeSession,\r\n        session.read.getSessionSnapshot,\r\n        session.read.getSessionSnapshot,\r\n    );\r\n\r\n    return (\r\n        <Tab>\r\n            {!editSession ? (\r\n                <>\r\n                    <Section label=\"Diagram\"><DiagramEditButton session={session} viewService={viewService} /></Section>\r\n                    <Divider flexItem orientation=\"vertical\" sx={{ my: 1.5 }} />\r\n                    <Section label=\"Formatting\"><DiagramFormattingControls store={viewService} surface=\"Current\" /></Section>\r\n                </>\r\n            ) : (\r\n                <>\r\n                    <Section label=\"Tools\">\r\n                        <DiagramMenuToolButton session={session} tool=\"select\" />\r\n                        <DiagramMenuToolButton session={session} tool=\"pan\" />\r\n                        <DiagramAddControl session={session} />\r\n                    </Section>\r\n                    <Divider flexItem orientation=\"vertical\" sx={{ my: 1.5 }} />\r\n                    <Section label=\"Clipboard\">\r\n                        <DiagramCutButton session={session} />\r\n                        <DiagramCopyButton session={session} />\r\n                        <DiagramPasteButton />\r\n                        <DiagramFormatPasteButton session={session} />\r\n                        <DiagramDeleteButton />\r\n                    </Section>\r\n                    <Divider flexItem orientation=\"vertical\" sx={{ my: 1.5 }} />\r\n                    <Section label=\"Review and metadata\">\r\n                        <DiagramChangeReviewButton />\r\n                        <DiagramMetadataButton />\r\n                        <DiagramLegendButton />\r\n                    </Section>\r\n                    <Divider flexItem orientation=\"vertical\" sx={{ my: 1.5 }} />\r\n                    <Section label=\"Formatting\">\r\n                        <DiagramFormattingControls store={session} surface=\"New\" />\r\n                        {!embedded && !editSession.creationSourceDiagramId ? <DiagramFormattingControls store={viewService} surface=\"Current\" /> : null}\r\n                    </Section>\r\n                    {!embedded && !editSession.creationSourceDiagramId ? (\r\n                        <>\r\n                            <Divider flexItem orientation=\"vertical\" sx={{ my: 1.5 }} />\r\n                            <Section label=\"Comparison\">\r\n                                <DiagramComparisonMenuControl />\r\n                            </Section>\r\n                        </>\r\n                    ) : null}\r\n                </>\r\n            )}\r\n        </Tab>\r\n    );\r\n}\r\n",
+          "durationMs": 175,
+          "exitCode": 0,
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-event-340",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/commands/diagram_menu_tab.tsx'",
+          "providerItemId": "exec-db5420e3-1c9f-4efa-8a28-d64deda1ba30",
+          "sequence": 340,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:35:11.339Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/formatting/diagram_formatting_scale_control.tsx -First 85'",
+          "content": "import { Box, IconButton, Popover, Slider, Tooltip, Typography } from '@mui/material'\r\nimport { useState } from 'react'\r\nimport type { MouseEvent, ReactNode } from 'react'\r\nimport {\r\n    DIAGRAM_FORMATTING_SCALE_MAXIMUM, DIAGRAM_FORMATTING_SCALE_MINIMUM,\r\n} from '../../../services/diagrams/diagram_data'\r\nimport {\r\n    DIAGRAM_FORMATTING_SCALE_STEP, type DiagramScaleField,\r\n} from '../../../services/diagrams/diagram_formatting'\r\nimport {\r\n    type DiagramFormattingStore, useDiagramFormattingScale,\r\n} from './use_diagram_formatting'\r\n\r\ninterface DiagramFormattingScaleStore {\r\n    setFormattingScale(field: DiagramScaleField, value: number): void\r\n}\r\n\r\nconst FORMATTING_POPOVER_MINIMUM_WIDTH = 280\r\nconst FORMATTING_SLIDER_WIDTH = 200\r\nconst FORMATTING_ICON_BUTTON_SIZE = 28\r\n\r\nfunction percentageText(value: number) {\r\n    return `${value}%`\r\n}\r\n\r\n/** One icon-triggered percentage slider for diagram-wide formatting. */\r\nexport function DiagramFormattingScaleControl({\r\n    field,\r\n    icon,\r\n    label,\r\n    reader,\r\n    store,\r\n    surface,\r\n}: {\r\n    field: DiagramScaleField\r\n    icon: ReactNode\r\n    label: string\r\n    reader: DiagramFormattingStore\r\n    store: DiagramFormattingScaleStore\r\n    surface: 'Current' | 'New'\r\n}) {\r\n    const [anchorElement, setAnchorElement] = useState<HTMLButtonElement | null>(null)\r\n    const value = useDiagramFormattingScale(field, reader)\r\n    const controlLabel = `${surface} ${label}`\r\n    const adjustLabel = `Adjust ${controlLabel}`\r\n    const headingId = `${surface.toLowerCase()}-${field}-heading`\r\n    const handleOpen = (event: MouseEvent<HTMLButtonElement>) => setAnchorElement(event.currentTarget)\r\n    const handleClose = () => setAnchorElement(null)\r\n    const handleChange = (_event: Event, nextValue: number | number[]) => {\r\n        if (typeof nextValue !== 'number') throw new Error('Diagram formatting slider requires one numeric value')\r\n        store.setFormattingScale(field, nextValue)\r\n    }\r\n\r\n    return (\r\n        <>\r\n            <Tooltip title={adjustLabel}>\r\n                <IconButton\r\n                    aria-expanded={!!anchorElement}\r\n                    aria-haspopup=\"dialog\"\r\n                    aria-label={adjustLabel}\r\n                    onClick={handleOpen}\r\n                    size=\"small\"\r\n                    sx={{\r\n                        '&.Mui-focusVisible': { borderColor: 'primary.main', color: 'primary.main' },\r\n                        '&:hover': { borderColor: 'primary.main', color: 'primary.main' },\r\n                        border: 1,\r\n                        borderColor: 'divider',\r\n                        borderRadius: 1,\r\n                        height: FORMATTING_ICON_BUTTON_SIZE,\r\n                        width: FORMATTING_ICON_BUTTON_SIZE,\r\n                    }}\r\n                >\r\n                    {icon}\r\n                </IconButton>\r\n            </Tooltip>\r\n            <Popover\r\n                anchorEl={anchorElement}\r\n                anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}\r\n                onClose={handleClose}\r\n                open={!!anchorElement}\r\n                slotProps={{ paper: { 'aria-labelledby': headingId, role: 'dialog' } }}\r\n                transformOrigin={{ horizontal: 'left', vertical: 'top' }}\r\n            >\r\n                <Box sx={{ minWidth: FORMATTING_POPOVER_MINIMUM_WIDTH, p: 2 }}>\r\n                    <Typography id={headingId} sx={{ fontWeight: 600 }} variant=\"body2\">\r\n",
+          "durationMs": 178,
+          "exitCode": 0,
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-event-341",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/formatting/diagram_formatting_scale_control.tsx -First 85'",
+          "providerItemId": "exec-10c74587-dc60-4d81-8c3d-ad19a6b60ee0",
+          "sequence": 341,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:35:11.454Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/creation_tools/diagram_add_control.tsx -First 80'",
+          "content": "import {\r\n    Box,\r\n    Button,\r\n    ButtonGroup,\r\n    ClickAwayListener,\r\n    MenuItem,\r\n    MenuList,\r\n    Paper,\r\n    Popper,\r\n    Tooltip,\r\n} from '@mui/material';\r\nimport ArrowDropDownOutlined from '@mui/icons-material/ArrowDropDownOutlined';\r\nimport { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react';\r\nimport type { DiagramFlowPreset, DiagramType } from '../../../services/diagrams/diagram_data';\r\nimport {\r\n    diagramEditSessionService,\r\n    type DiagramEditSessionService,\r\n} from '../../../services/diagrams/diagram_edit_session_service';\r\nimport type {\r\n    DiagramCreationTool,\r\n} from '../../../services/diagrams/diagram_edit_types';\r\nimport {\r\n    diagramEdgeDrawingService,\r\n    type DiagramEdgeDrawingService,\r\n} from '../../../services/diagrams/diagram_edge_drawing_service';\r\nimport {\r\n    diagramGroupDrawingService,\r\n    type DiagramGroupDrawingService,\r\n} from '../../../services/diagrams/diagram_group_drawing_service';\r\nimport {\r\n    diagramNodePlacementService,\r\n    type DiagramNodePlacementService,\r\n} from '../../../services/diagrams/diagram_node_placement_service';\r\nimport {\r\n    diagramFragmentDialogService,\r\n    type DiagramFragmentDialogService,\r\n} from '../details/diagram_fragment_dialog_service';\r\nimport { DiagramCreationToolSample } from './diagram_creation_tool_sample';\r\nimport { diagramCreationTools, type DiagramCreationToolDefinition } from './diagram_creation_tools';\r\n\r\ninterface DiagramAddControlProps {\r\n    drawing?: Pick<DiagramEdgeDrawingService, 'activate'>;\r\n    fragmentDialog?: Pick<DiagramFragmentDialogService, 'openCreate'>;\r\n    groupDrawing?: Pick<DiagramGroupDrawingService, 'activate'>;\r\n    placement?: Pick<DiagramNodePlacementService, 'activate'>;\r\n    session?: DiagramEditSessionService;\r\n}\r\n\r\n/** Add button tooltip; Ctrl continuous add applies to every tool except Fragment. */\r\nfunction addTooltip(definition: DiagramCreationToolDefinition | null) {\r\n    if (!definition) return 'Choose an Add tool';\r\n    if (definition.category === 'fragment') return `Add ${definition.label}`;\r\n\r\n    return `Add ${definition.label} (hold Ctrl to add multiple)`;\r\n}\r\n\r\nfunction activateCreationTool(\r\n    definition: DiagramCreationToolDefinition,\r\n    dependencies: Required<Omit<DiagramAddControlProps, 'session'>> & { session: DiagramEditSessionService },\r\n) {\r\n    const { drawing, fragmentDialog, groupDrawing, placement, session } = dependencies;\r\n    if (definition.category === 'node') return placement.activate(definition.definition);\r\n    if (definition.category === 'edge') return drawing.activate({ kind: definition.edgeKind });\r\n    if (definition.category === 'group') return groupDrawing.activate();\r\n\r\n    session.setLastSelectedCreationTool('fragment');\r\n    session.setActiveTool('select');\r\n    fragmentDialog.openCreate();\r\n\r\n    return true;\r\n}\r\n\r\n/** Attached Add button and keyboard-accessible creation-tool popper. */\r\nexport function DiagramAddControl({\r\n    drawing = diagramEdgeDrawingService,\r\n    fragmentDialog = diagramFragmentDialogService,\r\n    groupDrawing = diagramGroupDrawingService,\r\n    placement = diagramNodePlacementService,\r\n    session = diagramEditSessionService,\r\n}: DiagramAddControlProps) {\r\n",
+          "durationMs": 491,
+          "exitCode": 0,
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-event-342",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/diagram_view/creation_tools/diagram_add_control.tsx -First 80'",
+          "providerItemId": "exec-48ae4adb-001b-44fa-8cd6-85e28fb1eca0",
+          "sequence": 342,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:35:11.831Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/STYLE_GUIDE.md -First 15'",
+          "content": "---\r\ninternalId: f2ec9e28-8064-4707-bce9-b62f24d57524\r\n---\r\n\r\n# App Style Guide â€” Kanban / MDÂ² (React + MUI)\r\n\r\nHow to build **any new component** so it matches the app. This is written for **Material UI v5+** components.\r\n\r\n**The theme is the source of truth.** All color, radius, base typography, and spacing units live in the single `createTheme` (defined in `GUIDANCE.md` Â§1/Â§9). This guide does **not** define colors â€” it tells you **which theme value to use for which role**, and covers the things the theme can't encode: layout, spacing/margins, borders, elevation, and component conventions.\r\n\r\n**The one rule that matters:** never write a raw hex, px radius, or magic color into a component. Read it from the theme (`theme.palette.*`, `theme.shape`, `theme.typography`, `theme.spacing`). If a component has a hardcoded hex in its `sx`/styled, it's wrong â€” that's exactly where the look drifts and where dark mode breaks.\r\n\r\n---\r\n\r\n## 1. How to consume the theme\r\n",
+          "durationMs": 176,
+          "exitCode": 0,
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-event-343",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/STYLE_GUIDE.md -First 15'",
+          "providerItemId": "exec-efee594f-aafa-423b-b9e7-2a0d548b3ed4",
+          "sequence": 343,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:35:11.573Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'Open a diagram in a card|<DiagramMenuTab|cardDiagramOpen' app/src\"",
+          "content": "app/src\\components\\card_view\\card_diagram_panel.tsx:34:            <Box sx={{ flexShrink: 0, overflowX: 'auto' }}><DiagramMenuTab embedded /></Box>\napp/src\\components\\shell\\menu\\app_menu.tsx:125:    const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);\napp/src\\components\\shell\\menu\\app_menu.tsx:470:                <Box data-card-diagram={cardDiagramOpen ? '' : undefined} role=\"tabpanel\" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>\napp/src\\components\\shell\\menu\\app_menu.tsx:471:                    {viewMode === 'diagrams' || cardDiagramOpen\napp/src\\components\\shell\\menu\\app_menu.tsx:472:                        ? <DiagramMenuTab embedded={cardDiagramOpen} />\napp/src\\components\\shell\\menu\\app_menu.tsx:473:                        : <Box sx={{ p: 2 }}>Open a diagram in a card to use the editing tools.</Box>}\napp/src\\components\\shell\\menu\\app_menu.test.tsx:651:        expect(screen.getByText('Open a diagram in a card to use the editing tools.')).toBeVisible();\napp/src\\components\\diagram_view\\commands\\diagram_menu_tab.test.tsx:92:        render(<DiagramMenuTab session={session} viewService={source as unknown as DiagramViewService} />);\napp/src\\components\\diagram_view\\commands\\diagram_menu_tab.test.tsx:111:        render(<DiagramMenuTab session={session} viewService={source as unknown as DiagramViewService} />);\napp/src\\components\\diagram_view\\commands\\diagram_menu_tab.test.tsx:135:        render(<DiagramMenuTab session={session} viewService={source as unknown as DiagramViewService} />);\napp/src\\components\\diagram_view\\commands\\diagram_menu_tab.test.tsx:145:        render(<DiagramMenuTab session={session} viewService={source as unknown as DiagramViewService} />);\napp/src\\components\\diagram_view\\commands\\diagram_menu_tab.test.tsx:175:        render(<DiagramMenuTab session={session} viewService={source as unknown as DiagramViewService} />);\n",
+          "durationMs": 169,
+          "exitCode": 0,
+          "id": "agent-turn-3e260d31-4d19-4b7e-8e6d-06b4598342b6-event-344",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'Open a diagram in a card|<DiagramMenuTab|cardDiagramOpen' app/src\"",
+          "providerItemId": "exec-21db45e8-e118-4f06-aa4b-0feafc402171",
+          "sequence": 344,
+          "status": "completed",
+          "timestamp": "2026-12-23T15:35:11.656Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "we are now in C:\\Users\\janbo\\Documents\\dev\\md2",
+          "id": "submission-0a651a6f-19f2-43e1-9e98-9633bcf96547",
+          "kind": "message",
+          "role": "user",
+          "sequence": 345,
+          "timestamp": "2026-12-23T15:35:16.904Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -6252,39 +6354,39 @@
           "agent": "codex",
           "conversationId": "01a2a341-22c3-71c0-8453-036986d16c38",
           "createdAt": "2026-12-23T14:14:45.071Z",
-          "lastUsedAt": "2026-12-23T15:21:21.127Z",
-          "synchronizedThroughMessageId": "agent-turn-08d860b0-29cc-4642-8e4c-c93caec8d963-turn-2-assistant-6"
+          "lastUsedAt": "2026-12-23T15:35:00.771Z",
+          "synchronizedThroughMessageId": "submission-6221430e-4131-4543-be20-38ccf8526fa0"
         }
       ],
       "startedAt": "2026-12-23T14:14:44.399Z",
-      "status": "completed",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Check tab visibility and popup ownership",
-            "status": "completed"
+            "subject": "Check diagram menu callers and control dependencies",
+            "status": "inProgress"
           },
           {
             "id": "1",
-            "subject": "Expose Diagram on Board and Diagrams only",
-            "status": "completed"
+            "subject": "Show disabled controls on Board without an open diagram",
+            "status": "pending"
           },
           {
             "id": "2",
-            "subject": "Verify all four views, lint and types",
-            "status": "completed"
+            "subject": "Run related tests, lint and typecheck",
+            "status": "pending"
           }
         ],
-        "updatedAt": "2026-12-23T15:19:21.937Z"
+        "updatedAt": "2026-12-23T15:35:10.088Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 79910,
-          "toolMs": 378442
+          "toolMs": 379147
         },
         "elapsedMs": 992149,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-23T15:35:00.059Z"
       },
       "title": "implement",
       "usage": {
@@ -6485,6 +6587,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "6522f1920796737cde000e09397d61b6e5e909b4",
           "committedAt": "2026-12-23T16:24:49+01:00",
           "deletions": 59,
@@ -6523,8 +6626,7 @@
             "shared/markdown_header_fields.mjs"
           ],
           "filesChanged": 32,
-          "insertions": 741,
-          "branch": "dev_main"
+          "insertions": 741
         }
       ],
       "completedAt": "2026-12-23T16:24:49+01:00",
