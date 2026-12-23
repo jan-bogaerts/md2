@@ -3,7 +3,7 @@ author:
 id: F_502
 internalId: d82dafb6-97be-4e8a-a982-4fb7ad46e2cf
 title: add about tab
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,13 @@ agents:
 policy:
 branch: f_502_add_about_tab
 worktree: 1
+changedFiles:
+  - app/package.json
+  - app/src/components/shell/menu/about_dialog.tsx
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
+  - desktop/packaging/builder_config.js
+  - desktop/packaging/builder_config.test.mjs
 ---
 
 on the app bar we currently have 2 tabs: home & run. we need to add a 3th: about with 2 buttons:
