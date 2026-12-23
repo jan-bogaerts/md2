@@ -158,6 +158,15 @@ function loadPendingIndex(harness: ReturnType<typeof createHarness>, index: Diag
 }
 
 describe('DiagramViewService', () => {
+    it('checks current repository paths when reopening a card menu without navigating', async () => {
+        const files = ['design/diagrams/one.json'];
+        const { service, showDiagrams } = createHarness(files);
+        expect(await service.availableDiagramPaths()).toContain('design/diagrams/one.json');
+        files.pop();
+        expect(await service.availableDiagramPaths()).not.toContain('design/diagrams/one.json');
+        expect(showDiagrams).not.toHaveBeenCalled();
+    });
+
     it('restores latest saved copy on reopen and saves again to that record', async () => {
         const harness = createHarness()
         const index = pendingIndex(['copy-1', 'copy-2'])

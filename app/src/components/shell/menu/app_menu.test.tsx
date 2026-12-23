@@ -7,6 +7,9 @@ import type { StorageService } from '../../../data/data_types'
 import type { ElectronDataBridge } from '../../../data/electron_data_bridge'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../../data/electron_action_bridge'
 import { actionService } from '../../../services/actions/action_service'
+import { cardPopupService } from '../../../services/card_popup_service';
+import { markdownParsingService } from '../../../services/data/markdown_parsing_service';
+import { createEmptyDiagramData, EMPTY_DIAGRAM_CHOICES } from '../../../services/diagrams/empty_diagram_factory';
 import { configService } from '../../../services/config/config_service'
 import { dataService } from '../../../services/data/data_service'
 import { dialogService } from '../../../services/dialog_service'
@@ -244,7 +247,7 @@ describe('AppMenu', () => {
     it('renders the requested top-level menu tabs and home sections', () => {
         renderMenu()
 
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeInTheDocument();
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
@@ -628,21 +631,56 @@ describe('AppMenu', () => {
         expect(workspaceViewService.getSnapshot().viewMode).toBe('stats')
     })
 
-    it('shows Diagram tab only in diagram view and falls back to Home when leaving', () => {
+    it('keeps Diagram selected across Board and Diagrams and returns to Home in List', async () => {
         renderMenu()
 
-        expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
-        fireEvent.click(screen.getByRole('button', { name: 'Diagrams view' }))
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
-
+        expect(screen.getByText('Open a diagram in a card to use the editing tools.')).toBeVisible();
+        act(() => workspaceViewService.setViewMode('diagrams'));
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
 
         act(() => workspaceViewService.setViewMode('cards'))
+        expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
 
+        await act(async () => { workspaceViewService.setViewMode('text'); });
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
         expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     })
+
+    it('binds Board Diagram tools to the open card editor and keeps the tab after exit', async () => {
+        const choice = EMPTY_DIAGRAM_CHOICES[0];
+        const record = { actionId: 'new', createdAt: '2026-01-01T00:00:00Z', id: 'one', label: choice.title, pendingImplementation: true, path: 'design/diagrams/one.json' };
+        const diagram = createEmptyDiagramData(choice);
+        const card = markdownParsingService.parseCard({ content: '---\ninternalId: first\n---\nDraft', path: 'design/card.md' }, 'design');
+        diagramEditSessionService.bindProject({ branch: 'main', id: 'project' });
+        vi.spyOn(diagramViewService, 'open').mockResolvedValue();
+        vi.spyOn(diagramViewService, 'getSourceSnapshot').mockReturnValue({ diagram, record });
+        vi.spyOn(diagramViewService, 'createEmptyDiagram').mockResolvedValue(record);
+        vi.spyOn(diagramViewService, 'flushQueuedDiagrams').mockResolvedValue();
+        vi.spyOn(dataService.cards, 'requireCardByInternalId').mockReturnValue(card);
+        vi.spyOn(dataService.cards, 'linkDiagram').mockImplementation(() => undefined);
+        vi.spyOn(dataService.cards, 'flushPendingCommits').mockResolvedValue();
+        cardPopupService.showCardDetails('first', document.createElement('button'));
+        const entryId = cardPopupService.getSnapshot().at(-1)!.id;
+        try {
+            renderMenu();
+            fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }));
+            await act(async () => { await cardPopupService.openDiagram(entryId, choice); });
+            fireEvent.click(screen.getByRole('button', { name: 'Pan' }));
+            expect(diagramEditSessionService.read.getActiveToolSnapshot()).toBe('pan');
+            expect(workspaceViewService.getSnapshot().viewMode).toBe('cards');
+            await act(async () => { await cardPopupService.exitDiagram(); });
+            expect(screen.queryByRole('button', { name: 'Pan' })).not.toBeInTheDocument();
+            expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
+        } finally {
+            await act(async () => {
+                await cardPopupService.exitDiagram();
+                cardPopupService.close(entryId);
+                diagramEditSessionService.clear();
+            });
+        }
+    });
 
     it('shows Stats tab only in stats view and falls back to Home when leaving', async () => {
         renderMenu()

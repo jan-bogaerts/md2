@@ -720,6 +720,13 @@ export class DiagramViewService extends EventTarget {
         return Object.values(actionGroups).flatMap((ids) => ids.map((id) => this.snapshot.index.diagrams[id]))
     }
 
+    async availableDiagramPaths() {
+        const { project, storage } = this.requireBinding();
+        const files = await storage.listRepositoryFiles(project);
+
+        return new Set(files);
+    }
+
     async navigateToSavedDiagram(diagramId: string) {
         this.requireReady()
         if (!this.snapshot.index.diagrams[diagramId]) throw new Error(`Unknown diagram: ${diagramId}`)

@@ -1,4 +1,5 @@
 import { CARD_PATH_CHANGED_EVENT, dataService, type CardPathChangedEventDetail, type DataService } from '../data/data_service'
+import { cardPopupService } from '../card_popup_service';
 import { register } from '../service_injector'
 
 export type WorkspaceViewMode = 'cards' | 'diagrams' | 'stats' | 'text'
@@ -66,7 +67,15 @@ export class WorkspaceViewService extends EventTarget {
     }
 
     setViewMode(viewMode: WorkspaceViewMode) {
+        if (viewMode !== 'cards' && cardPopupService.hasDiagram()) {
+            void this.leaveCardDiagram(viewMode);
+            return;
+        }
         this.update({ ...this.snapshot, viewMode })
+    }
+
+    private async leaveCardDiagram(viewMode: WorkspaceViewMode) {
+        if (await cardPopupService.exitDiagram()) this.update({ ...this.snapshot, viewMode });
     }
 
     private update(snapshot: WorkspaceViewSnapshot) {

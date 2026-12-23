@@ -9,7 +9,13 @@ import {
 import { mobileBackDismissService, type MobileBackDismissService } from './mobile_back_dismiss_service'
 import { dialogService } from './dialog_service'
 import { cardSequenceDraftService } from '../components/actions/run/sequence/card_sequence_draft_service';
-import { register } from './service_injector'
+import { getService, register } from './service_injector'
+import type { DiagramViewService } from './diagrams/diagram_view_service';
+import type { DiagramEditSessionService } from './diagrams/diagram_edit_session_service';
+import type { DiagramSaveService } from './diagrams/diagram_save_service';
+import type { EmptyDiagramChoice } from './diagrams/empty_diagram_factory';
+import type { DiagramRecord } from './diagrams/diagram_index';
+import { projectAccessService } from './project/project_access_service';
 import type { JsonDataDocument } from './json/json_data_document'
 
 const CARD_POPUPS_CHANGED_EVENT = 'changed'
@@ -37,6 +43,7 @@ export type CardDetailsDiffSelection =
 export interface CardDetailsPopupEntry extends CardPopupEntryBase {
     cardInternalId: string
     diffSelection: CardDetailsDiffSelection | null
+    diagramId?: string;
     kind: 'card-details'
 }
 
@@ -84,6 +91,8 @@ export class CardPopupService extends EventTarget {
     private mobileBackDismissEnabled = false
     private mobileBackDismissRegistrationIds: string[] = []
     private nextMobileBackDismissRegistrationId = 1
+    private diagramOwner: { entryId: string; cardInternalId: string; sourceId: string; path: string; linked: boolean } | null = null;
+    private transitioning = false;
     private nextId = 1
     private currentProjectKey: string | null
 
@@ -260,7 +269,130 @@ export class CardPopupService extends EventTarget {
         this.openCardDetails(cardInternalId, anchorElement, null)
     }
 
+    hasDiagram() {
+        return !!this.diagramOwner || this.transitioning;
+    }
+
+    async openDiagram(entryId: string, target: string | EmptyDiagramChoice) {
+        if (this.transitioning) return;
+        this.transitioning = true;
+        try {
+            const diagramViewService = getService<DiagramViewService>('diagramViewService');
+            const diagramEditSessionService = getService<DiagramEditSessionService>('diagramEditSessionService');
+            const diagramSaveService = getService<DiagramSaveService>('diagramSaveService');
+            projectAccessService.requireWritable();
+            const { cardInternalId } = this.requireCardDetails(entryId);
+            const card = this.dataService.cards.requireCardByInternalId(cardInternalId);
+            if (!card.isActive) throw new Error('Cannot edit diagrams on a read-only card.');
+            const previousOwner = this.diagramOwner;
+            if (previousOwner?.entryId === entryId && previousOwner.path === target) return;
+            await diagramViewService.open();
+            if (this.diagramOwner || diagramEditSessionService.read.getSessionSnapshot()) await this.finishDiagram();
+            this.requireCardDetails(entryId);
+            projectAccessService.requireWritable();
+            let record: DiagramRecord;
+            if (typeof target === 'string') {
+                const linked = Object.values(diagramViewService.getIndexSnapshot().diagrams).find(item => item.path === target);
+                if (!linked) throw new Error(`Diagram unavailable: ${target}`);
+                await diagramViewService.navigateToSavedDiagram(linked.id);
+                if (diagramViewService.getSourceSnapshot()?.record.id !== linked.id) throw new Error(`Diagram unavailable: ${target}`);
+                record = linked;
+                if (diagramEditSessionService.read.getSessionSnapshot()?.sourceDiagramId !== linked.id) diagramEditSessionService.start();
+            } else {
+                record = await diagramViewService.createEmptyDiagram(target);
+            }
+            const entry = this.requireCardDetails(entryId);
+            this.diagramOwner = { cardInternalId, entryId, linked: typeof target === 'string', path: record.path, sourceId: record.id };
+            if (typeof target !== 'string') {
+                try {
+                    this.ensureDiagramLink();
+                } catch (error) {
+                    dialogService.error(error, { fallbackMessage: 'Diagram link will retry when leaving the editor' });
+                }
+                diagramEditSessionService.startCreation(record.id);
+            }
+            diagramSaveService.addEventListener(diagramSaveService.persistedEvent, this.handleDiagramSaved);
+            this.replaceEntry({ ...entry, diagramId: record.id, diffSelection: null });
+            if (typeof target !== 'string') await this.dataService.cards.flushPendingCommits();
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: 'Card diagram could not be opened or saved' });
+        } finally {
+            this.transitioning = false;
+        }
+    }
+
+    private ensureDiagramLink() {
+        const owner = this.diagramOwner;
+        if (!owner || owner.linked) return;
+        this.dataService.cards.linkDiagram(owner.cardInternalId, owner.path);
+        owner.linked = true;
+    }
+
+    private readonly handleDiagramSaved = (event: Event) => {
+        try {
+            this.updateDiagramLink((event as CustomEvent<DiagramRecord>).detail);
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: 'Diagram link could not be saved' });
+        }
+    };
+
+    private updateDiagramLink(record: DiagramRecord) {
+        const owner = this.diagramOwner;
+        if (!owner || record.sourceDiagramId !== owner.sourceId || record.path === owner.path) return;
+        this.ensureDiagramLink();
+        this.dataService.cards.linkDiagram(owner.cardInternalId, record.path, owner.path);
+        owner.path = record.path;
+    }
+
+    private async finishDiagram() {
+        const owner = this.diagramOwner;
+        const diagramEditSessionService = getService<DiagramEditSessionService>('diagramEditSessionService');
+        const diagramSaveService = getService<DiagramSaveService>('diagramSaveService');
+        this.ensureDiagramLink();
+        await diagramSaveService.flushEdits();
+        if (!owner) {
+            diagramEditSessionService.discard();
+            return;
+        }
+        const saved = diagramEditSessionService.read.getSavedRecordSnapshot();
+        if (saved) this.updateDiagramLink(saved);
+        await this.dataService.cards.flushPendingCommits();
+        if (diagramEditSessionService.read.getDirtySnapshot()) throw new Error('Diagram changed while saving. Retry before leaving.');
+        const entry = this.requireCardDetails(owner.entryId);
+        diagramSaveService.removeEventListener(diagramSaveService.persistedEvent, this.handleDiagramSaved);
+        this.diagramOwner = null;
+        this.replaceEntry({ ...entry, diagramId: undefined });
+        diagramEditSessionService.discard();
+    }
+
+    async exitDiagram() {
+        if (this.transitioning) return false;
+        if (!this.diagramOwner) return true;
+        this.transitioning = true;
+        try {
+            await this.finishDiagram();
+            return true;
+        } catch (error) {
+            dialogService.error(error, { fallbackMessage: 'Diagram could not be saved' });
+            return false;
+        } finally {
+            this.transitioning = false;
+        }
+    }
+
+    private async afterDiagramExit(action: () => void) {
+        if (await this.exitDiagram()) action();
+    }
+
     openWorktreeDiff(cardInternalId: string, anchorElement: HTMLElement) {
+        if (this.hasDiagram()) {
+            void this.afterDiagramExit(() => this.showWorktreeDiff(cardInternalId, anchorElement));
+            return;
+        }
+        this.showWorktreeDiff(cardInternalId, anchorElement);
+    }
+
+    private showWorktreeDiff(cardInternalId: string, anchorElement: HTMLElement) {
         if (!cardInternalId) throw new Error('Cannot open worktree diff without a card internal ID')
 
         const existing = this.findCardDetails(cardInternalId)
@@ -277,6 +409,14 @@ export class CardPopupService extends EventTarget {
     }
 
     selectDiff(id: string, diffSelection: CardDetailsDiffSelection) {
+        if (this.hasDiagram()) {
+            void this.afterDiagramExit(() => this.showDiff(id, diffSelection));
+            return;
+        }
+        this.showDiff(id, diffSelection);
+    }
+
+    private showDiff(id: string, diffSelection: CardDetailsDiffSelection) {
         const entry = this.requireCardDetails(id)
         this.replaceEntry({ ...entry, diffSelection })
     }
@@ -322,12 +462,7 @@ export class CardPopupService extends EventTarget {
     }
 
     close(id: string) {
-        const entry = this.entries.find((candidate) => candidate.id === id)
-        if (!entry) return
-
-        entry.fallbackAnchorElement.remove()
-        if (entry.kind === 'sequence') cardSequenceDraftService.close();
-        this.setEntries(this.entries.filter((candidate) => candidate.id !== id))
+        this.removeEntries(entry => entry.id === id);
     }
 
     closeCardDetailsByInternalId(cardInternalId: string) {
@@ -374,7 +509,12 @@ export class CardPopupService extends EventTarget {
         if (nextProjectKey === this.currentProjectKey) return
 
         this.currentProjectKey = nextProjectKey
-        this.clear()
+        if (this.diagramOwner) {
+            const saves = getService<DiagramSaveService>('diagramSaveService');
+            saves.removeEventListener(saves.persistedEvent, this.handleDiagramSaved);
+            this.diagramOwner = null;
+        }
+        this.removeMatchingEntries(() => true);
     }
 
     private readonly closeTopPopup = () => {
@@ -410,6 +550,15 @@ export class CardPopupService extends EventTarget {
     private removeEntries(shouldRemove: (entry: CardPopupEntry) => boolean) {
         const removedEntries = this.entries.filter(shouldRemove)
         if (removedEntries.length === 0) return
+        if (removedEntries.some(entry => entry.kind === 'card-details' && (this.transitioning || entry.id === this.diagramOwner?.entryId))) {
+            void this.afterDiagramExit(() => this.removeMatchingEntries(shouldRemove));
+            return;
+        }
+        this.removeMatchingEntries(shouldRemove);
+    }
+
+    private removeMatchingEntries(shouldRemove: (entry: CardPopupEntry) => boolean) {
+        const removedEntries = this.entries.filter(shouldRemove);
 
         if (removedEntries.some(({ kind }) => kind === 'sequence')) cardSequenceDraftService.close();
         removedEntries.forEach(({ fallbackAnchorElement }) => fallbackAnchorElement.remove())

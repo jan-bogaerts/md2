@@ -48,6 +48,10 @@ export function setCardAgentLogReferences(card: Card, references: string[]) {
     card.header.agentLogReferences = [...references]
 }
 
+export function setCardDiagrams(card: Card, diagrams: string[]) {
+    card.header.metadata = { ...card.header.metadata, diagrams };
+}
+
 export function setCardReferences(card: Card, references: string[]) {
     card.header.references = [...new Set(references)]
 }

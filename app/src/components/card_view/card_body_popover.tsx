@@ -9,6 +9,8 @@ import { POPOVER_SIDE_MARGIN, POPOVER_TOP_MARGIN } from '../resizable_popover'
 import { ResizablePopper } from '../resizable_popper'
 import { useRunningActionForContext } from '../hooks/use_action_runs'
 import { CardBodyEditor } from './card_body_editor'
+import { CardDiagramMenu } from './card_diagram_menu';
+import { CardDiagramPanel } from './card_diagram_panel';
 import { CardDeleteDialog } from './card_delete_dialog'
 import { AgentUsageDisplay } from '../agents/agent_usage_display'
 import { cardAgentTokenUsage } from '../../services/agents/agent_usage'
@@ -141,6 +143,8 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
         : null
     const selectedWorktree = !!activeCard && diffSelection?.kind === 'worktree';
     const hasSelectedDiff = !!selectedCommit || selectedWorktree
+    const showDiagram = !!entry.diagramId && !readOnly;
+    const hideBody = hasSelectedDiff || showDiagram;
     const missingCardIdentityError = visible && card && !cardIdentity
         ? new Error(`Card identity was not added before opening: ${card.path}`)
         : null
@@ -182,6 +186,10 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     }
 
     const handlePopoverClose = () => {
+        if (showDiagram) {
+            void cardPopupService.exitDiagram();
+            return;
+        }
         if (diffSelection) {
             cardPopupService.clearDiff(entry.id)
             return
@@ -234,6 +242,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
     }, [])
 
     const deleteCard = async (path: string) => {
+        if (showDiagram && !await cardPopupService.exitDiagram()) return;
         setIsFullscreen(false)
         await onDeleteCard(path)
     }
@@ -290,7 +299,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                 stackPosition={stackPosition}
                 storageKey={isMobile
                     ? undefined
-                    : hasSelectedDiff ? CARD_BODY_POPOVER_DIFF_SIZE_KEY : CARD_BODY_POPOVER_SIZE_KEY}
+                    : hideBody ? CARD_BODY_POPOVER_DIFF_SIZE_KEY : CARD_BODY_POPOVER_SIZE_KEY}
                 subscribeFocusRequest={subscribeFocusRequest}
             >
                 <MarkdownTypeaheadLayerProvider stackPosition={stackPosition}>
@@ -398,6 +407,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                 </Tooltip>
                             </Box>
 
+                            {showDiagram && <CardDiagramPanel key={entry.diagramId} />}
                             {selectedCommit || selectedWorktree ? (
                                 <CardCommitDiffPanel
                                     binding="board-card"
@@ -408,8 +418,8 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                 />
                             ) : null}
                             <Box
-                                hidden={hasSelectedDiff}
-                                sx={{ display: hasSelectedDiff ? 'none' : 'flex', flex: 1, flexDirection: 'column', minHeight: 0 }}
+                                hidden={hideBody}
+                                sx={{ display: hideBody ? 'none' : 'flex', flex: 1, flexDirection: 'column', minHeight: 0 }}
                             >
                                 {backgroundCard ? (
                                     <Box sx={{ flex: 1, overflowY: 'auto', userSelect: 'text' }}>
@@ -453,6 +463,7 @@ function CardBodyPopoverEntry(props: CardBodyPopoverEntryProps) {
                                         <DeleteOutline />
                                     </IconButton>
                                 </Tooltip>
+                                <CardDiagramMenu entryId={entry.id} path={card.path} readOnly={readOnly} />
                                 {backgroundCard ? (
                                     <Button onClick={openActions} variant="outlined">Actions</Button>
                                 ) : <AgentUsageDisplay usage={cardAgentTokenUsage(activity?.conversations ?? [])} />}

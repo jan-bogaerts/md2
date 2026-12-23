@@ -1970,6 +1970,28 @@ describe('CardOperations', () => {
         serializeCard.mockRestore()
     })
 
+    it('queues unique links and replaces a copied diagram in order with scoped notifications', async () => {
+        configService.init();
+        const storage = createStorage();
+        const service = createDataService();
+        service.init({ storage });
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' });
+        const card = service.getState().snapshot!.activeCards[0];
+        const id = card.header.internalId!;
+        const changed = vi.fn();
+        const body = vi.fn();
+        service.addEventListener(cardFieldChangedEvent(card.path, 'diagrams'), changed);
+        service.addEventListener(cardFieldChangedEvent(card.path, 'body'), body);
+        service.cards.linkDiagram(id, 'a.json');
+        service.cards.linkDiagram(id, 'a.json');
+        service.cards.linkDiagram(id, 'b.json');
+        service.cards.linkDiagram(id, 'copy.json', 'a.json');
+        await service.cards.flushPendingCommits();
+        expect(changed).toHaveBeenCalledTimes(3);
+        expect(body).not.toHaveBeenCalled();
+        expect(vi.mocked(storage.commit).mock.calls.at(-1)?.[0].files[0].content).toContain('metadata:\n  diagrams:\n    - copy.json\n    - b.json');
+    });
+
     it('deduplicates card references and dispatches only reference field events', async () => {
         configService.init()
         const storage = createStorage()

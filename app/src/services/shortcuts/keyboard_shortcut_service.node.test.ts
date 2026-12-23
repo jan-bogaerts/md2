@@ -60,6 +60,24 @@ function createService() {
 describe('KeyboardShortcutService', () => {
     afterEach(() => vi.restoreAllMocks());
 
+    it('routes Board shortcuts to the diagram only while focus is inside the panel', () => {
+        const target = new EventTarget();
+        const { service, views } = createService();
+        const closest = vi.fn().mockReturnValueOnce({}).mockReturnValue(null);
+        vi.stubGlobal('document', { activeElement: { closest } });
+        try {
+            service.start(target as unknown as Window);
+            target.dispatchEvent(createKeyboardEvent());
+            expect(views.diagrams.handleKeyDown).toHaveBeenCalledOnce();
+            expect(views.cards.handleKeyDown).not.toHaveBeenCalled();
+            target.dispatchEvent(createKeyboardEvent());
+            expect(views.cards.handleKeyDown).toHaveBeenCalledOnce();
+        } finally {
+            service.stop();
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('owns one keydown and keyup listener while started', () => {
         const target = new EventTarget();
         const addEventListener = vi.spyOn(target, 'addEventListener');

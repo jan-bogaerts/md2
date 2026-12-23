@@ -112,6 +112,7 @@ export interface CardHeader {
     internalId: string | null
     owner: string | null
     policy: Record<string, boolean>
+    metadata?: { diagrams: string[] };
     references: string[]
     sentryBaseUrl?: string
     sentryIssueId?: string

@@ -1,7 +1,7 @@
 import { AppBar, Box, Button, Divider, ToggleButton, ToggleButtonGroup, Tooltip, useMediaQuery } from '@mui/material'
 import type { SelectChangeEvent } from '@mui/material'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import CardsOutline from 'mdi-material-ui/CardsOutline'
 import BugOutline from 'mdi-material-ui/BugOutline'
 import CheckCircleOutline from 'mdi-material-ui/CheckCircleOutline'
@@ -60,7 +60,7 @@ import { StatsMenuTab } from '../../stats_view/stats_menu_tab'
 import { ActiveSchedulesDialog } from '../../actions/run/schedule/active_schedules_dialog'
 import { DIAGRAM_EDITOR_ROOT_ATTRIBUTE } from '../../../services/shortcuts/diagram_keyboard_shortcut_service'
 import { hasActiveScheduleBackend, hasSequenceScheduleBackend } from '../../../data/electron_action_bridge'
-import { cardPopupService } from '../../../services/card_popup_service';
+import { cardPopupService, subscribeCardPopups } from '../../../services/card_popup_service';
 import type { SearchRegexpAgent } from '../../../services/search/search_types'
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import { ActionDefaultsDialog } from './action_defaults_dialog';
@@ -90,14 +90,8 @@ const MENU_TABS: { label: string; value: AppMenuTab }[] = [
 ]
 const DIAGRAM_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Diagram', value: 'diagram' }
 const STATS_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Stats', value: 'stats' }
-/** View mode each view-scoped tab belongs to; such a tab is offered, and stays selected, only in that view. */
-const VIEW_SCOPED_TABS: { tab: { label: string; value: AppMenuTab }; viewMode: WorkspaceViewMode }[] = [
-    { tab: DIAGRAM_MENU_TAB, viewMode: 'diagrams' },
-    { tab: STATS_MENU_TAB, viewMode: 'stats' },
-]
-
-function scopedTabViewMode(tab: AppMenuTab) {
-    return VIEW_SCOPED_TABS.find((entry) => entry.tab.value === tab)?.viewMode ?? null
+function hasOpenCardDiagram() {
+    return cardPopupService.getSnapshot().some(entry => entry.kind === 'card-details' && !!entry.diagramId);
 }
 const COMPACT_HEADER_MAX_WIDTH = 479;
 
@@ -131,13 +125,15 @@ export function AppMenu(props: AppMenuProps) {
     const canShowSentryImport = !!project
         && sentryConnection.isAuthenticated
         && isSentryConfigurationComplete(sentryConnection.settings)
-    const currentTabViewMode = scopedTabViewMode(currentTab)
-    const isCurrentTabOutOfView = !!currentTabViewMode && currentTabViewMode !== viewMode
-    const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab
+    const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);
+    const showDiagramTab = viewMode === 'cards' || viewMode === 'diagrams';
     const availableMenuTabs = [
         ...MENU_TABS,
-        ...VIEW_SCOPED_TABS.filter((entry) => entry.viewMode === viewMode).map((entry) => entry.tab),
+        ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),
+        ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),
     ]
+    const isCurrentTabOutOfView = !availableMenuTabs.some(tab => tab.value === currentTab);
+    const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab
 
     useEffect(() => {
         if (!isCurrentTabOutOfView) return
@@ -251,6 +247,7 @@ export function AppMenu(props: AppMenuProps) {
     const handleCreateDiagram = async (choice: EmptyDiagramChoice) => {
         setIsCreatingDiagram(true)
         try {
+            if (cardPopupService.hasDiagram() && !await cardPopupService.exitDiagram()) return;
             if (diagramEditSessionService.read.getDirtySnapshot()) {
                 await diagramSaveService.save()
                 if (diagramEditSessionService.read.getDirtySnapshot()) throw new Error('Diagram changed while saving; retry creation')
@@ -457,9 +454,11 @@ export function AppMenu(props: AppMenuProps) {
                     </Section>
                 </Tab>
             </Box>
-            {viewMode === 'diagrams' ? (
-                <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
-                    <DiagramMenuTab />
+            {showDiagramTab ? (
+                <Box data-card-diagram={cardDiagramOpen ? '' : undefined} role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
+                    {viewMode === 'diagrams' || cardDiagramOpen
+                        ? <DiagramMenuTab embedded={cardDiagramOpen} />
+                        : <Box sx={{ p: 2 }}>Open a diagram in a card to use the editing tools.</Box>}
                 </Box>
             ) : null}
             {viewMode === 'stats' ? (

@@ -105,6 +105,12 @@ function useCardFieldByInternalId<T>(
     return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
 
+const selectDiagrams = (card: Card | null) => card?.header.metadata?.diagrams;
+
+export function useCardDiagrams(path: string) {
+    return useCardField(path, 'diagrams', selectDiagrams, dataService);
+}
+
 const selectTitle = (card: Card | null) => card?.header.title ?? null
 const selectBody = (card: Card | null) => card?.content ?? null
 const selectPolicy = (card: Card | null) => card?.header.policy ?? null

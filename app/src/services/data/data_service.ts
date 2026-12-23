@@ -130,6 +130,7 @@ function cardFieldChanged(field: CardField, previousCard: CardAddedEventDetail['
     }
     if (field === 'ordering') return previousHeader.after !== header.after || previousHeader.status !== header.status
     if (field === 'policy') return !isSamePolicy(previousHeader.policy, header.policy)
+    if (field === 'diagrams') return !isSameArray(previousHeader.metadata?.diagrams ?? [], header.metadata?.diagrams ?? []);
     if (field === 'references') return !isSameArray(previousHeader.references, header.references)
     if (field === 'status') return previousHeader.status !== header.status
     if (field === 'title') return previousHeader.title !== header.title

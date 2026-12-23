@@ -65,8 +65,11 @@ export class KeyboardShortcutService extends EventTarget {
 
     private readonly handleKeyDown = (event: KeyboardEvent) => {
         this.updateCapsLock(event);
+        const inCardDiagram = this.activeView === this.dependencies.views.cards
+            && typeof document !== 'undefined' && document.activeElement?.closest('[data-card-diagram]');
+        const handler = inCardDiagram ? this.dependencies.views.diagrams : this.activeView;
         const handled = this.dependencies.global.handleKeyDown(event)
-            || this.activeView.handleKeyDown(event)
+            || handler.handleKeyDown(event)
             || this.dependencies.markdownLocalSearch.handleKeyDown(event);
         if (handled) event.preventDefault();
     };

@@ -26,9 +26,11 @@ import { DiagramFormatPasteButton } from './diagram_format_paste_button';
 
 /** Diagram app-menu content. Changing diagram state rerenders only subscribed leaf controls. */
 export function DiagramMenuTab({
+    embedded = false,
     session = diagramEditSessionService,
     viewService = diagramViewService,
 }: {
+    embedded?: boolean;
     session?: DiagramEditSessionService;
     viewService?: DiagramViewService;
 }) {
@@ -70,9 +72,9 @@ export function DiagramMenuTab({
                     <Divider flexItem orientation="vertical" sx={{ my: 1.5 }} />
                     <Section label="Formatting">
                         <DiagramFormattingControls store={session} surface="New" />
-                        {!editSession.creationSourceDiagramId ? <DiagramFormattingControls store={viewService} surface="Current" /> : null}
+                        {!embedded && !editSession.creationSourceDiagramId ? <DiagramFormattingControls store={viewService} surface="Current" /> : null}
                     </Section>
-                    {!editSession.creationSourceDiagramId ? (
+                    {!embedded && !editSession.creationSourceDiagramId ? (
                         <>
                             <Divider flexItem orientation="vertical" sx={{ my: 1.5 }} />
                             <Section label="Comparison">

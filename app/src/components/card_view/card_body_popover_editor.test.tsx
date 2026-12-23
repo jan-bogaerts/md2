@@ -1,6 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CARD_TYPES, type Card } from '../../data/data_types'
+import userEvent from '@testing-library/user-event';
+import '../../services/diagrams/diagram_save_service';
+import { diagramViewService } from '../../services/diagrams/diagram_view_service';
+import { diagramEditSessionService } from '../../services/diagrams/diagram_edit_session_service';
+import { createEmptyDiagramData, EMPTY_DIAGRAM_CHOICES } from '../../services/diagrams/empty_diagram_factory';
 import { actionService } from '../../services/actions/action_service'
 import { cardPopupService } from '../../services/card_popup_service'
 import { dataService } from '../../services/data/data_service'
@@ -73,6 +78,67 @@ describe('CardBodyPopover editor cleanup', () => {
         anchorElement = null
         vi.restoreAllMocks()
     })
+
+    it('shows missing paths while keeping indexed files selectable', async () => {
+        const user = userEvent.setup();
+        const record = { actionId: 'new', id: 'one', label: 'Saved', path: 'one.json' };
+        const missing = { ...record, id: 'two', path: 'missing.json' };
+        const index = { ...diagramViewService.getIndexSnapshot(), diagrams: { one: record, two: missing } };
+        vi.spyOn(diagramViewService, 'getIndexSnapshot').mockReturnValue(index);
+        vi.spyOn(diagramViewService, 'open').mockResolvedValue();
+        vi.spyOn(diagramViewService, 'availableDiagramPaths').mockResolvedValue(new Set(['one.json', 'unindexed.json']));
+        const state = dataService.getState();
+        const metadata = { diagrams: ['missing.json', 'one.json', 'unindexed.json'] };
+        const linked = { ...card, header: { ...card.header, metadata } };
+        vi.mocked(dataService.getState).mockReturnValue({ ...state, snapshot: { ...state.snapshot!, activeCards: [linked] } });
+        const open = vi.spyOn(cardPopupService, 'openDiagram').mockResolvedValue();
+        openPopover();
+        renderPopover();
+        await user.click(screen.getByRole('button', { name: 'Diagrams' }));
+        expect(await screen.findByText('Unavailable: missing.json')).toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByText('Unavailable: unindexed.json')).toHaveAttribute('aria-disabled', 'true');
+        await user.click(screen.getByRole('menuitem', { name: 'Saved' }));
+        expect(open).toHaveBeenCalledWith(cardPopupService.getSnapshot()[0].id, 'one.json');
+    });
+
+    it('cancels the shared creation choices and restores the mounted draft after diagram editing', async () => {
+        const user = userEvent.setup();
+        const choice = EMPTY_DIAGRAM_CHOICES[0];
+        const record = { actionId: 'new', createdAt: '2026-01-01T00:00:00Z', id: 'one', label: choice.title, pendingImplementation: true, path: 'design/diagrams/one.json' };
+        const diagram = createEmptyDiagramData(choice);
+        diagramEditSessionService.bindProject({ branch: 'main', id: 'project' });
+        vi.spyOn(diagramViewService, 'open').mockResolvedValue();
+        vi.spyOn(diagramViewService, 'getSourceSnapshot').mockReturnValue({ diagram, record });
+        const create = vi.spyOn(diagramViewService, 'createEmptyDiagram').mockResolvedValue(record);
+        vi.spyOn(diagramViewService, 'flushQueuedDiagrams').mockResolvedValue();
+        vi.spyOn(dataService.cards, 'requireCardByInternalId').mockReturnValue(card);
+        vi.spyOn(dataService.cards, 'flushPendingCommits').mockResolvedValue();
+        const link = vi.spyOn(dataService.cards, 'linkDiagram').mockImplementation(() => undefined);
+        vi.spyOn(dataService.cards, 'updateCardBody').mockReturnValue(card);
+        openPopover();
+        renderPopover();
+        const draft = markdownTextbox();
+        fireEvent.change(draft, { target: { value: 'Unfinished draft' } });
+        const diagrams = screen.getByRole('button', { name: 'Diagrams' });
+        await user.click(diagrams);
+        expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+        await user.click(screen.getByText('+'));
+        expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(EMPTY_DIAGRAM_CHOICES.map(item => item.label));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+        expect(create).not.toHaveBeenCalled();
+        await user.click(diagrams);
+        await user.click(screen.getByText('+'));
+        await user.click(screen.getByText(choice.label));
+        expect(await screen.findByLabelText('New diagram editor')).toBeInTheDocument();
+        expect(link).toHaveBeenCalledWith(card.header.internalId, record.path);
+        expect(draft).not.toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Back to card' }));
+        await waitFor(() => expect(draft).toBeVisible());
+        expect(markdownTextbox()).toBe(draft);
+        expect(draft).toHaveValue('Unfinished draft');
+        diagramEditSessionService.clear();
+    });
 
     it('clears binding, discards history, and closes a clean board document without committing', async () => {
         const updateCardBody = vi.spyOn(dataService.cards, 'updateCardBody').mockImplementation(() => card)

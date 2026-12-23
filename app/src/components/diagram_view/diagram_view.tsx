@@ -227,7 +227,7 @@ export function DiagramView({
             aria-label="Diagram view"
             sx={{ bgcolor: 'custom.projectBackground', display: viewMode === 'diagrams' ? 'flex' : 'none', flex: 1, flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
         >
-            {content}
+            {viewMode === 'diagrams' ? content : null}
             {status === 'ready' ? (
                 <DiagramAgentFab diagramActionIds={diagramActionIds} rootActionIds={rootActionIds} service={service} />
             ) : null}

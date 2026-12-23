@@ -29,6 +29,7 @@ function canonicalDiagramContent(diagram: ReadonlyDiagramData) {
 
 /** Owns explicit edited-diagram save progress and coordinates session acknowledgement. */
 export class DiagramSaveService extends EventTarget {
+    readonly persistedEvent = 'diagramPersisted';
     private readonly persistence: DiagramCopyPersistence
     private readonly serialize: DiagramSerializer
     private readonly session: DiagramSaveSession
@@ -54,6 +55,15 @@ export class DiagramSaveService extends EventTarget {
         this.addEventListener(SAVE_STATUS_CHANGED_EVENT, listener)
 
         return () => this.removeEventListener(SAVE_STATUS_CHANGED_EVENT, listener)
+    }
+
+    async flushEdits() {
+        if (this.session.read.getDirtySnapshot()) await this.save();
+        else {
+            await this.queuePromise;
+            await this.persistence.flushQueuedDiagrams();
+        }
+        if (this.session.read.getDirtySnapshot()) throw new Error('Diagram changed while saving. Retry before leaving.');
     }
 
     async save() {
@@ -111,7 +121,8 @@ export class DiagramSaveService extends EventTarget {
             if (this.session.read.getSessionSnapshot() !== editSession) return
             const currentDiagram = this.session.read.getEditableDiagram()
             const savedDataIsCurrent = !!currentDiagram && this.serialize(currentDiagram) === content
-            this.session.acknowledgeSavedCopy(record, savedDiagram, savedDataIsCurrent)
+            this.session.acknowledgeSavedCopy(record, savedDiagram, savedDataIsCurrent);
+            this.dispatchEvent(new CustomEvent(this.persistedEvent, { detail: record }));
         })
         this.queuedSession = editSession
     }

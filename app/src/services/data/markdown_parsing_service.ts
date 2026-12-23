@@ -58,6 +58,7 @@ function cloneCardHeader(header: CardHeader): CardHeader {
         agentLogReferences: [...header.agentLogReferences],
         changedFiles: [...header.changedFiles],
         policy: { ...header.policy },
+        metadata: header.metadata && { diagrams: [...header.metadata.diagrams] },
         references: [...header.references],
     }
 }
@@ -107,6 +108,10 @@ function currentHeaderFields(card: Card, source: CardSourceState): MarkdownHeade
     if (header.internalId !== sourceHeader.internalId) setNullableHeaderField(fields, 'internalId', header.internalId)
     if (header.owner !== sourceHeader.owner) setNullableHeaderField(fields, 'owner', header.owner)
     if (!sameBooleanMap(header.policy, sourceHeader.policy)) fields.policy = serializePolicy(header.policy)
+    const diagrams = header.metadata?.diagrams ?? [];
+    if (!sameStringArray(diagrams, sourceHeader.metadata?.diagrams ?? [])) {
+        fields.metadata = { ...getMapField(fields, 'metadata'), diagrams: [...diagrams] };
+    }
     if (!sameStringArray(header.references, sourceHeader.references)) {
         if (header.references.length === 0) delete fields.references
         else fields.references = [...header.references]
@@ -177,7 +182,7 @@ function getUniqueListField(fields: MarkdownHeaderFields, fieldName: string) {
     return [...new Set(getListField(fields, fieldName))]
 }
 
-function getMapField(fields: MarkdownHeaderFields, fieldName: string): Record<string, string> {
+function getMapField(fields: MarkdownHeaderFields, fieldName: string): Record<string, string | string[]> {
     const value = fields[fieldName]
 
     return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -189,7 +194,8 @@ function parsePolicyMap(fields: MarkdownHeaderFields): Record<string, boolean> {
     return Object.fromEntries(Object.entries(policy).map(([key, value]) => [key, parsePolicyValue(value)]))
 }
 
-function parsePolicyValue(value: string) {
+function parsePolicyValue(value: string | string[]) {
+    if (Array.isArray(value)) return false;
     const normalized = value.toLowerCase()
 
     // Invalid policy values parse as false until markdown parsing exposes warnings.
@@ -253,6 +259,7 @@ function parseCardHeader(fields: MarkdownHeaderFields, file: MarkdownFile, body:
         id,
         internalId: getStringField(fields, 'internalId'),
         owner: getStringField(fields, 'owner'),
+        metadata: { diagrams: getUniqueListField(getMapField(fields, 'metadata'), 'diagrams') },
         policy: parsePolicyMap(fields),
         references: getUniqueListField(fields, 'references'),
         sentryBaseUrl: getStringField(fields, 'sentryBaseUrl') ?? undefined,
@@ -340,9 +347,17 @@ function rewriteListLines(lines: string[], key: string, values: string[]) {
     return updated
 }
 
-function rewriteMapLines(lines: string[], key: string, values: Record<string, string>) {
+function rewriteMapLines(lines: string[], key: string, values: Record<string, string | string[]>) {
     const keyLine = `${key}:`;
-    const nextLines = [keyLine, ...Object.entries(values).map(([childKey, value]) => `${CHILD_INDENT}${childKey}: ${value}`)];
+    const nextLines = [keyLine];
+    for (const [childKey, value] of Object.entries(values)) {
+        const label = `${CHILD_INDENT}${childKey}:`;
+        if (Array.isArray(value)) {
+            nextLines.push(label, ...value.map(item => CHILD_INDENT + LIST_ITEM_PREFIX + item));
+        } else {
+            nextLines.push(`${label} ${value}`);
+        }
+    }
     const keyIndex = lines.findIndex((line) => isHeaderKeyLine(line, key));
 
     if (keyIndex === -1) return [...lines, ...nextLines];
