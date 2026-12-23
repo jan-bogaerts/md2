@@ -8,7 +8,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 54878
+        "usedTokens": 57995
       },
       "entries": [
         {
@@ -866,6 +866,78 @@
           "role": "assistant",
           "sequence": 64,
           "timestamp": "2026-12-23T13:08:23.069Z"
+        },
+        {
+          "content": "affects. update the card with this info",
+          "id": "submission-a255cff1-184d-4cc4-a41a-454032a23dfe",
+          "kind": "message",
+          "providerTurnId": "01a2a308-8931-72a2-b754-410d946c49ef",
+          "role": "user",
+          "sequence": 65,
+          "timestamp": "2026-12-23T13:12:55.344Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll update J_83 to move Affects editing into Properties and keep Changed files automatic.\n\n",
+          "id": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a308-8931-72a2-b754-410d946c49ef",
+          "role": "assistant",
+          "sequence": 66,
+          "timestamp": "2026-12-23T13:12:59.557Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/feature_descriptions/J_83_remove_affects_button_and_popup.md'",
+          "content": "---\nauthor: \nid: J_83\ninternalId: 7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17\ntitle: remove affects button and popup\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17.json\npolicy:\n---\nOn cards, at the bottom left, after the delete button, we have an 'affects' button that opens a popup which the user can add/remove file references.\n\nThis needs to be removed. all of it. We already have a 'changed files' section in the properties of the card, which is the same thing, but at a better location.\n\nSo, lets clean up all the code related to this feature.\n\n## Current state\n\nOn desktop and mobile, the card details footer shows **Affects** after **Delete**. The button is disabled on read-only cards. On editable cards, it opens a dialog where users add or remove repository paths. Save writes the list to `header.affects`.\n\nCard properties display two separate read-only lists. **Affects** shows manual entries. **Changed files** shows paths the app adds to `header.changedFiles` when an action ends and reports changes for the card.\n\n## Implementation details\n\n- Remove the Affects button, tooltip, icon and `onOpenAffects` callback from `CardBodyPopover`. Keep the card details popup.\n- Remove the dialog, its state, save handlers and cleanup on view changes or card removal from both card views.\n- Delete the suggestion filter, `useCardAffects`, `CardAffectsSnapshot`, `updateCardAffects` and `setCardAffects`. Keep the shared repository file hook because other editors and the file tree use it.\n- Remove dialog tests, their grouped import, obsolete mocks and callback props. Replace button visibility tests with absence checks. In the test for saving several edits together, use `addCardChangedFiles` instead of `updateCardAffects` and retain the single-save assertion.\n\n## Acceptance criteria\n\n- Opening editable or read-only card details on desktop or mobile shows no Affects button or dialog. Delete and other footer controls retain their existing behavior.\n- After an unrelated edit and reload, existing `affects` entries remain in Markdown, card properties and search. No entries are copied to Changed files.\n- When an action reports changed paths for the card, Changed files still updates independently. Cards without manual entries still open normally.\n\n## Affected files\n\nUnder `app/src/components/card_view/`\n\n- Delete `affects_editor_dialog.tsx`, `affects_suggestions.ts` and `affects_editor_dialog.grouped.test.tsx`.\n- Update `card_body_popover.tsx`, `card_view.tsx`, `mobile_card_view.tsx` and `use_project_card.ts`.\n- Update `card_view.test.tsx`, `card_view_no_mock.test.tsx`, `mobile_card_view.grouped.test.tsx`, `card_body_popover.real.test.tsx`, `card_body_popover_state.test.tsx`, `card_body_popover_editor.test.tsx` and `card_body_popover_commit.test.tsx`.\n\nUnder `app/src/services/data/`, update `card_operations.ts`, `card_mutations.ts` and `card_operations.test.ts`.\n\r\n",
+          "durationMs": 38,
+          "exitCode": 0,
+          "id": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-event-67",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/feature_descriptions/J_83_remove_affects_button_and_popup.md'",
+          "providerItemId": "exec-183850e9-bc42-4e8d-9c11-b3d4d0de5e10",
+          "sequence": 67,
+          "status": "completed",
+          "timestamp": "2026-12-23T13:13:01.740Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\design\\feature_descriptions\\J_83_remove_affects_button_and_popup.md",
+          "deletions": 11,
+          "id": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-event-68",
+          "insertions": 11,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-57a85a05-78f5-4254-bd56-4d9e4314b464",
+          "sequence": 68,
+          "status": "completed",
+          "timestamp": "2026-12-23T13:13:20.725Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'status:|\"'^## |updateCardAffects|Changed files|Properties >'\"' design/feature_descriptions/J_83_remove_affects_button_and_popup.md\"",
+          "content": "6:status: ready for implementation\n13:Move manual file editing to **Properties > Affects**. Remove the card footer button and separate dialog. Keep **Changed files** automatic and read-only.\n15:## Current state\n19:Card properties display two separate read-only lists. **Affects** shows manual entries. **Changed files** shows paths the app adds to `header.changedFiles` when an action ends and reports changes for the card.\n21:## Implementation details\n26:- On each addition or removal, use `CardMarkdownDataSource` to resolve the active list or board document. Verify its `header.internalId` matches the edited card before passing its current path and updated list to `updateCardAffects`. Keep `setCardAffects` and existing save tests.\n29:## Acceptance criteria\n34:- Editing Affects leaves Changed files unchanged. When an action reports changed paths, only Changed files updates.\n36:## Affected files\n",
+          "durationMs": 16,
+          "exitCode": 0,
+          "id": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-event-69",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'status:|\"'^## |updateCardAffects|Changed files|Properties >'\"' design/feature_descriptions/J_83_remove_affects_button_and_popup.md\"",
+          "providerItemId": "exec-9c7c06c5-a584-45e1-a5f0-6ca540e927e0",
+          "sequence": 69,
+          "status": "completed",
+          "timestamp": "2026-12-23T13:13:25.148Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [J_83](design/feature_descriptions/J_83_remove_affects_button_and_popup.md).\n\n- **Affects** becomes editable directly in Properties. Each addition or removal saves automatically.\n- **Changed files** stays automatic and read-only.\n- Footer button and separate dialog are removed.\n\nStatus remains `ready for implementation`. No staging or commits.\n\n",
+          "id": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a308-8931-72a2-b754-410d946c49ef",
+          "role": "assistant",
+          "sequence": 70,
+          "timestamp": "2026-12-23T13:13:29.488Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -876,8 +948,8 @@
           "agent": "codex",
           "conversationId": "01a2a2f8-fc25-7083-adf9-cce346645fe0",
           "createdAt": "2026-12-23T12:55:57.236Z",
-          "lastUsedAt": "2026-12-23T13:08:23.069Z",
-          "synchronizedThroughMessageId": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-23T13:13:29.488Z",
+          "synchronizedThroughMessageId": "agent-turn-127691af-a014-4c68-a8c8-9867888679c7-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-23T12:55:55.742Z",
@@ -892,34 +964,34 @@
           {
             "id": "1",
             "subject": "Clarify which list to edit",
-            "status": "inProgress"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Revise and check J_83",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-23T13:07:56.052Z"
+        "updatedAt": "2026-12-23T13:13:25.148Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 6208,
-          "toolMs": 3413
+          "toolMs": 3883
         },
-        "elapsedMs": 289505,
+        "elapsedMs": 323649,
         "runningStartedAt": null
       },
       "title": "complete",
       "usage": {
-        "cachedInputTokens": 1193604,
-        "inputTokens": 54883,
-        "outputTokens": 3169,
+        "cachedInputTokens": 1418662,
+        "inputTokens": 58021,
+        "outputTokens": 4276,
         "reasoningTokens": 155,
-        "totalTokens": 1251811
+        "totalTokens": 1481114
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
