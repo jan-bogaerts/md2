@@ -3,7 +3,7 @@ author:
 id: F_497
 internalId: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
 title: diagrams linked to cards
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
