@@ -2426,7 +2426,7 @@
         "totalTokens": 1561364
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2530,6 +2530,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "6d35b4ffffaec5ba0e3453a248ff7c3f8c7b0cc5",
           "committedAt": "2026-12-22T15:10:01+01:00",
           "deletions": 93,
@@ -2547,8 +2548,7 @@
             "design/feature_descriptions/F_501_sentry_allow_multiple_projects.md"
           ],
           "filesChanged": 11,
-          "insertions": 346,
-          "branch": "dev_main"
+          "insertions": 346
         }
       ],
       "completedAt": "2026-12-22T15:10:01+01:00",
