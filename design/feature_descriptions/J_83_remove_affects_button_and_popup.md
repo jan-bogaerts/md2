@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17.json
 policy:
+branch: j_83_remove_affects_button_and_popup
+worktree: 2
 ---
 On cards, at the bottom left, after the delete button, we have an 'affects' button that opens a popup which the user can add/remove file references.
 
