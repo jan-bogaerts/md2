@@ -3,7 +3,7 @@ author:
 id: B_428
 internalId: aaff7faf-2431-480c-8024-dabf532e08dd
 title: dark theme not applied
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,10 @@ agents:
 policy:
 branch: b_428_dark_theme_not_applied
 worktree: 1
+changedFiles:
+  - app/src/theme/app_theme.ts
+  - app/src/theme/theme_provider.test.tsx
+  - app/src/theme/theme_provider.tsx
 ---
 
 When we switch to dark theme (even after restarting, so dark is loaded from the start), some elements still remain in the light theme. What i can find already:

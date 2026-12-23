@@ -420,10 +420,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "aaff7faf-2431-480c-8024-dabf532e08dd",
       "cardPath": "design/feature_descriptions/B_428_dark_theme_not_applied.md",
-      "completedAt": null,
+      "completedAt": "2026-12-23T13:00:45.378Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 25052
+        "usedTokens": 31350
       },
       "entries": [
         {
@@ -628,6 +628,472 @@
           "role": "user",
           "sequence": 15,
           "timestamp": "2026-12-23T12:56:58.618Z"
+        },
+        {
+          "agent": "codex",
+          "content": "`AppThemeProvider` uses `createAppTheme` for the whole app. Theme settings also calls it for previews. Both get the new rule, but only the app provider applies it globally.\n\n",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a2f9-effb-7e32-aee5-28810444f41a",
+          "role": "assistant",
+          "sequence": 16,
+          "timestamp": "2026-12-23T12:57:03.075Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"mode|localStorage\" app/src/theme/use_theme_settings.test.ts'",
+          "content": "14:        window.localStorage.clear()\n20:        expect(result.current.mode).toBe('light')\n27:        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'dark')\n28:        window.localStorage.setItem(MARKDOWN_STYLE_STORAGE_KEY, 'serif')\n30:        window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, JSON.stringify(scheme))\n34:        expect(result.current.mode).toBe('dark')\n40:        window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'not-json')\n41:        window.localStorage.setItem(MARKDOWN_STYLE_STORAGE_KEY, 'bogus')\n49:    it('toggles and persists the mode', () => {\n54:        expect(result.current.mode).toBe('dark')\n55:        expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('dark')\n67:        expect(window.localStorage.getItem(MARKDOWN_STYLE_STORAGE_KEY)).toBe('handwritten')\n68:        expect(JSON.parse(window.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)!).secondary.regular).toBe('#2')\n74:            ...MARKDOWN_STYLE_PRESETS.modern,\n75:            body: { ...MARKDOWN_STYLE_PRESETS.modern.body, fontSize: '1.2rem' },\n82:        expect(window.localStorage.getItem(MARKDOWN_STYLE_STORAGE_KEY)).toBe('custom')\n83:        expect(JSON.parse(window.localStorage.getItem(CUSTOM_MARKDOWN_STYLE_STORAGE_KEY)!).body.fontSize).toBe('1.2rem')\n",
+          "durationMs": 89,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"mode|localStorage\" app/src/theme/use_theme_settings.test.ts'",
+          "providerItemId": "exec-5aec753b-7d0f-4164-9169-6d8078f35548",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:07.581Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"test:|lint|jsdom|happy-dom\" app/package.json'",
+          "content": "9:    \"lint\": \"eslint .\",\n10:    \"lint-fix\": \"eslint . --fix\",\n14:    \"test:full\": \"vitest run\",\n15:    \"test:related\": \"vitest related --run\",\n16:    \"test:service\": \"vitest run --project service\",\n17:    \"test:ui\": \"vitest run --project ui\",\n18:    \"test:unit\": \"vitest run --project unit\",\n19:    \"test:watch\": \"vitest\"\n22:    \"@eslint/js\": \"^9.39.4\",\n33:    \"eslint\": \"^9.39.4\",\n34:    \"eslint-plugin-import\": \"^2.32.0\",\n35:    \"eslint-plugin-react\": \"^7.37.5\",\n36:    \"eslint-plugin-react-hooks\": \"^7.1.1\",\n37:    \"eslint-plugin-react-refresh\": \"^0.5.3\",\n39:    \"jsdom\": \"^29.1.1\",\n41:    \"typescript-eslint\": \"^8.62.1\",\n",
+          "durationMs": 173,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-18",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"test:|lint|jsdom|happy-dom\" app/package.json'",
+          "providerItemId": "exec-d0e74d76-6245-45d6-ba74-4d06a3dfdd0c",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:07.606Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/theme/app_theme.ts | Select-Object -Skip 200 -First 14'",
+          "content": "                styleOverrides: { root: { borderRadius: APP_BORDER_RADIUS } },\r\n            },\r\n            MuiCard: { styleOverrides: { root: { backgroundColor: isDark ? palette.custom.card : LIGHT_CARD_BACKGROUND } } },\r\n            MuiCssBaseline: {\r\n                styleOverrides: {\r\n                    ':root': {\r\n                        '--md2-card-drag-shadow': isDark ? `0 0 0 1px ${palette.custom.borderHover}` : '0 12px 24px rgba(16,24,40,0.18)',\r\n                        '--md2-card-hover-shadow': isDark ? 'none' : '0 4px 12px rgba(16,24,40,0.12)',\r\n                        '--md2-card-shadow': isDark ? 'none' : '0 1px 2px rgba(16,24,40,0.05)',\r\n                    },\r\n                },\r\n            },\r\n            MuiIconButton: { styleOverrides: { root: { borderRadius: APP_BORDER_RADIUS } } },\r\n            MuiMenuItem: { defaultProps: { dense: true } },\r\n",
+          "durationMs": 180,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-19",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/theme/app_theme.ts | Select-Object -Skip 200 -First 14'",
+          "providerItemId": "exec-06a631c3-8b13-4fc3-a7d1-37740cf86109",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:07.756Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"basePageBg|popup-container\" app/node_modules/@mdxeditor/editor/dist/style.css'",
+          "content": "938:  --basePageBg: white;\n1176:  background-color: var(--basePageBg);\n1203:  background-color: var(--basePageBg);\n1551:  background-color: var(--basePageBg);\n1614:  fill: var(--basePageBg);\n2085:  background: var(--basePageBg);\n",
+          "durationMs": 122,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-20",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"basePageBg|popup-container\" app/node_modules/@mdxeditor/editor/dist/style.css'",
+          "providerItemId": "exec-3bbf1d44-f6bd-4cff-a2bf-8bfa5016a4cd",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:07.581Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\app_theme.ts",
+          "deletions": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-21",
+          "insertions": 3,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-14dc7428-006d-4da8-9347-25a58387a62a",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:14.931Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\theme_provider.tsx",
+          "deletions": 1,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-22",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-285d20c2-d394-4508-b10b-76350ce8428e",
+          "sequence": 22,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:15.436Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/theme/use_theme_settings.test.ts -TotalCount 10'",
+          "content": "import { act, renderHook } from '@testing-library/react'\r\nimport { afterEach, describe, expect, it } from 'vitest'\r\nimport {\r\n    COLOR_SCHEME_STORAGE_KEY,\r\n    CUSTOM_MARKDOWN_STYLE_STORAGE_KEY,\r\n    MARKDOWN_STYLE_STORAGE_KEY,\r\n    THEME_MODE_STORAGE_KEY,\r\n    useThemeSettings,\r\n} from './use_theme_settings'\r\nimport { DEFAULT_COLOR_SCHEME, DEFAULT_MARKDOWN_STYLE_PRESET, MARKDOWN_STYLE_PRESETS } from './theme_config'\r\n",
+          "durationMs": 117,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/theme/use_theme_settings.test.ts -TotalCount 10'",
+          "providerItemId": "exec-522fa931-774f-4dcb-82cb-a2c747e7ea3a",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:16.334Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-24",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04732d215fac2d44016b2bc5300e4c87d2a6ba58f83850b544",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T12:57:21.842Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\theme_provider.test.tsx",
+          "deletions": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-25",
+          "insertions": 20,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-4e76d015-676b-4db4-9b32-4fecafcf26c2",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:29.691Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx'",
+          "content": "\n> app@1.1.1 test\n> vitest run src/theme/theme_provider.test.tsx\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  1 passed (1)\n      Tests  10 passed (10)\n   Start at  13:57:33\n   Duration  5.57s (transform 1.30s, setup 166ms, import 3.51s, tests 261ms, environment 1.47s)\n\n",
+          "durationMs": 8724,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-26",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx'",
+          "providerItemId": "exec-fa5fc864-ee7e-40ad-8c62-52c8ad028120",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:38.993Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-27",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04732d215fac2d44016b2bc546570487d282c1f16a5c224a2e",
+          "sequence": 27,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T12:57:41.679Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "First regression run passed. I’ll tighten the startup check so a failed saved-mode load can’t be hidden by a toggle. Tests verify browser styling inputs. They can’t show how Windows paints the scrollbar.\n\n",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a2f9-effb-7e32-aee5-28810444f41a",
+          "role": "assistant",
+          "sequence": 28,
+          "timestamp": "2026-12-23T12:57:44.082Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\theme_provider.test.tsx",
+          "deletions": 2,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-29",
+          "insertions": 3,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9897e227-853d-4285-a2a0-cbe809892e4b",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:46.374Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@1.1.1 lint\n> eslint .\n\n\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\app_theme.ts\n  206:85  error  Unexpected line break after this opening brace   object-curly-newline\n  208:21  error  Unexpected line break before this closing brace  object-curly-newline\n\n✖ 2 problems (2 errors, 0 warnings)\n  2 errors and 0 warnings potentially fixable with the `--fix` option.\n\n",
+          "durationMs": 72282,
+          "exitCode": 1,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-30",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-4cb81a71-8510-43ad-ace7-a0045b6ec279",
+          "sequence": 30,
+          "status": "failed",
+          "timestamp": "2026-12-23T12:58:58.870Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts'",
+          "content": "\n> app@1.1.1 test\n> vitest run src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  3 passed (3)\n      Tests  30 passed (30)\n   Start at  13:57:48\n   Duration  7.35s (transform 1.49s, setup 491ms, import 5.47s, tests 392ms, environment 2.89s)\n\n",
+          "durationMs": 8524,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-31",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts'",
+          "providerItemId": "exec-a5bd3490-5c77-4f9b-822e-c2670040bcce",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:57:55.730Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Item app/src/theme/app_theme.ts,app/src/theme/theme_provider.tsx,app/src/theme/theme_provider.test.tsx | ForEach-Object { $content = [IO.File]::ReadAllText($_.FullName); Write-Output \"$($_.Name) CRLF $([regex]::Matches($content, '\"'\\\\r\\\\n').Count) LF \"'$([regex]::Matches($content, '\"'(?<\"'!'\"\\\\r)\\\\n').Count)\\\" }\"",
+          "content": "app_theme.ts CRLF 0 LF 231\r\ntheme_provider.tsx CRLF 0 LF 66\r\ntheme_provider.test.tsx CRLF 0 LF 168\r\n",
+          "durationMs": 179,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Item app/src/theme/app_theme.ts,app/src/theme/theme_provider.tsx,app/src/theme/theme_provider.test.tsx | ForEach-Object { $content = [IO.File]::ReadAllText($_.FullName); Write-Output \"$($_.Name) CRLF $([regex]::Matches($content, '\"'\\\\r\\\\n').Count) LF \"'$([regex]::Matches($content, '\"'(?<\"'!'\"\\\\r)\\\\n').Count)\\\" }\"",
+          "providerItemId": "exec-992f026e-2850-4cf9-8579-7617b4793e8d",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:02.792Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-4cb81a71-8510-43ad-ace7-a0045b6ec279)",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-33",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-4cb81a71-8510-43ad-ace7-a0045b6ec279:1",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:12.810Z",
+          "type": "diagnostic"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol app/src/theme/app_theme.ts app/src/theme/theme_provider.tsx app/src/theme/theme_provider.test.tsx app/src/theme/use_theme_settings.ts'",
+          "content": "i/lf    w/lf    attr/                 \tapp/src/theme/app_theme.ts\ni/lf    w/lf    attr/                 \tapp/src/theme/theme_provider.test.tsx\ni/lf    w/lf    attr/                 \tapp/src/theme/theme_provider.tsx\ni/lf    w/lf    attr/                 \tapp/src/theme/use_theme_settings.ts\n",
+          "durationMs": 115,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-34",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol app/src/theme/app_theme.ts app/src/theme/theme_provider.tsx app/src/theme/theme_provider.test.tsx app/src/theme/use_theme_settings.ts'",
+          "providerItemId": "exec-8c5c7232-9cae-4fb1-b4aa-ef8e22a5538c",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:17.931Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-4cb81a71-8510-43ad-ace7-a0045b6ec279)",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-35",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-4cb81a71-8510-43ad-ace7-a0045b6ec279:2",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:27.975Z",
+          "type": "diagnostic"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-36",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04732d215fac2d44016b2bc577aeec87d2af1dd6ba12d78763",
+          "sequence": 36,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T12:58:31.276Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- app/src/theme/app_theme.ts app/src/theme/theme_provider.tsx app/src/theme/theme_provider.test.tsx'",
+          "content": " app/src/theme/app_theme.ts            |  3 +++\n app/src/theme/theme_provider.test.tsx | 21 +++++++++++++++++++++\n app/src/theme/theme_provider.tsx      |  2 +-\n 3 files changed, 25 insertions(+), 1 deletion(-)\n",
+          "durationMs": 101,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-37",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- app/src/theme/app_theme.ts app/src/theme/theme_provider.tsx app/src/theme/theme_provider.test.tsx'",
+          "providerItemId": "exec-70b62f68-82f5-4c30-85d0-aee9028be2e5",
+          "sequence": 37,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:32.863Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-4cb81a71-8510-43ad-ace7-a0045b6ec279)",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-38",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-4cb81a71-8510-43ad-ace7-a0045b6ec279:3",
+          "sequence": 38,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:58:47.870Z",
+          "type": "diagnostic"
+        },
+        {
+          "agent": "codex",
+          "content": "All 30 related tests passed, including saved dark startup and both switch directions. App lint still running. Once it passes, I’ll update only `status` in the original B_428 file.\n\n",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2a2f9-effb-7e32-aee5-28810444f41a",
+          "role": "assistant",
+          "sequence": 39,
+          "timestamp": "2026-12-23T12:58:51.620Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx --no-install eslint src/theme/app_theme.ts --fix'",
+          "content": "",
+          "durationMs": 14840,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-40",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx --no-install eslint src/theme/app_theme.ts --fix'",
+          "providerItemId": "exec-0ea81133-3852-4978-af81-83205e2dc7e7",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:17.571Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/theme/app_theme.ts'",
+          "content": "diff --git a/app/src/theme/app_theme.ts b/app/src/theme/app_theme.ts\nindex 1731a1f8a..0d4972502 100644\n--- a/app/src/theme/app_theme.ts\n+++ b/app/src/theme/app_theme.ts\n@@ -203,6 +203,7 @@ export function createAppTheme(\n             MuiCard: { styleOverrides: { root: { backgroundColor: isDark ? palette.custom.card : LIGHT_CARD_BACKGROUND } } },\n             MuiCssBaseline: {\n                 styleOverrides: {\n+                    '.mdxeditor.dark-theme, .mdxeditor-popup-container.dark-theme': {'--basePageBg': palette.background.paper},\n                     ':root': {\n                         '--md2-card-drag-shadow': isDark ? `0 0 0 1px ${palette.custom.borderHover}` : '0 12px 24px rgba(16,24,40,0.18)',\n                         '--md2-card-hover-shadow': isDark ? 'none' : '0 4px 12px rgba(16,24,40,0.12)',\n",
+          "durationMs": 159,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -- app/src/theme/app_theme.ts'",
+          "providerItemId": "exec-d62ab231-5e93-4600-b253-85eea980b8f3",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:18.434Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx --no-install eslint src/theme/app_theme.ts src/theme/theme_provider.tsx src/theme/theme_provider.test.tsx'",
+          "content": "",
+          "durationMs": 2593,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-42",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npx --no-install eslint src/theme/app_theme.ts src/theme/theme_provider.tsx src/theme/theme_provider.test.tsx'",
+          "providerItemId": "exec-ca159159-4fa4-4a8f-8bd1-349f4bd4279d",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:21.633Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_04732d215fac2d44016b2bc5ad20e087d2b8ae3575075b9d82",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T12:59:24.141Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\theme\\app_theme.ts",
+          "deletions": 1,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-44",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-d3c95a1a-57ec-4ab6-b75c-c14196ae5f65",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:27.335Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@1.1.1 lint\n> eslint .\n\n",
+          "durationMs": 59074,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-5e2b14ae-53b1-4961-a637-34e9ab5749cd",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-23T13:00:26.583Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts'",
+          "content": "\n> app@1.1.1 test\n> vitest run src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts\n\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\n\n\n Test Files  3 passed (3)\n      Tests  30 passed (30)\n   Start at  13:59:28\n   Duration  11.75s (transform 3.26s, setup 926ms, import 8.67s, tests 502ms, environment 4.40s)\n\n",
+          "durationMs": 12964,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-46",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/theme/theme_provider.test.tsx src/theme/app_theme.node.test.ts src/theme/use_theme_settings.test.ts'",
+          "providerItemId": "exec-1a0a5d14-e6e7-4ef0-8a73-023d954bc9c7",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:40.925Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-5e2b14ae-53b1-4961-a637-34e9ab5749cd)",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-47",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-5e2b14ae-53b1-4961-a637-34e9ab5749cd:4",
+          "sequence": 47,
+          "status": "completed",
+          "timestamp": "2026-12-23T12:59:57.495Z",
+          "type": "diagnostic"
+        },
+        {
+          "agent": "codex",
+          "content": "Lint flagged two line breaks in the new CSS rule. Fixed both. All 30 tests passed again. App lint rerun is still in progress.\n\n",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a2a2f9-effb-7e32-aee5-28810444f41a",
+          "role": "assistant",
+          "sequence": 48,
+          "timestamp": "2026-12-23T13:00:01.836Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$path = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_428_dark_theme_not_applied.md'\n\"'$encoding = [Text.Encoding]::GetEncoding(28591)\n$content = $encoding.GetString([IO.File]::ReadAllBytes($path))\nif ([regex]::Matches($content, '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"').Count -ne 1) { throw 'Unexpected status' }\n\"'$updated = $content -replace '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"', 'status: ready'\n[IO.File]::WriteAllBytes(\"'$path, $encoding.GetBytes($updated))\nif ($encoding.GetString([IO.File]::ReadAllBytes($path)) -cne $updated) { throw '\"'Verification failed' }\nSelect-String -LiteralPath \"'$path -Pattern '\"'\"'^status:'\"'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_428_dark_theme_not_applied.md:6:status: ready\r\n\r\n\r\n",
+          "durationMs": 167,
+          "exitCode": 0,
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$path = '\"'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_428_dark_theme_not_applied.md'\n\"'$encoding = [Text.Encoding]::GetEncoding(28591)\n$content = $encoding.GetString([IO.File]::ReadAllBytes($path))\nif ([regex]::Matches($content, '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"').Count -ne 1) { throw 'Unexpected status' }\n\"'$updated = $content -replace '\"'(?m)\"'^status: ready for implementation(?='\"\\\\r?\"'$)'\"', 'status: ready'\n[IO.File]::WriteAllBytes(\"'$path, $encoding.GetBytes($updated))\nif ($encoding.GetString([IO.File]::ReadAllBytes($path)) -cne $updated) { throw '\"'Verification failed' }\nSelect-String -LiteralPath \"'$path -Pattern '\"'\"'^status:'\"'\"",
+          "providerItemId": "exec-67d81179-5468-42cd-a454-1db6ce609dba",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-23T13:00:38.749Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "**B_428 implemented. All four blocks complete.**\n\n- Fixed dark backgrounds for Markdown block selector and link popup.\n- Enabled theme-aware native scrollbars across the app.\n- Added regression coverage for saved dark mode and live theme switching.\n- Updated original feature description to `status: ready`.\n\n**Verification:** 30 related tests passed. App lint passed.\n\nNative Windows scrollbar appearance remains visually unverified.\n\n",
+          "id": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-5",
+          "kind": "message",
+          "providerTurnId": "01a2a2f9-effb-7e32-aee5-28810444f41a",
+          "role": "assistant",
+          "sequence": 50,
+          "timestamp": "2026-12-23T13:00:45.378Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -638,55 +1104,55 @@
           "agent": "codex",
           "conversationId": "01a2a2f9-62ac-75f2-ac63-fc43d7de96f6",
           "createdAt": "2026-12-23T12:56:22.811Z",
-          "lastUsedAt": "2026-12-23T12:56:58.668Z",
-          "synchronizedThroughMessageId": "submission-d643a873-ebe3-4988-9de6-132bbd2cab82"
+          "lastUsedAt": "2026-12-23T13:00:45.378Z",
+          "synchronizedThroughMessageId": "agent-turn-8cfab971-8e1d-4aed-b275-0cad7d8aef7b-turn-2-assistant-5"
         }
       ],
       "startedAt": "2026-12-23T12:56:22.183Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
             "subject": "Apply the dark paper background to MDXEditor and its detached popup.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Enable the document color scheme for native scrollbars and controls.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Add regression coverage for saved dark startup and live switching in both directions. Run related tests and app lint.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "3",
             "subject": "Set only B_428’s status to ready in the main md2 checkout after verification.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-23T12:56:46.706Z"
+        "updatedAt": "2026-12-23T13:00:41.509Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 0,
-          "toolMs": 808
+          "reasoningMs": 4565,
+          "toolMs": 167560
         },
-        "elapsedMs": 29362,
-        "runningStartedAt": "2026-12-23T12:56:58.618Z"
+        "elapsedMs": 256122,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 88976,
-        "inputTokens": 24910,
-        "outputTokens": 692,
-        "reasoningTokens": 0,
-        "totalTokens": 114578
+        "cachedInputTokens": 551943,
+        "inputTokens": 31431,
+        "outputTokens": 2933,
+        "reasoningTokens": 101,
+        "totalTokens": 586408
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -720,6 +1186,33 @@
       "startedAt": "2026-12-22T16:30:54.333Z",
       "status": "completed",
       "rootConversationId": "agent-792a53b7-4b9c-47a7-9bb5-38b49617ef3c"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-23T13:00:45.391Z",
+      "conversationIds": [
+        "agent-7f380c6c-7019-4c3a-bd08-de72fb53e6c9"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-e00b038a-4772-40a1-ac55-4744a7fabfdc",
+      "origin": {
+        "cardInternalId": "aaff7faf-2431-480c-8024-dabf532e08dd",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-23T12:56:21.325Z",
+      "status": "completed",
+      "rootConversationId": "agent-7f380c6c-7019-4c3a-bd08-de72fb53e6c9"
     }
   ],
   "version": 5
