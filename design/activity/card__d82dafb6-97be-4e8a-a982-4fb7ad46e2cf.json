@@ -885,6 +885,44 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "d82dafb6-97be-4e8a-a982-4fb7ad46e2cf",
+      "cardPath": "design/feature_descriptions/F_502_add_about_tab.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_502_add_about_tab.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_502_add_about_tab.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-06bcafef-86dd-4912-a570-5243e8908259",
+          "kind": "message",
+          "providerTurnId": "01a2a341-ad10-7b93-b32f-6fceaa91d684",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-23T14:15:19.238Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-13684e18-1ee2-41f1-bb82-12a2fed45a24",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2a341-aad5-7302-a30f-603bfd3153df",
+          "createdAt": "2026-12-23T14:15:20.348Z",
+          "lastUsedAt": "2026-12-23T14:15:20.348Z",
+          "synchronizedThroughMessageId": "submission-06bcafef-86dd-4912-a570-5243e8908259"
+        }
+      ],
+      "startedAt": "2026-12-23T14:15:19.238Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-23T14:15:19.238Z"
+      },
+      "title": "implement",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -950,14 +988,14 @@
         "agent-3da664a3-bc43-43aa-8fbd-b772beb8b3d8"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-8d187d4a-190e-44a9-9550-b085fc1a1861",
       "origin": {
@@ -966,9 +1004,31 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-3da664a3-bc43-43aa-8fbd-b772beb8b3d8",
       "startedAt": "2026-12-23T14:09:27.936Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-3da664a3-bc43-43aa-8fbd-b772beb8b3d8"
+    },
+    {
+      "commits": [
+        {
+          "branch": "dev_main",
+          "commit": "79bed0687de939c2f61dd5fd6364687eca201264",
+          "committedAt": "2026-12-23T15:15:06+01:00",
+          "deletions": 2,
+          "filePaths": [
+            "design/feature_descriptions/F_502_add_about_tab.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 5
+        }
+      ],
+      "completedAt": "2026-12-23T15:15:06+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "d82dafb6-97be-4e8a-a982-4fb7ad46e2cf",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
