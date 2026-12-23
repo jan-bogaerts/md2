@@ -11,6 +11,7 @@ agents:
 policy:
 after: 2775052a-2e84-4466-a320-155c8ec05bac
 changedFiles:
+  - app/src/components/diagram_view/commands/diagram_menu_tab.tsx
   - app/src/components/shell/menu/app_menu.test.tsx
   - app/src/components/shell/menu/app_menu.tsx
 ---
