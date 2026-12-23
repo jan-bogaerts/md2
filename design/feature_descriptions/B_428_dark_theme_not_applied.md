@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__aaff7faf-2431-480c-8024-dabf532e08dd.json
 policy:
-branch: b_428_dark_theme_not_applied
-worktree: 1
 changedFiles:
   - app/src/theme/app_theme.ts
   - app/src/theme/theme_provider.test.tsx
