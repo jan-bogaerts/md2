@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__d82dafb6-97be-4e8a-a982-4fb7ad46e2cf.json
 policy:
-branch: f_502_add_about_tab
-worktree: 1
 changedFiles:
   - app/package.json
   - app/src/components/shell/menu/about_dialog.tsx

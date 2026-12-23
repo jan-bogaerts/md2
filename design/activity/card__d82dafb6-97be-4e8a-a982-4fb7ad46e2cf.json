@@ -2105,6 +2105,33 @@
       "startedAt": "2026-12-23T14:15:18.180Z",
       "status": "completed",
       "rootConversationId": "agent-13684e18-1ee2-41f1-bb82-12a2fed45a24"
+    },
+    {
+      "commits": [
+        {
+          "commit": "ad3db178980103e168709612f2ef306010c576ab",
+          "committedAt": "2026-12-23T16:09:41+01:00",
+          "deletions": 10,
+          "filePaths": [
+            "app/package.json",
+            "app/src/components/shell/menu/about_dialog.tsx",
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx",
+            "desktop/packaging/builder_config.js",
+            "desktop/packaging/builder_config.test.mjs"
+          ],
+          "filesChanged": 6,
+          "insertions": 98,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-23T16:09:41+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "d82dafb6-97be-4e8a-a982-4fb7ad46e2cf",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
