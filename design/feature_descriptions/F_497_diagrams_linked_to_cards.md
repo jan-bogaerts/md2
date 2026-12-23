@@ -12,6 +12,9 @@ policy:
 after: 2775052a-2e84-4466-a320-155c8ec05bac
 branch: f_497_diagrams_linked_to_cards
 worktree: 2
+changedFiles:
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
 ---
 In the lower left corner of the card popup we currently have a trash can to delete the card and a label with total tokens used.&#x20;
 
