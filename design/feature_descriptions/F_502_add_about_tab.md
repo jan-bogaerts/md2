@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__d82dafb6-97be-4e8a-a982-4fb7ad46e2cf.json
 policy:
+branch: f_502_add_about_tab
+worktree: 1
 ---
 
 on the app bar we currently have 2 tabs: home & run. we need to add a 3th: about with 2 buttons:
