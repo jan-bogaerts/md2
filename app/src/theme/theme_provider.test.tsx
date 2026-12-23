@@ -8,6 +8,7 @@ import { dialogService } from '../services/dialog_service'
 import { createAppTheme } from './app_theme'
 import { useAppTheme } from './use_app_theme'
 import { AppThemeProvider } from './theme_provider'
+import { THEME_MODE_STORAGE_KEY } from './use_theme_settings'
 import { DEFAULT_COLOR_SCHEME, MARKDOWN_STYLE_PRESETS } from './theme_config'
 
 function ThemeProbe() {
@@ -59,6 +60,26 @@ describe('AppThemeProvider', () => {
         expect(screen.getByText('mode:light')).toBeInTheDocument()
         expect(screen.getByText('style:modern')).toBeInTheDocument()
         expect(screen.getByText(`font:${MARKDOWN_STYLE_PRESETS.modern.body.fontFamily}`)).toBeInTheDocument()
+    })
+
+    it('applies saved dark mode and live mode changes to native controls and both Markdown surfaces', () => {
+        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'dark');
+        const { result } = renderHook(() => ({ settings: useAppTheme(), theme: useTheme() }), { wrapper: themeWrapper });
+        const editor = render(<div data-testid="editor" />).getByTestId('editor');
+        const popup = render(<div data-testid="popup" />).getByTestId('popup');
+
+        for (const [index, mode] of ['dark', 'light', 'dark'].entries()) {
+            if (index > 0) {
+                act(() => result.current.settings.toggleMode());
+            }
+            expect(result.current.settings.mode).toBe(mode);
+            editor.className = `mdxeditor ${mode}-theme`;
+            popup.className = `mdxeditor-popup-container ${mode}-theme`;
+            const background = mode === 'dark' ? result.current.theme.palette.background.paper : '';
+            expect(getComputedStyle(document.documentElement).colorScheme).toBe(mode);
+            expect(getComputedStyle(editor).getPropertyValue('--basePageBg')).toBe(background);
+            expect(getComputedStyle(popup).getPropertyValue('--basePageBg')).toBe(background);
+        }
     })
 
     it('retains the derived Markdown style across unrelated provider renders', () => {

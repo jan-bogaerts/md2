@@ -203,6 +203,7 @@ export function createAppTheme(
             MuiCard: { styleOverrides: { root: { backgroundColor: isDark ? palette.custom.card : LIGHT_CARD_BACKGROUND } } },
             MuiCssBaseline: {
                 styleOverrides: {
+                    '.mdxeditor.dark-theme, .mdxeditor-popup-container.dark-theme': { '--basePageBg': palette.background.paper },
                     ':root': {
                         '--md2-card-drag-shadow': isDark ? `0 0 0 1px ${palette.custom.borderHover}` : '0 12px 24px rgba(16,24,40,0.18)',
                         '--md2-card-hover-shadow': isDark ? 'none' : '0 4px 12px rgba(16,24,40,0.12)',

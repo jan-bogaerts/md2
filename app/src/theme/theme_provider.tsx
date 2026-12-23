@@ -58,7 +58,7 @@ export function AppThemeProvider(props: AppThemeProviderProps) {
     return (
         <AppThemeContext.Provider value={contextValue}>
             <ThemeProvider theme={theme}>
-                <CssBaseline />
+                <CssBaseline enableColorScheme />
                 {children}
             </ThemeProvider>
         </AppThemeContext.Provider>
