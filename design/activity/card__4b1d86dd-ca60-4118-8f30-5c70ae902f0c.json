@@ -5,10 +5,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
       "cardPath": "design/feature_descriptions/F_497_diagrams_linked_to_cards.md",
-      "completedAt": "2026-12-23T14:11:45.591Z",
+      "completedAt": "2026-12-23T14:14:09.116Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 47851
+        "usedTokens": 61070
       },
       "entries": [
         {
@@ -1251,6 +1251,223 @@
           "role": "user",
           "sequence": 89,
           "timestamp": "2026-12-23T14:11:44.520Z"
+        },
+        {
+          "content": "> metadata.diagrams stores stable diagram IDs.\n\nnot a good idea, then an agent would not be able to easily find and read the actual file. we should use file paths I think",
+          "id": "submission-e4e15aeb-9a8e-4b29-850a-3b82b19b119f",
+          "kind": "message",
+          "providerTurnId": "01a2a33f-18b2-7413-9cba-6ddc1b5212cd",
+          "role": "user",
+          "sequence": 90,
+          "timestamp": "2026-12-23T14:12:30.557Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-91",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0aee965b62958b81016b2bd6d496c087d2ab1ecd5a9e4e484f",
+          "sequence": 91,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T14:12:35.451Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "Project-relative paths let agents open diagram JSON directly. I’ll check how this workspace handles renames and saved copies before updating F_497.\n\n",
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a33f-18b2-7413-9cba-6ddc1b5212cd",
+          "role": "assistant",
+          "sequence": 92,
+          "timestamp": "2026-12-23T14:12:36.158Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/feature_descriptions/F_497_diagrams_linked_to_cards.md'",
+          "content": "---\nauthor: \nid: F_497\ninternalId: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c\ntitle: diagrams linked to cards\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__4b1d86dd-ca60-4118-8f30-5c70ae902f0c.json\npolicy:\nafter: 2775052a-2e84-4466-a320-155c8ec05bac\nbranch: f_497_diagrams_linked_to_cards\nworktree: 2\n---\nIn the lower left corner of the card popup we currently have a trash can to delete the card and a label with total tokens used.&#x20;\n\nIn between these 2, we need to add a button that opens a context menu listing all the diagrams linked to the card and a + sign to add a new diagram. When user clicks on the +, we show the same menu as used on the app-bar's `new diagram` button.\\\nWhen the user clicks on an existing diagram menu item or adds a new one, we open the diagram inside the card (similar like we show the diff inside the card). The user can then edit the diagram from within the card popup on the 'board' view.\n\nInternally, we should add a 'metadata' field that contains the list of the diagrams linked to the card.\n\nexample of a diagram file:\n\n[test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json](design/diagrams/test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json)\n\n## Current state\n\nOn Board, `CardBodyPopover` keeps the Markdown editor mounted while a commit or worktree diff covers it. The footer has Delete and token usage. Cards have no diagram links. The Markdown header parser supports lists and flat maps, but cannot read a list inside a map.\n\nThe app bar creates a diagram, writes its JSON and project index, then switches to Diagrams. One shared edit session queues changes to a copy. The example above is a copy labeled `Test` in `design/diagrams/diagram-view.json`, the index mapping diagram IDs to labels and file paths.\n\n## Implementation details\n\n* Store unique diagram IDs in link order in the card's Markdown header. Extend header parsing and serialization for this nested list. Treat absent links as empty and preserve unrelated fields and body edits.\n\n  ```yaml\n  metadata:\n    diagrams:\n      - 4962c85c-9383-4fa5-86cc-34cc2ea15407\n  ```\n\n* Resolve the card by `cardInternalId`. Update only `Card.header.metadata.diagrams` through the card service and its existing save queue. Subscribe the menu to link changes for that card and resolve current labels from the index.\n* Place Diagrams between Delete and token usage. List linked diagrams and `+`. Reuse the app bar's type menu. After `createEmptyDiagram` persists both files, append the returned ID and call `startCreation`. For an existing link, load its record with `navigateToSavedDiagram` and start editing once that source loads. Keep Board active.\n* Let `cardPopupService` select either a diff or a diagram per popup. Show `DiagramNewPane` and editing controls over the mounted card body. Only the active editor owns the shared session and diagram shortcuts.\n* When a saved copy is confirmed, replace the originating card's link with the copy ID in place. Subsequent saves reuse that copy during the session. Before switching editors, showing a diff or closing, flush pending edits and link updates. If saving fails or newer edits remain, keep the editor open and report the problem through `dialogService`.\n\n## Acceptance criteria\n\n* A card without links shows only `+` in the menu. Its choices match New diagram. Cancelling leaves the card unchanged.\n* Creating two diagrams lists each once on that card only. Selecting either opens it inside the popup. After editing, renaming and reloading, the link opens the latest saved content under its current label.\n* Exiting the diagram restores the card draft. Switching popups never sends edits to another card. Existing diff and app-bar flows still work.\n* Read-only cards prevent creation and editing. Failed creation adds no link. Missing diagrams remain identifiable and leave other links usable. A failed link write can be retried without creating another diagram.\n\n## Affected files\n\n* `shared/markdown_header_fields.mjs` and `shared/markdown_header_fields.d.mts` for nested lists.\n* Under `app/src/`, update `data/data_types.ts` and `services/data/{markdown_parsing_service,card_mutations,card_operations,data_service}.ts` for link persistence and notifications.\n* Update `components/card_view/card_body_popover.tsx` and `services/card_popup_service.ts`. Add `card_diagram_menu.tsx` and `card_diagram_panel.tsx` beside the popover.\n* Share creation choices from `components/shell/menu/new_diagram_menu.tsx`. Coordinate `components/diagram_view/diagram_view.tsx`, `services/diagrams/diagram_save_service.ts` and `services/shortcuts/keyboard_shortcut_service.ts` with the popup.\n* Add colocated tests for header round trips, link updates, popup transitions, save failures and shortcut focus.\n\r\n",
+          "durationMs": 48,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-93",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/feature_descriptions/F_497_diagrams_linked_to_cards.md'",
+          "providerItemId": "exec-a3ab1098-fdf9-4b5f-a95d-4169e8bb325f",
+          "sequence": 93,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:12:39.099Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"copyPathForTitle|navigateToSavedDiagram|createEmptyDiagram\\\\(|onPersisted\\\\(|record.path ===|find.*ByPath\\\" app/src/services/diagrams/diagram_view_service.ts\"",
+          "content": "723:    async navigateToSavedDiagram(diagramId: string) {\n790:        const path = await this.copyPathForTitle(binding, title, copyRecord.id, request.savedRecord?.path ?? copyRecord.path)\n801:            onPersisted(record)\n813:    async createEmptyDiagram(choice: EmptyDiagramChoice) {\n940:    private async copyPathForTitle(binding: DiagramProjectBinding, title: string, id: string, currentPath: string | null) {\n",
+          "durationMs": 17,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-94",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"copyPathForTitle|navigateToSavedDiagram|createEmptyDiagram\\\\(|onPersisted\\\\(|record.path ===|find.*ByPath\\\" app/src/services/diagrams/diagram_view_service.ts\"",
+          "providerItemId": "exec-f319887d-7bdf-4b58-9452-d27ba6c8add9",
+          "sequence": 94,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:12:44.940Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"4962c85c\" design/diagrams/diagram-view.json'",
+          "content": "63:    \"4962c85c-9383-4fa5-86cc-34cc2ea15407\": {\n66:      \"id\": \"4962c85c-9383-4fa5-86cc-34cc2ea15407\",\n68:      \"path\": \"design/diagrams/test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json\",\n85:      \"4962c85c-9383-4fa5-86cc-34cc2ea15407\"\n",
+          "durationMs": 43,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-95",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"4962c85c\" design/diagrams/diagram-view.json'",
+          "providerItemId": "exec-990a0a33-4182-42cc-ba4e-36fd803fdd62",
+          "sequence": 95,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:12:45.440Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/diagrams/test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json'",
+          "content": "{\n  \"edges\": [\n    {\n      \"from\": \"5044cb23-2d60-421a-8278-c4f54e282f21\",\n      \"id\": \"09d8aeaf-a8b1-49f6-9d2a-f28326e44a8c\",\n      \"kind\": \"connection\",\n      \"to\": \"0a81d1ab-7760-4dd7-912c-68e3b7706357\"\n    },\n    {\n      \"from\": \"7072ccff-d1b9-4d19-90fd-aaaa69c1b91c\",\n      \"id\": \"c38c38e6-51d0-4d7d-bc8e-3a93efb3ce62\",\n      \"kind\": \"connection\",\n      \"label\": \"Do\",\n      \"to\": \"0a81d1ab-7760-4dd7-912c-68e3b7706357\"\n    },\n    {\n      \"from\": \"0a81d1ab-7760-4dd7-912c-68e3b7706357\",\n      \"id\": \"508c6f26-45ca-4043-8ddb-2c90312c1db3\",\n      \"kind\": \"connection\",\n      \"label\": \"Do\",\n      \"to\": \"cbf7c30e-208c-4d03-b491-4a73672ede9e\"\n    }\n  ],\n  \"formatting\": {\n    \"connectionKinds\": {\n      \"connection\": {\n        \"endMarker\": \"open-arrow\",\n        \"font\": {\n          \"bold\": false,\n          \"italic\": false,\n          \"size\": 15,\n          \"underline\": false\n        },\n        \"line\": {},\n        \"startMarker\": \"none\"\n      }\n    }\n  },\n  \"groups\": [],\n  \"meta\": {\n    \"description\": \"A test on mobile\",\n    \"legend\": [\n      {\n        \"role\": \"optional\",\n        \"label\": \"Optional\"\n      },\n      {\n        \"role\": \"store\",\n        \"label\": \"store\"\n      }\n    ],\n    \"title\": \"Test\",\n    \"type\": \"mindmap\",\n    \"version\": 1\n  },\n  \"nodes\": [\n    {\n      \"height\": 128,\n      \"id\": \"0a81d1ab-7760-4dd7-912c-68e3b7706357\",\n      \"kind\": \"root\",\n      \"label\": \"Template\",\n      \"role\": \"focal\",\n      \"width\": 128,\n      \"x\": 148,\n      \"y\": 68\n    },\n    {\n      \"height\": 96,\n      \"id\": \"7072ccff-d1b9-4d19-90fd-aaaa69c1b91c\",\n      \"kind\": \"topic\",\n      \"label\": \"New topic\",\n      \"role\": \"backend\",\n      \"width\": 96,\n      \"x\": 20,\n      \"y\": 208\n    },\n    {\n      \"height\": 96,\n      \"id\": \"cbf7c30e-208c-4d03-b491-4a73672ede9e\",\n      \"kind\": \"topic\",\n      \"label\": \"New topic\",\n      \"role\": \"backend\",\n      \"width\": 96,\n      \"x\": 296,\n      \"y\": 256\n    },\n    {\n      \"height\": 96,\n      \"id\": \"5044cb23-2d60-421a-8278-c4f54e282f21\",\n      \"kind\": \"topic\",\n      \"label\": \"New topic\",\n      \"role\": \"backend\",\n      \"width\": 96,\n      \"x\": 24,\n      \"y\": 4\n    }\n  ]\n}\n\r\n",
+          "durationMs": 47,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-96",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/diagrams/test-4962c85c-9383-4fa5-86cc-34cc2ea15407.json'",
+          "providerItemId": "exec-640bf7b8-81a6-4f51-9bd0-e027b47bad33",
+          "sequence": 96,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:12:45.988Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"getSavedRecordSnapshot|acknowledgeSavedCopy\" app/src/services/diagrams/diagram_save_service.ts'",
+          "content": "21:type DiagramSaveSession = DiagramEditSessionAccess<'getDirtySnapshot' | 'getEditableDiagram' | 'getOriginalDiagramSnapshot' | 'getSavedRecordSnapshot' | 'getSessionSnapshot' | 'subscribeModelMutation', 'acknowledgeSavedCopy'>\n67:            return this.session.read.getSavedRecordSnapshot()\n107:            savedRecord: this.session.read.getSavedRecordSnapshot(),\n114:            this.session.acknowledgeSavedCopy(record, savedDiagram, savedDataIsCurrent)\n",
+          "durationMs": 34,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-97",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"getSavedRecordSnapshot|acknowledgeSavedCopy\" app/src/services/diagrams/diagram_save_service.ts'",
+          "providerItemId": "exec-6ddd103f-117f-47b1-8e29-106b639327e9",
+          "sequence": 97,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:12:46.488Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2\\design\\feature_descriptions\\F_497_diagrams_linked_to_cards.md",
+          "deletions": 7,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-98",
+          "insertions": 8,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-ad20a202-52dd-4d61-8a75-971454d41414",
+          "sequence": 98,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:13:05.313Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$document = Get-Content -Raw design/feature_descriptions/F_497_diagrams_linked_to_cards.md\n$example = [regex]::Match($document, '\"'(?m)\"'^      - (design/diagrams/[''^'\"\\\\r\\\\n]+\\\\.json)').Groups[1].Value\n\"'$index = Get-Content -Raw design/diagrams/diagram-view.json | ConvertFrom-Json\nif (!(Test-Path -LiteralPath $example) -or $index.diagrams.PSObject.Properties.Value.path -notcontains $example) { throw '\"'Invalid example path' }\n\"'$document -split '\"'\\\\r?\\\\n' | Select-String 'status:| ID|record.path|previous path'\"",
+          "content": "\r\nstatus: ready for implementation\r\nThe app bar creates a diagram, writes its JSON and project index, then switches to Diagrams. One shared edit session \r\nqueues changes to a copy. The example above is a copy labeled `Test` in `design/diagrams/diagram-view.json`, the index \r\nmapping diagram IDs to labels and file paths.\r\n* Store each diagram's JSON file path once, in link order, relative to the project root. Agents can then read the file \r\ndirectly from the card without looking up an ID. Extend header parsing and serialization for this nested list. Treat \r\nabsent links as empty and preserve unrelated fields and body edits.\r\n* Resolve the card by `cardInternalId`. Update only `Card.header.metadata.diagrams` through the card service and its \r\nexisting save queue. Subscribe the menu to link changes for that card. Match each path to `record.path` in the diagram \r\nindex for its label and internal ID.\r\n* Place Diagrams between Delete and token usage. List linked diagrams and `+`. Reuse the app bar's type menu. After \r\n`createEmptyDiagram` persists both files, append `record.path` and call `startCreation(record.id)`. For an existing \r\nlink, call `navigateToSavedDiagram(record.id)` and start editing once that source loads. Keep Board active.\r\n* After each confirmed save, replace the originating card's previous path in place if the saved record's path changed. \r\nThe first edit creates a copy and later title changes can rename its file. Keep the previous path if the diagram save \r\nfails.\r\n\r\n\r\n",
+          "durationMs": 211,
+          "exitCode": 0,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-99",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$document = Get-Content -Raw design/feature_descriptions/F_497_diagrams_linked_to_cards.md\n$example = [regex]::Match($document, '\"'(?m)\"'^      - (design/diagrams/[''^'\"\\\\r\\\\n]+\\\\.json)').Groups[1].Value\n\"'$index = Get-Content -Raw design/diagrams/diagram-view.json | ConvertFrom-Json\nif (!(Test-Path -LiteralPath $example) -or $index.diagrams.PSObject.Properties.Value.path -notcontains $example) { throw '\"'Invalid example path' }\n\"'$document -split '\"'\\\\r?\\\\n' | Select-String 'status:| ID|record.path|previous path'\"",
+          "providerItemId": "exec-b50e3166-f2b7-42aa-9954-c20c503583af",
+          "sequence": 99,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:13:11.768Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [F_497](design/feature_descriptions/F_497_diagrams_linked_to_cards.md) to store project-relative file paths in `metadata.diagrams`.\n\nAgents can read diagram JSON directly. The app resolves IDs internally and updates stored paths after successful copies or renames.\n\nVerified the example path exists and matches the diagram index.\n\n",
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a33f-18b2-7413-9cba-6ddc1b5212cd",
+          "role": "assistant",
+          "sequence": 100,
+          "timestamp": "2026-12-23T14:13:15.323Z"
+        },
+        {
+          "content": "> The app resolves IDs internally and updates stored paths after successful copies or renames.\n\nis a rename even possible?",
+          "id": "submission-a9d8ff3f-953b-47dc-ba06-12ad4c40acbd",
+          "kind": "message",
+          "providerTurnId": "01a2a340-36a3-7822-87f6-a6b602ddab79",
+          "role": "user",
+          "sequence": 101,
+          "timestamp": "2026-12-23T14:13:44.225Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-102",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0aee965b62958b81016b2bd71c748487d29ef77b2afca82c2d",
+          "sequence": 102,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-23T14:13:47.018Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check whether editing a title actually moves the JSON file and whether the app exposes a separate rename command.\n\n",
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a340-36a3-7822-87f6-a6b602ddab79",
+          "role": "assistant",
+          "sequence": 103,
+          "timestamp": "2026-12-23T14:13:47.871Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"copyPathForTitle|rename|setTitle|updateTitle|meta.title\" app/src/services/diagrams/diagram_view_service*.ts app/src/components/diagram_view app/src/services/diagrams -g \"*.ts*\" | Select-Object -First 36'",
+          "content": "rg: app/src/services/diagrams/diagram_view_service*.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\napp/src/services/diagrams\\empty_diagram_factory.test.ts:24:        expect(diagram.meta.title.length).toBeGreaterThan(0)\r\napp/src/services/diagrams\\diagram_view_service.ts:784:        const title = diagram.meta.title\r\napp/src/services/diagrams\\diagram_view_service.ts:790:        const path = await this.copyPathForTitle(binding, title, copyRecord.id, request.savedRecord?.path ?? copyRecord.path)\r\napp/src/services/diagrams\\diagram_view_service.ts:940:    private async copyPathForTitle(binding: DiagramProjectBinding, title: string, id: string, currentPath: string | null) {\r\napp/src/services/diagrams\\diagram_view_service.test.ts:263:        expect(harness.editSession.read.getEditableDiagram()?.meta.title).toBe('Unsaved')\r\napp/src/services/diagrams\\diagram_view_service.test.ts:917:    it('keeps the copy ID while choosing another title-based path when a rename target is occupied', async () => {\r\napp/src/services/diagrams\\diagram_view_service.test.ts:925:        const renamed = await saveCopy(service, {\r\napp/src/services/diagrams\\diagram_view_service.test.ts:931:        expect(renamed).toMatchObject({ id: first.id, label: 'Later', path: 'design/diagrams/later-root-2-2.json' })\r\napp/src/services/diagrams\\diagram_view_service.test.ts:932:        expect(service.getIndexSnapshot().diagrams[first.id]).toEqual(renamed)\r\napp/src/services/diagrams\\diagram_edge_drawing_service.test.ts:204:    it('applies renamed defaults only to later edges and disabling leaves later edges unlabelled', () => {\r\napp/src/services/diagrams\\diagram_change_descriptions.node.test.ts:229:            diagramChange({ field: 'title', id: 'meta-title', objectId: 'diagram', objectKind: 'meta', originalValue: 'Old', value: 'New' }),\r\napp/src/services/diagrams\\diagram_change_descriptions.node.test.ts:242:        expect(generateDiagramChangeDescription('meta-title', source)).toBe(\r\napp/src/components/diagram_view\\review\\diagram_change_review_service.ts:335:        this.setCardTitle(diagram ? `implement ${diagram.meta.title}` : '')\r\napp/src/components/diagram_view\\review\\diagram_change_review_service.ts:342:                diagram?.meta.title ?? originalDiagram.diagram.meta.title,\r\napp/src/components/diagram_view\\rendering\\diagram.tsx:50:                aria-label={`${data.meta.title} diagram`}\r\napp/src/components/diagram_view\\legend\\diagram_session_legend_entries.test.tsx:214:    it('reflects a renamed entry without re-reading the diagram', () => {\r\n",
+          "durationMs": 111,
+          "exitCode": 1,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-104",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"copyPathForTitle|rename|setTitle|updateTitle|meta.title\" app/src/services/diagrams/diagram_view_service*.ts app/src/components/diagram_view app/src/services/diagrams -g \"*.ts*\" | Select-Object -First 36'",
+          "providerItemId": "exec-79345c39-8284-4c0e-8252-4cd613cc5ac4",
+          "sequence": 104,
+          "status": "failed",
+          "timestamp": "2026-12-23T14:13:50.337Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"title|Title\" app/src/components/diagram_view/surface/diagram_breadcrumb* app/src/components/diagram_view -g \"*metadata*\" -g \"*breadcrumb*\" | Select-Object -First 16'",
+          "content": "rg: app/src/components/diagram_view/surface/diagram_breadcrumb*: The filename, directory name, or volume label syntax is incorrect. (os error 123)\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:18:/** Edits the active diagram title or subtitle from the breadcrumb bar; writes only through the edit session. */\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:24:    const isTitle = field === 'title';\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:33:            setError(`${isTitle ? 'Title' : 'Subtitle'} is required.`);\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:37:        if (!session.objects.setMetadataField(field, trimmed)) setError(`${isTitle ? 'Title' : 'Subtitle'} could not be saved.`);\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:51:        if (event.key !== 'Enter' || (!isTitle && !event.ctrlKey)) return;\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:63:            multiline={!isTitle}\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:69:                htmlInput: { 'aria-label': isTitle ? 'Diagram title' : 'Diagram subtitle' },\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.tsx:72:            sx={{ minWidth: isTitle ? TITLE_MIN_WIDTH : SUBTITLE_MIN_WIDTH }}\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:14:    meta: { description: 'Orders architecture', legend: [], title: 'Overview', type: 'architecture', version: 3 },\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:60:    it('trims and commits title on Enter and subtitle on blur', async () => {\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:63:        render(<><DiagramBreadcrumbMetadataField field=\"title\" session={session} /><DiagramBreadcrumbMetadataField field=\"description\" session={session} /></>);\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:64:        const title = screen.getByRole('textbox', { name: 'Diagram title' });\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:65:        const subtitle = screen.getByRole('textbox', { name: 'Diagram subtitle' });\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:67:        await user.clear(title);\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:68:        await user.type(title, '  Revised overview  {Enter}');\r\napp/src/components/diagram_view\\surface\\diagram_breadcrumb_metadata_field.test.tsx:69:        await user.clear(subtitle);\r\n",
+          "durationMs": 106,
+          "exitCode": 1,
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-event-105",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"title|Title\" app/src/components/diagram_view/surface/diagram_breadcrumb* app/src/components/diagram_view -g \"*metadata*\" -g \"*breadcrumb*\" | Select-Object -First 16'",
+          "providerItemId": "exec-0dd1c4e9-c579-4c11-8339-41c2bfbed0d4",
+          "sequence": 105,
+          "status": "failed",
+          "timestamp": "2026-12-23T14:13:54.170Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "agent": "codex",
+          "content": "Yes, indirectly. Editing the diagram title in the breadcrumb bar can rename the saved copy’s JSON file. Its diagram ID stays unchanged.\n\nConfirmed in [diagram_view_service.ts:790](app/src/services/diagrams/diagram_view_service.ts#L790) and [rename test:917](app/src/services/diagrams/diagram_view_service.test.ts#L917).\n\nThat’s why the card’s stored path needs updating after a rename.\n\n",
+          "id": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a340-36a3-7822-87f6-a6b602ddab79",
+          "role": "assistant",
+          "sequence": 106,
+          "timestamp": "2026-12-23T14:14:09.116Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1261,47 +1478,42 @@
           "agent": "codex",
           "conversationId": "01a2a327-72bf-7051-9ea9-497b09ff0222",
           "createdAt": "2026-12-23T13:46:41.705Z",
-          "lastUsedAt": "2026-12-23T13:54:17.395Z",
-          "synchronizedThroughMessageId": "agent-turn-6a9fc4ed-2ab3-4351-b33b-22dbc862e395-turn-1-assistant-5"
+          "lastUsedAt": "2026-12-23T14:14:09.116Z",
+          "synchronizedThroughMessageId": "agent-turn-de639247-64ea-43bb-beb8-168ab1e10fca-turn-2-assistant-2"
         }
       ],
       "startedAt": "2026-12-23T13:46:40.859Z",
-      "status": "cancelled",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read feature and references",
+            "subject": "Check F_497 and path handling",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace existing behavior and clarify scope",
-            "status": "completed"
-          },
-          {
-            "id": "2",
-            "subject": "Edit and verify F_497",
+            "subject": "Update and verify path-based links",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-23T13:54:13.790Z"
+        "updatedAt": "2026-12-23T14:13:11.768Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 6754,
-          "toolMs": 12390
+          "reasoningMs": 7063,
+          "toolMs": 13639
         },
-        "elapsedMs": 457323,
+        "elapsedMs": 516393,
         "runningStartedAt": null
       },
       "title": "complete",
       "usage": {
-        "cachedInputTokens": 1034574,
-        "inputTokens": 47849,
-        "outputTokens": 3851,
-        "reasoningTokens": 163,
-        "totalTokens": 1086437
+        "cachedInputTokens": 1485237,
+        "inputTokens": 61082,
+        "outputTokens": 5529,
+        "reasoningTokens": 178,
+        "totalTokens": 1552026
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -1358,12 +1570,12 @@
         "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-d4a92715-2cf4-48b3-8381-1b136d7793f7",
       "origin": {
@@ -1372,9 +1584,48 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a",
       "startedAt": "2026-12-23T14:11:43.515Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
+    },
+    {
+      "commits": [
+        {
+          "branch": "f_497_diagrams_linked_to_cards",
+          "commit": "172f766f4a4dfcc9814028ad90c4eb5634575c48",
+          "committedAt": "2026-12-23T15:14:09+01:00",
+          "deletions": 7,
+          "filePaths": [
+            "design/feature_descriptions/F_497_diagrams_linked_to_cards.md"
+          ],
+          "filesChanged": 1,
+          "insertions": 8
+        }
+      ],
+      "completedAt": "2026-12-23T14:14:09.682Z",
+      "conversationIds": [
+        "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-4d9d8adf-c4a1-4cb2-ad2f-dae06ea600e6",
+      "origin": {
+        "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a",
+      "startedAt": "2026-12-23T14:12:29.436Z",
+      "status": "completed"
     }
   ],
   "version": 5
