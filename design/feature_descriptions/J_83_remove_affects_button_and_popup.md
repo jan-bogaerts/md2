@@ -3,7 +3,7 @@ author:
 id: J_83
 internalId: 7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17
 title: remove affects button and popup
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
