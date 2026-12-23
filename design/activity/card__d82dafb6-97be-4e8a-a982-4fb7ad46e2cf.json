@@ -5,10 +5,10 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "d82dafb6-97be-4e8a-a982-4fb7ad46e2cf",
       "cardPath": "design/feature_descriptions/F_502_add_about_tab.md",
-      "completedAt": "2026-12-23T13:53:00.413Z",
+      "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 36590
+        "usedTokens": 48088
       },
       "entries": [
         {
@@ -626,6 +626,216 @@
           "role": "assistant",
           "sequence": 43,
           "timestamp": "2026-12-23T13:53:00.413Z"
+        },
+        {
+          "content": "why use a separate new json file? isn't the app's package.json readable?",
+          "id": "submission-650af072-02ca-4712-ad25-8b266ae3469e",
+          "kind": "message",
+          "providerTurnId": "01a2a33c-5677-7082-9e91-066e135c80fb",
+          "role": "user",
+          "sequence": 44,
+          "timestamp": "2026-12-23T14:09:28.968Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Yes, `app/package.json` is readable at build time.\n\nI proposed separate JSON because product name, copyright and documentation URL currently live in `desktop/packaging/builder_config.js`.\n\nSimpler solution: move those fields into `app/package.json` and let both the React app and desktop builder read them. One source of truth, no extra file.\n\n",
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a33c-5677-7082-9e91-066e135c80fb",
+          "role": "assistant",
+          "sequence": 45,
+          "timestamp": "2026-12-23T14:09:36.905Z"
+        },
+        {
+          "content": "why do we have a builder_config.js?",
+          "id": "submission-0e1a9726-6e96-420a-b77d-fca87057d904",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-0203-7521-ba44-b884037b9bef",
+          "role": "user",
+          "sequence": 46,
+          "timestamp": "2026-12-23T14:10:14.145Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check which build commands use `builder_config.js` and what it handles.\n\n",
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-0203-7521-ba44-b884037b9bef",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-23T14:10:17.625Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'builder_config|createBuilderConfig|createLinuxBuilderConfig|electron-builder' desktop -g '*.js' -g '*.cjs' -g 'package.json' -g '*.mjs'\"",
+          "content": "desktop\\electron-builder.linux.config.cjs:1:const { createLinuxBuilderConfig } = require('./packaging/builder_config')\ndesktop\\electron-builder.linux.config.cjs:3:module.exports = createLinuxBuilderConfig()\ndesktop\\electron-builder.config.cjs:1:const { createBuilderConfig } = require('./packaging/builder_config')\ndesktop\\electron-builder.config.cjs:3:module.exports = createBuilderConfig()\ndesktop\\package.json:10:    \"package:linux\": \"electron-builder --config electron-builder.linux.config.cjs --linux deb --x64\",\ndesktop\\package.json:11:    \"package:windows\": \"electron-builder --config electron-builder.config.cjs --win nsis --x64\",\ndesktop\\package.json:27:    \"electron-builder\": \"^26.15.3\",\ndesktop\\packaging\\verify_windows_package.test.mjs:30:    it('verifies the electron-builder unpacked directory and versioned installer', () => {\ndesktop\\packaging\\builder_config.js:48:/** Shared electron-builder settings for every target platform. */\ndesktop\\packaging\\builder_config.js:97:function createBuilderConfig(secrets = loadSigningSecrets()) {\ndesktop\\packaging\\builder_config.js:120:function createLinuxBuilderConfig() {\ndesktop\\packaging\\builder_config.js:150:    createBuilderConfig,\ndesktop\\packaging\\builder_config.js:151:    createLinuxBuilderConfig,\ndesktop\\packaging\\verify_windows_package.mjs:11:const { loadSigningSecrets } = createRequire(import.meta.url)('./builder_config');\ndesktop\\packaging\\rebuild_native_dependencies.js:46:/** Retains node-pty's N-API prebuild while electron-builder rebuilds other native dependencies. */\ndesktop\\packaging\\build_local_test.js:6:const { build, Platform, Arch } = require('electron-builder');\ndesktop\\packaging\\builder_config.test.mjs:15:    createBuilderConfig,\ndesktop\\packaging\\builder_config.test.mjs:16:    createLinuxBuilderConfig,\ndesktop\\packaging\\builder_config.test.mjs:19:} = require('./builder_config');\ndesktop\\packaging\\builder_config.test.mjs:21:describe('electron-builder configuration', () => {\ndesktop\\packaging\\builder_config.test.mjs:23:        const config = createBuilderConfig({ certificateSubjectName: 'Example Certificate' });\ndesktop\\packaging\\builder_config.test.mjs:51:        const linuxConfig = createLinuxBuilderConfig();\ndesktop\\packaging\\builder_config.test.mjs:52:        const windowsConfig = createBuilderConfig({ certificateSubjectName: 'Example Certificate' });\ndesktop\\packaging\\builder_config.test.mjs:82:        expect(() => createLinuxBuilderConfig()).not.toThrow();\ndesktop\\packaging\\builder_config.test.mjs:106:        expect(() => createBuilderConfig({ publisherName: 'Example Publisher' })).toThrow('Missing signing identity');\ndesktop\\packaging\\builder_config.test.mjs:107:        expect(() => createBuilderConfig({ certificateSha1: 'ABC123' })).not.toThrow();\ndesktop\\src\\shell\\recent_projects_jump_list.js:3:// Must match builder `APP_ID` in packaging/builder_config.js; Windows links the Jump List to the pinned icon by this id.\n",
+          "durationMs": 63,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'builder_config|createBuilderConfig|createLinuxBuilderConfig|electron-builder' desktop -g '*.js' -g '*.cjs' -g 'package.json' -g '*.mjs'\"",
+          "providerItemId": "exec-c8c216d2-5c68-4118-919e-52d6bb01f3f1",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:10:20.011Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw desktop/packaging/builder_config.js'",
+          "content": "const fs = require('node:fs');\nconst path = require('node:path');\nconst { rebuildNativeDependencies } = require('./rebuild_native_dependencies');\n\nconst APP_ID = 'io.md2.desktop';\nconst PRODUCT_NAME = 'MDÂ²';\nconst EXECUTABLE_NAME = 'md2';\nconst COPYRIGHT = 'Copyright Â© 2026 Elastetic';\nconst DEFAULT_RFC3161_TIMESTAMP_SERVER = 'http://timestamp.digicert.com';\nconst SIGNING_SECRETS_PATH = path.join(__dirname, 'signing_secrets.json');\nconst HOMEPAGE = 'https://jan-bogaerts.github.io/md2/';\nconst LINUX_ARTIFACT_NAME = 'md2_${version}_${arch}.${ext}';\nconst LINUX_DESKTOP_NAME = `${EXECUTABLE_NAME}.desktop`;\nconst LINUX_CATEGORY = 'Development';\nconst LINUX_DESCRIPTION = 'mdÂ² organizes AI-assisted development around feature cards, local Markdown files, and Git worktrees.';\nconst LINUX_EXCLUDED_FILES = ['!node_modules/node-pty/prebuilds/win32-x64/**'];\nconst LINUX_MAINTAINER = 'Elastetic';\nconst LINUX_SYNOPSIS = 'Plan, run, and track AI coding work feature by feature';\n\nfunction loadSigningSecrets(secretsPath = SIGNING_SECRETS_PATH) {\n    if (!fs.existsSync(secretsPath)) return {};\n\n    return JSON.parse(fs.readFileSync(secretsPath, 'utf8'));\n}\n\nfunction createSigntoolOptions(secrets = loadSigningSecrets()) {\n    const options = {\n        rfc3161TimeStampServer: secrets.rfc3161TimeStampServer || DEFAULT_RFC3161_TIMESTAMP_SERVER,\n        signingHashAlgorithms: ['sha256'],\n    };\n\n    if (secrets.certificateSubjectName) options.certificateSubjectName = secrets.certificateSubjectName;\n    if (secrets.certificateSha1) options.certificateSha1 = secrets.certificateSha1;\n    if (secrets.publisherName) options.publisherName = secrets.publisherName;\n\n    return options;\n}\n\nfunction assertSigningIdentityIsConfigured(secrets) {\n    if (secrets.certificateSubjectName || secrets.certificateSha1) return;\n\n    throw new Error(\n        `Missing signing identity: copy signing_secrets.example.json to ${SIGNING_SECRETS_PATH} and set `\n        + 'certificateSubjectName (or certificateSha1) plus publisherName.',\n    );\n}\n\n/** Shared electron-builder settings for every target platform. */\nfunction createCommonConfig() {\n    return {\n        appId: APP_ID,\n        asar: true,\n        beforeBuild: rebuildNativeDependencies,\n        copyright: COPYRIGHT,\n        directories: {\n            buildResources: 'build',\n            output: path.join('..', 'release'),\n        },\n        extraResources: [{ from: '.env', to: '.env' }],\n        extraMetadata: { main: 'desktop/main.js' },\n        files: [\n            '!**/*.map',\n            '!node_modules/node-pty/prebuilds/darwin-arm64/**',\n            '!node_modules/node-pty/prebuilds/darwin-x64/**',\n            '!node_modules/node-pty/prebuilds/win32-arm64/**',\n            {\n                from: '.',\n                to: '.',\n                filter: ['package.json'],\n            },\n            {\n                from: '.',\n                to: 'desktop',\n                filter: [\n                    'main.js',\n                    'src/**/*.js',\n                    'src/**/*.mjs',\n                    'build/md2.ico',\n                    '!**/*.test.mjs',\n                ],\n            },\n            {\n                from: '../app/dist',\n                to: 'desktop/renderer',\n                filter: ['**/*', '!**/*.map'],\n            },\n            {\n                from: '../shared',\n                to: 'shared',\n                filter: ['**/*'],\n            },\n        ],\n        productName: PRODUCT_NAME,\n    };\n}\n\nfunction createBuilderConfig(secrets = loadSigningSecrets()) {\n    assertSigningIdentityIsConfigured(secrets);\n\n    return {\n        ...createCommonConfig(),\n        forceCodeSigning: true,\n        win: {\n            artifactName: 'MD2-Setup-${version}-${arch}.${ext}',\n            executableName: EXECUTABLE_NAME,\n            icon: 'build/md2.ico',\n            signExts: ['.dll', '.node'],\n            signtoolOptions: createSigntoolOptions(secrets),\n            target: [{ arch: ['x64'], target: 'nsis' }],\n        },\n        nsis: {\n            artifactName: 'MD2-Setup-${version}-${arch}.${ext}',\n            installerIcon: 'build/md2.ico',\n            uninstallerIcon: 'build/md2.ico',\n        },\n    };\n}\n\n/** Builds the unsigned Ubuntu/Debian x64 package configuration. */\nfunction createLinuxBuilderConfig() {\n    const commonConfig = createCommonConfig();\n\n    return {\n        ...commonConfig,\n        files: [...LINUX_EXCLUDED_FILES, ...commonConfig.files],\n        extraMetadata: { ...commonConfig.extraMetadata, desktopName: LINUX_DESKTOP_NAME, homepage: HOMEPAGE },\n        linux: {\n            artifactName: LINUX_ARTIFACT_NAME,\n            category: LINUX_CATEGORY,\n            description: LINUX_DESCRIPTION,\n            executableName: EXECUTABLE_NAME,\n            icon: 'build/md2-icon.png',\n            maintainer: LINUX_MAINTAINER,\n            synopsis: LINUX_SYNOPSIS,\n            syncDesktopName: true,\n            target: [{ arch: ['x64'], target: 'deb' }],\n        },\n        deb: { packageName: EXECUTABLE_NAME },\n    };\n}\n\nmodule.exports = {\n    APP_ID,\n    COPYRIGHT,\n    DEFAULT_RFC3161_TIMESTAMP_SERVER,\n    EXECUTABLE_NAME,\n    LINUX_ARTIFACT_NAME,\n    PRODUCT_NAME,\n    SIGNING_SECRETS_PATH,\n    createBuilderConfig,\n    createLinuxBuilderConfig,\n    createSigntoolOptions,\n    loadSigningSecrets,\n};\n\r\n",
+          "durationMs": 90,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw desktop/packaging/builder_config.js'",
+          "providerItemId": "exec-8ef154e1-eee2-4f20-ab93-a770d8d11f66",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:10:20.011Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "`builder_config.js` generates Electron packaging configuration for Windows and Linux.\n\nIt handles:\n- Which files and dependencies ship with the app.\n- Rebuilding native dependencies before packaging.\n- Windows installer creation and certificate signing.\n- Linux `.deb` package creation.\n- Product name, copyright, icons and installer filenames.\n\nJavaScript allows dynamic configuration, including certificate validation and platform-specific settings.\n\n**Product metadata can still live in `package.json`.** The builder can read it from there while retaining its packaging logic.\n\n",
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-0203-7521-ba44-b884037b9bef",
+          "role": "assistant",
+          "sequence": 50,
+          "timestamp": "2026-12-23T14:10:24.693Z"
+        },
+        {
+          "content": "ok, update the card in design/feature_descriptions/F_502_add_about_tab.md",
+          "id": "submission-d99d9855-b373-4518-8d43-ac0cbdca0fb3",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-e29f-7890-bcb9-9add92c18c33",
+          "role": "user",
+          "sequence": 51,
+          "timestamp": "2026-12-23T14:11:11.646Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll update F_502 to use `app/package.json` for shared metadata and keep packaging logic in `builder_config.js`.\n\n",
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-e29f-7890-bcb9-9add92c18c33",
+          "role": "assistant",
+          "sequence": 52,
+          "timestamp": "2026-12-23T14:11:14.776Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw -Encoding UTF8 design/feature_descriptions/F_502_add_about_tab.md'",
+          "content": "---\nauthor: \nid: F_502\ninternalId: d82dafb6-97be-4e8a-a982-4fb7ad46e2cf\ntitle: add about tab\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__d82dafb6-97be-4e8a-a982-4fb7ad46e2cf.json\npolicy:\nbranch: f_502_add_about_tab\nworktree: 1\n---\n\non the app bar we currently have 2 tabs: home & run. we need to add a 3th: about with 2 buttons:\n\n* about: opens a dialog with the image, name, version and copyright of the app (standard about dialog)\n* help: link to the docs site\n\n## Current state\n\n`AppMenu` supplies Home and Run to `MainToolbar` in every view. It appends Diagram or Stats only in the corresponding view. The toolbar already displays the MD² icon. Neither About nor Help is available in the app bar.\n\n## Implementation details\n\n* Add `about` to `AppMenuTab` and append About to `MENU_TABS` after Run. Selecting it shows a panel with two controls, About and Help. Only the About button opens the dialog.\n* Use the existing menu dialog state and a themed MUI dialog with Close at bottom right. Load `favicon.svg` relative to `import.meta.env.BASE_URL`, as the toolbar does, so the icon also loads in packaged builds.\n* Share the product name, copyright and documentation URL between desktop packaging and the app through one JSON file. Read the version from `app/package.json` at build time. The release script updates both app and desktop versions together.\n* Render Help as a button linking to [the documentation home page](https://jan-bogaerts.github.io/md2/) with `target=\"_blank\"` and `rel=\"noopener noreferrer\"`. Electron already sends external HTTPS links to the system browser.\n\n## Acceptance criteria\n\n* Home remains selected at startup. About appears third, before Diagram or Stats when present. Both actions work without an open project and in read-only mode.\n* About shows the app icon, MD², the running build’s version and “Copyright © 2026 Elastetic”. Close, Escape or clicking outside dismisses the dialog and leaves About selected.\n* Help opens the documentation in the system browser on desktop or a new tab in the web app. The current workspace stays open.\n\n## Affected files\n\n* `app/src/components/shell/menu/app_menu.tsx` and new `about_dialog.tsx` beside it own the tab, actions and dialog.\n* New `shared/app_info.json` supplies the product details currently in `desktop/packaging/builder_config.js`. Update the builder to read them.\n* `app/src/components/shell/menu/app_menu.test.tsx` covers tab order, dialog contents, dismissal and the Help link.\n\r\n",
+          "durationMs": 192,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-53",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw -Encoding UTF8 design/feature_descriptions/F_502_add_about_tab.md'",
+          "providerItemId": "exec-fe665a19-a6c8-4b56-b235-92b4038f4f35",
+          "sequence": 53,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:18.346Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'productName|copyright|homepage|resolveJsonModule|moduleResolution' app/package.json app/tsconfig.app.json desktop/packaging/builder_config.js\"",
+          "content": "rg: app/tsconfig.app.json: The system cannot find the file specified. (os error 2)\ndesktop/packaging/builder_config.js:54:        copyright: COPYRIGHT,\ndesktop/packaging/builder_config.js:93:        productName: PRODUCT_NAME,\ndesktop/packaging/builder_config.js:126:        extraMetadata: { ...commonConfig.extraMetadata, desktopName: LINUX_DESKTOP_NAME, homepage: HOMEPAGE },\n",
+          "durationMs": 92,
+          "exitCode": 1,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-54",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'productName|copyright|homepage|resolveJsonModule|moduleResolution' app/package.json app/tsconfig.app.json desktop/packaging/builder_config.js\"",
+          "providerItemId": "exec-a7e5161f-d20e-427e-9180-7d29fbeb3987",
+          "sequence": 54,
+          "status": "failed",
+          "timestamp": "2026-12-23T14:11:18.260Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/package.json -First 16'",
+          "content": "{\r\n  \"name\": \"app\",\r\n  \"private\": true,\r\n  \"version\": \"1.1.1\",\r\n  \"type\": \"module\",\r\n  \"scripts\": {\r\n    \"dev\": \"vite\",\r\n    \"build\": \"tsc && vite build\",\r\n    \"lint\": \"eslint .\",\r\n    \"lint-fix\": \"eslint . --fix\",\r\n    \"preview\": \"vite preview\",\r\n    \"typecheck\": \"tsc --noEmit\",\r\n    \"test\": \"vitest run\",\r\n    \"test:full\": \"vitest run\",\r\n    \"test:related\": \"vitest related --run\",\r\n    \"test:service\": \"vitest run --project service\",\r\n",
+          "durationMs": 281,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-55",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/package.json -First 16'",
+          "providerItemId": "exec-148b530b-9fbd-4722-afe5-a8cfaaae617d",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:18.459Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/tsconfig.json'",
+          "content": "{\r\n  \"compilerOptions\": {\r\n    \"target\": \"es2023\",\r\n    \"module\": \"esnext\",\r\n    \"lib\": [\"ES2023\", \"DOM\"],\r\n    \"types\": [\"vite/client\"],\r\n    \"jsx\": \"react-jsx\",\r\n    \"allowArbitraryExtensions\": true,\r\n    \"skipLibCheck\": true,\r\n\r\n    /* Bundler mode */\r\n    \"moduleResolution\": \"bundler\",\r\n    \"allowImportingTsExtensions\": true,\r\n    \"verbatimModuleSyntax\": true,\r\n    \"moduleDetection\": \"force\",\r\n    \"noEmit\": true,\r\n\r\n    /* Linting */\r\n    \"noUnusedLocals\": true,\r\n    \"noUnusedParameters\": true,\r\n    \"erasableSyntaxOnly\": true,\r\n    \"noFallthroughCasesInSwitch\": true\r\n  },\r\n  \"include\": [\"src\"]\r\n}\r\n",
+          "durationMs": 63,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-56",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/tsconfig.json'",
+          "providerItemId": "exec-b8b1e612-b3b5-49f6-8111-edc529731077",
+          "sequence": 56,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:22.910Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'PRODUCT_NAME|COPYRIGHT|homepage|HOMEPAGE' desktop/packaging/builder_config.test.mjs desktop/packaging/builder_config.js\"",
+          "content": "desktop/packaging/builder_config.test.mjs:13:    PRODUCT_NAME,\ndesktop/packaging/builder_config.test.mjs:31:            productName: PRODUCT_NAME,\ndesktop/packaging/builder_config.test.mjs:61:                homepage: expect.stringMatching(/^https:\\/\\//u),\ndesktop/packaging/builder_config.test.mjs:63:            productName: PRODUCT_NAME,\ndesktop/packaging/builder_config.js:6:const PRODUCT_NAME = 'MD²';\ndesktop/packaging/builder_config.js:8:const COPYRIGHT = 'Copyright © 2026 Elastetic';\ndesktop/packaging/builder_config.js:11:const HOMEPAGE = 'https://jan-bogaerts.github.io/md2/';\ndesktop/packaging/builder_config.js:54:        copyright: COPYRIGHT,\ndesktop/packaging/builder_config.js:93:        productName: PRODUCT_NAME,\ndesktop/packaging/builder_config.js:126:        extraMetadata: { ...commonConfig.extraMetadata, desktopName: LINUX_DESKTOP_NAME, homepage: HOMEPAGE },\ndesktop/packaging/builder_config.js:144:    COPYRIGHT,\ndesktop/packaging/builder_config.js:148:    PRODUCT_NAME,\n",
+          "durationMs": 46,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-57",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'PRODUCT_NAME|COPYRIGHT|homepage|HOMEPAGE' desktop/packaging/builder_config.test.mjs desktop/packaging/builder_config.js\"",
+          "providerItemId": "exec-4633c447-2cfe-4dcd-a9d5-a766d9e03e9f",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:22.875Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\design\\feature_descriptions\\F_502_add_about_tab.md",
+          "deletions": 2,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-58",
+          "insertions": 5,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-24693d6f-8408-4753-98b2-2926a8e22a3f",
+          "sequence": 58,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:34.318Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'status:|app_info|package.json|builder_config|Windows and Linux' design/feature_descriptions/F_502_add_about_tab.md\"",
+          "content": "6:status: ready for implementation\n29:* Move the product name, copyright and documentation URL from `desktop/packaging/builder_config.js` into `app/package.json` as `productName`, `copyright` and `homepage`. Keep the npm package name `app` unchanged.\n30:* At build time, About reads `productName`, `version` and `copyright` from `app/package.json`. Help uses `homepage`. The release script already updates both app and desktop versions together.\n38:* Windows and Linux packages retain their existing product name and copyright. The Linux package homepage matches the Help link.\n43:* `app/package.json` holds the shared product details. `desktop/packaging/builder_config.js` reads them and keeps its existing packaging logic.\n45:* `desktop/packaging/builder_config.test.mjs` checks both platforms’ package metadata against `app/package.json`.\n",
+          "durationMs": 37,
+          "exitCode": 0,
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-event-59",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'status:|app_info|package.json|builder_config|Windows and Linux' design/feature_descriptions/F_502_add_about_tab.md\"",
+          "providerItemId": "exec-85c78424-aec5-4adf-8b70-82e9c5709955",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-23T14:11:38.587Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [F_502](design/feature_descriptions/F_502_add_about_tab.md) to use `app/package.json` as the single source of product metadata. Removed proposed `shared/app_info.json`. Packaging logic stays in `builder_config.js`.\n\nStatus remains `ready for implementation`. No code changes.\n\n",
+          "id": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-3-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2a33d-e29f-7890-bcb9-9add92c18c33",
+          "role": "assistant",
+          "sequence": 60,
+          "timestamp": "2026-12-23T14:11:41.740Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -636,50 +846,45 @@
           "agent": "codex",
           "conversationId": "01a2a32c-11e5-7e91-a190-b739e9051ecb",
           "createdAt": "2026-12-23T13:51:44.534Z",
-          "lastUsedAt": "2026-12-23T13:53:00.413Z",
-          "synchronizedThroughMessageId": "agent-turn-acc5479b-c39f-4e0c-886d-2a7d6003b206-turn-1-assistant-3"
+          "lastUsedAt": "2026-12-23T14:11:41.740Z",
+          "synchronizedThroughMessageId": "agent-turn-c52a4440-1602-4bec-980e-d1077fb290e5-turn-3-assistant-2"
         }
       ],
       "startedAt": "2026-12-23T13:51:43.822Z",
-      "status": "completed",
+      "status": "waitingForInput",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Read F_502 and references",
+            "subject": "Check card and package fields",
             "status": "completed"
           },
           {
             "id": "1",
-            "subject": "Trace current behavior and clarify scope",
-            "status": "completed"
-          },
-          {
-            "id": "2",
-            "subject": "Update and verify F_502",
+            "subject": "Revise and verify F_502",
             "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-23T13:52:57.242Z"
+        "updatedAt": "2026-12-23T14:11:38.589Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 1286,
-          "toolMs": 3274
+          "toolMs": 4259
         },
-        "elapsedMs": 76591,
+        "elapsedMs": 125170,
         "runningStartedAt": null
       },
       "title": "complete",
       "usage": {
-        "cachedInputTokens": 323411,
-        "inputTokens": 36558,
-        "outputTokens": 1903,
+        "cachedInputTokens": 679924,
+        "inputTokens": 48079,
+        "outputTokens": 3033,
         "reasoningTokens": 38,
-        "totalTokens": 361910
+        "totalTokens": 731074
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {

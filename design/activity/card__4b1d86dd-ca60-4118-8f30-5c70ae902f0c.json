@@ -5,7 +5,7 @@
       "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
       "cardPath": "design/feature_descriptions/F_497_diagrams_linked_to_cards.md",
-      "completedAt": "2026-12-23T13:54:17.395Z",
+      "completedAt": "2026-12-23T14:11:45.591Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 47851
@@ -1243,6 +1243,14 @@
           "role": "assistant",
           "sequence": 88,
           "timestamp": "2026-12-23T13:54:17.395Z"
+        },
+        {
+          "content": "> metadata.diagrams stores stable diagram IDs.",
+          "id": "submission-b451d6eb-a4a2-44bc-a063-8a78fc0007f4",
+          "kind": "message",
+          "role": "user",
+          "sequence": 89,
+          "timestamp": "2026-12-23T14:11:44.520Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1258,7 +1266,7 @@
         }
       ],
       "startedAt": "2026-12-23T13:46:40.859Z",
-      "status": "completed",
+      "status": "cancelled",
       "taskList": {
         "tasks": [
           {
@@ -1284,7 +1292,7 @@
           "reasoningMs": 6754,
           "toolMs": 12390
         },
-        "elapsedMs": 456536,
+        "elapsedMs": 457323,
         "runningStartedAt": null
       },
       "title": "complete",
@@ -1296,7 +1304,7 @@
         "totalTokens": 1086437
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -1323,14 +1331,14 @@
         "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-76ff2a5d-eccb-46da-97c9-b0f7c13a5658",
       "origin": {
@@ -1339,9 +1347,34 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a",
       "startedAt": "2026-12-23T13:46:40.856Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-23T14:11:45.602Z",
+      "conversationIds": [
+        "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-d4a92715-2cf4-48b3-8381-1b136d7793f7",
+      "origin": {
+        "cardInternalId": "4b1d86dd-ca60-4118-8f30-5c70ae902f0c",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "rootConversationId": "agent-3db1527f-ec95-4c13-adf1-4a8cd7e0a17a",
+      "startedAt": "2026-12-23T14:11:43.515Z",
+      "status": "cancelled"
     }
   ],
   "version": 5
