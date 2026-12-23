@@ -3598,6 +3598,50 @@
       "startedAt": "2026-12-23T13:26:15.493Z",
       "status": "completed",
       "rootConversationId": "agent-d8e9d98b-93fa-43ce-ab9f-16883d0d423f"
+    },
+    {
+      "commits": [
+        {
+          "commit": "76661434166490bec821b4110e9e15fa772680e2",
+          "committedAt": "2026-12-23T14:45:18+01:00",
+          "deletions": 400,
+          "filePaths": [
+            "app/src/components/card_view/affects_editor_dialog.grouped.test.tsx",
+            "app/src/components/card_view/affects_editor_dialog.tsx",
+            "app/src/components/card_view/affects_suggestions.ts",
+            "app/src/components/card_view/card_body_popover.real.test.tsx",
+            "app/src/components/card_view/card_body_popover.tsx",
+            "app/src/components/card_view/card_body_popover_commit.test.tsx",
+            "app/src/components/card_view/card_body_popover_editor.test.tsx",
+            "app/src/components/card_view/card_body_popover_state.test.tsx",
+            "app/src/components/card_view/card_view.test.tsx",
+            "app/src/components/card_view/card_view.tsx",
+            "app/src/components/card_view/card_view_no_mock.test.tsx",
+            "app/src/components/card_view/mobile_card_view.grouped.test.tsx",
+            "app/src/components/card_view/mobile_card_view.tsx",
+            "app/src/components/card_view/use_project_card.ts",
+            "app/src/components/editor/data_sources/card_markdown_data_source.node.test.ts",
+            "app/src/components/editor/data_sources/card_markdown_data_source.ts",
+            "app/src/components/hooks/use_active_card.test.tsx",
+            "app/src/components/text_view/affects_suggestions.ts",
+            "app/src/components/text_view/card_affects_editor.tsx",
+            "app/src/components/text_view/card_properties_panel.grouped.test.tsx",
+            "app/src/components/text_view/card_properties_panel.tsx",
+            "app/src/components/text_view/use_card_file_paths.ts",
+            "app/src/services/data/card_operations.test.ts"
+          ],
+          "filesChanged": 22,
+          "insertions": 222,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-23T14:45:18+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

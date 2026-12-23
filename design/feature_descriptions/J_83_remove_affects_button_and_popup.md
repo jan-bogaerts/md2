@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17.json
 policy:
-branch: j_83_remove_affects_button_and_popup
-worktree: 1
 ---
 Move manual file editing to **Properties > Affects**. Remove the card footer button and separate dialog. Keep **Changed files** automatic and read-only.
 
