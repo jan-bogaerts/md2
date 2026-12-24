@@ -666,7 +666,7 @@
           "providerTurnId": "01a2a896-251d-7543-957b-3d3738cc60ef",
           "role": "assistant",
           "sequence": 46,
-          "timestamp": "2026-12-24T15:09:20.851Z"
+          "timestamp": "2026-12-24T16:08:25.434Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -727,6 +727,34 @@
     "cardInternalId": "a3f669b4-956f-415d-b6c7-2021bf3b7060",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-24T16:08:25.443Z",
+      "conversationIds": [
+        "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-6667d1c4-17ef-481f-a8a9-33b39cec0c7e",
+      "origin": {
+        "cardInternalId": "a3f669b4-956f-415d-b6c7-2021bf3b7060",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6",
+      "startedAt": "2026-12-24T15:05:40.844Z",
+      "status": "cancelled"
+    }
+  ],
   "version": 5
 }
