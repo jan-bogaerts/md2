@@ -1592,7 +1592,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": null,
       "cardPath": null,
-      "completedAt": null,
+      "completedAt": "2026-12-24T15:47:07.443Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 22756
@@ -1781,7 +1781,7 @@
           "providerTurnId": "01a2a8a9-42bd-7550-b095-028fc3ef45c4",
           "role": "assistant",
           "sequence": 14,
-          "timestamp": "2026-12-24T15:27:31.420Z"
+          "timestamp": "2026-12-24T15:47:07.443Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1792,12 +1792,12 @@
           "agent": "codex",
           "conversationId": "01a2a8a9-4016-76e0-95f0-937175526293",
           "createdAt": "2026-12-24T15:26:34.961Z",
-          "lastUsedAt": "2026-12-24T15:27:31.420Z",
+          "lastUsedAt": "2026-12-24T15:47:07.443Z",
           "synchronizedThroughMessageId": "agent-turn-744bc808-973e-48b6-9425-969d26dd9962-turn-1-assistant-2"
         }
       ],
       "startedAt": "2026-12-24T15:26:33.750Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "timer": {
         "breakdown": {
           "reasoningMs": 0,
@@ -1908,6 +1908,32 @@
       "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
       "rootActionLabel": "build",
       "startedAt": "2026-12-23T15:25:06.205Z",
+      "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-24T15:47:07.452Z",
+      "conversationIds": [
+        "agent-5fbe19b9-93dc-43d0-9c26-f12d258b76d4"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-76468509-6f20-4788-ba12-cbf894626826",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-5fbe19b9-93dc-43d0-9c26-f12d258b76d4",
+      "startedAt": "2026-12-24T15:26:33.749Z",
       "status": "completed"
     }
   ],
