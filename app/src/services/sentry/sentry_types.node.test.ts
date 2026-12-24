@@ -12,7 +12,7 @@ function completeSettings(): SentryProjectSettings {
         cardState: 'to fix',
         cardType: 'Bug',
         organization: 'acme',
-        project: 'frontend',
+        projects: ['frontend'],
     }
 }
 
@@ -21,6 +21,10 @@ describe('isSentryConfigurationComplete', () => {
         expect(isSentryConfigurationComplete(completeSettings())).toBe(true)
     })
 
+    it.each([[], [' '], ['app', ' app '], ['-1']].map((projects) => ({ projects })))('rejects invalid projects $projects', ({ projects }) => {
+        expect(isSentryConfigurationComplete({ ...completeSettings(), projects })).toBe(false);
+    });
+
     const blankFields: (keyof SentryProjectSettings)[] = [
         'apiBaseUrl',
         'apiToken',
@@ -28,7 +32,6 @@ describe('isSentryConfigurationComplete', () => {
         'cardType',
         'environment',
         'organization',
-        'project',
     ]
 
     it.each(blankFields)('rejects settings with an empty %s', (field) => {

@@ -1,4 +1,3 @@
-import './affects_editor_dialog.grouped.test'
 import './card_body_editor.grouped.test'
 import './card_commit_menu.grouped.test'
 import './card_drag_overlay.grouped.test'

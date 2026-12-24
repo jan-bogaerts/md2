@@ -1,203 +1,129 @@
 # Actions and agents
 
-An action is a reusable, versioned agent prompt or command. It can run against a card, file, folder, diagram, merge conflict, worktree, or project.
+Open a card and ask an agent to find gaps in its acceptance criteria. Once you like the result, save the instructions as an **action** so you can run the same review on any card.
 
-Shortest workflow: choose an action, check its target and agent settings, add run-specific input, press **Run**, then review the persisted conversation.
+An **action** gives a task a name and supplies the instructions. An **agent** reads those instructions, works on the selected card or files, and replies in a conversation. An action can also run a command, such as a test script, and show its output.
 
-## Definitions and lifecycle
+## Run your first review
 
-Editable actions are one JSON file each in the configured actions folder. Built-in actions have no project file and cannot be edited or deleted. md² loads and validates the whole action graph; invalid files are reported without becoming runnable actions.
+You need a writable project, a desktop connection and a [configured agent](../actions/agent-setup.md). If you use remote control, the connected desktop runs the action.
 
-Create an action with **New action**, create another from the action editor, or use **Convert to action** after writing a custom prompt. The required fields are `id`, `label`, `description`, `type`, and either `prompt` or `command`. **Save** validates and writes the JSON file. Renaming a label is safe; changing an `id` requires updating every chain reference. Delete an editable action from its editor.
+1. Choose a card with some requirements and select **Run**. Check the card title in the popup.
+2. Select **+** in the row of actions to write a custom prompt. If your project already has a review action, select it and read its description instead. A column's **Default action** may already be selected.
+3. Check the agent and account. For a custom prompt, try the request below. Type {% raw %}`{{`{% endraw %} to see suggestions. The app fills in the selected card's path when you run the prompt.
 
-{% raw %}
-```json
-{
-  "id": "review-card",
-  "label": "Review",
-  "description": "Review the selected card",
-  "type": "agent",
-  "prompt": "Review {{card-file}} and report concrete issues.",
-  "appliesTo": { "kind": "card" }
-}
-```
-{% endraw %}
+   > Read {% raw %}`{{card-file}}`{% endraw %} and list any missing acceptance criteria. For each gap, suggest a test. Leave the file unchanged.
 
-See [Action definition](../actions/action-definition.md) for every field and validation rule.
+4. Select **Run**. Watch the transcript for questions or approval requests. Review the proposed operation before approving it.
+5. Read the reply. To refine it, enter *Which of these gaps could block release?* and choose **Send**. When you're done with a streaming review, select **Finish**.
 
-## Two action types
+![Card and action popups open together on the board](../screenshots/Screenshot%202026-07-23%20180206.jpg)
 
-- `agent` runs a configured coding-agent profile. One-shot actions start a process for each turn. Streaming actions keep a live session so you can steer, answer questions, and explicitly finish.
-- `command` runs a command line and streams its output without chat controls.
+To revisit the review, open **Run** on the same card, select the same action and use **Conversation history**. Earlier conversations are read-only. In the current conversation you can search the transcript, inspect file changes and commits, or pin a useful conversation. Use **Prompt menu → Compact** to shorten a long conversation's context.
 
-A diagram action is still an `agent` or `command` action. Diagram applicability and `output: { "kind": "diagram" }` describe its context and result; there is no third action type.
+## Create a reusable Review card action
 
-## Where actions appear
+1. Choose **Home → New action**. On the **Definition** tab, change **Label** to *Review card* and **Description** to *Find missing acceptance criteria and suggest a test for each gap*. An optional **Icon** helps you spot it in the action row.
+2. Keep **Type** set to **Agent**, **Output kind** set to **Regular** and **Ask user for** set to **None**. Leave **Streaming** on so you can discuss the review before finishing.
+3. Under **Availability**, select **Add filter**. Set **Context field** to **Target kind** and choose **card**. This gives the prompt a card to read.
+4. Open **Prompt** and replace the example text with the following instructions.
 
-`appliesTo` filters action entry points. Filters can match context kind, card type or state, file, folder, worktree assignment or error, root/child diagram, merge conflict, or project. An action without filters is offered in every supported context.
+   {% raw %}```text
+   Read {{card-file}} and list any missing acceptance criteria.
+   For each gap, suggest a test. Leave the file unchanged.
+   {{card-prompt}}
+   ```{% endraw %}
 
-Entry points include card **Run**, card and editor menus, file-tree menus, the **Run** tab for project actions, diagram controls, and the merge-conflict dialog. The popup can show only applicable actions or all actions; unavailable choices explain why they cannot run.
+5. Return to **Definition**. The editor saves changes automatically. If a tab shows an error, open it and correct the marked field. Check for **Saved locally** in the status bar.
+6. Open **Run** on a card, select **Review card**, enter *Focus on failed uploads* and select **Run**. Look for tests covering upload failures in the reply. On another card, leave the input empty to get a general review.
 
-## Inputs and where they live
+The two placeholders let you reuse the same instructions. {% raw %}`{{card-file}}`{% endraw %} supplies the selected card's Markdown path. {% raw %}`{{card-prompt}}`{% endraw %} supplies the extra text you enter for this run and is empty if you leave the box blank. See [Placeholders](../actions/placeholders.md) for other values you can insert.
 
-| Input | Storage |
+### Find and edit your actions
+
+Switch to **List** and expand the project's actions folder in the file tree. Select **Review card** by its label to reopen the editor. Change **Prompt** to update future reviews or **Definition** to change where and how the action runs. Built-in actions such as **+** are read-only and don't appear among your editable actions.
+
+You can also reuse a message from a conversation. On the message, choose **Save message → Save as new action**, give it a label, then open the new action in **List** to replace any fixed paths with placeholders.
+
+### Add instructions or files for one review
+
+* **Extra instructions** — Type in the popup before running. The saved prompt stays the same.
+* **Supporting files** — Choose **Prompt menu → Add file** and select the files the agent should consult.
+* **Frequently used instructions** — In the action editor, select **+** beside the tabs to add a predefined phrase. Give it a short title such as *Edge cases* and enter *Check empty inputs and interrupted uploads*. Use its button in the popup to add that text when you need it.
+
+## Choose what the action produces
+
+Open **Definition → Action details**. Choose the type of work first, then decide what result and input you need.
+
+| I want to… | What to choose |
 | --- | --- |
-| `prompt`, `command`, phrases, placeholders, and action-specific agent settings | Action definition JSON. |
-| `userInput: { "type": "version" }` answer | Confirmed for the run, shared by linked actions, and the latest value is remembered in project configuration. |
-| Text typed for this run | Draft, then the conversation when sent. Available as {% raw %}`{{card-prompt}}`{% endraw %}. |
-| Attached files | Added to the run prompt/draft; copied card attachments remain project files. |
-| For-each JSON and loop settings | Draft or conversation, not the action definition. |
-| Reviewed diagram changes or merge-conflict context | Supplied only to that run. |
-| Phrase-button text | The phrase is defined in the action; pressing it adds run/conversation input. |
+| Ask questions or have an agent edit files | Choose **Agent** and write instructions on **Prompt**. |
+| Run a test script | Choose **Command** and enter the command under **Run settings**, for example `npm test` in a project with that script. The popup shows command output without chat controls. |
+| Generate a diagram | Choose **Diagram** under **Output kind** and **diagram** as the target kind. Use **Context type** to distinguish a root diagram from a child diagram. See [Diagrams](../guide/diagrams.md). For ordinary reviews, keep **Regular**. |
+| Confirm a release version before starting | Set **Ask user for** to **Version** and optionally customize **Version question**. Use {% raw %}`{{version}}`{% endraw %} in the prompt or command. Linked actions share the confirmed value. |
 
-Type `{% raw %}{{{% endraw %}` in a prompt for placeholder suggestions. See [Placeholders](../actions/placeholders.md) for card, repository, project, active-cards, actions, worktree, diagram, conflict, version, and data values.
+## Decide where an action appears
 
-## Agent settings and precedence
+With no **Availability** filters, an action is available across supported targets. Each added filter narrows the selection. For example, keep **Target kind** set to **card** and add **Card state** to offer **Review card** only in your review column. Add **Context type** to restrict it to a particular card type. Remove a filter to widen the selection again.
 
-The effective selection is resolved in this order:
+Open actions where you work. Use **Run** on a card, the file or folder menu in **List**, the editor toolbar, the diagram controls, or the merge-conflict dialog. For an action that applies to the whole project, open the **Run** tab in the application menu.
 
-1. Popup choices for this draft or run.
-2. Action fields: `agent`, `accountId`, `model`, `thinkingLevel`, `permissionMode`, and `speedMode`.
-3. Project defaults on the **Run** tab.
-4. Agent-profile defaults and the provider's **Initial** account.
+Right-click the row of actions in the popup to change what you see. Choose **All** to look for a missing action, **Specific for context** to narrow the list to the current target, or **Has conversation log** to find previous work. Showing all actions doesn't remove their requirements.
 
-Action overrides persist in the action JSON. **Run** tab defaults persist in desktop configuration. Popup changes do not rewrite either; they belong to the run/conversation. Account, model, reasoning, permission, and speed controls appear only when the selected profile supports them. Switching agent or account in a conversation preserves md² history and uses a separate provider session.
+## Choose an agent and its defaults
 
-See [Agent setup](../actions/agent-setup.md) for profiles, accounts, models, and capabilities.
+| Where to make the change | When it applies |
+| --- | --- |
+| **Run → Action defaults** in the application menu | Sets the starting choices for actions that use the application defaults. |
+| **Definition → Run settings** in the action editor | Overrides the defaults for this action. Choose **Application default** to inherit the agent again. |
+| Agent controls in the popup | Overrides the choices above. The app remembers your selection for this card and action. Other cards and the saved action keep their own settings. |
 
-## Worktrees and execution folders
+For a one-off comparison, note the current model, change it in the popup, run the review, then restore the previous choice. Switching agents or accounts keeps the visible conversation history but starts or resumes a separate session with that provider.
 
-An assigned card runs in its linked worktree. `needsWorkTree: true` rejects a run without a valid assignment. Otherwise an unassigned card or project action uses the opened repository checkout.
+Depending on the agent, you can choose an **Account**, **Model**, **Thinking level**, **Permission mode** and **Speed**. Check the permission mode before allowing edits. See [Agent setup](../actions/agent-setup.md) for account and provider details.
 
-Folder placeholders are intentionally different:
+## Control when and how an action runs
 
-- `repository-folder`: opened repository root;
-- `project-folder`: configured md² project folder;
-- `active-cards-folder`: configured working folder;
-- `actions-folder`: configured action-definition folder;
-- `worktree-folder`: checkout where the action executes.
+Open **Definition → Run settings** for the action you want to change.
 
-Only `worktree-folder` changes for an assigned linked worktree. See [Worktrees](../guide/worktrees.md).
+* **Run when card enters state** starts the action when you move a card into the selected state in the app. For example, choose your review column to start a review on entry. An availability filter alone only controls where the action is offered. Editing the card's status outside the app doesn't trigger a run.
+* **Needs worktree** requires a valid [worktree](../guide/worktrees.md) assignment. An assigned card runs in its own checkout. Otherwise, when this option is off, an unassigned card runs in the open repository.
+* **Show command window** opens a separate window for a command action.
 
-## Chains
+For **Agent** actions, you can also choose the following settings.
 
-A chain links actions around one main action:
+* **Auto commit** automatically commits files the agent reports as modified. Leave this off if you want to [review and commit changes yourself](../guide/git-and-commits.md).
+* **Streaming** keeps the agent session open so you can steer it while it works. When it waits for input, send another message or choose **Finish**. With streaming off, wait for the turn to end before sending another message in the same conversation.
+* **Auto finish** ends a streaming action when its trigger occurs. Choose **When card enters state** and set **Auto finish card state**. The action waits for the card to reach that state. It doesn't move the card. Diagram actions can also finish **When diagram is created**.
 
-1. `onBefore` actions run in order.
-2. The selected action runs.
-3. Each `on` rule whose regular expression matches the successful output runs in order.
-4. `onAfter` actions run in order.
+## Link several steps to one action
 
-For an agent, matching uses its latest response; for a command, it uses command output. Linked actions share the target, worktree, and confirmed version input. Definitions are rejected when links are missing or form a cycle.
+For a review that includes a test run, open **Review card → Definition → Action sequence**. Choose existing actions for the steps you need.
 
-An `onBefore`, main, or conditional failure stops the chain as failed. An `onAfter` failure skips later after-actions and records partial success. **Cancel** stops the active process and remaining chain. For a streaming action, **Finish** continues linked actions; Ctrl+click or long-press it to finish the conversation but stop the remaining chain.
+1. Under **Before**, add a test command. If it fails, the review won't start.
+2. The review runs next. For a streaming review, choose **Finish** when you're ready to continue.
+3. Under **Output rules**, add a regular expression and a follow-up action. For example, ask the reviewer to include `NEEDS_TESTS` when coverage is missing and match that text to run a test-planning action. Every matching rule runs in order against the latest agent reply or the command output.
+4. Under **After**, add any final step, such as a summary. It runs after the main action and matching rules succeed.
 
-{% raw %}
-```json
-{
-  "id": "implement",
-  "label": "Implement",
-  "description": "Implement, then test",
-  "type": "agent",
-  "prompt": "Implement {{card-file}}.",
-  "onBefore": ["prepare"],
-  "onAfter": ["test"]
-}
-```
-{% endraw %}
+A failed main action or output rule stops the chain. A failed **After** step skips the remaining steps and reports partial success. **Cancel** stops the current run and the remaining steps. To finish a streaming conversation and skip the rest, Ctrl+click or long-press **Finish** and choose to stop the chain.
 
-See the [Cookbook](../actions/cookbook.md) for larger recipes.
+## Schedule or repeat a task
 
-## Automatic execution
+| Goal | How to start |
+| --- | --- |
+| Run later | In the popup, choose **Schedule** and pick a time, an account usage reset or another card's state change. Check pending work under **Run → View active schedules**. |
+| Review several cards in order | Choose **Home → New sequence**, select the action, order the cards and choose a ready state. The sequence advances once the run finishes successfully and the card reaches that state. |
+| Repeat an agent task for records in a file | Choose **Prompt menu → For each**, select a JSON file and choose the records. Use **Step by step** to review each result before continuing. |
 
-- `onState` runs when the open app sees a card enter a card state.
-- **Schedule** can run at a date/time, an account reset, or another card's state change.
-- A chain runs linked actions around one action.
-- A card sequence runs one selected action across an ordered list of cards, advancing only after each run completes and its card reaches the configured ready state.
+See [Running actions](../actions/running-actions.md) for scheduling and sequences, or [For-each actions](../actions/for-each.md) for batches, failure handling and resuming a run.
 
-These are separate mechanisms. External edits to `status` do not fire `onState`. Schedules and sequences need the desktop backend; see [Running actions](../actions/running-actions.md#scheduling).
+## Why can't I run the action?
 
-## For-each execution
+| What you see | What to check |
+| --- | --- |
+| The action is missing or unavailable | Choose **All** in the action row's context menu. Compare the selected target, card type and state with **Availability**. Check the editor for validation errors. |
+| The action requires a worktree | Assign a valid worktree to the card and resolve any worktree error before retrying. |
+| You can view the project but can't edit or run actions | Check whether the project is read-only. Open it with write access to make changes or start a run. |
+| You can edit actions but can't run them | Web-only GitHub mode has no execution backend. Open the project in the desktop app or connect to a desktop through remote control. |
 
-Attach JSON from the prompt menu to run one agent action over selected records. Choose a root array or map a nested array, set the start index, batch size, conversation mode, failure policy, and optional **Step by step** operation. Progress shows processed records; **Stop** cancels the current turn and remaining records. Resume by setting **Start index** to the retained completed count.
-
-The data and settings belong to the draft or conversation. For selection, mapping, **Next**, compaction, failure handling, and resume details, see [For-each actions](../actions/for-each.md).
-
-## Conversations
-
-Agent runs persist as conversations under the activity folder. A conversation has its own `id`; its file path is only a storage location.
-
-The transcript can contain prompts, responses, reasoning, questions, approvals, task lists, tool activity, commands, file diffs, commits, usage, compaction, and errors. One-shot conversations accept another turn after the process ends. Streaming conversations wait for input and remain active until **Finish**, cancellation, auto-finish, or provider exit.
-
-Use the conversation picker for history, pin important conversations, search the current transcript, compact long context, or switch agent/account. Historical conversations are viewable but not active runs.
-
-## Action popup reference
-
-![Action popup beside a card editor](../screenshots/Screenshot%202026-07-23%20180206.jpg)
-
-*Figure 1. The action popup keeps target, action, transcript, input, settings, and execution controls in one surface.*
-
-From top to bottom:
-
-1. **Target toolbar** — target badge and card ID, worktree selector, **New conversation**/history picker, pinning, transcript search, **Expand upward**/**Collapse downward**, resize, drag, and **Close**.
-2. **Action selector** — applicable actions, with a context menu for applicable/all visibility. The action description appears with its content. A card column's **Default action** is initially selected when applicable.
-3. **Transcript/output** — agent transcript or command output, live status, questions, approvals, tasks or for-each progress, tool calls, file diffs, commits, usage, compaction state, and errors.
-4. **Prompt area** — run text, placeholder typeahead, file attachment, **For each**, **Compact**, and configured phrase buttons. Command actions omit chat input.
-5. **Agent controls** — agent, account, model, reasoning, permission, and speed where supported. Values may be inherited, action-specific, or overridden for this run.
-6. **Execution controls** — **Run**, **Send**/continue, **Finish**, **Cancel**, **Schedule**, and commit controls when available. Invalid context, missing worktree, read-only access, unresolved interaction, or missing backend disables the affected control and shows a validation message.
-
-The current conversation remains interactive; historical conversations are read-only. Read-only projects disable writes and execution. Mobile uses a full-screen popup. Multiple card, action, and sequence popups can remain open; Ctrl+Tab and Ctrl+Shift+Tab cycle them.
-
-## Examples
-
-{% raw %}
-
-### Minimal agent action
-
-```json
-{
-  "id": "explain",
-  "label": "Explain",
-  "description": "Explain the selected file",
-  "type": "agent",
-  "prompt": "Explain {{card-file}} in plain language.",
-  "appliesTo": { "kind": "card" }
-}
-```
-
-### Command action
-
-```json
-{
-  "id": "status",
-  "label": "Git status",
-  "description": "Show checkout changes",
-  "type": "command",
-  "command": "git -C {{worktree-folder}} status --short",
-  "appliesTo": { "kind": "project" }
-}
-```
-
-### Diagram-producing action
-
-```json
-{
-  "id": "architecture",
-  "label": "Architecture",
-  "description": "Generate a project architecture diagram",
-  "type": "agent",
-  "prompt": "Map the main components and connections.",
-  "appliesTo": { "kind": "diagram", "type": "root" },
-  "output": { "kind": "diagram" }
-}
-```
-
-{% endraw %}
-
-## Desktop execution boundary
-
-Definitions can be viewed and edited without an execution backend. Runs, schedules, sequences, commands, and agent processes execute only through the desktop backend. Remote control uses its connected desktop. Web-only GitHub mode disables run controls.
-
-## See also
-
-[Action definition](../actions/action-definition.md) · [Running actions](../actions/running-actions.md) · [Placeholders](../actions/placeholders.md) · [Agent setup](../actions/agent-setup.md) · [For-each actions](../actions/for-each.md) · [Cookbook](../actions/cookbook.md) · [Cards and files](cards-and-files.md) · [Sentry import](../guide/sentry.md) · [Troubleshooting](../troubleshooting.md)
+For more help, see [Troubleshooting](../troubleshooting.md). For advanced examples and field rules, see the [Cookbook](../actions/cookbook.md) and [Action definition](../actions/action-definition.md).

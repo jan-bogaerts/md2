@@ -1,14 +1,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { rebuildNativeDependencies } = require('./rebuild_native_dependencies');
+const { productName: PRODUCT_NAME, copyright: COPYRIGHT, homepage: HOMEPAGE } = require('../../app/package.json');
 
 const APP_ID = 'io.md2.desktop';
-const PRODUCT_NAME = 'MD²';
 const EXECUTABLE_NAME = 'md2';
-const COPYRIGHT = 'Copyright © 2026 Elastetic';
 const DEFAULT_RFC3161_TIMESTAMP_SERVER = 'http://timestamp.digicert.com';
 const SIGNING_SECRETS_PATH = path.join(__dirname, 'signing_secrets.json');
-const HOMEPAGE = 'https://jan-bogaerts.github.io/md2/';
 const LINUX_ARTIFACT_NAME = 'md2_${version}_${arch}.${ext}';
 const LINUX_DESKTOP_NAME = `${EXECUTABLE_NAME}.desktop`;
 const LINUX_CATEGORY = 'Development';

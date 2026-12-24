@@ -11,7 +11,7 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164217738
 sentryOrganization: elastetic
-after: 598217eb-a3cb-4a1f-8ac6-c991a69bb308
+after: 15703fd1-8cf6-4e52-84a4-065fe4f60ab8
 ---
 
 ## Sentry issue

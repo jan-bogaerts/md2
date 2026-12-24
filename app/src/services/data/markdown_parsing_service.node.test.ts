@@ -54,6 +54,17 @@ describe('markdownParsingService.parse', () => {
 })
 
 describe('markdownParsingService.parseCard', () => {
+    it('round trips ordered diagram links alongside other metadata and draft edits', () => {
+        const content = '---\nmetadata:\n  owner: team\n  diagrams:\n    - a.json\n    - a.json\n  tags:\n    - one\nstatus: draft\n---\nBody';
+        const card = markdownParsingService.parseCard({ ...ROOT_FILE, content }, 'design');
+        expect(card.header.metadata?.diagrams).toEqual(['a.json']);
+        card.header.metadata = { diagrams: ['b.json', 'a.json'] };
+        card.content = 'Edited';
+        const saved = markdownParsingService.serializeCard(card);
+        expect(saved.content).toBe(content.replace('a.json', 'b.json').replace('Body', 'Edited'));
+        expect(markdownParsingService.parseCard(saved, 'design').header.metadata?.diagrams).toEqual(['b.json', 'a.json']);
+    });
+
     it('parses frontmatter and marks root files as active', () => {
         const card = markdownParsingService.parseCard(ROOT_FILE, 'design')
 

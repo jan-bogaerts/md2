@@ -1,9 +1,9 @@
 import { Avatar, Box, Stack, Typography, useTheme } from '@mui/material'
-import { alpha } from '@mui/material/styles'
 import { useSyncExternalStore } from 'react'
 import type { CardTypeConfig } from '../../data/data_types'
 import { cardContext } from '../../data/action_context'
 import { getCardTypeColor } from './card_drag'
+import { cardAccentColors } from './card_accent_colors'
 import { useRunningActionForContext } from '../hooks/use_action_runs'
 import { useCardMetadata, type CardMetadataSnapshot } from './use_project_card'
 import { cardDragDropService } from './card_drag_drop_service'
@@ -42,8 +42,7 @@ export function CardDragOverlay(props: CardDragOverlayProps) {
 function CardDragOverlayContent(props: CardDragOverlayContentProps) {
     const { card, cardTypes, width } = props
     const theme = useTheme()
-    const accentColor = getCardTypeColor(cardTypes, card.header.id) ?? theme.palette.primary.main
-    const accentBackground = alpha(accentColor, 0.16)
+    const accentColors = cardAccentColors(theme, getCardTypeColor(cardTypes, card.header.id) ?? theme.palette.primary.main)
     const runningRun = useRunningActionForContext(cardContext(card, cardTypes))
     const assignee = card.header.owner ?? card.header.author ?? card.header.id
 
@@ -51,7 +50,7 @@ function CardDragOverlayContent(props: CardDragOverlayContentProps) {
         <Box
             aria-label={`Dragging ${card.header.id}`}
             sx={{
-                bgcolor: 'background.paper',
+                bgcolor: 'custom.card',
                 border: 1,
                 borderColor: 'divider',
                 borderRadius: 1.25,
@@ -64,15 +63,15 @@ function CardDragOverlayContent(props: CardDragOverlayContentProps) {
                 width: width ?? 217,
             }}
         >
-            <Box sx={{ bgcolor: accentColor, bottom: 0, left: 0, position: 'absolute', top: 0, width: 4 }} />
+            <Box sx={{ bgcolor: accentColors.stripe, bottom: 0, left: 0, position: 'absolute', top: 0, width: 4 }} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, p: '10px 12px 10px 14px' }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minHeight: 24 }}>
                     <Box
                         component="span"
                         sx={{
-                            bgcolor: accentBackground,
+                            bgcolor: accentColors.idBackground,
                             borderRadius: '5px',
-                            color: accentColor,
+                            color: accentColors.idText,
                             fontFamily: '"Roboto Mono", ui-monospace, monospace',
                             fontSize: 11.5,
                             fontWeight: 600,
@@ -82,7 +81,7 @@ function CardDragOverlayContent(props: CardDragOverlayContentProps) {
                     >
                         {card.header.id}
                     </Box>
-                    <Box component="span" sx={{ alignItems: 'center', color: 'text.secondary', display: 'flex', fontSize: 11, gap: 0.625 }}>
+                    <Box component="span" sx={{ alignItems: 'center', color: 'custom.text3', display: 'flex', fontSize: 11, gap: 0.625 }}>
                         <Box sx={{ bgcolor: runningRun ? 'success.main' : 'text.disabled', borderRadius: '50%', height: 7, width: 7 }} />
                         {runningRun ? 'Running' : 'Idle'}
                     </Box>
@@ -91,7 +90,7 @@ function CardDragOverlayContent(props: CardDragOverlayContentProps) {
                     {card.header.title}
                 </Typography>
                 <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'flex-end', minHeight: 26 }}>
-                    <Avatar sx={{ bgcolor: accentColor, color: '#ffffff', fontSize: 9.5, fontWeight: 600, height: 22, width: 22 }}>
+                    <Avatar sx={{ bgcolor: accentColors.accent, color: '#ffffff', fontSize: 9.5, fontWeight: 600, height: 22, width: 22 }}>
                         {initialsFor(assignee)}
                     </Avatar>
                 </Stack>

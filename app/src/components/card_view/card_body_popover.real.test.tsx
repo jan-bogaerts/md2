@@ -61,7 +61,6 @@ describe('CardBodyPopover with installed MDXEditor', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn()}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible
@@ -73,7 +72,7 @@ describe('CardBodyPopover with installed MDXEditor', () => {
         expect(document.querySelector('[contenteditable="true"]')).toBeNull();
         expect(screen.getByDisplayValue('History teardown')).toHaveAttribute('readonly');
         expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Affects' })).toBeDisabled();
+        expect(screen.queryByRole('button', { name: 'Affects' })).not.toBeInTheDocument();
         expect(screen.queryByRole('combobox', { name: 'Card state' })).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Board' }));
         expect(boardClick).toHaveBeenCalledOnce();
@@ -105,7 +104,6 @@ describe('CardBodyPopover with installed MDXEditor', () => {
                     cardTypes={DEFAULT_CARD_TYPES}
                     isMobile={false}
                     onDeleteCard={vi.fn(async () => undefined)}
-                    onOpenAffects={vi.fn()}
                     states={states}
                     statusColors={new Map()}
                     visible

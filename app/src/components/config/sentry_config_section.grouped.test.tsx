@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { configService } from '../../services/config/config_service'
@@ -74,10 +75,42 @@ describe('SentryConfigSection', () => {
             cardState: 'to fix',
             cardType: 'bug',
             organization: 'acme',
-            project: 'frontend',
+            projects: ['frontend'],
         })))
         expect(await screen.findByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
     })
+
+    it('adds and removes projects, blocks invalid entries and reopens the saved selection', async () => {
+        const user = userEvent.setup();
+        await sentryConnectionService.connect({
+            ...sentryConnectionService.getSnapshot().settings,
+            apiToken: 'token', cardState: 'to fix', cardType: 'bug', organization: 'acme', projects: ['frontend'],
+        });
+        const view = render(<SentryConfigSection />);
+        const reconnect = screen.getByRole('button', { name: 'Reconnect' });
+        await user.click(screen.getByRole('button', { name: 'Remove project 1' }));
+        expect(screen.getByText('Add at least one Sentry project.')).toBeInTheDocument();
+        expect(reconnect).toBeDisabled();
+        const add = screen.getByRole('button', { name: 'Add project' });
+        await user.click(add);
+        await user.type(screen.getByLabelText('Project slug'), 'frontend');
+        await user.click(add);
+        expect(screen.getByText('Project slugs cannot be blank.')).toBeInTheDocument();
+        const second = screen.getByLabelText('Project slug 2');
+        await user.type(second, ' frontend ');
+        expect(screen.getByText('Project slugs must be unique.')).toBeInTheDocument();
+        expect(reconnect).toBeDisabled();
+        await user.clear(second);
+        await user.type(second, ' desktop ');
+        await user.click(reconnect);
+        await waitFor(() => expect(validateProject).toHaveBeenLastCalledWith(expect.objectContaining({ projects: ['desktop'] })));
+        view.unmount();
+        sentryConnectionService.setProject(null);
+        sentryConnectionService.setProject({ branch: 'main', id: 'project-1' });
+        render(<SentryConfigSection />);
+        expect(screen.getByLabelText('Project slug')).toHaveValue('frontend');
+        expect(screen.getByLabelText('Project slug 2')).toHaveValue('desktop');
+    });
 
     it('restores attempted settings when failed validation remounts config', async () => {
         validateProject.mockRejectedValueOnce(new Error('Invalid Sentry request'))
@@ -91,7 +124,7 @@ describe('SentryConfigSection', () => {
         fireEvent.mouseDown(screen.getByLabelText('Target card state'))
         fireEvent.click(screen.getByRole('option', { name: 'to fix' }))
         fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
-        await screen.findByText('Invalid Sentry request')
+        await screen.findByText('Project "frontend": Invalid Sentry request')
 
         view.unmount()
         render(<SentryConfigSection />)
@@ -111,7 +144,7 @@ describe('SentryConfigSection', () => {
             cardState: 'to fix',
             cardType: 'bug',
             organization: 'acme',
-            project: 'frontend',
+            projects: ['frontend'],
         })
         const importNow = vi.spyOn(sentryImportService, 'importNow').mockResolvedValue(0)
         render(<SentryConfigSection />)
@@ -130,7 +163,7 @@ describe('SentryConfigSection', () => {
             cardState: 'to fix',
             cardType: 'bug',
             organization: 'acme',
-            project: 'frontend',
+            projects: ['frontend'],
         })
         projectAccessService.setReadOnly(true)
 

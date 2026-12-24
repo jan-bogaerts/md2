@@ -28,12 +28,12 @@ export function splitHeader(content) {
     return { body, hasHeader: true, rawHeader }
 }
 
-function parseListValue(lines, startIndex) {
+function parseListValue(lines, startIndex, prefix) {
     const values = []
     let index = startIndex + 1
 
-    while (index < lines.length && lines[index].startsWith(LIST_ITEM_PREFIX)) {
-        values.push(lines[index].slice(LIST_ITEM_PREFIX.length).trim())
+    while (index < lines.length && lines[index].startsWith(prefix)) {
+        values.push(lines[index].slice(prefix.length).trim())
         index += 1
     }
 
@@ -50,7 +50,16 @@ function parseMapValue(lines, startIndex) {
 
         if (separatorIndex === -1) break
 
-        value[childLine.slice(0, separatorIndex).trim()] = childLine.slice(separatorIndex + 1).trim()
+        const key = childLine.slice(0, separatorIndex).trim();
+        const scalar = childLine.slice(separatorIndex + 1).trim();
+        const prefix = CHILD_INDENT + LIST_ITEM_PREFIX;
+        if (!scalar && lines[index + 1]?.startsWith(prefix)) {
+            const list = parseListValue(lines, index, prefix);
+            value[key] = list.values;
+            index = list.nextIndex;
+            continue;
+        }
+        value[key] = scalar;
         index += 1
     }
 
@@ -84,7 +93,7 @@ export function parseHeaderFields(headerText) {
         const nextLine = lines[index + 1] ?? ''
 
         if (nextLine.startsWith(LIST_ITEM_PREFIX)) {
-            const listValue = parseListValue(lines, index)
+            const listValue = parseListValue(lines, index, LIST_ITEM_PREFIX)
             fields[key] = listValue.values
             index = listValue.nextIndex
             continue

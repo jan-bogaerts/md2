@@ -31,6 +31,25 @@ describe('DiagramKeyboardShortcutService', () => {
         document.body.replaceChildren();
     });
 
+    it('routes Delete inside a card diagram but leaves its title and other dialogs alone', () => {
+        const deleteSelection = vi.fn(() => true);
+        const service = new DiagramKeyboardShortcutService({ deleteSelection }, createSessionStub('select'));
+        const dialog = document.createElement('div');
+        dialog.setAttribute('role', 'dialog');
+        const panel = document.createElement('div');
+        panel.dataset.cardDiagram = '';
+        const tool = document.createElement('button');
+        const title = document.createElement('input');
+        panel.append(tool, title);
+        dialog.append(panel);
+        document.body.append(dialog);
+        tool.focus();
+        expect(service.handleKeyDown(createKeyboardEvent('Delete'))).toBe(true);
+        title.focus();
+        expect(service.handleKeyDown(createKeyboardEvent('Delete'))).toBe(false);
+        expect(deleteSelection).toHaveBeenCalledOnce();
+    });
+
     it('deletes selection for unmodified Delete owned by diagram editor', () => {
         const deleteSelection = vi.fn(() => true);
         const service = new DiagramKeyboardShortcutService({ deleteSelection }, createSessionStub('select'));

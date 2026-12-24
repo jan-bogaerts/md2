@@ -1,4 +1,4 @@
-export type HeaderValue = string | string[] | Record<string, string>
+export type HeaderValue = string | string[] | Record<string, string | string[]>
 export type MarkdownHeaderFields = Record<string, HeaderValue>
 
 export interface HeaderSplit {

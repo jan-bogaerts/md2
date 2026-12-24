@@ -8,6 +8,7 @@ export const CARD_FIELDS = [
     'identity',
     'ordering',
     'policy',
+    'diagrams',
     'references',
     'status',
     'title',

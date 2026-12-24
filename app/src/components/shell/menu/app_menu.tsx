@@ -1,7 +1,7 @@
-import { AppBar, Box, Button, Divider, ToggleButton, ToggleButtonGroup, Tooltip, useMediaQuery } from '@mui/material'
+import { AppBar, Box, Button, Divider, IconButton, ToggleButton, ToggleButtonGroup, Tooltip, useMediaQuery } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import CardsOutline from 'mdi-material-ui/CardsOutline'
 import BugOutline from 'mdi-material-ui/BugOutline'
 import CheckCircleOutline from 'mdi-material-ui/CheckCircleOutline'
@@ -15,6 +15,8 @@ import TextBoxOutline from 'mdi-material-ui/TextBoxOutline'
 import BarChartOutlined from '@mui/icons-material/BarChartOutlined'
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined'
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined'
+import HelpOutlined from '@mui/icons-material/HelpOutlined';
+import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import PlaylistAddOutlined from '@mui/icons-material/PlaylistAddOutlined'
 import {
     projectSessionService,
@@ -52,6 +54,7 @@ import { Menu } from './menu'
 import { BranchMenuSelect } from './branch_menu_select'
 import { MenuIconButton } from './menu_icon_button'
 import { NewDiagramMenu } from './new_diagram_menu'
+import { NEUTRAL_OUTLINED_BUTTON_SX } from './neutral_outlined_button_sx'
 import { Section } from './section'
 import { Tab } from './tab'
 import { DiagramMenuTab } from '../../diagram_view/commands/diagram_menu_tab'
@@ -59,13 +62,16 @@ import { StatsMenuTab } from '../../stats_view/stats_menu_tab'
 import { ActiveSchedulesDialog } from '../../actions/run/schedule/active_schedules_dialog'
 import { DIAGRAM_EDITOR_ROOT_ATTRIBUTE } from '../../../services/shortcuts/diagram_keyboard_shortcut_service'
 import { hasActiveScheduleBackend, hasSequenceScheduleBackend } from '../../../data/electron_action_bridge'
-import { cardPopupService } from '../../../services/card_popup_service';
+import { cardPopupService, subscribeCardPopups } from '../../../services/card_popup_service';
 import type { SearchRegexpAgent } from '../../../services/search/search_types'
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import { ActionDefaultsDialog } from './action_defaults_dialog';
 
-type AppMenuTab = 'home' | 'agents' | 'diagram' | 'stats'
-type ProjectDialogMode = 'defaults' | 'branch' | 'card' | 'release' | 'schedules'
+import { homepage } from '../../../../package.json';
+import { AboutDialog } from './about_dialog';
+
+type AppMenuTab = 'home' | 'agents' | 'about' | 'diagram' | 'stats';
+type ProjectDialogMode = 'defaults' | 'branch' | 'card' | 'release' | 'schedules' | 'about';
 
 interface AppMenuProps {
     accessToken: string | null
@@ -79,20 +85,10 @@ interface AppMenuProps {
     regexpAgent?: SearchRegexpAgent
 }
 
-const MENU_TABS: { label: string; value: AppMenuTab }[] = [
-    { label: 'Home', value: 'home' },
-    { label: 'Run', value: 'agents' },
-]
 const DIAGRAM_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Diagram', value: 'diagram' }
 const STATS_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Stats', value: 'stats' }
-/** View mode each view-scoped tab belongs to; such a tab is offered, and stays selected, only in that view. */
-const VIEW_SCOPED_TABS: { tab: { label: string; value: AppMenuTab }; viewMode: WorkspaceViewMode }[] = [
-    { tab: DIAGRAM_MENU_TAB, viewMode: 'diagrams' },
-    { tab: STATS_MENU_TAB, viewMode: 'stats' },
-]
-
-function scopedTabViewMode(tab: AppMenuTab) {
-    return VIEW_SCOPED_TABS.find((entry) => entry.tab.value === tab)?.viewMode ?? null
+function hasOpenCardDiagram() {
+    return cardPopupService.getSnapshot().some(entry => entry.kind === 'card-details' && !!entry.diagramId);
 }
 const COMPACT_HEADER_MAX_WIDTH = 479;
 
@@ -126,13 +122,17 @@ export function AppMenu(props: AppMenuProps) {
     const canShowSentryImport = !!project
         && sentryConnection.isAuthenticated
         && isSentryConfigurationComplete(sentryConnection.settings)
-    const currentTabViewMode = scopedTabViewMode(currentTab)
-    const isCurrentTabOutOfView = !!currentTabViewMode && currentTabViewMode !== viewMode
-    const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab
+    const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);
+    const showDiagramTab = viewMode === 'cards' || viewMode === 'diagrams';
     const availableMenuTabs = [
-        ...MENU_TABS,
-        ...VIEW_SCOPED_TABS.filter((entry) => entry.viewMode === viewMode).map((entry) => entry.tab),
+        { label: 'Home', value: 'home' },
+        { label: 'Run', value: 'agents' },
+        { label: 'About', value: 'about' },
+        ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),
+        ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),
     ]
+    const isCurrentTabOutOfView = !availableMenuTabs.some(tab => tab.value === currentTab);
+    const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab
 
     useEffect(() => {
         if (!isCurrentTabOutOfView) return
@@ -189,6 +189,7 @@ export function AppMenu(props: AppMenuProps) {
     }
 
     const handleOpenDefaults = () => openDialog('defaults');
+    const handleOpenAbout = () => openDialog('about');
 
     const handleOpenActiveSchedules = () => {
         openDialog('schedules')
@@ -245,6 +246,7 @@ export function AppMenu(props: AppMenuProps) {
     const handleCreateDiagram = async (choice: EmptyDiagramChoice) => {
         setIsCreatingDiagram(true)
         try {
+            if (cardPopupService.hasDiagram() && !await cardPopupService.exitDiagram()) return;
             if (diagramEditSessionService.read.getDirtySnapshot()) {
                 await diagramSaveService.save()
                 if (diagramEditSessionService.read.getDirtySnapshot()) throw new Error('Diagram changed while saving; retry creation')
@@ -268,12 +270,12 @@ export function AppMenu(props: AppMenuProps) {
                 onChange={handleViewModeChange}
                 size="small"
                 sx={{
-                    bgcolor: 'action.selected',
+                    bgcolor: 'custom.segmentTrack',
                     borderRadius: 1,
                     gap: 0.25,
                     p: 0.375,
                     '& .MuiToggleButtonGroup-grouped': { border: 0, borderRadius: '6px !important', height: 28, px: 1.25 },
-                    '& .Mui-selected': { bgcolor: 'background.paper', boxShadow: '0 1px 2px rgba(16,24,40,0.1)' },
+                    '& .Mui-selected': { bgcolor: 'custom.segmentSelected', boxShadow: '0 1px 2px rgba(16,24,40,0.1)' },
                 }}
                 value={viewMode}
             >
@@ -390,12 +392,13 @@ export function AppMenu(props: AppMenuProps) {
                             >
                                 New card
                             </Button>
-                            <Button disabled={!project || readOnly} onClick={handleCreateAction} size="small" variant="outlined">New action</Button>
+                            <Button disabled={!project || readOnly} onClick={handleCreateAction} size="small" sx={NEUTRAL_OUTLINED_BUTTON_SX} variant="outlined">New action</Button>
                             <Button
                                 disabled={readOnly || !actions.isProjectOpen || !hasSequenceScheduleBackend()}
                                 onClick={handleOpenCardSequence}
                                 size="small"
                                 startIcon={<PlaylistAddOutlined fontSize="small" />}
+                                sx={NEUTRAL_OUTLINED_BUTTON_SX}
                                 variant="outlined"
                             >New sequence</Button>
                             <Box sx={{ flex: 1 }} />
@@ -442,9 +445,36 @@ export function AppMenu(props: AppMenuProps) {
                     </Section>
                 </Tab>
             </Box>
-            {viewMode === 'diagrams' ? (
-                <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
-                    <DiagramMenuTab />
+            <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'about' ? 'block' : 'none' }}>
+                <Tab>
+                    <Section label="Application">
+                        <MenuIconButton label="About" onClick={handleOpenAbout}>
+                            <InfoOutlined fontSize="small" />
+                        </MenuIconButton>
+                        <Tooltip title="Help">
+                            <IconButton
+                                aria-label="Help"
+                                href={homepage}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                size="small"
+                                sx={{ height: 34, width: 34 }}
+                            >
+                                <HelpOutlined fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Section>
+                </Tab>
+            </Box>
+            {showDiagramTab ? (
+                <Box data-card-diagram={cardDiagramOpen ? '' : undefined} role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
+                    {viewMode === 'diagrams' || cardDiagramOpen
+                        ? <DiagramMenuTab embedded={cardDiagramOpen} />
+                        : (
+                            <Box component="fieldset" disabled sx={{ border: 0, m: 0, minWidth: 0, opacity: theme => theme.palette.action.disabledOpacity, p: 0 }}>
+                                <DiagramMenuTab embedded />
+                            </Box>
+                        )}
                 </Box>
             ) : null}
             {viewMode === 'stats' ? (
@@ -457,6 +487,7 @@ export function AppMenu(props: AppMenuProps) {
                     <ProjectOpenDialog key={projectOpenPhase} />
                 ) : null}
             {dialogMode === 'defaults' ? <ActionDefaultsDialog onClose={closeDialog} /> : null}
+            {dialogMode === 'about' ? <AboutDialog onClose={closeDialog} /> : null}
             {dialogMode === 'schedules' ? (
                 <ActiveSchedulesDialog
                     onClose={closeDialog}

@@ -1,5 +1,4 @@
 import { Box, Divider, IconButton, Menu, MenuItem, Stack, TextField, Tooltip, Typography, useTheme } from '@mui/material'
-import { alpha } from '@mui/material/styles'
 import DotsVertical from 'mdi-material-ui/DotsVertical'
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent, DragEvent, KeyboardEvent, MouseEvent } from 'react'
@@ -16,6 +15,7 @@ import { OpenInFileExplorerMenuItem } from './open_in_file_explorer_menu_item'
 import { CardPolicyMenuItem } from './card_policy_menu_item'
 import { CardWorktreeIndicator } from './card_worktree_indicator'
 import { getCardTypeColor } from './card_drag'
+import { cardAccentColors } from './card_accent_colors'
 import { useCardMetadata, type CardMetadataSnapshot } from './use_project_card'
 import { useProjectReference } from '../hooks/use_project_reference'
 import { useIsWorkspacePathSelected } from '../hooks/use_is_workspace_path_selected'
@@ -93,8 +93,7 @@ function CardViewContent(props: CardViewContentProps) {
         )),
         () => false,
     )
-    const accentColor = getCardTypeColor(cardTypes, card.header.id) ?? theme.palette.primary.main
-    const accentBackground = alpha(accentColor, 0.16)
+    const accentColors = cardAccentColors(theme, getCardTypeColor(cardTypes, card.header.id) ?? theme.palette.primary.main)
     const context = cardContext(card, cardTypes)
     const runningRun = useRunningActionForContext(context)
     const statusLabel = runningRun ? 'Running' : 'Idle'
@@ -227,15 +226,15 @@ function CardViewContent(props: CardViewContentProps) {
             isSelected={isSelected}
             onCardElementChange={handleCardElementChange}
         >
-            <Box sx={{ bgcolor: accentColor, bottom: 0, left: 0, position: 'absolute', top: 0, width: 4 }} />
+            <Box sx={{ bgcolor: accentColors.stripe, bottom: 0, left: 0, position: 'absolute', top: 0, width: 4 }} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, p: '10px 12px 10px 14px', pointerEvents: 'none' }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minHeight: 24, position: 'relative', zIndex: 2 }}>
                     <Box
                         component="span"
                         sx={{
-                            bgcolor: accentBackground,
+                            bgcolor: accentColors.idBackground,
                             borderRadius: '5px',
-                            color: accentColor,
+                            color: accentColors.idText,
                             fontFamily: '"Roboto Mono", ui-monospace, monospace',
                             fontSize: 11.5,
                             fontWeight: 600,
@@ -245,7 +244,7 @@ function CardViewContent(props: CardViewContentProps) {
                     >
                         {card.header.id}
                     </Box>
-                    <Box component="span" sx={{ alignItems: 'center', color: 'text.secondary', display: 'flex', fontSize: 11, gap: 0.625 }}>
+                    <Box component="span" sx={{ alignItems: 'center', color: 'custom.text3', display: 'flex', fontSize: 11, gap: 0.625 }}>
                         <Box sx={{ bgcolor: runningRun ? 'success.main' : 'text.disabled', borderRadius: '50%', height: 7, width: 7 }} />
                         {statusLabel}
                     </Box>

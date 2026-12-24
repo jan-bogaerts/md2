@@ -96,7 +96,6 @@ describe('MobileCardView', () => {
         vi.spyOn(dataService.cards, 'deleteCard').mockResolvedValue(null)
         vi.spyOn(dataService.cards, 'moveCard').mockResolvedValue([])
         vi.spyOn(dataService.cards, 'toggleCardPolicy').mockReturnValue(cards[0])
-        vi.spyOn(dataService.cards, 'updateCardAffects').mockReturnValue(cards[0])
         vi.spyOn(dataService.cards, 'updateCardTitle').mockResolvedValue(cards[0])
         vi.spyOn(dataService, 'hasPendingFile').mockReturnValue(false)
         vi.spyOn(openFilesService, 'openPath')
@@ -136,6 +135,8 @@ describe('MobileCardView', () => {
         const board = screen.getByLabelText('Mobile card board')
         fireEvent.click(screen.getByRole('button', { name: 'Drag F-1' }))
         const cardDialog = within(screen.getByRole('dialog'))
+        expect(cardDialog.queryByRole('button', { name: 'Affects' })).not.toBeInTheDocument();
+        expect(cardDialog.getByRole('button', { name: 'Delete' })).toBeEnabled();
         const stateSelector = cardDialog.getByRole('combobox', { name: 'Card state' })
         expect(stateSelector).toHaveTextContent('todo')
         fireEvent.click(cardDialog.getByRole('button', { name: 'Properties' }))

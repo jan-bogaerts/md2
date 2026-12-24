@@ -23,6 +23,7 @@ import {
     setCardBody,
     setCardChangedFiles,
     setCardHeaderFields,
+    setCardDiagrams,
     setCardReferences,
     setCardWorktree,
     setCardWorktreeAssignment,
@@ -232,6 +233,19 @@ export class CardOperations {
         if (unchanged) return card
 
         return this.context.saveCardChange(card.path, (currentCard) => setCardChangedFiles(currentCard, changedFiles))
+    }
+
+    linkDiagram(cardInternalId: string, path: string, previousPath?: string) {
+        const card = this.requireCardByInternalId(cardInternalId);
+        const links = card.header.metadata?.diagrams ?? [];
+        if (previousPath && !links.includes(previousPath)) {
+            if (links.includes(path)) return;
+            throw new Error(`Diagram link no longer exists: ${previousPath}`);
+        }
+        const paths = previousPath ? links.map(link => link === previousPath ? path : link) : [...links, path];
+        const diagrams = [...new Set(paths)];
+        if (diagrams.length === links.length && diagrams.every((link, index) => link === links[index])) return;
+        this.context.saveCardChange(card.path, current => setCardDiagrams(current, diagrams));
     }
 
     addCardReferences(path: string, references: string[]) {

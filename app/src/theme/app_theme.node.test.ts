@@ -74,4 +74,65 @@ describe('createAppTheme', () => {
         }
     })
 
+    it('keeps every dark surface except the project background independent of the project shade', () => {
+        const neutral = createAppTheme('dark').palette
+
+        for (const shade of PROJECT_BACKGROUND_SHADES) {
+            const { action, custom } = createAppTheme('dark', DEFAULT_COLOR_SCHEME, shade).palette
+
+            expect(custom.card).toBe(neutral.custom.card)
+            expect(custom.column).toBe(neutral.custom.column)
+            expect(custom.track).toBe(neutral.custom.track)
+            expect(action.hover).toBe(neutral.action.hover)
+        }
+    })
+
+    it('uses the muted dark defaults for an unchanged color scheme', () => {
+        const { primary, secondary } = createAppTheme('dark').palette
+
+        expect(primary.main).not.toBe(DEFAULT_COLOR_SCHEME.primary.light)
+        expect(secondary.main).not.toBe(DEFAULT_COLOR_SCHEME.secondary.light)
+        expect(primary.light).toBe(DEFAULT_COLOR_SCHEME.primary.light)
+        expect(secondary.light).toBe(DEFAULT_COLOR_SCHEME.secondary.light)
+    })
+
+    it('respects a customized light variant as the dark main color', () => {
+        const colorScheme = {
+            primary: { light: '#111111', regular: '#222222', dark: '#333333' },
+            secondary: { light: '#444444', regular: '#555555', dark: '#666666' },
+        }
+
+        const { primary, secondary } = createAppTheme('dark', colorScheme).palette
+
+        expect(primary.main).toBe('#111111')
+        expect(secondary.main).toBe('#444444')
+    })
+
+    it('keeps the light mode main colors on the regular variants', () => {
+        const { primary, secondary } = createAppTheme('light').palette
+
+        expect(primary.main).toBe(DEFAULT_COLOR_SCHEME.primary.regular)
+        expect(secondary.main).toBe(DEFAULT_COLOR_SCHEME.secondary.regular)
+    })
+
+    it('separates dark column and track fills from the hover fill', () => {
+        const { action, custom } = createAppTheme('dark').palette
+
+        expect(custom.column).not.toBe(action.hover)
+        expect(custom.track).not.toBe(action.hover)
+    })
+
+    it('gives dark mode its own warning shades', () => {
+        const light = createAppTheme('light').palette.warning
+        const dark = createAppTheme('dark').palette.warning
+
+        expect(dark.main).not.toBe(light.main)
+        expect(dark.dark).not.toBe(light.dark)
+    })
+
+    it('maps built-in accent colors only in dark mode', () => {
+        expect(createAppTheme('light').palette.custom.accentColors).toEqual({})
+        expect(createAppTheme('dark').palette.custom.accentColors[DEFAULT_COLOR_SCHEME.primary.regular]).toBeDefined()
+    })
+
 })

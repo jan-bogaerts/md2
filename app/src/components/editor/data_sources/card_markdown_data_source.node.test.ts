@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Card } from '../../../data/data_types'
 import { OpenFilesService } from '../../../services/open_files_service'
 import type { ActionService } from '../../../services/actions/action_service'
+import { projectAccessService } from '../../../services/project/project_access_service'
 import { dialogService } from '../../../services/dialog_service'
 import { CardMarkdownDataSource } from './card_markdown_data_source'
 
@@ -36,7 +37,7 @@ function setup() {
     if (document.kind !== 'card') throw new Error('Expected card document')
     const cards = {
         deletePastedImage: vi.fn(), savePastedImageForCard: vi.fn(), toggleCardPolicy: vi.fn(),
-        updateCardBody: vi.fn(), updateCardHeaderFields: vi.fn(),
+        updateCardAffects: vi.fn(), updateCardBody: vi.fn(), updateCardHeaderFields: vi.fn(),
         updateCardTitle: vi.fn().mockResolvedValue({}), updateCardType: vi.fn(),
     }
     const source = new CardMarkdownDataSource()
@@ -76,6 +77,28 @@ describe('CardMarkdownDataSource', () => {
         expect(source.commit('list-card', target, 'Edited before close')).toBe(true)
         expect(cards.updateCardBody).toHaveBeenCalledWith(document.path, 'Edited before close', expect.any(Object))
     })
+
+    it.each(['list-card', 'board-card'] as const)('saves Affects only for the matching %s document', (binding) => {
+        const { cards, document, source } = setup();
+        if (binding === 'board-card') source.setBoardDocument(document);
+
+        source.updateActiveCardAffects(binding, 'previous-card', ['wrong.ts']);
+        source.updateActiveCardAffects(binding, 'card-1', ['new.ts']);
+
+        expect(cards.updateCardAffects).toHaveBeenCalledTimes(1);
+        expect(cards.updateCardAffects).toHaveBeenCalledWith(document.path, ['new.ts']);
+        expect(document.dirty).toBe(false);
+    });
+
+    it('ignores edits after losing write access or closing the board card', () => {
+        const { cards, source } = setup();
+        source.updateActiveCardAffects('board-card', 'card-1', []);
+        const access = vi.spyOn(projectAccessService, 'getSnapshot').mockReturnValueOnce(true);
+        source.updateActiveCardAffects('list-card', 'card-1', []);
+        access.mockRestore();
+
+        expect(cards.updateCardAffects).not.toHaveBeenCalled();
+    });
 
     it('updates card type through the active binding', async () => {
         const { cards, document, source } = setup()

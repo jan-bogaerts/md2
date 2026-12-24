@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { orderByAfter } from '../../data/card_ordering'
 import type { CommitRequest, MarkdownFile, ProjectSnapshot, StorageService } from '../../data/data_types'
+import { searchProject } from '../search/search_project';
 import { configService } from '../config/config_service'
 import { projectPersistenceService } from '../project/project_persistence_service'
 import { DIALOG_SERVICE_EVENT, dialogService, type DialogServiceMessage, type DialogSeverity } from '../dialog_service'
@@ -1969,6 +1970,28 @@ describe('CardOperations', () => {
         serializeCard.mockRestore()
     })
 
+    it('queues unique links and replaces a copied diagram in order with scoped notifications', async () => {
+        configService.init();
+        const storage = createStorage();
+        const service = createDataService();
+        service.init({ storage });
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' });
+        const card = service.getState().snapshot!.activeCards[0];
+        const id = card.header.internalId!;
+        const changed = vi.fn();
+        const body = vi.fn();
+        service.addEventListener(cardFieldChangedEvent(card.path, 'diagrams'), changed);
+        service.addEventListener(cardFieldChangedEvent(card.path, 'body'), body);
+        service.cards.linkDiagram(id, 'a.json');
+        service.cards.linkDiagram(id, 'a.json');
+        service.cards.linkDiagram(id, 'b.json');
+        service.cards.linkDiagram(id, 'copy.json', 'a.json');
+        await service.cards.flushPendingCommits();
+        expect(changed).toHaveBeenCalledTimes(3);
+        expect(body).not.toHaveBeenCalled();
+        expect(vi.mocked(storage.commit).mock.calls.at(-1)?.[0].files[0].content).toContain('metadata:\n  diagrams:\n    - copy.json\n    - b.json');
+    });
+
     it('deduplicates card references and dispatches only reference field events', async () => {
         configService.init()
         const storage = createStorage()
@@ -2101,6 +2124,32 @@ describe('CardOperations', () => {
         expect(committed.files[0].content).not.toContain('app/src/app.tsx')
         expect(committed.files[0].content.endsWith('\n\n# Root')).toBe(true)
     })
+
+    it('reopens manual Affects separately from action changes and searches only current entries', async () => {
+        configService.init();
+        const { storage } = createMovePersistenceStorage(files);
+        const service = createDataService();
+        service.init({ storage });
+        const project = { branch: 'main', id: 'project' };
+        await service.projectLoading.openProject(project);
+        const path = 'design/F-1-root.md';
+        service.cards.addCardChangedFiles('root-card', path, ['automatic.ts']);
+        service.cards.updateCardAffects(path, ['manual.ts']);
+        service.cards.addCardChangedFiles('root-card', path, ['later.ts']);
+        await service.cards.flushPendingCommits();
+
+        const reopened = createDataService();
+        reopened.init({ storage });
+        await reopened.projectLoading.openProject(project);
+        const { snapshot } = reopened.getState();
+        if (!snapshot) throw new Error('Expected reopened project');
+        const card = snapshot.activeCards.find(({ header }) => header.internalId === 'root-card');
+        expect(card?.header.affects).toEqual(['manual.ts']);
+        expect(card?.header.changedFiles).toEqual(['automatic.ts', 'later.ts']);
+        const options = { includeActions: false, includeBackgroundBody: false, mode: 'text' as const };
+        expect(searchProject(snapshot, 'manual.ts', options).active).toMatchObject([{ field: 'affects' }]);
+        expect(searchProject(snapshot, 'app/src/app.tsx', options).active).toHaveLength(0);
+    });
 
     it('reports commit flush failures and keeps pending edits for retry', async () => {
         configService.init()

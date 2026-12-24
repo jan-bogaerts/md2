@@ -59,7 +59,7 @@ class ActionWorktreeRunService {
         }
     }
 
-    async resolve(primaryProject, action, context) {
+    async resolve(primaryProject, action, context, { forPrompt = false } = {}) {
         if (context.kind === 'merge-conflict') {
             if (!this.mergeConflictService) throw new Error('Merge conflict action checkout is not available');
             if (typeof context.conflictSessionId !== 'string' || context.conflictSessionId.length === 0) {
@@ -91,9 +91,12 @@ class ActionWorktreeRunService {
         if (index === null) throw new Error(`Action "${action.label}" requires a worktree assignment`);
         if (context.sequenceCheckoutPath) return this.resolveSequenceCheckout(primaryProject, context, index);
 
-        const resolution = await this.worktreeService.resolveBranch(primaryProject, context.worktreeBranch);
+        // A rebase can temporarily detach HEAD. Preparing text only needs the assigned path.
+        const resolution = forPrompt
+            ? this.worktreeService.resolveCachedBranch(primaryProject, context.worktreeBranch)
+            : await this.worktreeService.resolveBranch(primaryProject, context.worktreeBranch);
         const { record } = resolution;
-        checkoutOwnershipService.assertAvailable(record.path, context.sequenceId);
+        if (!forPrompt) checkoutOwnershipService.assertAvailable(record.path, context.sequenceId);
 
         return {
             runProject: { ...primaryProject, branch: record.branch, id: record.path, rootPath: record.path },

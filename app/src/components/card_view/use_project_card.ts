@@ -30,12 +30,6 @@ export interface CardMetadataSnapshot {
     path: string
 }
 
-export interface CardAffectsSnapshot {
-    affects: string[]
-    id: string
-    path: string
-}
-
 function findCard(path: string | null, service: DataService) {
     if (!path) return null
 
@@ -109,6 +103,12 @@ function useCardFieldByInternalId<T>(
     const getSnapshot = useCallback(() => select(findCardByInternalId(internalId, service)), [internalId, select, service])
 
     return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+}
+
+const selectDiagrams = (card: Card | null) => card?.header.metadata?.diagrams;
+
+export function useCardDiagrams(path: string) {
+    return useCardField(path, 'diagrams', selectDiagrams, dataService);
 }
 
 const selectTitle = (card: Card | null) => card?.header.title ?? null
@@ -339,25 +339,4 @@ export function useBackgroundCardDetails(internalId: string | null) {
     }, [internalId]);
 
     return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-}
-
-/** Stable affects-only projection for affects editor. */
-export function useCardAffects(path: string | null, service: DataService = dataService) {
-    const snapshotRef = useRef<CardAffectsSnapshot | null>(null)
-    const select = useCallback((card: Card | null) => {
-        if (!card) return null
-        const previous = snapshotRef.current
-        const unchanged = previous
-            && previous.affects === card.header.affects
-            && previous.id === card.header.id
-            && previous.path === card.path
-        if (unchanged) return previous
-
-        const next = { affects: card.header.affects, id: card.header.id, path: card.path }
-        snapshotRef.current = next
-
-        return next
-    }, [])
-
-    return useCardField(path, 'affects', select, service)
 }

@@ -1,13 +1,12 @@
 import { Box } from '@mui/material'
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { buildCardColumns } from '../../data/card_ordering'
 import type { CardTypeConfig, StateConfig } from '../../data/data_types'
 import { dataService } from '../../services/data/data_service'
 import { dialogService } from '../../services/dialog_service'
 import { workspaceViewService } from '../../services/project/workspace_view_service'
-import { AffectsEditorDialog } from './affects_editor_dialog'
 import { CardBodyPopover } from './card_body_popover'
 import { cardPopupService } from '../../services/card_popup_service'
 import { CardColumn } from './card_column'
@@ -56,21 +55,12 @@ export function CardView(props: CardViewProps) {
         statusColors,
     } = props
     const columns = useCardViewColumns(states)
-    const [openAffectsPath, setOpenAffectsPath] = useState<string | null>(null)
     const rootElementRef = useRef<HTMLDivElement>(null)
     const dragColumnsRef = useRef<ReturnType<typeof currentCardColumns> | null>(null)
     const lastOverIdRef = useRef<string | null>(null)
     const missingRootReportedRef = useRef(false)
     const wasVisibleRef = useRef<boolean | null>(null)
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: DRAG_ACTIVATION_DISTANCE } }))
-
-    const handleOpenAffects = (path: string) => {
-        setOpenAffectsPath(path)
-    }
-
-    const handleCloseAffects = () => {
-        setOpenAffectsPath(null)
-    }
 
     const clearActiveCard = useCallback(() => {
         dragColumnsRef.current = null
@@ -98,7 +88,6 @@ export function CardView(props: CardViewProps) {
 
             queueMicrotask(() => {
                 cardPopupService.closeCardDetails()
-                setOpenAffectsPath((currentPath) => currentPath === null ? currentPath : null)
                 clearActiveCard()
             })
         }
@@ -191,7 +180,6 @@ export function CardView(props: CardViewProps) {
             await dataService.cards.moveCard(path, 'archived', targetIndex)
             workspaceViewService.clearSelectedPath(path)
             cardPopupService.closeCardDetailsByInternalId(card.header.internalId)
-            if (openAffectsPath === path) handleCloseAffects()
         } catch (error) {
             dialogService.error(error, { fallbackMessage: `Card archive failed: ${path}` })
             throw error
@@ -206,7 +194,6 @@ export function CardView(props: CardViewProps) {
             await dataService.cards.deleteCard(path)
             workspaceViewService.clearSelectedPath(path)
             cardPopupService.closeCardDetailsByInternalId(card.header.internalId)
-            if (openAffectsPath === path) handleCloseAffects()
             if (focusTarget && rootElementRef.current) focusCardDeletionTarget(rootElementRef.current, focusTarget)
         } catch (error) {
             dialogService.error(error, { fallbackMessage: `Card delete failed: ${path}` })
@@ -222,10 +209,6 @@ export function CardView(props: CardViewProps) {
 
     const handleTogglePolicy = (path: string, policyKey: string) => {
         void runCardEdit(() => dataService.cards.toggleCardPolicy(path, policyKey), `Policy toggle failed: ${path}`)
-    }
-
-    const handleAffectsChange = (path: string, affects: string[]) => {
-        void runCardEdit(() => dataService.cards.updateCardAffects(path, affects), `Affects update failed: ${path}`)
     }
 
     return (
@@ -278,15 +261,9 @@ export function CardView(props: CardViewProps) {
                     cardTypes={cardTypes}
                     isMobile={false}
                     onDeleteCard={handleDeleteCard}
-                    onOpenAffects={handleOpenAffects}
                     states={states}
                     statusColors={statusColors}
                     visible
-                />
-                <AffectsEditorDialog
-                    cardPath={openAffectsPath}
-                    onClose={handleCloseAffects}
-                    onSave={handleAffectsChange}
                 />
             </DndContext>
         </Box>

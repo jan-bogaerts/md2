@@ -903,7 +903,7 @@ describe('CardView', () => {
         const dialog = screen.getByRole('dialog')
         expect(dialog).toHaveStyle({ height: '620px', width: '760px' })
         expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeInTheDocument()
-        expect(within(dialog).getByRole('button', { name: 'Affects' })).toBeInTheDocument()
+        expect(within(dialog).queryByRole('button', { name: 'Affects' })).not.toBeInTheDocument()
         expect(within(dialog).queryByRole('button', { name: 'Open in file mode' })).not.toBeInTheDocument()
         expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument()
         expect(within(dialog).getByRole('button', { name: 'Fullscreen' })).toBeInTheDocument()
@@ -941,15 +941,14 @@ describe('CardView', () => {
         expect(setCardWorktree).toHaveBeenCalledWith('design/F-1.md', null)
     })
 
-    it('shows the affects control in the card popup and saves changes', () => {
+    it('saves affected files directly from board Properties', () => {
         renderCardView()
 
         expect(screen.queryByRole('button', { name: 'Affects' })).not.toBeInTheDocument()
         fireEvent.click(screen.getByRole('button', { name: 'Drag F-1' }))
-        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Affects' }))
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Properties' }));
         fireEvent.change(screen.getByRole('combobox', { name: 'Add affected file' }), { target: { value: 'app/src/app.tsx' } })
-        fireEvent.click(screen.getByRole('button', { name: 'Add' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        fireEvent.keyDown(screen.getByRole('combobox', { name: 'Add affected file' }), { key: 'Enter' });
 
         expect(dataService.cards.updateCardAffects).toHaveBeenCalledWith('design/F-1.md', ['app/src/app.tsx'])
     })

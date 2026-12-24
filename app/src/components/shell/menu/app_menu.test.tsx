@@ -1,10 +1,15 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event';
+import { version } from '../../../../package.json';
 import type { UseGithubAuthResult } from '../../../auth/use_github_auth'
 import type { StorageService } from '../../../data/data_types'
 import type { ElectronDataBridge } from '../../../data/electron_data_bridge'
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../../data/electron_action_bridge'
 import { actionService } from '../../../services/actions/action_service'
+import { cardPopupService } from '../../../services/card_popup_service';
+import { markdownParsingService } from '../../../services/data/markdown_parsing_service';
+import { createEmptyDiagramData, EMPTY_DIAGRAM_CHOICES } from '../../../services/diagrams/empty_diagram_factory';
 import { configService } from '../../../services/config/config_service'
 import { dataService } from '../../../services/data/data_service'
 import { dialogService } from '../../../services/dialog_service'
@@ -183,7 +188,7 @@ function completeSentrySettings() {
         cardState: 'to fix',
         cardType: 'Bug',
         organization: 'acme',
-        project: 'frontend',
+        projects: ['frontend'],
     }
 }
 
@@ -242,7 +247,8 @@ describe('AppMenu', () => {
     it('renders the requested top-level menu tabs and home sections', () => {
         renderMenu()
 
-        expect(screen.getByRole('tab', { name: 'Home' })).toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
+        expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeInTheDocument();
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
         expect(screen.getByRole('tab', { name: 'Run' })).toBeInTheDocument()
@@ -276,6 +282,56 @@ describe('AppMenu', () => {
         expect(screen.getByRole('button', { name: 'New action', hidden: true })).not.toBeVisible()
         expect(screen.getByRole('button', { name: 'New diagram', hidden: true })).not.toBeVisible()
     })
+
+    it.each(['Close', 'Escape', 'outside click'])('keeps About selected after dismissal by %s', async dismissal => {
+        const user = userEvent.setup();
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        const help = screen.getByRole('link', { name: 'Help' });
+        expect(help).toHaveAttribute('href', 'https://jan-bogaerts.github.io/md2/');
+        expect(help).toHaveAttribute('target', '_blank');
+        expect(help).toHaveAttribute('rel', 'noopener noreferrer');
+
+        await user.click(screen.getByRole('button', { name: 'About' }));
+        const dialog = screen.getByRole('dialog', { name: 'About' });
+        const contents = within(dialog);
+        expect(contents.getByRole('img', { name: 'MD² application icon' })).toHaveAttribute('src', `${import.meta.env.BASE_URL}favicon.svg`);
+        expect(contents.getByText('MD²')).toBeInTheDocument();
+        expect(contents.getByText(`Version ${version}`)).toBeInTheDocument();
+        expect(contents.getByText('Copyright © 2026 Elastetic')).toBeInTheDocument();
+
+        if (dismissal === 'Close') await user.click(contents.getByRole('button', { name: 'Close' }));
+        else if (dismissal === 'Escape') await user.keyboard('{Escape}');
+        else await user.click(dialog.parentElement!);
+
+        expect(dialog).not.toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'About', selected: true })).toBeInTheDocument();
+    });
+
+    it('identifies both About tab icons on hover', async () => {
+        const user = userEvent.setup();
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        const about = screen.getByRole('button', { name: 'About' });
+        await user.hover(about);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('About');
+        await user.unhover(about);
+        await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+        await user.hover(screen.getByRole('link', { name: 'Help' }));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Help');
+    });
+
+    it('keeps About and Help available in a read-only project', async () => {
+        const user = userEvent.setup();
+        await activateLocalProject(createBridge());
+        projectAccessService.setReadOnly(true);
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', 'https://jan-bogaerts.github.io/md2/');
+        await user.click(screen.getByRole('button', { name: 'About' }));
+        expect(screen.getByRole('dialog', { name: 'About' })).toBeInTheDocument();
+    });
 
     it('opens folder setup when restoring a project that needs folder choices', async () => {
         const resolution: ProjectOpenResolution = {
@@ -588,20 +644,59 @@ describe('AppMenu', () => {
         expect(workspaceViewService.getSnapshot().viewMode).toBe('stats')
     })
 
-    it('shows Diagram tab only in diagram view and falls back to Home when leaving', () => {
+    it('keeps Diagram selected across Board and Diagrams and returns to Home in List', async () => {
         renderMenu()
 
-        expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
-        fireEvent.click(screen.getByRole('button', { name: 'Diagrams view' }))
         fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
-
+        expect(screen.getByRole('button', { name: 'Pan' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Metadata' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Adjust New font size' })).toBeDisabled();
+        act(() => workspaceViewService.setViewMode('diagrams'));
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
 
         act(() => workspaceViewService.setViewMode('cards'))
+        expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
 
+        await act(async () => { workspaceViewService.setViewMode('text'); });
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
         expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     })
+
+    it('binds Board Diagram tools to the open card editor and keeps the tab after exit', async () => {
+        const user = userEvent.setup();
+        const choice = EMPTY_DIAGRAM_CHOICES[0];
+        const record = { actionId: 'new', createdAt: '2026-01-01T00:00:00Z', id: 'one', label: choice.title, pendingImplementation: true, path: 'design/diagrams/one.json' };
+        const diagram = createEmptyDiagramData(choice);
+        const card = markdownParsingService.parseCard({ content: '---\ninternalId: first\n---\nDraft', path: 'design/card.md' }, 'design');
+        diagramEditSessionService.bindProject({ branch: 'main', id: 'project' });
+        vi.spyOn(diagramViewService, 'open').mockResolvedValue();
+        vi.spyOn(diagramViewService, 'getSourceSnapshot').mockReturnValue({ diagram, record });
+        vi.spyOn(diagramViewService, 'createEmptyDiagram').mockResolvedValue(record);
+        vi.spyOn(diagramViewService, 'flushQueuedDiagrams').mockResolvedValue();
+        vi.spyOn(dataService.cards, 'requireCardByInternalId').mockReturnValue(card);
+        vi.spyOn(dataService.cards, 'linkDiagram').mockImplementation(() => undefined);
+        vi.spyOn(dataService.cards, 'flushPendingCommits').mockResolvedValue();
+        cardPopupService.showCardDetails('first', document.createElement('button'));
+        const entryId = cardPopupService.getSnapshot().at(-1)!.id;
+        try {
+            renderMenu();
+            await user.click(screen.getByRole('tab', { name: 'Diagram' }));
+            await act(async () => { await cardPopupService.openDiagram(entryId, choice); });
+            await user.click(screen.getByRole('button', { name: 'Pan' }));
+            expect(diagramEditSessionService.read.getActiveToolSnapshot()).toBe('pan');
+            expect(workspaceViewService.getSnapshot().viewMode).toBe('cards');
+            await act(async () => { await cardPopupService.exitDiagram(); });
+            expect(screen.getByRole('button', { name: 'Pan' })).toBeDisabled();
+            expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
+        } finally {
+            await act(async () => {
+                await cardPopupService.exitDiagram();
+                cardPopupService.close(entryId);
+                diagramEditSessionService.clear();
+            });
+        }
+    });
 
     it('shows Stats tab only in stats view and falls back to Home when leaving', async () => {
         renderMenu()
@@ -612,6 +707,7 @@ describe('AppMenu', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Stats view' }))
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Stats']);
         fireEvent.click(screen.getByRole('tab', { name: 'Stats' }))
 
         expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')

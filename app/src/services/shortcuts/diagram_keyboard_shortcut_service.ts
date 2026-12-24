@@ -19,7 +19,8 @@ export interface DiagramEscapeRequestedDetail {
 }
 
 function deleteKeyBelongsToDiagramEditor(activeElement: Element | null) {
-    return !activeElement?.closest(DELETE_KEY_OWNER_SELECTOR);
+    const owner = activeElement?.closest(DELETE_KEY_OWNER_SELECTOR);
+    return !owner || (owner.matches('[role="dialog"]') && !!activeElement?.closest('[data-card-diagram]'));
 }
 
 /** Handles diagram keys and asks mounted viewports to cancel their local gestures. */
@@ -56,7 +57,8 @@ export class DiagramKeyboardShortcutService extends EventTarget implements Keybo
 
     /** Switches an active node, edge, or group Add tool back to Select; returns whether it did. */
     private exitAddTool(event: KeyboardEvent) {
-        if (event.target instanceof Element && event.target.closest(ESCAPE_KEY_OWNER_SELECTOR)) return false;
+        const owner = event.target instanceof Element && event.target.closest(ESCAPE_KEY_OWNER_SELECTOR);
+        if (owner && !(owner.matches('[role="dialog"]') && (event.target as Element).closest('[data-card-diagram]'))) return false;
         if (!this.session.read.getSessionSnapshot()) return false;
         const activeTool = this.session.read.getActiveToolSnapshot();
         const isAddTool = activeTool === 'group' || activeTool.startsWith('node:') || activeTool.startsWith('edge:');

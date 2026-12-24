@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { ActionRunnerService, allocateActionRunId } = require('./action_runner_service');
+const { ActionWorktreeRunService } = require('./action_worktree_run_service');
+const { WorktreeService } = require('../../git/worktree_service');
 
 const context = { cardInternalId: 'card-010', file: 'design/F-010.md', kind: 'card', state: 'design', type: 'feature' };
 const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
@@ -620,10 +622,46 @@ describe('ActionRunnerService', () => {
         actionWorktreeRunService.resolve.mockResolvedValueOnce({ runProject: worktreeProject, runWorktree: 2 });
 
         await expect(runner.prepareActionPrompt({ actionId: 'main', context })).resolves.toEqual({prompt: `Review design/F-010.md in C:/worktrees/2; repository C:/repo; active ${path.resolve('C:/repo', 'design/feature_descriptions')}; project ${path.resolve('C:/repo', 'design')}; releases ${path.resolve('C:/repo', 'design/releases')}; actions ${path.resolve('C:/repo', 'actions')}`});
-        expect(actionWorktreeRunService.resolve).toHaveBeenCalledWith(project, expect.objectContaining({ id: 'main' }), context);
+        expect(actionWorktreeRunService.resolve).toHaveBeenCalledWith(project, expect.objectContaining({ id: 'main' }), context, { forPrompt: true });
         expect(actionWorktreeRunService.execute).not.toHaveBeenCalled();
         expect(agentRunnerService.start).not.toHaveBeenCalled();
         expect(localGitService.appendActionActivity).not.toHaveBeenCalled();
+    });
+
+    it('prepares during rebase and runs the same edited prompt only after live validation succeeds', async () => {
+        const record = { branch: 'feature', path: 'C:/worktrees/feature', valid: true };
+        const worktreeService = new WorktreeService({ runGit: vi.fn() });
+        worktreeService.project = { ...project, rootPath: path.resolve(project.rootPath) };
+        worktreeService.records = [record];
+        const rebaseError = new Error(`Linked worktree is currently being rebased: ${record.path}`);
+        const liveCheck = vi.spyOn(worktreeService, 'resolveBranch').mockRejectedValue(rebaseError);
+        const actionWorktreeRunService = new ActionWorktreeRunService({ worktreeService });
+        const files = [actionFile('main', { command: undefined, prompt: 'Review {{worktree-folder}}', type: 'agent' })];
+        const { agentRunnerService, runner } = createRunner(files, { actionWorktreeRunService });
+        const assignedContext = { ...context, worktree: '6', worktreeBranch: record.branch };
+        const request = { actionId: 'main', context: assignedContext };
+        const prepared = await runner.prepareActionPrompt(request);
+        expect(prepared.prompt).toBe(`Review ${record.path}`);
+        expect(liveCheck).not.toHaveBeenCalled();
+        expect(worktreeService.executeGit).not.toHaveBeenCalled();
+
+        const runInput = { prompt: `${prepared.prompt} for errors` };
+        await expect(runner.start({ ...request, runInput })).rejects.toThrow(rebaseError.message);
+        expect(liveCheck).toHaveBeenCalledWith(project, record.branch);
+        expect(agentRunnerService.start).not.toHaveBeenCalled();
+
+        liveCheck.mockResolvedValue({ index: 1, record });
+        agentRunnerService.start.mockImplementation(async (_project, agentRequest, _onEvent, onComplete, _onError, onConversationSaved) => {
+            onConversationSaved();
+            onComplete(0, {
+                changedPaths: [], conversation: { id: agentRequest.actionId }, missingSession: false,
+                reference: 'main.json', stderr: '', stdout: '', turnStarted: true,
+            });
+
+            return { runId: agentRequest.actionId };
+        });
+        await expect(runToCompletion(runner, { ...request, runInput })).resolves.toMatchObject({ status: 'completed' });
+        expect(agentRunnerService.start.mock.calls[0][1].prompt).toBe(runInput.prompt);
     });
 
     it('prepares one diagram path, reuses it at start, and allocates a unique next path', async () => {

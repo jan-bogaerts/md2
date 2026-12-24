@@ -47,6 +47,24 @@ function createHarness(sourceDiagram: DiagramData = diagram) {
 }
 
 describe('DiagramSaveService', () => {
+    it('reports the persisted path only on successful retry and blocks exit on newer edits', async () => {
+        const { flushQueuedDiagrams, savedRecord, service, session } = createHarness();
+        const persisted = vi.fn();
+        service.addEventListener(service.persistedEvent, persisted);
+        session.objects.setMetadataField('title', 'First title');
+        flushQueuedDiagrams.mockRejectedValueOnce(new Error('write failed'));
+        await expect(service.flushEdits()).rejects.toThrow('write failed');
+        expect(persisted).not.toHaveBeenCalled();
+        const flush = flushQueuedDiagrams.getMockImplementation()!;
+        flushQueuedDiagrams.mockImplementationOnce(async () => {
+            await flush();
+            session.objects.setMetadataField('title', 'Second title');
+        });
+        await expect(service.flushEdits()).rejects.toThrow('changed while saving');
+        expect(persisted.mock.calls[0][0].detail).toEqual(savedRecord);
+        expect(session.read.getDirtySnapshot()).toBe(true);
+    });
+
     it('queues edits automatically and acknowledges only after persistence', async () => {
         const { flushQueuedDiagrams, queueEditedDiagramCopy, session } = createHarness()
         session.objects.setNodeField('orders', 'label', 'Purchases')

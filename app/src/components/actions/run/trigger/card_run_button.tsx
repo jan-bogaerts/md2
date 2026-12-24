@@ -37,7 +37,10 @@ export function CardRunButton({ card, context }: CardRunButtonProps) {
             : isRunning && agentState !== 'running'
                 ? 'Action is running'
                 : agentStateDescription(agentState)
-    const accent = isWaiting ? 'warning.main' : isUnseen ? 'info.main' : 'primary.main'
+    const stateColor = isWaiting ? 'warning.main' : isUnseen ? 'info.main' : null
+    const accent = stateColor ?? 'primary.main'
+    const restingBorderColor = isRunning ? 'transparent' : stateColor ?? 'custom.neutralActionBorder'
+    const activeBorderColor = isRunning ? 'transparent' : accent
     const handleRun = (event: MouseEvent<HTMLButtonElement>) => {
         cardPopupService.toggleAction(context, event.currentTarget)
     }
@@ -54,7 +57,7 @@ export function CardRunButton({ card, context }: CardRunButtonProps) {
                     '@keyframes md2-run-spin': { to: { transform: 'rotate(1turn)' } },
                     '&::before': {
                         animation: 'md2-run-spin 1s linear infinite',
-                        background: `conic-gradient(from 0deg, ${theme.palette.primary.main}, transparent 55%)`,
+                        background: `conic-gradient(from 0deg, ${theme.palette.custom.runActive}, transparent 55%)`,
                         content: '""',
                         inset: '-50%',
                         pointerEvents: 'none',
@@ -70,17 +73,17 @@ export function CardRunButton({ card, context }: CardRunButtonProps) {
                 size="small"
                 startIcon={<Play sx={{ fontSize: '13px !important' }} />}
                 sx={{
-                    bgcolor: 'background.paper',
-                    borderColor: isRunning ? 'transparent' : isWaiting ? 'warning.main' : isUnseen ? 'info.main' : undefined,
+                    bgcolor: 'custom.card',
+                    borderColor: restingBorderColor,
                     borderRadius: 99,
-                    color: isWaiting ? 'warning.main' : isUnseen ? 'info.main' : undefined,
+                    color: stateColor ?? 'custom.neutralActionText',
                     fontSize: 11.5,
                     height: 26,
                     minWidth: 0,
                     position: 'relative',
                     px: 1.25,
                     zIndex: 1,
-                    '&:hover': { bgcolor: 'background.paper' },
+                    '&:hover, &.Mui-focusVisible': { bgcolor: 'custom.card', borderColor: activeBorderColor, color: accent },
                 }}
                 variant="outlined"
             >
