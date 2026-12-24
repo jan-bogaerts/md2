@@ -21,6 +21,10 @@
       "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
       "cardPath": "design/feature_descriptions/F_503_add_support_for_memory_md.md",
       "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 400000,
+        "usedTokens": 76178
+      },
       "entries": [
         {
           "content": "Add `Current state`, `implementation details`, `acceptance criteria` , `affected files` for `design/feature_descriptions/F_503_add_support_for_memory_md.md`.&#x20;\nupdate the field `status` in the markdown feature description file to `ready for implementation`.\n\nRead all referenced files before you begin except files listed under 'agents' in the header. it is possible that the file is not yet written. &#x20;\nAsk any question if something is ambiguous or not yet clear.\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill.\n\nDo not stage or commit changes. You have no need for get at this time.",
@@ -29,6 +33,318 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-24T14:55:06.500Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-2",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk6BFQ3ziv42n3eFccW:thinking:0",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:09.459Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"skill\":\"caveman\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-3",
+          "kind": "event",
+          "label": "Skill",
+          "output": "Launching skill: caveman",
+          "providerItemId": "toolu_011F8bcSiey41zYySW2n5XBp",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:09.568Z",
+          "type": "tool.Skill"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_503_add_support_for_memory_md.md\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-4",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_503\n4\tinternalId: b1016392-ad47-4655-8940-128ae0b4b4df\n5\ttitle: add support for memory.md\n6\tstatus: design\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json\n11\tpolicy:\n12\t---\n13\t\n14\tclaude uses a file memory.md to store memory notes. Not certain yet where physically on disk. Also not certain how codex does this, but most likely also has something similar.\n15\t\n16\tIn list view, we already show a tree node with all the agent instruction files. This should be included in that list",
+          "providerItemId": "toolu_01S49NoUxCywTUx5gsuF8zT7",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:10.074Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-5",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk6NSbZfnB4gmdBLsH8:thinking:0",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:11.817Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"AGENTS\\\\.md|CLAUDE\\\\.md|agentInstruction|agent_instruction\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\",\"glob\":\"!**/node_modules/**\",\"output_mode\":\"files_with_matches\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-6",
+          "kind": "event",
+          "label": "Grep",
+          "output": "Found 237 files\ndesign\\activity\\project.json\ndesign\\activity\\card__a6c386b0-c726-4a37-ac80-eec7166228ef.json\ndesign\\activity\\card__f69d16ae-41fe-4ca1-8d3f-8d83d14bd298.json\ndesign\\activity\\card__116143e4-6136-4ad3-ac46-a0537a754c03.json\ndesign\\project_stats.json\ndesign\\releases\\1.1.1\\card__2fbc2499-c1ce-43d4-9ac6-d6a0634e9846.json\ndesign\\releases\\1.1.1\\card__526d615b-ea45-450b-825f-780c3c44b6fd.json\ndesign\\releases\\1.1.1\\card__b5c80716-c68e-4b16-baff-68926e03c359.json\ndesign\\releases\\1.1.1\\card__8b91af72-0d24-4a3c-9223-f53ab1635053.json\ndesign\\releases\\1.1.1\\card__cf4b2996-457a-46ac-8121-58d3fb500cd8.json\ndesign\\releases\\1.1.1\\card__ef44d280-d572-4b78-a674-0b17ae3b1d12.json\napp\\src\\services\\project\\project_loading.test.ts\napp\\src\\services\\project\\project_loading.ts\ndesign\\activity\\card__823cde62-291f-4a91-8aa1-da1996f7d47d.json\ndesign\\activity\\card__3d489f9a-3992-4057-a81d-991600acb629.json\ndesign\\releases\\1.0.0\\project.json\ndesign\\releases\\1.0.0\\card__335539c6-e989-42e5-a915-4bd397f93db8.json\ndesign\\releases\\1.0.0\\card__5365fb1c-5624-4014-bf7e-0e0afe71f526.json\ndesign\\releases\\1.0.0\\card__c256d775-8ff7-4185-a402-12e72a360cb3.json\ndesign\\releases\\1.0.0\\card__83eb979f-f438-46dd-bbfa-8c4924643ae5.json\ndesign\\releases\\1.0.0\\card__d9bb1934-d988-4967-a890-6c7a10ae5bf5.json\ndesign\\releases\\1.0.0\\card__8db9883f-e0ca-41aa-ab68-ca05d56b5b07.json\ndesign\\releases\\1.0.0\\card__436d391a-89dc-49f2-aeab-19814112fab7.json\ndesign\\releases\\1.0.0\\card__8a024100-0699-4481-8894-3eb51bc2ee12.json\ndesign\\releases\\1.0.0\\card__76b09967-dbc4-4659-80fe-776b01d6a527.json\ndesign\\releases\\1.0.0\\card__255739ac-b987-4ed0-97da-788772827592.json\ndesign\\releases\\1.0.0\\card__1c4867f1-54ea-411c-b87d-39d8dfba5d49.json\ndesign\\releases\\1.0.0\\card__2da5d990-cf8b-4935-ac21-50ad9f73d230.json\ndesign\\releases\\1.0.0\\card__a898e028-fc62-431c-8776-b26e453f10b6.json\ndesign\\releases\\1.0.0\\card__6d1574d2-25c6-4f6d-a109-39b6819485da.json\ndesign\\releases\\1.0.0\\card__f15847fa-e21d-461f-a3d1-03cdd9487e46.json\ndesign\\releases\\1.0.0\\card__05742478-deae-4616-af34-52d507cc8b8c.json\ndesign\\releases\\1.0.0\\card__9cf5692d-8b72-48a8-ae86-2c26fa04cfd1.json\ndesign\\releases\\1.0.0\\card__d1f4b465-5211-49e9-9e19-5f4ff6e48a5b.json\ndesign\\releases\\1.0.0\\card__8d4835a4-6318-4414-a347-ec88f87534aa.json\ndesign\\releases\\1.0.0\\card__1c955d60-3655-4ed7-8495-b3cfc8a79704.json\ndesign\\activity\\card__2e4904b4-4ca3-4f15-9ef5-2035244c75ad.json\napp\\src\\services\\data\\data_service.service.test.ts\napp\\src\\components\\text_view\\text_view.grouped.test.tsx\napp\\src\\components\\text_view\\file_tree_view.tsx\napp\\src\\components\\text_view\\file_tree_view.grouped.test.tsx\napp\\src\\services\\project\\project_persistence_service.node.test.ts\ndesign\\activity\\card__df6e9d21-c355-4a49-a74b-b906a50c014d.json\ndesign\\releases\\0.12.0\\project.json\ndesign\\releases\\0.12.0\\card__f5778432-59ae-4f09-a254-7b450bf873a1.json\ndesign\\releases\\0.12.0\\card__83c5615c-4c5c-4c99-8fa6-4ab6e1f61bd5.json\ndesign\\releases\\0.12.0\\card__ae5e8eda-0616-4f77-9fc9-c756450dcd7e.json\ndesign\\releases\\0.12.0\\card__d5f63dfb-c3f3-41f4-b300-0db72fc93f21.json\ndesign\\releases\\0.12.0\\card__f3b7a6f7-0cc4-4d30-994b-026f9d5d8092.json\ndesign\\releases\\0.12.0\\card__4d9d28b2-8ce4-431a-b101-52749040bbc7.json\ndesign\\releases\\0.12.0\\card__d09dffff-8eaf-40b4-a7b4-2a25c28f9923.json\ndesign\\releases\\0.12.0\\card__b93ea5b8-ac54-4402-ba40-b259824fc10a.json\ndesign\\releases\\0.12.0\\card__61bfe480-a372-4927-84d6-a26973fc8c66.json\ndesign\\releases\\0.12.0\\card__1f4193b2-d04c-4ade-8628-de3072d3692c.json\ndesign\\releases\\0.12.0\\card__05c8cd40-0825-4fc1-abc8-b5f0389c2954.json\ndesign\\releases\\0.12.0\\card__d2e9440e-e79e-4abe-9092-d786540e29d3.json\ndesign\\releases\\0.12.0\\card__5ea4f510-f3ba-4632-bde8-12a0c88335ee.json\ndesign\\releases\\0.12.0\\card__0f515f9c-2043-46a5-87e1-547488b1a772.json\ndesign\\releases\\0.12.0\\card__cf8beb58-a0c5-4116-a93f-a3d52a377175.json\ndesign\\releases\\0.12.0\\card__4beee834-4950-4286-868c-1f2cfb895e10.json\ndesign\\releases\\0.12.0\\card__e624b075-cb06-452d-a838-dc64137918d8.json\ndesign\\releases\\0.12.0\\card__885c223a-31ec-48c3-8390-f85015ab9c23.json\ndesign\\releases\\0.12\n[7622 characters omitted]\n8-4a95-b612-52e30cada779.json\ndesign\\releases\\0_7_0\\card__385eccb9-06c4-4d93-8f8a-5f9b9f42e45f.json\ndesign\\releases\\0_7_0\\card__358764f1-3de7-4aaa-b7e9-b83da22beaa1.json\ndesign\\releases\\0_7_0\\card__334525ff-6818-4450-8c04-b63d4c9886f1.json\ndesign\\releases\\0_7_0\\card__2b159c84-ea24-4b1c-9969-b0ddb00f3051.json\ndesign\\releases\\0_7_0\\card__1e7b5718-e065-479d-9d50-be0ff38d738f.json\ndesign\\releases\\0_7_0\\F_265_add_open_in_file_explorer_command.md\ndesign\\releases\\0_7_0\\F_189_add_support_to_view_all_agent_instructions.md\ndesign\\releases\\0_6_0\\project.json\ndesign\\releases\\0_6_0\\card__f93c7796-e308-4859-a60a-ed282e4c0d2b.json\ndesign\\releases\\0_6_0\\card__f82cd066-3072-4e2e-96d4-301bed26bae0.json\ndesign\\releases\\0_6_0\\card__ec72c355-fcfa-4d53-ad26-3812fcb1c7ba.json\ndesign\\releases\\0_6_0\\card__eb493428-5ac9-4256-aaa3-da3a26d73aca.json\ndesign\\releases\\0_6_0\\card__db346664-48c2-4cf0-833c-3c5508a85591.json\ndesign\\releases\\0_6_0\\card__d7ab38b3-a791-4448-9b4d-65ce56961971.json\ndesign\\releases\\0_6_0\\card__cfe002ea-7a48-4c32-bed1-078fae7b5d5c.json\ndesign\\releases\\0_6_0\\card__b1741e32-76ad-42d9-a014-6bccfec35e63.json\ndesign\\releases\\0_6_0\\card__acc5894b-b0b6-4024-88fe-be8f89ccfa36.json\ndesign\\releases\\0_6_0\\card__8df7d3db-c367-4792-b4f9-a9bd3ec9d674.json\ndesign\\releases\\0_6_0\\card__78a34547-ca4b-47ac-97cf-78b33da210e9.json\ndesign\\releases\\0_6_0\\card__72313751-3701-45e2-8c8c-59b095a770e2.json\ndesign\\releases\\0_6_0\\card__6ea2e797-b87b-4246-974a-d45ddc3fefc1.json\ndesign\\releases\\0_6_0\\card__5fdacfce-a360-41f7-a964-343f37edd94e.json\ndesign\\releases\\0_6_0\\card__5f931241-561d-4149-9e7c-f0803db2fef0.json\ndesign\\releases\\0_6_0\\card__526d5eb3-f1f1-4d3e-a65f-a5721d69a23c.json\ndesign\\releases\\0_6_0\\card__48eca8bf-b156-40bb-99cf-134b5d6fa640.json\ndesign\\releases\\0_6_0\\card__30a808a9-ebec-4f4e-835b-dfb089c714ef.json\ndesign\\releases\\0_6_0\\card__14f288d9-b541-4263-a2b5-74f1d1b95c68.json\ndesign\\releases\\0_5_0\\card__f790586e-149f-4338-8f8e-ad90bcdc1b12.json\ndesign\\releases\\0_5_0\\card__e9e0858d-a215-42bb-873e-01848ea6a803.json\ndesign\\releases\\0_5_0\\card__c8999726-4f9a-4963-ba9b-7c32b2190156.json\ndesign\\releases\\0_5_0\\card__a992c823-0635-450a-9f89-af756fdac964.json\ndesign\\releases\\0_5_0\\card__9823580d-2b15-4386-9be1-66a94937fb3a.json\ndesign\\releases\\0_5_0\\card__902e08a9-8b29-4037-ab3d-92d53aef4fc8.json\ndesign\\releases\\0_5_0\\card__8c0611fd-44e8-4f65-bc86-11c26afacc8e.json\ndesign\\releases\\0_5_0\\card__4f01cff9-f2ba-40da-a98f-e72d31e60431.json\ndesign\\releases\\0_5_0\\card__22fa2af9-9b97-47c2-931f-ed5a5a62f89d.json\ndesign\\releases\\0_5_0\\card__10a50270-fcab-4661-9d29-d966aa99eb1e.json\ndesign\\releases\\0_5_0\\card__07585a70-9a56-42b6-a98c-a64de9d68995.json\ndesign\\releases\\0_4_0\\card__dcb4a726-a5e7-46b9-8873-4daba86660b6.json\ndesign\\releases\\0_4_0\\card__bee2d3c7-81e1-451a-bc4d-d4ba59c849e9.json\ndesign\\releases\\0_4_0\\card__9755a9b8-8161-499f-9020-bd0c53fe17c0.json\ndesign\\releases\\0_4_0\\card__8a177e01-b5d4-46aa-b42f-9ba11f561b60.json\ndesign\\releases\\0_4_0\\card__6d6bf2a1-f9ac-430c-ad48-255ae837c9a0.json\ndesign\\releases\\0_4_0\\card__4e0cc180-caab-4998-bb3f-63411cfa21de.json\ndesign\\releases\\0_1_0\\card__b9792dd7-f034-4b29-9da5-04fc8cea37c9.json\ndesign\\releases\\0_1_0\\card__88a28fc1-ccbf-4d02-b560-c6726a0394dc.json\ndesign\\activity\\card__96236df6-2c3a-4846-9d52-f29b7ee9041d.json\ndesign\\activity\\card__0f5a1edf-4b4e-4dea-8c7a-05df83ae1288.json\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts\napp\\src\\services\\agent_instructions\\agent_instructions_service.ts\napp\\src\\services\\agent_instructions\\agent_instruction_paths.node.test.ts\napp\\src\\services\\agent_instructions\\agent_instructions_service.node.test.ts\napp\\src\\data\\file_tree.node.test.ts\napp\\src\\data\\file_tree.ts\napp\\src\\components\\text_view\\instruction_editor.test.tsx\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx\napp\\src\\components\\hooks\\use_agent_instructions.ts\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.ts\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts\n.agents\\graphify\\SKILL.md\n.agents\\graphify\\references\\hooks.md",
+          "providerItemId": "toolu_0167e6fQm6K6UDU2rkonmeDi",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:12.894Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"app/src/services/agent_instructions/**\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-7",
+          "kind": "event",
+          "label": "Glob",
+          "output": "app\\src\\services\\agent_instructions\\agent_instructions_service.node.test.ts\napp\\src\\services\\agent_instructions\\agent_instruction_file.ts\napp\\src\\services\\agent_instructions\\agent_instruction_paths.node.test.ts\napp\\src\\services\\agent_instructions\\agent_instruction_paths.ts\napp\\src\\services\\agent_instructions\\agent_instructions_service.ts",
+          "providerItemId": "toolu_01AALKyGTo442VH82etLcETN",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:14.499Z",
+          "type": "tool.Glob"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\releases\\\\0_7_0\\\\F_189_add_support_to_view_all_agent_instructions.md\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-8",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: F_189\n4\tinternalId: 3a0d1119-4bc6-4bba-b47d-ddfabe12d56d\n5\ttitle: add support to view all agent instructions\n6\tstatus: ready\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/releases/0_7_0/card__3a0d1119-4bc6-4bba-b47d-ddfabe12d56d.json\n11\tpolicy:\n12\tchangedFiles:\n13\t  - app/src/components/editor/instruction_markdown_data_source.node.test.ts\n14\t  - app/src/components/editor/instruction_markdown_data_source.ts\n15\t  - app/src/components/editor/markdown_data_source.ts\n16\t  - app/src/components/hooks/use_active_document.ts\n17\t  - app/src/components/hooks/use_agent_instructions.ts\n18\t  - app/src/components/project_workspace.tsx\n19\t  - app/src/components/text_view/agent_instruction_file_tree.test.tsx\n20\t  - app/src/components/text_view/file_tree_node_row.tsx\n21\t  - app/src/components/text_view/file_tree_toolbar.tsx\n22\t  - app/src/components/text_view/file_tree_view.grouped.test.tsx\n23\t  - app/src/components/text_view/file_tree_view.tsx\n24\t  - app/src/components/text_view/instruction_editor.test.tsx\n25\t  - app/src/components/text_view/instruction_editor.tsx\n26\t  - app/src/components/text_view/tab_bar.tsx\n27\t  - app/src/components/text_view/text_editor_pane.tsx\n28\t  - app/src/components/text_view/text_view.grouped.test.tsx\n29\t  - app/src/data/file_tree.node.test.ts\n30\t  - app/src/data/file_tree.ts\n31\t  - app/src/services/agent_instructions/agent_instruction_file.ts\n32\t  - app/src/services/agent_instructions/agent_instruction_paths.node.test.ts\n33\t  - app/src/services/agent_instructions/agent_instruction_paths.ts\n34\t  - app/src/services/agent_instructions/agent_instructions_service.node.test.ts\n35\t  - app/src/services/agent_instructions/agent_instructions_service.ts\n36\t  - app/src/services/application_startup_service.ts\n37\t  - app/src/services/data/data_service.ts\n38\t  - app/src/services/managed_open_document.ts\n39\t  - app/src/services/open_document.ts\n40\t  - app/src/services/open_files_service.node.test.ts\n41\t  - app/src/services/open_files_service.ts\n42\t  - app/src/services/project/agent_instruction_project_loading.test.ts\n43\t  - app/src/services/project/project_loading.ts\n44\t  - app/src/services/project/project_persistence_service.node.test.ts\n45\t  - app/src/services/project/project_persistence_service.ts\n46\t  - app/src/services/test_support/data_service_test_support.ts\n47\t  - desktop/src/project/project_files.js\n48\t  - desktop/src/project/project_files.test.mjs\n49\tafter: ef4c20d4-957e-4eea-8452-33bc996608f3\n50\t---\n51\twhen loading the project, we should also search for markdown files that contain agent instructions:\n52\t\n53\t* root readme.md and variations like readme.txt, ...\n54\t* if there are sub projects, those readme.md files as well. Make certain not from a folder in gitignore\n55\t* all agents.md, every folder that contains this file can be presumed to be a project, so if that folder also contains a readme.md, that can also be loaded\n56\t* copilot instructions\n57\t* claude specific files\n58\t* any other?\n59\t\n60\tThese should be placed in a special folder like ´active´ or ´releases´\n61\t\n62\tFor name, just show full path as string, so dont put these files in sub folders, they are all in the same special folder, called ´agent instructions´\n63\t\n64\t## Current state\n65\t\n66\tProject loading first reads Markdown files from the working-folder root, then loads all Markdown files below the configured project folder and the repository file index in the background. Desktop `listWorkingTreeFiles` returns tracked files plus nonignored untracked files; GitHub mode returns committed files. Files outside the project folder appear only as paths in that index and cannot be opened.\n67\t\n68\t`ProjectState` parses loaded Markdown into cards or regular Markdown documents. `OpenFilesService` and `TextEditorPane` can open only cards and actions. `README.txt` is therefore unsupported, and instruction files outside the project folder have no document content in renderer state. File tree has configured special folders, but each represents a real repository folder; no flat virtual folder exists.\n69\t\n70\tBoth storage implementations\n[2345 characters omitted]\nbs, and reconciliation so instruction documents survive content refresh, close normally, and are removed when project changes or file disappears.\n79\t* Add instruction Markdown data source and editor component. Render both `.md` and `.txt` content with existing `MarkdownEditor`; `.txt` changes still save plain UTF-8 text at original path. Do not show card properties, card diff, attachments, or action controls. Existing project read-only mode still disables editing.\n80\t* When editor stages content, update `AgentInstructionsService` before notifying subscribers, then queue `{ path, content }` through existing commit batcher with message `Update <path>`. Carry `OpenDocumentSaveReference` so successful persistence clears dirty state. Extend `ProjectPersistenceService.flushPendingChanges` to stage and save dirty instruction documents before draining storage writes; failures keep document dirty and use existing save-error handling.\n81\t* Add one top-level virtual tree folder named `agent instructions`. Its direct children are all instruction files; each child label and tab tooltip show full repository-relative path. Do not recreate repository subfolders inside virtual folder. Mark virtual folder structurally read-only: no create, delete, rename, or move actions. Child content remains editable when project itself is writable.\n82\t* Route watcher events for already loaded instruction paths to `AgentInstructionsService` before normal Markdown-card routing. Extend desktop watcher to report `.txt` changes. External content changes reload clean documents; if corresponding document has unsaved edits, keep local draft and show existing external-change conflict error. Additions or classification changes become visible on next project load; feature does not add continuous repository-wide rediscovery.\n83\t* Add focused tests for path classification, case-insensitive matching, sibling README detection, ignored-path absence, deduplication, stable sorting, stale-load rejection, partial load failure, card exclusion, virtual flat tree, structural read-only behavior, `.md` and `.txt` editing, save acknowledgement, project read-only mode, watcher conflict, project switch, and desktop `.txt` watcher filtering. Update open-document and persistence tests for `instruction` kind.\n84\t\n85\t## acceptance criteria\n86\t\n87\t* Opening project loads every Git-visible file matching defined instruction rules in desktop and GitHub modes.\n88\t* Ignored untracked files are excluded. Tracked or committed files remain included according to Git visibility.\n89\t* One top-level `agent instructions` folder lists matching files as direct children, sorted by full repository-relative path; no nested display folders or duplicate entries exist.\n90\t* Virtual folder offers no create, delete, rename, or move action. In writable project, opening child uses existing Markdown editor and saves content to original file path; `.txt` receives same Markdown editing UI.\n91\t* Instruction files never become cards, receive card metadata, or also appear in regular folder tree.\n92\t* Root and nested `AGENTS.md`, qualifying README files, Copilot files, `CLAUDE.md`, and Claude rules all follow exact matching rules above. Unrelated README files beside no `AGENTS.md` are excluded unless repository root.\n93\t* Full repository-relative path appears as tree label and tab tooltip. Absolute machine path is never exposed.\n94\t* Successful save clears dirty state through shared persistence flow. Failed save keeps draft dirty and reports existing save error. Read-only project prevents content changes.\n95\t* External change to loaded instruction refreshes clean document. External change never overwrites unsaved local draft. Newly added instruction becomes visible after project reload.\n96\t* Failure to read one instruction reports warning but leaves project and other instruction files usable. Switching project or branch cannot publish stale instruction results.\n97\t* Existing card, action, project-loading, file-tree, open-document, persistence, and watcher tests still pass with new focused coverage.\n98\t",
+          "providerItemId": "toolu_01DDDt1p6WRU1zJuHj9jWUaw",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:15.028Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\services\\\\agent_instructions\\\\agent_instruction_paths.ts\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-9",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport type { MarkdownFile } from '../../data/data_types'\n2\t\n3\tconst AGENTS_FILE_NAME = 'agents.md'\n4\tconst CLAUDE_FILE_NAME = 'claude.md'\n5\tconst MARKDOWN_EXTENSION = '.md'\n6\tconst README_FILE_NAMES = new Set(['readme.md', 'readme.txt'])\n7\t\n8\tfunction normalizePath(path: string) {\n9\t    return path.replace(/\\\\/gu, '/').replace(/^\\.\\//u, '')\n10\t}\n11\t\n12\tfunction pathDirectory(path: string) {\n13\t    const segments = normalizePath(path).split('/')\n14\t    segments.pop()\n15\t\n16\t    return segments.join('/').toLowerCase()\n17\t}\n18\t\n19\tfunction pathFileName(path: string) {\n20\t    return normalizePath(path).split('/').at(-1)?.toLowerCase() ?? ''\n21\t}\n22\t\n23\tfunction matchesDirectRule(path: string) {\n24\t    const normalizedPath = normalizePath(path)\n25\t    const lowerPath = normalizedPath.toLowerCase()\n26\t    const fileName = pathFileName(normalizedPath)\n27\t    const isRootReadme = !normalizedPath.includes('/') && README_FILE_NAMES.has(fileName)\n28\t    const isCopilotInstructions = lowerPath === '.github/copilot-instructions.md'\n29\t    const isGithubInstructions = lowerPath.startsWith('.github/instructions/')\n30\t        && lowerPath.endsWith('.instructions.md')\n31\t    const isClaudeRule = lowerPath.startsWith('.claude/rules/') && lowerPath.endsWith(MARKDOWN_EXTENSION)\n32\t\n33\t    return isRootReadme\n34\t        || fileName === AGENTS_FILE_NAME\n35\t        || isCopilotInstructions\n36\t        || isGithubInstructions\n37\t        || fileName === CLAUDE_FILE_NAME\n38\t        || isClaudeRule\n39\t}\n40\t\n41\t/** Returns matching paths once, preserving repository casing and sorting by full path. */\n42\texport function findAgentInstructionPaths(repositoryPaths: readonly string[]) {\n43\t    const normalizedPaths = repositoryPaths.map(normalizePath)\n44\t    const agentDirectories = new Set(\n45\t        normalizedPaths\n46\t            .filter((path) => pathFileName(path) === AGENTS_FILE_NAME)\n47\t            .map(pathDirectory),\n48\t    )\n49\t    const pathsByLowerPath = new Map<string, string>()\n50\t\n51\t    for (const path of normalizedPaths) {\n52\t        const lowerPath = path.toLowerCase()\n53\t        const isSiblingReadme = README_FILE_NAMES.has(pathFileName(path)) && agentDirectories.has(pathDirectory(path))\n54\t        if ((matchesDirectRule(path) || isSiblingReadme) && !pathsByLowerPath.has(lowerPath)) {\n55\t            pathsByLowerPath.set(lowerPath, path)\n56\t        }\n57\t    }\n58\t\n59\t    return [...pathsByLowerPath.values()].sort((left, right) => left.localeCompare(right))\n60\t}\n61\t\n62\t/** Removes instruction files before Markdown parsing can create cards. */\n63\texport function excludeAgentInstructionFiles(files: readonly MarkdownFile[], repositoryPaths: readonly string[]) {\n64\t    const instructionPaths = new Set(findAgentInstructionPaths(repositoryPaths).map((path) => path.toLowerCase()))\n65\t\n66\t    return files.filter((file) => !instructionPaths.has(normalizePath(file.path).toLowerCase()))\n67\t}\n68\t\n69\t/** Removes instruction paths from normal repository-tree input. */\n70\texport function excludeAgentInstructionPaths(repositoryPaths: readonly string[]) {\n71\t    const instructionPaths = new Set(findAgentInstructionPaths(repositoryPaths).map((path) => path.toLowerCase()))\n72\t\n73\t    return repositoryPaths.filter((path) => !instructionPaths.has(normalizePath(path).toLowerCase()))\n74\t}\n75\t",
+          "providerItemId": "toolu_01T42pvniLgcTZ3mhtsqBuz8",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:17.666Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\services\\\\agent_instructions\\\\agent_instructions_service.ts\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-10",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport type { ProjectReference, StorageService } from '../../data/data_types'\n2\timport { dialogService } from '../dialog_service'\n3\timport { register } from '../service_injector'\n4\timport type { AgentInstructionFile } from './agent_instruction_file'\n5\timport { findAgentInstructionPaths } from './agent_instruction_paths'\n6\t\n7\texport const AGENT_INSTRUCTION_FILES_CHANGED_EVENT = 'filesChanged'\n8\t\n9\texport interface AgentInstructionLoadError {\n10\t    message: string\n11\t    path: string | null\n12\t}\n13\t\n14\texport interface AgentInstructionsSnapshot {\n15\t    errors: readonly AgentInstructionLoadError[]\n16\t    files: readonly AgentInstructionFile[]\n17\t    projectKey: string | null\n18\t}\n19\t\n20\texport interface AgentInstructionFileChangedDetail {\n21\t    file: AgentInstructionFile\n22\t    previousFile: AgentInstructionFile\n23\t}\n24\t\n25\tconst EMPTY_SNAPSHOT: AgentInstructionsSnapshot = { errors: [], files: [], projectKey: null }\n26\t\n27\tfunction projectKey(project: ProjectReference) {\n28\t    return `${project.id}:${project.branch}`\n29\t}\n30\t\n31\tfunction errorMessage(error: unknown) {\n32\t    return error instanceof Error && error.message.length > 0 ? error.message : 'Unknown error'\n33\t}\n34\t\n35\texport function agentInstructionFileEvent(path: string) {\n36\t    return `file:${path.toLowerCase()}`\n37\t}\n38\t\n39\t/** Owns loaded agent-instruction content independently from card state. */\n40\texport class AgentInstructionsService extends EventTarget {\n41\t    private loadRevision = 0\n42\t    private snapshot = EMPTY_SNAPSHOT\n43\t\n44\t    constructor() {\n45\t        super()\n46\t        register('agentInstructionsService', this)\n47\t    }\n48\t\n49\t    getSnapshot() {\n50\t        return this.snapshot\n51\t    }\n52\t\n53\t    getFile(path: string) {\n54\t        const lowerPath = path.toLowerCase()\n55\t\n56\t        return this.snapshot.files.find((file) => file.path.toLowerCase() === lowerPath) ?? null\n57\t    }\n58\t\n59\t    hasFile(path: string) {\n60\t        return this.getFile(path) !== null\n61\t    }\n62\t\n63\t    setProject(project: ProjectReference) {\n64\t        const nextProjectKey = projectKey(project)\n65\t        if (this.snapshot.projectKey === nextProjectKey) return\n66\t\n67\t        this.loadRevision += 1\n68\t        this.setSnapshot({ errors: [], files: [], projectKey: nextProjectKey })\n69\t    }\n70\t\n71\t    clear() {\n72\t        this.loadRevision += 1\n73\t        if (this.snapshot === EMPTY_SNAPSHOT) return\n74\t\n75\t        this.setSnapshot(EMPTY_SNAPSHOT)\n76\t    }\n77\t\n78\t    async load(project: ProjectReference, repositoryPaths: readonly string[], storage: StorageService) {\n79\t        const nextProjectKey = projectKey(project)\n80\t        this.setProject(project)\n81\t        const loadRevision = this.loadRevision + 1\n82\t        this.loadRevision = loadRevision\n83\t\n84\t        if (!storage.loadTextFile) {\n85\t            const error = { message: 'Storage does not support text-file loading', path: null }\n86\t            if (this.isCurrentLoad(nextProjectKey, loadRevision)) this.publishLoadResult(nextProjectKey, [], [error])\n87\t            dialogService.warning(`Agent instructions could not be loaded. ${error.message}`, { title: 'Project loaded with errors' })\n88\t            return\n89\t        }\n90\t\n91\t        const paths = findAgentInstructionPaths(repositoryPaths)\n92\t        const results = await Promise.all(paths.map(async (path) => {\n93\t            try {\n94\t                const loadedFile = await storage.loadTextFile?.(project, path)\n95\t                if (!loadedFile) throw new Error(`No content returned for ${path}`)\n96\t                const file: AgentInstructionFile = { content: loadedFile.content, path }\n97\t\n98\t                return { file, error: null }\n99\t            } catch (error) {\n100\t                const loadError = { message: errorMessage(error), path }\n101\t\n102\t                return { error: loadError, file: null }\n103\t            }\n104\t        }))\n105\t        if (!this.isCurrentLoad(nextProjectKey, loadRevision)) return\n106\t\n107\t        const files = results.flatMap(({ file }) => file ? [file] : [])\n108\t        const errors = results.flatMap(({ error }) => error ? [error] : [])\n109\t        for (const error of errors) {\n110\t            dialogService.warning(\n111\t                `Agent instruction ${error.path} could not be loaded and was skipped. ${error.message}`,\n112\t                {title: 'Project loaded with errors'},\n113\t            )\n114\t        }\n115\t        this.publishLoadResult(nextProjectKey, files, errors)\n116\t    }\n117\t\n118\t    updateContent(path: string, content: string, beforeNotify?: (file: AgentInstructionFile) => void) {\n119\t        const previousFile = this.getFile(path)\n120\t        if (!previousFile) throw new Error(`Cannot update unknown agent instruction: ${path}`)\n121\t        if (previousFile.content === content) return previousFile\n122\t\n123\t        const file = { content, path: previousFile.path }\n124\t        const files = this.snapshot.files.map((candidate) => candidate === previousFile ? file : candidate)\n125\t        this.snapshot = { ...this.snapshot, files }\n126\t        beforeNotify?.(file)\n127\t        const detail: AgentInstructionFileChangedDetail = { file, previousFile }\n128\t        this.dispatchEvent(new CustomEvent(agentInstructionFileEvent(file.path), { detail }))\n129\t\n130\t        return file\n131\t    }\n132\t\n133\t    remove(path: string) {\n134\t        const file = this.getFile(path)\n135\t        if (!file) return\n136\t\n137\t        const files = this.snapshot.files.filter((candidate) => candidate !== file)\n138\t        this.snapshot = { ...this.snapshot, files }\n139\t        this.dispatchEvent(new CustomEvent(AGENT_INSTRUCTION_FILES_CHANGED_EVENT, { detail: { file } }))\n140\t    }\n141\t\n142\t    private isCurrentLoad(expectedProjectKey: string, loadRevision: number) {\n143\t        return this.snapshot.projectKey === expectedProjectKey && this.loadRevision === loadRevision\n144\t    }\n145\t\n146\t    private publishLoadResult(projectKeyValue: string, files: AgentInstructionFile[], errors: AgentInstructionLoadError[]) {\n147\t        files.sort((left, right) => left.path.localeCompare(right.path))\n148\t        this.setSnapshot({ errors, files, projectKey: projectKeyValue })\n149\t    }\n150\t\n151\t    private setSnapshot(snapshot: AgentInstructionsSnapshot) {\n152\t        if (this.snapshot === snapshot) return\n153\t\n154\t        this.snapshot = snapshot\n155\t        this.dispatchEvent(new CustomEvent<AgentInstructionsSnapshot>(AGENT_INSTRUCTION_FILES_CHANGED_EVENT, { detail: snapshot }))\n156\t    }\n157\t}\n158\t\n159\texport const agentInstructionsService = new AgentInstructionsService()\n160\t",
+          "providerItemId": "toolu_01CxjTL9VP2Mw3y7X4DHu7ta",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:18.267Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\\\\services\\\\agent_instructions\\\\agent_instruction_file.ts\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-11",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t/** Git-visible agent guidance loaded outside normal card state. */\n2\texport interface AgentInstructionFile {\n3\t    content: string\n4\t    path: string\n5\t}\n6\t",
+          "providerItemId": "toolu_017tR7gNG76mtvLV83x584dz",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:18.699Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-12",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk71K8assJYpSK9wh7y:thinking:0",
+          "sequence": 12,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:22.629Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"agentInstructionsService|findAgentInstructionPaths|excludeAgentInstruction\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\app\\\\src\",\"output_mode\":\"content\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-13",
+          "kind": "event",
+          "label": "Grep",
+          "output": "app\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:3:import { agentInstructionsService } from '../../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:14:    await agentInstructionsService.load(PROJECT, [file.path], createStorage({loadTextFile: vi.fn(async () => file)}))\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:28:        agentInstructionsService.clear()\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:37:            contentSeenByDocumentSubscriber = agentInstructionsService.getFile(document.path)?.content ?? ''\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:61:        expect(agentInstructionsService.getFile('AGENTS.md')?.content).toBe('# Initial')\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.ts:2:import { agentInstructionsService } from '../../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.ts:34:    agentInstructionsService.updateContent(target.document.path, markdown, () => {\napp\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.ts:65:            const file = agentInstructionsService.getFile(target.document.path)\napp\\src\\components\\hooks\\use_agent_instructions.ts:4:    agentInstructionsService,\napp\\src\\components\\hooks\\use_agent_instructions.ts:8:    agentInstructionsService.addEventListener(AGENT_INSTRUCTION_FILES_CHANGED_EVENT, onStoreChange)\napp\\src\\components\\hooks\\use_agent_instructions.ts:10:    return () => agentInstructionsService.removeEventListener(AGENT_INSTRUCTION_FILES_CHANGED_EVENT, onStoreChange)\napp\\src\\components\\hooks\\use_agent_instructions.ts:17:        () => agentInstructionsService.getSnapshot(),\napp\\src\\components\\hooks\\use_agent_instructions.ts:18:        () => agentInstructionsService.getSnapshot(),\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx:5:import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx:21:    await agentInstructionsService.load(\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx:26:    openFilesService.init({ actionService, agentInstructionsService, dataService })\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx:51:        agentInstructionsService.clear()\napp\\src\\components\\text_view\\file_tree_view.grouped.test.tsx:9:import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\text_view\\file_tree_view.grouped.test.tsx:35:    openFilesService.init({ actionService, agentInstructionsService, dataService })\napp\\src\\components\\text_view\\file_tree_view.grouped.test.tsx:80:        agentInstructionsService.clear()\napp\\src\\components\\text_view\\file_tree_view.tsx:16:import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\text_view\\file_tree_view.tsx:176:                    ?? agentInstructionsService.getFile(node.data.path)\napp\\src\\components\\text_view\\instruction_editor.test.tsx:3:import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'\napp\\src\\components\\text_view\\instruction_editor.test.tsx:18:        agentInstructionsService.clear()\napp\\src\\components\\text_view\\instruction_editor.test.tsx:29:        await agentInstructionsService.load(\napp\\src\\components\\text_view\\instruction_editor.test.tsx:34:        openFilesService.init({ actionService, agentInstructionsService, dataService })\napp\\src\\components\\text_view\\instruction_editor.test.tsx:36:        const file = agentInstructionsService.getFile('README.txt')\napp\\src\\components\\text_view\\text_view.grouped.test.tsx:20:import { agentInstructionsService } from '../../services/agent_instructions/agent_instructions_service'\napp\n[5173 characters omitted]\noject\\agent_instruction_project_loading.test.ts:42:        expect(agentInstructionsService.getSnapshot().files.map(({ path }) => path)).toEqual([\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:69:        await vi.waitFor(() => expect(agentInstructionsService.getFile('README.md')).not.toBeNull())\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:70:        const file = agentInstructionsService.getFile('README.md')\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:116:        await vi.waitFor(() => expect(agentInstructionsService.getFile('README.md')).not.toBeNull())\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:117:        const file = agentInstructionsService.getFile('README.md')\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:123:        await vi.waitFor(() => expect(agentInstructionsService.getFile('README.md')).toBeNull())\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:149:        expect(agentInstructionsService.getSnapshot().files).toEqual([])\napp\\src\\services\\project\\agent_instruction_project_loading.test.ts:153:        expect(agentInstructionsService.getSnapshot().files).toEqual([\napp\\src\\services\\project\\project_loading.ts:39:import { agentInstructionsService } from '../agent_instructions/agent_instructions_service'\napp\\src\\services\\project\\project_loading.ts:44:    excludeAgentInstructionFiles,\napp\\src\\services\\project\\project_loading.ts:45:    excludeAgentInstructionPaths,\napp\\src\\services\\project\\project_loading.ts:46:    findAgentInstructionPaths,\napp\\src\\services\\project\\project_loading.ts:67:    return [...new Set(excludeAgentInstructionPaths(normalizedPaths))]\napp\\src\\services\\project\\project_loading.ts:222:        agentInstructionsService.clear()\napp\\src\\services\\project\\project_loading.ts:265:        agentInstructionsService.setProject(project)\napp\\src\\services\\project\\project_loading.ts:289:            const cardFiles = excludeAgentInstructionFiles(projectFiles.files, projectFiles.files.map(({ path }) => path))\napp\\src\\services\\project\\project_loading.ts:461:        await agentInstructionsService.load(currentProject, repositoryFiles, storage)\napp\\src\\services\\project\\project_loading.ts:463:        const cardFiles = excludeAgentInstructionFiles(projectFiles.files, repositoryFiles)\napp\\src\\services\\project\\project_loading.ts:464:        const cardRepositoryFiles = excludeAgentInstructionPaths(repositoryFiles)\napp\\src\\services\\project\\project_loading.ts:505:        agentInstructionsService.clear()\napp\\src\\services\\project\\project_loading.ts:672:            const projectCardFiles = excludeAgentInstructionFiles(projectFilesResult.value.files, classificationPaths)\napp\\src\\services\\project\\project_loading.ts:690:        await agentInstructionsService.load(project, repositoryFiles, storage)\napp\\src\\services\\project\\project_loading.ts:712:        const cardRepositoryFiles = excludeAgentInstructionPaths(repositoryFiles)\napp\\src\\services\\project\\project_loading.ts:855:        if (agentInstructionsService.hasFile(event.path)) {\napp\\src\\services\\project\\project_loading.ts:868:        const knownInstructionPaths = agentInstructionsService.getSnapshot().files.map(({ path }) => path)\napp\\src\\services\\project\\project_loading.ts:870:        if (findAgentInstructionPaths([...repositoryFiles, ...knownInstructionPaths])\napp\\src\\services\\project\\project_loading.ts:905:        const knownInstructionPaths = agentInstructionsService.getSnapshot().files.map(({ path }) => path)\napp\\src\\services\\project\\project_loading.ts:967:            agentInstructionsService.remove(event.path)\napp\\src\\services\\project\\project_loading.ts:978:            agentInstructionsService.updateContent(event.path, file.content)\napp\\src\\services\\test_support\\data_service_test_support.ts:13:import { agentInstructionsService } from '../agent_instructions/agent_instructions_service'\napp\\src\\services\\test_support\\data_service_test_support.ts:17:    openFilesService.init({ actionService, agentInstructionsService, dataService: service })",
+          "providerItemId": "toolu_014dyie8op9akdJ1rNiPNyu2",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:23.641Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-14",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk7NNu8CKVJTwKKwkED:thinking:0",
+          "sequence": 14,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:26.047Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Agent instruction loading only reads repo-relative paths via `StorageService.loadTextFile`. Checking whether desktop can read files outside repo.",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 15,
+          "timestamp": "2026-12-24T14:55:26.047Z"
+        },
+        {
+          "content": "{\"pattern\":\"os\\\\.homedir|homedir\\\\(\\\\)|app\\\\.getPath\\\\('home'\\\\)\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\desktop\\\\src\",\"output_mode\":\"content\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-16",
+          "kind": "event",
+          "label": "Grep",
+          "output": "desktop\\src\\actions\\agent\\agent_account_service.js:107:        this.homeDirectory = dependencies.homeDirectory ?? os.homedir();\ndesktop\\src\\actions\\agent\\agent_codex_cache_diagnostic.js:69:    const homeDirectory = dependencies.homeDirectory ?? os.homedir();\ndesktop\\src\\actions\\agent\\agent_model_catalog_service.js:22:        this.workingDirectory = dependencies.workingDirectory ?? os.homedir();",
+          "providerItemId": "toolu_012nCUEVFTe7WKvxEdG1pBNA",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:26.999Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "{\"pattern\":\"loadTextFile\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\",\"glob\":\"!**/node_modules/**\",\"output_mode\":\"content\",\"type\":\"ts\"}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-17",
+          "kind": "event",
+          "label": "Grep",
+          "output": "app\\src\\components\\editor\\data_sources\\instruction_markdown_data_source.node.test.ts:14:    await agentInstructionsService.load(PROJECT, [file.path], createStorage({loadTextFile: vi.fn(async () => file)}))\napp\\src\\components\\shell\\menu\\app_menu.test.tsx:88:        loadTextFile: vi.fn(async (_project, path) => {\napp\\src\\components\\stats_view\\stats_content.test.tsx:31:        loadProjectRoot: vi.fn(), loadTextFile: vi.fn(async (_project, path) => ({ content: files[path], path })),\napp\\src\\components\\stats_view\\stats_menu_tab.test.tsx:46:        loadProjectRoot: vi.fn(), loadTextFile: vi.fn(async (_project, path) => ({ content: files[path], path })),\napp\\src\\components\\text_view\\agent_instruction_file_tree.test.tsx:24:        createStorage({ loadTextFile: vi.fn(async (_project, path) => ({ content: path, path })) }),\napp\\src\\components\\text_view\\instruction_editor.test.tsx:32:            createStorage({ loadTextFile: vi.fn(async (_project, path) => ({ content: 'Plain agent guidance', path })) }),\napp\\src\\data\\data_types.ts:549:    loadTextFile?(project: ProjectReference, path: string): Promise<MarkdownFile>\napp\\src\\data\\electron_data_bridge.ts:78:    loadTextFile?(project: ProjectReference, path: string): Promise<MarkdownFile>\napp\\src\\services\\agent_instructions\\agent_instructions_service.node.test.ts:20:            loadTextFile: vi.fn(async (_project, path) => {\napp\\src\\services\\agent_instructions\\agent_instructions_service.node.test.ts:41:        const storage = createStorage({ loadTextFile: vi.fn(async () => deferred.promise) })\napp\\src\\services\\agent_instructions\\agent_instructions_service.node.test.ts:54:        delete (storage as Partial<StorageService>).loadTextFile\napp\\src\\services\\agent_instructions\\agent_instructions_service.ts:84:        if (!storage.loadTextFile) {\napp\\src\\services\\agent_instructions\\agent_instructions_service.ts:94:                const loadedFile = await storage.loadTextFile?.(project, path)\napp\\src\\services\\agents\\agent_integration.test.ts:752:        expect(storage.loadTextFile).toHaveBeenCalledOnce()\napp\\src\\services\\agents\\agent_integration.test.ts:753:        expect(storage.loadTextFile).toHaveBeenCalledWith(expect.any(Object), 'agent_token_usage.json')\napp\\src\\services\\agents\\agent_integration.test.ts:757:        expect(storage.loadTextFile).toHaveBeenCalledOnce()\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:45:        loadTextFile: vi.fn(async (_project, path: string) => {\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:63:        expect(harness.storage.loadTextFile).not.toHaveBeenCalled()\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:72:        vi.mocked(harness.storage.loadTextFile!).mockRejectedValueOnce(new Error('ENOENT: no such file'))\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:115:        expect(harness.storage.loadTextFile).toHaveBeenCalledWith(project, 'design/agent_token_usage.json')\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:123:        harness.storage.loadTextFile = vi.fn(async () => {\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:159:        vi.mocked(harness.storage.loadTextFile!).mockRejectedValueOnce(\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:180:        vi.mocked(harness.storage.loadTextFile!).mockClear()\napp\\src\\services\\agents\\project_agent_token_usage_service.node.test.ts:187:        expect(harness.storage.loadTextFile).not.toHaveBeenCalledWith(project, 'design/agent_token_usage.json')\napp\\src\\services\\agents\\project_agent_token_usage_service.ts:113:        if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\agents\\project_agent_token_usage_service.ts:116:            summaryFile = await storage.loadTextFile(project, summaryPath)\napp\\src\\services\\agents\\project_usage_metrics_service.ts:266:        if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\agents\\projec\n[10561 characters omitted]\ne = await storage.loadTextFile(currentProject, event.path)\napp\\src\\services\\project\\project_loading.ts:1040:                if (!storage.loadTextFile) return null\napp\\src\\services\\project\\project_loading.ts:1041:                await storage.loadTextFile(currentProject, normalizedPath)\napp\\src\\services\\project\\project_loading.ts:1064:            if (storage.loadTextFile) {\napp\\src\\services\\project\\project_loading.ts:1065:                const file = await storage.loadTextFile(currentProject, normalizedPath)\napp\\src\\services\\release_operations.service.test.ts:73:        loadTextFile: vi.fn(async (_project, path) => {\napp\\src\\services\\release_operations.service.test.ts:256:            loadTextFile: vi.fn(async (_project, path) => ({\napp\\src\\services\\release_operations.service.test.ts:372:            loadTextFile: vi.fn(async (_project, path) => {\napp\\src\\services\\release_operations.service.test.ts:756:            loadTextFile: vi.fn(async (_project, path) => path === activityPath\napp\\src\\services\\release_operations.service.test.ts:797:            loadTextFile: vi.fn(async () => {\napp\\src\\services\\release_operations.service.test.ts:832:            loadTextFile: vi.fn(async (_project, path) => (\napp\\src\\services\\release_operations.service.test.ts:932:            loadTextFile: vi.fn(async (_project, path) => (\napp\\src\\services\\release_operations.service.test.ts:994:            loadTextFile: vi.fn(async (_project, path) => (\napp\\src\\services\\release_operations.service.test.ts:1030:            loadTextFile: vi.fn(async (_project, path) => (\napp\\src\\services\\release_operations.ts:250:            if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\release_operations.ts:252:            const summaryFile = await storage.loadTextFile(currentProject, summaryPath)\napp\\src\\services\\release_operations.ts:267:            const statsFile = existingStatsPath ? await storage.loadTextFile(currentProject, statsPath) : null\napp\\src\\services\\release_operations.ts:304:                ? await storage.loadTextFile(currentProject, 'md2.config.json')\napp\\src\\services\\release_operations.ts:430:        if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\release_operations.ts:436:        const projectActivityFile = await storage.loadTextFile(currentProject, projectActivityPath)\napp\\src\\services\\release_operations.ts:463:        if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\release_operations.ts:467:            activityFiles.push(await storage.loadTextFile(currentProject, activityPath))\napp\\src\\services\\stats\\project_stats_loader.ts:130:        let statsFile: Awaited<ReturnType<NonNullable<StorageService['loadTextFile']>>> | null = null;\napp\\src\\services\\stats\\project_stats_loader.ts:133:            if (!binding.storage.loadTextFile) throw new Error('Repository text file loading is not available');\napp\\src\\services\\stats\\project_stats_loader.ts:135:                statsFile = await binding.storage.loadTextFile(binding.project, statsPath);\napp\\src\\services\\stats\\project_stats_service.node.test.ts:117:        loadTextFile: vi.fn(async (_project, path) => ({ content: files[path], path })),\napp\\src\\services\\stats\\project_stats_service.node.test.ts:608:        vi.mocked(statsStorage.loadTextFile!).mockClear()\napp\\src\\services\\stats\\project_stats_service.node.test.ts:614:        expect(statsStorage.loadTextFile).not.toHaveBeenCalledWith(project, releasePath)\napp\\src\\services\\stats\\project_stats_worker_client.ts:63:    if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\napp\\src\\services\\stats\\project_stats_worker_client.ts:64:    const settledFiles = await Promise.allSettled(paths.map((path) => storage.loadTextFile?.(project, path)))\napp\\src\\services\\test_support\\data_service_test_support.ts:123:        loadTextFile: vi.fn(async (_project, path) => ({ content: serializeAgentTokenUsageSummary(createAgentTokenUsageSummary()), path })),",
+          "providerItemId": "toolu_01SqZr7K34E2Zc5DXMRtT4c4",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-24T14:55:28.060Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "Claude's loader only reads Git-tracked paths, while Claude Code's memory lives per-machine in ~/.claude/projects/<slug>/memory/, outside the repo, so the GitHub and remote-control modes can't reach it. I haven't checked where Codex keeps its memory, and I'm not writing anything until that's settled.\n\n",
+          "details": [
+            "Claude's loader only reads Git-tracked paths, while Claude Code's memory lives per-machine in ~/.claude/projects/<slug>/memory/, outside the repo, so the GitHub and remote-control modes can't reach it. I haven't checked where Codex keeps its memory, and I'm not writing anything until that's settled.\n\n"
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-18",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk7hGhuxCaYUgZ8TDbu:thinking:0",
+          "sequence": 18,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:36.985Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "Claude's loader only reads Git-tracked paths, while Claude Code's memory lives per-machine in ~/.claude/projects/<slug>/memory/, outside the repo, so the GitHub and remote-control modes can't reach it. I haven't checked where Codex keeps its memory, and I'm not writing anything until that's settled.\n\n",
+          "details": [
+            "Claude's loader only reads Git-tracked paths, while Claude Code's memory lives per-machine in ~/.claude/projects/<slug>/memory/, outside the repo, so the GitHub and remote-control modes can't reach it. I haven't checked where Codex keeps its memory, and I'm not writing anything until that's settled.\n\n"
+          ],
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-19",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiLk7hGhuxCaYUgZ8TDbu:thinking:1",
+          "sequence": 19,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-24T14:55:36.985Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"questions\":[{\"question\":\"Claude memory folder (~/.claude/projects/<slug>/memory/) holds MEMORY.md index plus one *.md per memory. Which files appear under 'agent instructions'?\",\"header\":\"Files\",\"multiSelect\":false,\"options\":[{\"label\":\"All memory/*.md (Recommended)\",\"description\":\"MEMORY.md is only an index; real content sits in topic files.\"},{\"label\":\"MEMORY.md only\",\"description\":\"Matches card wording literally.\"}]},{\"question\":\"Memory files are outside repo, so not saved via Git commit batcher. Should they be editable in md2?\",\"header\":\"Editing\",\"multiSelect\":false,\"options\":[{\"label\":\"Read-only (Recommended)\",\"description\":\"Show content only. No new write IPC, no conflict with Claude writing same file mid-session.\"},{\"label\":\"Editable, direct disk write\",\"description\":\"New desktop IPC writes file directly, no commit. Needs dirty/conflict handling.\"}]},{\"question\":\"Codex memory location unverified. Include Codex in this feature?\",\"header\":\"Codex\",\"multiSelect\":false,\"options\":[{\"label\":\"Claude only now (Recommended)\",\"description\":\"Codex added later as separate card once location confirmed.\"},{\"label\":\"Include Codex\",\"description\":\"You supply Codex memory path in Other.\"}]},{\"question\":\"Tree label for memory files (F_189 forbids exposing absolute machine paths). Which label?\",\"header\":\"Label\",\"multiSelect\":false,\"options\":[{\"label\":\"claude memory/<file> (Recommended)\",\"description\":\"e.g. 'claude memory/MEMORY.md'. No home or slug shown.\"},{\"label\":\"~/.claude/projects/<slug>/memory/<file>\",\"description\":\"Home shortened to ~, slug visible.\"}]}]}",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-event-20",
+          "kind": "event",
+          "label": "AskUserQuestion",
+          "providerItemId": "toolu_01FKoKvsK3CRHMSmLp3Zg9VY",
+          "sequence": 20,
+          "status": "inProgress",
+          "timestamp": "2026-12-24T14:55:41.584Z",
+          "type": "tool.AskUserQuestion"
+        },
+        {
+          "content": "",
+          "id": "agent-turn-012675ba-4e5c-41a6-a607-3053c88aca14-question-20",
+          "kind": "event",
+          "questions": [
+            {
+              "header": "Files",
+              "id": "claude-question-0",
+              "options": [
+                {
+                  "description": "MEMORY.md is only an index; real content sits in topic files.",
+                  "label": "All memory/*.md (Recommended)"
+                },
+                {
+                  "description": "Matches card wording literally.",
+                  "label": "MEMORY.md only"
+                }
+              ],
+              "question": "Claude memory folder (~/.claude/projects/<slug>/memory/) holds MEMORY.md index plus one *.md per memory. Which files appear under 'agent instructions'?"
+            },
+            {
+              "header": "Editing",
+              "id": "claude-question-1",
+              "options": [
+                {
+                  "description": "Show content only. No new write IPC, no conflict with Claude writing same file mid-session.",
+                  "label": "Read-only (Recommended)"
+                },
+                {
+                  "description": "New desktop IPC writes file directly, no commit. Needs dirty/conflict handling.",
+                  "label": "Editable, direct disk write"
+                }
+              ],
+              "question": "Memory files are outside repo, so not saved via Git commit batcher. Should they be editable in md2?"
+            },
+            {
+              "header": "Codex",
+              "id": "claude-question-2",
+              "options": [
+                {
+                  "description": "Codex added later as separate card once location confirmed.",
+                  "label": "Claude only now (Recommended)"
+                },
+                {
+                  "description": "You supply Codex memory path in Other.",
+                  "label": "Include Codex"
+                }
+              ],
+              "question": "Codex memory location unverified. Include Codex in this feature?"
+            },
+            {
+              "header": "Label",
+              "id": "claude-question-3",
+              "options": [
+                {
+                  "description": "e.g. 'claude memory/MEMORY.md'. No home or slug shown.",
+                  "label": "claude memory/<file> (Recommended)"
+                },
+                {
+                  "description": "Home shortened to ~, slug visible.",
+                  "label": "~/.claude/projects/<slug>/memory/<file>"
+                }
+              ],
+              "question": "Tree label for memory files (F_189 forbids exposing absolute machine paths). Which label?"
+            }
+          ],
+          "sequence": 21,
+          "timestamp": "2026-12-24T14:55:41.584Z",
+          "type": "agentQuestion"
         }
       ],
       "hasExplicitTitle": true,
@@ -54,14 +370,18 @@
         }
       ],
       "startedAt": "2026-12-24T14:55:06.500Z",
-      "status": "running",
+      "status": "waitingForInput",
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-24T14:55:06.500Z"
+        "breakdown": {
+          "reasoningMs": 11574,
+          "toolMs": 11842
+        },
+        "elapsedMs": 35084,
+        "runningStartedAt": null
       },
       "title": "complete",
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
