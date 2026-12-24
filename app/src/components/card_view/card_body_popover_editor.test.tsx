@@ -120,7 +120,10 @@ describe('CardBodyPopover editor cleanup', () => {
         const draft = markdownTextbox();
         fireEvent.change(draft, { target: { value: 'Unfinished draft' } });
         const diagrams = screen.getByRole('button', { name: 'Diagrams' });
+        expect(diagrams).not.toHaveTextContent('Diagrams');
+        expect(diagrams).toHaveAttribute('aria-haspopup', 'menu');
         await user.click(diagrams);
+        expect(diagrams).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getAllByRole('menuitem')).toHaveLength(1);
         await user.click(screen.getByText('+'));
         expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(EMPTY_DIAGRAM_CHOICES.map(item => item.label));
@@ -133,7 +136,9 @@ describe('CardBodyPopover editor cleanup', () => {
         expect(await screen.findByLabelText('New diagram editor')).toBeInTheDocument();
         expect(link).toHaveBeenCalledWith(card.header.internalId, record.path);
         expect(draft).not.toBeVisible();
-        await user.click(screen.getByRole('button', { name: 'Back to card' }));
+        expect(screen.getByRole('textbox', { name: 'Diagram title' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Pan' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Exit diagram' }));
         await waitFor(() => expect(draft).toBeVisible());
         expect(markdownTextbox()).toBe(draft);
         expect(draft).toHaveValue('Unfinished draft');

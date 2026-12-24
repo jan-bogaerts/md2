@@ -1,4 +1,5 @@
-import { Button, Menu, MenuItem } from '@mui/material';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import { IconButton, Menu, MenuItem, Tooltip } from '@mui/material';
 import { useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { cardPopupService } from '../../services/card_popup_service';
 import { dialogService } from '../../services/dialog_service';
@@ -44,7 +45,20 @@ export function CardDiagramMenu({ entryId, path, readOnly }: CardDiagramMenuProp
 
     return (
         <>
-            <Button disabled={readOnly} onClick={open} size="small">Diagrams</Button>
+            <Tooltip title="Diagrams">
+                <span>
+                    <IconButton
+                        aria-expanded={!!anchor}
+                        aria-haspopup="menu"
+                        aria-label="Diagrams"
+                        disabled={readOnly}
+                        onClick={open}
+                        sx={{ '&:hover, &.Mui-focusVisible': { bgcolor: 'custom.track', color: 'primary.main' } }}
+                    >
+                        <AccountTreeOutlined />
+                    </IconButton>
+                </span>
+            </Tooltip>
             <NewDiagramChoices anchor={creating ? anchor : null} onChoose={choose} onClose={close} />
             <Menu anchorEl={anchor} onClose={close} open={!!anchor && !creating}>
                 {links.map(link => {

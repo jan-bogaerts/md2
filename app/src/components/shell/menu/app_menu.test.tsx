@@ -309,6 +309,19 @@ describe('AppMenu', () => {
         expect(screen.getByRole('tab', { name: 'About', selected: true })).toBeInTheDocument();
     });
 
+    it('identifies both About tab icons on hover', async () => {
+        const user = userEvent.setup();
+        renderMenu();
+        await user.click(screen.getByRole('tab', { name: 'About' }));
+        const about = screen.getByRole('button', { name: 'About' });
+        await user.hover(about);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('About');
+        await user.unhover(about);
+        await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+        await user.hover(screen.getByRole('link', { name: 'Help' }));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Help');
+    });
+
     it('keeps About and Help available in a read-only project', async () => {
         const user = userEvent.setup();
         await activateLocalProject(createBridge());
@@ -635,7 +648,9 @@ describe('AppMenu', () => {
         renderMenu()
 
         fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
-        expect(screen.getByText('Open a diagram in a card to use the editing tools.')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Pan' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Metadata' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Adjust New font size' })).toBeDisabled();
         act(() => workspaceViewService.setViewMode('diagrams'));
         expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
@@ -649,6 +664,7 @@ describe('AppMenu', () => {
     })
 
     it('binds Board Diagram tools to the open card editor and keeps the tab after exit', async () => {
+        const user = userEvent.setup();
         const choice = EMPTY_DIAGRAM_CHOICES[0];
         const record = { actionId: 'new', createdAt: '2026-01-01T00:00:00Z', id: 'one', label: choice.title, pendingImplementation: true, path: 'design/diagrams/one.json' };
         const diagram = createEmptyDiagramData(choice);
@@ -665,13 +681,13 @@ describe('AppMenu', () => {
         const entryId = cardPopupService.getSnapshot().at(-1)!.id;
         try {
             renderMenu();
-            fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }));
+            await user.click(screen.getByRole('tab', { name: 'Diagram' }));
             await act(async () => { await cardPopupService.openDiagram(entryId, choice); });
-            fireEvent.click(screen.getByRole('button', { name: 'Pan' }));
+            await user.click(screen.getByRole('button', { name: 'Pan' }));
             expect(diagramEditSessionService.read.getActiveToolSnapshot()).toBe('pan');
             expect(workspaceViewService.getSnapshot().viewMode).toBe('cards');
             await act(async () => { await cardPopupService.exitDiagram(); });
-            expect(screen.queryByRole('button', { name: 'Pan' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Pan' })).toBeDisabled();
             expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
         } finally {
             await act(async () => {

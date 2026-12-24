@@ -1,4 +1,4 @@
-import { AppBar, Box, Button, Divider, ToggleButton, ToggleButtonGroup, Tooltip, useMediaQuery } from '@mui/material'
+import { AppBar, Box, Button, Divider, IconButton, ToggleButton, ToggleButtonGroup, Tooltip, useMediaQuery } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
@@ -15,6 +15,8 @@ import TextBoxOutline from 'mdi-material-ui/TextBoxOutline'
 import BarChartOutlined from '@mui/icons-material/BarChartOutlined'
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined'
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined'
+import HelpOutlined from '@mui/icons-material/HelpOutlined';
+import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import PlaylistAddOutlined from '@mui/icons-material/PlaylistAddOutlined'
 import {
     projectSessionService,
@@ -83,11 +85,6 @@ interface AppMenuProps {
     regexpAgent?: SearchRegexpAgent
 }
 
-const MENU_TABS: { label: string; value: AppMenuTab }[] = [
-    { label: 'Home', value: 'home' },
-    { label: 'Run', value: 'agents' },
-    { label: 'About', value: 'about' },
-]
 const DIAGRAM_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Diagram', value: 'diagram' }
 const STATS_MENU_TAB: { label: string; value: AppMenuTab } = { label: 'Stats', value: 'stats' }
 function hasOpenCardDiagram() {
@@ -128,7 +125,9 @@ export function AppMenu(props: AppMenuProps) {
     const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);
     const showDiagramTab = viewMode === 'cards' || viewMode === 'diagrams';
     const availableMenuTabs = [
-        ...MENU_TABS,
+        { label: 'Home', value: 'home' },
+        { label: 'Run', value: 'agents' },
+        { label: 'About', value: 'about' },
         ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),
         ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),
     ]
@@ -449,8 +448,21 @@ export function AppMenu(props: AppMenuProps) {
             <Box role="tabpanel" sx={{ display: visibleCurrentTab === 'about' ? 'block' : 'none' }}>
                 <Tab>
                     <Section label="Application">
-                        <Button onClick={handleOpenAbout} size="small" variant="outlined">About</Button>
-                        <Button href={homepage} target="_blank" rel="noopener noreferrer" size="small" variant="outlined">Help</Button>
+                        <MenuIconButton label="About" onClick={handleOpenAbout}>
+                            <InfoOutlined fontSize="small" />
+                        </MenuIconButton>
+                        <Tooltip title="Help">
+                            <IconButton
+                                aria-label="Help"
+                                href={homepage}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                size="small"
+                                sx={{ height: 34, width: 34 }}
+                            >
+                                <HelpOutlined fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
                     </Section>
                 </Tab>
             </Box>
@@ -458,7 +470,11 @@ export function AppMenu(props: AppMenuProps) {
                 <Box data-card-diagram={cardDiagramOpen ? '' : undefined} role="tabpanel" sx={{ display: visibleCurrentTab === 'diagram' ? 'block' : 'none' }}>
                     {viewMode === 'diagrams' || cardDiagramOpen
                         ? <DiagramMenuTab embedded={cardDiagramOpen} />
-                        : <Box sx={{ p: 2 }}>Open a diagram in a card to use the editing tools.</Box>}
+                        : (
+                            <Box component="fieldset" disabled sx={{ border: 0, m: 0, minWidth: 0, opacity: theme => theme.palette.action.disabledOpacity, p: 0 }}>
+                                <DiagramMenuTab embedded />
+                            </Box>
+                        )}
                 </Box>
             ) : null}
             {viewMode === 'stats' ? (
