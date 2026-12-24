@@ -7,6 +7,7 @@ status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__a3f669b4-956f-415d-b6c7-2021bf3b7060.json
 policy:
 ---
 we need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.
