@@ -9,9 +9,8 @@ affects:
 agents:
 policy:
 ---
-
 we need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.
 
 This document will most likely be for llm agents so they can quickly add support for new agents.
 
-This should include as many features as possible, so also getting account-usage data.
+This should include as many features as possible, so also getting account-usage data, configuration, updating models,..
