@@ -1,0 +1,73 @@
+{
+  "actionSettings": {
+    "5b88355d-f964-459a-bc67-6618650866ba": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-6.3-astra",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
+  "conversations": [
+    {
+      "actionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+      "cardPath": "design/feature_descriptions/F_503_add_support_for_memory_md.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Add `Current state`, `implementation details`, `acceptance criteria` , `affected files` for `design/feature_descriptions/F_503_add_support_for_memory_md.md`.&#x20;\nupdate the field `status` in the markdown feature description file to `ready for implementation`.\n\nRead all referenced files before you begin except files listed under 'agents' in the header. it is possible that the file is not yet written. &#x20;\nAsk any question if something is ambiguous or not yet clear.\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill.\n\nDo not stage or commit changes. You have no need for get at this time.",
+          "id": "submission-20f02e82-03da-4295-a24c-6a62978509eb",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-24T14:55:06.500Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-0cb7c697-27a3-482e-a78e-92fbe18eaa10",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "434b1022-3fea-45a0-bdd9-a0567c8975ed",
+          "createdAt": "2026-12-24T14:55:09.047Z",
+          "lastUsedAt": "2026-12-24T14:55:09.047Z",
+          "synchronizedThroughMessageId": "submission-20f02e82-03da-4295-a24c-6a62978509eb",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-24T14:55:06.500Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-24T14:55:06.500Z"
+      },
+      "title": "complete",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
