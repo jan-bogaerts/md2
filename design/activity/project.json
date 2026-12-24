@@ -1815,7 +1815,7 @@
         "totalTokens": 242241
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -1917,14 +1917,14 @@
         "agent-5fbe19b9-93dc-43d0-9c26-f12d258b76d4"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-76468509-6f20-4788-ba12-cbf894626826",
       "origin": {
@@ -1932,9 +1932,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-5fbe19b9-93dc-43d0-9c26-f12d258b76d4",
       "startedAt": "2026-12-24T15:26:33.749Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-5fbe19b9-93dc-43d0-9c26-f12d258b76d4"
     }
   ],
   "version": 5
