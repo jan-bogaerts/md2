@@ -37,7 +37,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 59599
+        "usedTokens": 59979
       },
       "entries": [
         {
@@ -319,6 +319,30 @@
           "role": "user",
           "sequence": 22,
           "timestamp": "2026-12-25T17:12:33.787Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-23",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNpNxSQwRbQJgoPrjyPo:thinking:0",
+          "sequence": 23,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:12:36.310Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "You didn't specify it. \"Fallback\" was my own word for something that already exists in the code. Your doc describes the same thing in its \"Current problem\" section: \"Several branches assume that any provider other than Codex is Claude.\"\n\nIt comes from `providerTranscriptEvents` in `desktop/src/actions/agent/agent_provider_protocol.js`:\n\n```javascript\nfunction providerTranscriptEvents(agent, event, providerEvents, taskListDecoder, codexTaskList) {\n    if (agent !== 'codex') return claudeTranscriptEvents(event, taskListDecoder);\n    ...\n}\n```\n\nThe function only checks whether the agent is Codex. Every other agent, including a future Antigravity provider, has its output parsed as Claude events. A new CLI would get the wrong parser and its events would be quietly dropped.\n\nSo it isn't a problem with your doc. It's evidence that your problem statement matches the code.",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 24,
+          "timestamp": "2026-12-25T17:12:38.821Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -329,42 +353,42 @@
           "agent": "claude",
           "conversationId": "baef3e7e-41af-4597-95e4-1b5f9041593e",
           "createdAt": "2026-12-25T17:08:05.041Z",
-          "lastUsedAt": "2026-12-25T17:12:35.053Z",
-          "synchronizedThroughMessageId": "submission-17dc4544-685c-4029-8f0f-5e4db93b875c",
+          "lastUsedAt": "2026-12-25T17:12:38.821Z",
+          "synchronizedThroughMessageId": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-2-assistant-1",
           "usageBaseline": {
-            "costUsd": 0.5266222,
-            "resultId": "1b936210-6ca5-4af3-822c-49e5a0dab830",
+            "costUsd": 0.5568674,
+            "resultId": "798c91ca-26ea-4fc6-bdfb-e526adb8e1b8",
             "tokens": {
-              "cachedInputTokens": 502359,
-              "inputTokens": 19,
-              "outputTokens": 5061,
+              "cachedInputTokens": 562014,
+              "inputTokens": 23,
+              "outputTokens": 5520,
               "reasoningTokens": 0,
-              "totalTokens": 507439
+              "totalTokens": 567557
             }
           }
         }
       ],
       "startedAt": "2026-12-25T17:08:02.614Z",
-      "status": "running",
+      "status": "waitingForInput",
       "timer": {
         "breakdown": {
-          "reasoningMs": 19465,
+          "reasoningMs": 20701,
           "toolMs": 17391
         },
-        "elapsedMs": 66656,
-        "runningStartedAt": "2026-12-25T17:12:33.787Z"
+        "elapsedMs": 71690,
+        "runningStartedAt": null
       },
       "title": "+",
       "usage": {
-        "cachedInputTokens": 502359,
-        "inputTokens": 19,
-        "outputTokens": 5061,
+        "cachedInputTokens": 562014,
+        "inputTokens": 23,
+        "outputTokens": 5520,
         "reasoningTokens": 0,
-        "totalTokens": 507439,
-        "costUsd": 0.5266222
+        "totalTokens": 567557,
+        "costUsd": 0.5568674
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
