@@ -29,7 +29,55 @@
       }
     }
   },
-  "conversations": [],
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
+      "cardPath": "design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Review design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md, is zverything complete and correct",
+          "id": "submission-f9212279-a861-463e-b682-be16de3b7f4e",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-25T17:08:02.614Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-a2f9dadf-140f-4d5b-a25a-7d79b852664c",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "baef3e7e-41af-4597-95e4-1b5f9041593e",
+          "createdAt": "2026-12-25T17:08:05.041Z",
+          "lastUsedAt": "2026-12-25T17:08:05.041Z",
+          "synchronizedThroughMessageId": "submission-f9212279-a861-463e-b682-be16de3b7f4e",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-25T17:08:02.614Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-25T17:08:02.614Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
   "origin": {
     "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
     "kind": "card"

@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json
 policy:
+branch: f_503_add_support_for_memory_md
+worktree: 2
 ---
 
 claude uses a file memory.md to store memory notes. Not certain yet where physically on disk. Also not certain how codex does this, but most likely also has something similar.
