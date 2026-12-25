@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__9373a454-e5ca-4c81-aaeb-6a6d45135a44.json
 policy:
+branch: b_430_account_usage_dialog_on_mobile_too_big
+worktree: 1
 ---
 
 On mobile, when opening an account usage dialog, the content of the dialog is just a little too big causing the dialog to show a hor scrollbox. This needs fixing.
