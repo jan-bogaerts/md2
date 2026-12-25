@@ -1,5 +1,16 @@
 {
-  "actionSettings": {},
+  "actionSettings": {
+    "md2.custom-prompt": {
+      "activeAgent": "codex",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-6.3-astra",
+          "thinkingLevel": "medium"
+        }
+      }
+    }
+  },
   "conversations": [
     {
       "actionId": "md2.custom-prompt",
@@ -735,14 +746,14 @@
         "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-6667d1c4-17ef-481f-a8a9-33b39cec0c7e",
       "origin": {
@@ -751,9 +762,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6",
       "startedAt": "2026-12-24T15:05:40.844Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6"
     }
   ],
   "version": 5
