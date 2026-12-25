@@ -311,6 +311,14 @@
           "role": "assistant",
           "sequence": 21,
           "timestamp": "2026-12-25T17:09:09.270Z"
+        },
+        {
+          "content": "> Claude as the fallback:\n\nWhat? How do you mean, fallback? I did not specify this. What does it di, where does it come from",
+          "id": "submission-17dc4544-685c-4029-8f0f-5e4db93b875c",
+          "kind": "message",
+          "role": "user",
+          "sequence": 22,
+          "timestamp": "2026-12-25T17:12:33.787Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -321,8 +329,8 @@
           "agent": "claude",
           "conversationId": "baef3e7e-41af-4597-95e4-1b5f9041593e",
           "createdAt": "2026-12-25T17:08:05.041Z",
-          "lastUsedAt": "2026-12-25T17:09:09.270Z",
-          "synchronizedThroughMessageId": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-1-assistant-1",
+          "lastUsedAt": "2026-12-25T17:12:35.053Z",
+          "synchronizedThroughMessageId": "submission-17dc4544-685c-4029-8f0f-5e4db93b875c",
           "usageBaseline": {
             "costUsd": 0.5266222,
             "resultId": "1b936210-6ca5-4af3-822c-49e5a0dab830",
@@ -337,14 +345,14 @@
         }
       ],
       "startedAt": "2026-12-25T17:08:02.614Z",
-      "status": "waitingForInput",
+      "status": "running",
       "timer": {
         "breakdown": {
           "reasoningMs": 19465,
           "toolMs": 17391
         },
         "elapsedMs": 66656,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-25T17:12:33.787Z"
       },
       "title": "+",
       "usage": {
