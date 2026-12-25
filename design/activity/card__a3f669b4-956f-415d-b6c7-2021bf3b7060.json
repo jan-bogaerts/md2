@@ -737,7 +737,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "a3f669b4-956f-415d-b6c7-2021bf3b7060",
       "cardPath": "design/feature_descriptions/F_505_documentation_for_adding_agents.md",
-      "completedAt": null,
+      "completedAt": "2026-12-25T17:07:02.782Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 57418
@@ -1605,7 +1605,7 @@
           "providerTurnId": "01a2ae26-c9a7-7691-aeec-02b6eb6c9af7",
           "role": "assistant",
           "sequence": 61,
-          "timestamp": "2026-12-25T17:02:50.961Z"
+          "timestamp": "2026-12-25T17:07:02.782Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1616,12 +1616,12 @@
           "agent": "codex",
           "conversationId": "01a2ae24-d237-7bf1-9cce-02927249f538",
           "createdAt": "2026-12-25T16:59:39.214Z",
-          "lastUsedAt": "2026-12-25T17:02:50.961Z",
+          "lastUsedAt": "2026-12-25T17:07:02.782Z",
           "synchronizedThroughMessageId": "agent-turn-16ed5241-3afd-4203-9e8f-047461f9ba46-turn-1-assistant-2"
         }
       ],
       "startedAt": "2026-12-25T16:59:39.215Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -1688,6 +1688,33 @@
       "startedAt": "2026-12-24T15:05:40.844Z",
       "status": "cancelled",
       "rootConversationId": "agent-5c35aec6-dbf9-4151-ae5f-a0b7000276b6"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-25T17:07:02.794Z",
+      "conversationIds": [
+        "4963f78e-5d43-4fcc-a8cb-5d19f452ba79"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-9373cf65-8b48-46fa-86e6-33111bf6086f",
+      "origin": {
+        "cardInternalId": "a3f669b4-956f-415d-b6c7-2021bf3b7060",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "startedAt": "2026-12-25T17:01:46.853Z",
+      "status": "completed",
+      "rootConversationId": "4963f78e-5d43-4fcc-a8cb-5d19f452ba79"
     }
   ],
   "version": 5

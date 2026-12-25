@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__a3f669b4-956f-415d-b6c7-2021bf3b7060.json
 policy:
+changedFiles:
+  - design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md
 ---
 we need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.
 
