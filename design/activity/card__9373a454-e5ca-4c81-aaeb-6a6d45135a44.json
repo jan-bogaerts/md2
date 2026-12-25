@@ -319,7 +319,7 @@
         "costUsd": 0.6683492
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -346,12 +346,12 @@
         "agent-8903018d-7442-4d9a-9f1c-b665f4f9adb4"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-5be4b5c3-9a13-4a22-b727-e69740e8b60f",
       "origin": {
@@ -360,9 +360,9 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-8903018d-7442-4d9a-9f1c-b665f4f9adb4",
       "startedAt": "2026-12-25T14:46:31.449Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-8903018d-7442-4d9a-9f1c-b665f4f9adb4"
     }
   ],
   "version": 5
