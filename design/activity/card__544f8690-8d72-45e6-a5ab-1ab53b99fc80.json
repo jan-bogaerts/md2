@@ -35,6 +35,10 @@
       "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
       "cardPath": "design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md",
       "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 400000,
+        "usedTokens": 59599
+      },
       "entries": [
         {
           "content": "Review design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md, is zverything complete and correct",
@@ -43,6 +47,270 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-25T17:08:02.614Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-2",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp32L1NtXYQA6Pc6Gu2:thinking:0",
+          "sequence": 2,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:05.507Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_506_define_provider_interfaces_for_agent_clis.md\"}",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-3",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor:\n3\tid: F_506\n4\tinternalId: 544f8690-8d72-45e6-a5ab-1ab53b99fc80\n5\ttitle: Define provider interfaces for agent CLIs\n6\tstatus: design\n7\towner:\n8\taffects:\n9\tagents:\n10\t  - design/activity/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json\n11\tpolicy:\n12\t---\n13\t\n14\t## Goal\n15\t\n16\tMake it possible to add an agent CLI by registering a provider and implementing the capabilities it supports. Use Claude and Codex to establish and verify the interfaces before adding [Antigravity CLI](F_504_add_support_for_antigravity_cli.md). The resulting interfaces will be the basis for [the integration guide](F_505_documentation_for_adding_agents.md).\n17\t\n18\t## Current problem\n19\t\n20\tMD2 already shares process management, conversation persistence and event handling. Provider selection is scattered across command builders, protocol parsers, account services, usage tracking, scheduling and the UI. Several branches assume that any provider other than Codex is Claude, or vice versa. A new provider can therefore receive incorrect commands or have its events silently ignored.\n21\t\n22\t## Proposed design\n23\t\n24\tRegister each built-in provider under a stable ID matching its profile name. Share capability definitions between the app and desktop. Keep executable code, credentials and CLI protocol handling on the desktop. Validate that each advertised capability has an implementation.\n25\t\n26\t| Interface | Responsibilities |\n27\t| --- | --- |\n28\t| Profile and execution | Define defaults, supported settings and command construction. Map model, reasoning, permissions, speed and other supported options to CLI arguments. |\n29\t| Conversation | Decode batch output and define the streaming lifecycle, event payloads, ordering, errors and cleanup. Support follow-up messages, questions, approvals, tools, tasks and subagents where available. |\n30\t| Sessions | Capture provider session and turn IDs. Declare support for resume, fork and compaction independently. |\n31\t| Accounts | Resolve the account environment, isolate credentials, launch login and check authentication. |\n32\t| Models and updates | Discover and refresh models per account. Expose CLI version checks and updates separately from catalog refresh. |\n33\t| Usage | Normalize turn token counts and context usage separately from account quotas, reset windows and polling or live updates. |\n34\t\n35\tKeep process lifecycle, persistence, retries and scheduling in MD2's existing services. Route provider operations through the interfaces. Use the same capability information for desktop and remote clients, including action defaults, sequences, account configuration, usage displays and reset triggers.\n36\t\n37\t## Acceptance criteria\n38\t\n39\t- Claude and Codex use the interfaces and retain their existing behavior. Custom command profiles still work for non-streaming actions.\n40\t- Unsupported controls are hidden or disabled. Explicit requests for unsupported operations fail clearly before launching the CLI. No provider inherits another provider's commands or protocol by default.\n41\t- Existing configurations load when a built-in provider is added. Preserve user overrides, selected accounts and conversation history. A newly supported account provider gets its initial account exactly once.\n42\t- Continuation preserves MD2 conversation and card identities. Provider sessions stay scoped to the agent and account. Missing-session recovery never repeats a turn that already started.\n43\t- Model catalogs, usage snapshots, metrics and reset schedules stay isolated by provider and account. Switching projects or disconnecting releases obsolete subscriptions and polling resources.\n44\t- In-process tests register a third test provider with a limited set of capabilities. Verify selection, execution, event handling and unsupported operations without adding provider-name branches to shared workflows. Cover malformed events, cancellation, account switching and local and remote behavior with mocked boundaries.\n45\t\n46\tAdding a production CLI and writing the integration guide remain separate features.\n47\t",
+          "providerItemId": "toolu_01B6deyQSTBEE1T2fpxUdJC1",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:05.959Z",
+          "type": "tool.Read"
+        },
+        {
+          "command": "git diff --stat design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md && git diff design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md | head -300",
+          "content": " .../F_506_define_provider_interfaces_for_agent_clis.md                   | 1 +\n 1 file changed, 1 insertion(+)\ndiff --git a/design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md b/design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md\nindex 1847ddf98..aca83e745 100644\n--- a/design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md\n+++ b/design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md\n@@ -7,6 +7,7 @@ status: design\n owner:\n affects:\n agents:\n+  - design/activity/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json\n policy:\n ---",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-4",
+          "kind": "event",
+          "label": "git diff --stat design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md && git diff design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md | head -300",
+          "providerItemId": "toolu_01LKA9NGkjxfMUQMRyjLT4pm",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:07.643Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-5",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp3KwAgwmmxnfJMcq3T:thinking:0",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:14.023Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "ls design/feature_descriptions | grep -E \"F_50[0-9]\"; ls design/architecture; grep -rlnE \"=== ?'codex'|!== ?'codex'|=== ?'claude'|!== ?'claude'\" app/src desktop/src 2>/dev/null | grep -v test | head -50",
+          "content": "F_500_create_skills_so_it_is_easy_to_write_action_json_files.md\nF_501_sentry_allow_multiple_projects.md\nF_502_add_about_tab.md\nF_503_add_support_for_memory_md.md\nF_504_add_support_for_antigravity_cli.md\nF_505_documentation_for_adding_agents.md\nF_506_define_provider_interfaces_for_agent_clis.md\narchitectural_decisions.md\nclass_relationships.md\ncurrent_data_model.md\ncurrent_model_react.md\ndata_saving_and_commits.md\neditable_diagram_contract.md\ninitial description\napp/src/components/actions/agent/action_agent_capability_fields.tsx\napp/src/components/actions/agent/action_agent_selectors.tsx\napp/src/components/actions/conversation/errors/claude_authentication_required_event.ts\napp/src/components/actions/conversation/transcript/action_conversation_chatlog_tracker.ts\napp/src/components/actions/run/schedule/action_schedule_options.ts\napp/src/components/actions/run/schedule/action_schedule_popover.tsx\napp/src/components/actions/run/sequence/card_sequence_agent_selection.tsx\napp/src/components/actions/run/sequence/card_sequence_dialog.tsx\napp/src/components/config/config_value_editor.tsx\napp/src/components/shell/menu/action_defaults_dialog.tsx\napp/src/services/actions/active_schedule_projection.ts\napp/src/services/actions/active_schedule_service.ts\ndesktop/src/actions/action/action_agent_executor.js\ndesktop/src/actions/action/action_runner_service.js\ndesktop/src/actions/agent/agent_account_service.js\ndesktop/src/actions/agent/agent_catalog_process.js\ndesktop/src/actions/agent/agent_environment.js\ndesktop/src/actions/agent/agent_execution.js\ndesktop/src/actions/agent/agent_model_catalog_service.js\ndesktop/src/actions/agent/agent_provider_fork.js\ndesktop/src/actions/agent/agent_provider_protocol.js\ndesktop/src/actions/agent/agent_runner_service.js\ndesktop/src/actions/agent/agent_run_state.js\ndesktop/src/actions/agent/agent_streaming_adapter.js\ndesktop/src/actions/agent/agent_streaming_event_handlers.js\ndesktop/src/actions/agent/agent_usage_poll_context.js\ndesktop/src/actions/agent/agent_usage_poll_service.js\ndesktop/src/actions/agent/usage_metrics_service.js\ndesktop/src/actions/schedule/schedule_account_snapshots.js",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-6",
+          "kind": "event",
+          "label": "ls design/feature_descriptions | grep -E \"F_50[0-9]\"; ls design/architecture; grep -rlnE \"=== ?'codex'|!== ?'codex'|=== ?'claude'|!== ?'claude'\" app/src desktop/src 2>/dev/null | grep -v test | head -50",
+          "providerItemId": "toolu_01PY8a46Z2zW44DDia73PHxE",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:15.580Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-7",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp3uosowx8vr5XZtqSk:thinking:0",
+          "sequence": 7,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:17.792Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cat design/feature_descriptions/F_504_add_support_for_antigravity_cli.md design/feature_descriptions/F_505_documentation_for_adding_agents.md | head -80; echo ----; ls desktop/src/actions/agent | head -80; echo ----; grep -rniE \"compact|fork|resume\" -l desktop/src/actions/agent | head; echo ---; grep -rniE \"version|update\" -l desktop/src/actions/agent | head",
+          "content": "---\nauthor: \nid: F_504\ninternalId: eea2b1ed-96e7-4480-9c0a-0d48045878b7\ntitle: add support for antigravity cli\nstatus: design\nowner: \naffects:\nagents:\npolicy:\n---\n\nLets add support for google's antigravity cli like we have codex and claude.\n\n[https://antigravity.google/](https://antigravity.google/)---\nauthor: \nid: F_505\ninternalId: a3f669b4-956f-415d-b6c7-2021bf3b7060\ntitle: documentation for adding agents\nstatus: design\nowner: \naffects:\nagents:\n  - design/activity/card__a3f669b4-956f-415d-b6c7-2021bf3b7060.json\npolicy:\nchangedFiles:\n  - design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md\n---\nwe need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.\n\nThis document will most likely be for llm agents so they can quickly add support for new agents.\n\nThis should include as many features as possible, so also getting account-usage data, configuration, updating models,..----\nagent_account_environment.js\nagent_account_environment.test.mjs\nagent_account_service.js\nagent_account_service.test.mjs\nagent_accounts.mjs\nagent_catalog_process.js\nagent_catalog_process.test.mjs\nagent_claude_events.js\nagent_claude_events.test.mjs\nagent_claude_streaming_adapter.js\nagent_codex_cache_diagnostic.js\nagent_codex_cache_diagnostic.test.mjs\nagent_codex_event.js\nagent_codex_event.test.mjs\nagent_codex_events.js\nagent_codex_events.test.mjs\nagent_compact.test.mjs\nagent_conversation.js\nagent_conversation.test.mjs\nagent_conversation_persistence.js\nagent_conversation_persistence.test.mjs\nagent_conversation_phases.js\nagent_conversation_phases.test.mjs\nagent_environment.js\nagent_environment.test.mjs\nagent_event_utils.js\nagent_executable_availability.js\nagent_executable_availability.test.mjs\nagent_execution.js\nagent_execution.test.mjs\nagent_file_change.js\nagent_file_change.test.mjs\nagent_file_logger.js\nagent_file_logger.test.mjs\nagent_model_catalog_service.js\nagent_model_catalog_service.test.mjs\nagent_profiles.mjs\nagent_profiles.test.mjs\nagent_profiles_parity.test.mjs\nagent_provider_event.js\nagent_provider_fork.js\nagent_provider_fork.test.mjs\nagent_provider_protocol.js\nagent_provider_protocol.test.mjs\nagent_run_interactions.js\nagent_run_state.js\nagent_run_state.test.mjs\nagent_run_transcript.js\nagent_run_transcript.test.mjs\nagent_run_validation.js\nagent_run_validation.test.mjs\nagent_runner_service.js\nagent_runner_state.test.mjs\nagent_runtime_usage.js\nagent_secret_redaction.js\nagent_secret_redaction.test.mjs\nagent_selection.mjs\nagent_stderr_filter.js\nagent_stderr_filter.test.mjs\nagent_streaming_adapter.js\nagent_streaming_adapter.test.mjs\nagent_streaming_event_handlers.js\nagent_streaming_event_publisher.js\nagent_streaming_event_publisher.test.mjs\nagent_task_tracking.js\nagent_transcript.js\nagent_transcript.test.mjs\nagent_usage_poll_context.js\nagent_usage_poll_service.js\nagent_usage_poll_service.test.mjs\ncancel_unfinished_tools.js\ncancel_unfinished_tools.test.mjs\nclaude_model_catalog.js\nclaude_runtime_service.js\nclaude_runtime_service.test.mjs\nclaude_task_list_decoder.js\nclaude_task_list_decoder.test.mjs\nclaude_usage_accounting.test.mjs\nclaude_usage_diagnostics.js\nclaude_usage_diagnostics.test.mjs\n----\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js\ndesktop/src/actions/agent/agent_codex_event.js\ndesktop/src/actions/agent/agent_compact.test.mjs\ndesktop/src/actions/agent/agent_conversation.js\ndesktop/src/actions/agent/agent_conversation.test.mjs\ndesktop/src/actions/agent/agent_conversation_phases.js\ndesktop/src/actions/agent/agent_conversation_phases.test.mjs\ndesktop/src/actions/agent/agent_execution.test.mjs\ndesktop/src/actions/agent/agent_profiles.mjs\ndesktop/src/actions/agent/agent_profiles.test.mjs\n---\ndesktop/src/actions/agent/agent_claude_events.js\ndesktop/src/actions/agent/agent_claude_events.test.mjs\ndesktop/src/actions/agent/agent_claude_streaming_adapter.js\ndesktop/src/actions/agent/agent_codex_cache_diagnostic.js\ndesktop/src/actions/agent/agent_codex_cache_diagnostic.test.mjs\ndesktop/src/actions/agent/agent_codex_event.js\ndesktop/src/actions/agent/agent_codex_event.test.mjs\ndesktop/src/actions/agent/agent_compact.test.mjs\ndesktop/src/actions/agent/agent_conversation.js\ndesktop/src/actions/agent/agent_conversation.test.mjs",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-8",
+          "kind": "event",
+          "label": "cat design/feature_descriptions/F_504_add_support_for_antigravity_cli.md design/feature_descriptions/F_505_documentation_for_adding_agents.md | head -80; echo ----; ls desktop/src/actions/agent | head -80; echo ----; grep -rniE \"compact|fork|resume\" -l desktop/src/actions/agent | head; echo ---; grep -rniE \"version|update\" -l desktop/src/actions/agent | head",
+          "providerItemId": "toolu_01SCYBLLzZ865Ngw5s6ijRCr",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:19.481Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "sed -n 1,200p desktop/src/actions/agent/agent_profiles.mjs; echo ----; sed -n 1,80p desktop/src/actions/agent/agent_selection.mjs; echo ---; sed -n 1,80p desktop/src/actions/agent/agent_provider_protocol.js; echo; cat desktop/src/actions/agent/agent_profiles_parity.test.mjs | head -40",
+          "content": "import * as agentProfiles from '../../../../shared/agent_profiles.mjs';\nimport {\n    resolveAgentSelectionState,\n    resolveAgentSettings,\n} from '../../../../shared/agent_selection.mjs';\nimport { resolveAgentAccount, resolveAgentAccounts } from '../../../../shared/agent_accounts.mjs';\n\nexport const {\n    BUILTIN_AGENT_PROFILES,\n    DEFAULT_AGENT_PROFILE_NAME,\n    DEFAULT_PERMISSION_MODE,\n    MODEL_PLACEHOLDER,\n    SESSION_ID_PLACEHOLDER,\n    THINKING_LEVELS,\n    PERMISSION_MODES,\n    PERMISSION_MODE_OPTIONS,\n    buildAgentCommand,\n    buildAgentExecutionCommand,\n    buildAgentStreamingCommand,\n    buildResumeAgentCommand,\n    defaultModelForProfile,\n    defaultThinkingLevelForProfile,\n    findAgentProfile,\n    mergeAgentProfiles,\n    migrateAgentProfiles,\n    normalizeAgentProfiles,\n    supportsPermissionMode,\n    supportsThinkingLevel,\n    supportsAgentStreaming,\n    validateAgentProfiles,\n    validateAgentSelection,\n    validatePermissionMode,\n    validateThinkingLevel,\n} = agentProfiles;\n\nexport function resolveAgentConfiguration(config, selection = {}) {\n    const profiles = config.agentProfiles ?? [];\n    if (!config.agentSelection) throw new Error('Missing desktop agent selection');\n    const configuredSelection = resolveAgentSelectionState(config.agentSelection, profiles);\n    const agent = selection.agent ?? configuredSelection.activeAgent;\n    const profile = findAgentProfile(profiles, agent);\n    if (!profile) throw new Error(`Unknown agent profile: ${agent}`);\n    const remembered = resolveAgentSettings(agent, profiles, [configuredSelection]);\n    const model = (selection.model ?? remembered.model) || defaultModelForProfile(profile);\n    const thinkingLevel = selection.thinkingLevel ?? remembered.thinkingLevel;\n    const speedMode = selection.speedMode === undefined ? remembered.speedMode : selection.speedMode;\n    const permissionMode = selection.permissionMode !== undefined\n        ? selection.permissionMode\n        : supportsPermissionMode(profile)\n            ? configuredSelection.permissionMode\n            : undefined;\n    validateAgentSelection(profiles, {\n        agent,\n        ...(selection.accountId !== undefined ? { accountId: selection.accountId } : {}),\n        model,\n        ...(permissionMode !== undefined ? { permissionMode } : {}),\n        thinkingLevel,\n        ...(speedMode !== undefined ? { speedMode } : {}),\n    }, 'desktop config');\n    const account = resolveAgentAccount(\n        resolveAgentAccounts(config.agentAccounts, 'desktop config'),\n        agent,\n        selection.accountId,\n        remembered.accountId,\n    );\n\n    return {\n        ...(account ? { account, accountId: account.id } : {}),\n        agent,\n        model,\n        ...(permissionMode !== undefined ? { permissionMode } : {}),\n        profile,\n        thinkingLevel,\n        ...(speedMode !== undefined ? { speedMode } : {}),\n    };\n}\n----\nexport * from '../../../../shared/agent_selection.mjs';\n---\nconst { validateAgentTokenUsage } = require('../../../../shared/agent_usage_math.mjs');\nconst {\n    ClaudeFileResultDecoder,\n    accumulatedClaudeUsage,\n    claudeAssistantText,\n    claudeTranscriptEvents,\n    recordClaudeAssistantUsage,\n} = require('./agent_claude_events');\nconst { ClaudeUsageTracker } = require('./claude_usage_tracker');\nconst { codexTranscriptEvents } = require('./agent_codex_events');\nconst { diagnosticEvent, normalizeCodexEvent } = require('./agent_codex_event');\nconst { JsonLineBuffer } = require('./agent_event_utils');\nconst { ClaudeTaskListDecoder } = require('./claude_task_list_decoder');\n\nconst MISSING_SESSION_CODES = new Set([\n    'conversation_not_found',\n    'invalid_session_id',\n    'resume_session_not_found',\n    'session_not_found',\n    'thread_not_found',\n]);\n\n// Codex exec reports one `turn.completed` per turn whose counters already cover every model request\n// in that turn, so this needs no accumulation of its own (the streaming app-server protocol does;\n// see `codexTurnCounters`). Cached tokens are a subset of input_tokens and reasoning a subset of\n// output_tokens; subtracting here makes the buckets disjoint and inputTokens fresh-only, matching\n// how claude reports them.\nfunction codexUsage(event) {\n    const usage = event.usage;\n    if (event.type !== 'turn.completed' || !usage || typeof usage !== 'object' || Array.isArray(usage)) return null;\n    const cachedInputTokens = usage.cached_input_tokens;\n\n    const inputTokens = usage.input_tokens;\n    const outputTokens = usage.output_tokens;\n    const reasoningTokens = usage.reasoning_output_tokens ?? 0;\n\n    return validateAgentTokenUsage({\n        cachedInputTokens: cachedInputTokens ?? 0,\n        inputTokens: inputTokens - (cachedInputTokens ?? 0),\n        outputTokens: outputTokens - reasoningTokens,\n        reasoningTokens,\n    }, usage.total_tokens);\n}\n\n/** Translate codex exec item fields into the shared provider-event shape. */\nfunction normalizeCodexExecItem(item) {\n    if (!item || item.type !== 'command_execution') return item;\n\n    return {\n        ...item,\n        aggregatedOutput: item.aggregated_output,\n        exitCode: item.exit_code,\n        status: item.status === 'in_progress' ? 'inProgress' : item.status,\n        type: 'commandExecution',\n    };\n}\n\nfunction codexTaskListEvent(event) {\n    const isTaskListLifecycle = event.type === 'item.started'\n        || event.type === 'item.updated'\n        || event.type === 'item.completed';\n    if (!isTaskListLifecycle || event.item?.type !== 'todo_list' || !Array.isArray(event.item.items)) return null;\n    const tasks = event.item.items.map(({ completed, text }, index) => ({\n        id: String(index),\n        status: completed ? 'completed' : 'pending',\n        subject: text,\n    }));\n\n    return { taskList: { tasks, updatedAt: new Date().toISOString() }, type: 'taskList' };\n}\n\nfunction providerTranscriptEvents(agent, event, providerEvents, taskListDecoder, codexTaskList) {\n    if (agent !== 'codex') return claudeTranscriptEvents(event, taskListDecoder);\n    if (codexTaskList) return [];\n    if (event.type !== 'item.completed' || !event.item || providerEvents.length > 0) return [];\n\n    return codexTranscriptEvents(event.item);\n}\n\nfunction eventCodes(event) {\n\nimport { describe, expect, it } from 'vitest';\nimport {\n    BUILTIN_AGENT_PROFILES,\n    THINKING_LEVELS,\n    buildAgentCommand,\n    buildAgentExecutionCommand,\n    buildAgentStreamingCommand,\n    buildResumeAgentCommand,\n    defaultModelForProfile,\n    validateAgentProfiles,\n} from './agent_profiles.mjs';\n\nconst sharedAgentProfiles = await import('../../../../shared/agent_profiles.mjs');\n\ndescribe('agent_profiles shared adapter', () => {\n    it('uses the shared implementation for desktop exports', () => {\n        expect(BUILTIN_AGENT_PROFILES).toBe(sharedAgentProfiles.BUILTIN_AGENT_PROFILES);\n        expect(validateAgentProfiles).toBe(sharedAgentProfiles.validateAgentProfiles);\n        expect(THINKING_LEVELS).toBe(sharedAgentProfiles.THINKING_LEVELS);\n    });\n\n    it('keeps validation and command building behavior covered by shared built-ins', () => {\n        const profiles = validateAgentProfiles(BUILTIN_AGENT_PROFILES);\n        const codex = profiles.find((profile) => profile.name === 'codex');\n        if (!codex) throw new Error('Missing codex built-in profile');\n\n        expect(defaultModelForProfile(codex)).toBe('gpt-6-sol');\n        expect(buildAgentCommand(codex, 'gpt-5')).toEqual(['codex', '--model', 'gpt-5']);\n        expect(buildAgentExecutionCommand(codex, 'gpt-5', 'low')).toEqual([\n            'codex', '--model', 'gpt-5', '-c', 'model_reasoning_effort=low',\n            '-c', 'tools.update_plan.enabled=true', '--search', 'exec', '--json',\n        ]);\n        expect(buildAgentStreamingCommand(codex, 'gpt-5', 'none')).toEqual([\n            'codex', '--model', 'gpt-5', '-c', 'tools.update_plan.enabled=true', 'app-server', '--stdio',\n        ]);\n    });\n\n    it('requests Bash edit diffs for every Claude command and for no Codex command', () => {\n        const settingsArguments = ['--settings', '{\"bashEditDiffEnabled\":true}'];\n        const claude = BUILTIN_AGENT_PROFILES.find(({ name }) => name === 'claude');",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-9",
+          "kind": "event",
+          "label": "sed -n 1,200p desktop/src/actions/agent/agent_profiles.mjs; echo ----; sed -n 1,80p desktop/src/actions/agent/agent_selection.mjs; echo ---; sed -n 1,80p desktop/src/actions/agent/agent_provider_protocol.js; echo; cat desktop/src/actions/agent/agent_profiles_parity.test.mjs | head -40",
+          "providerItemId": "toolu_011Gpu51rVabitMjzrexbmQR",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:24.077Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-10",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp4Y3DSUCq6oKn3qeGE:thinking:0",
+          "sequence": 10,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:26.205Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "ls shared | head -50; echo ---; grep -rnE \"supportsAgentStreaming|function supports\" shared/agent_profiles.mjs | head; echo ---; grep -rlniE \"cliVersion|checkForUpdate|updateCli|agent_update|npm (i|install) -g\" desktop/src app/src shared | grep -v test | head; echo ---; grep -rniE \"initialAccount|seedAccount|defaultAccount|migrat\" shared/agent_accounts.mjs desktop/src/actions/agent/agent_account_service.js | head -20",
+          "content": "action_definition_validation_parity_cases.d.mts\naction_definition_validation_parity_cases.mjs\naction_definitions.d.mts\naction_definitions.mjs\naction_errors.d.mts\naction_errors.mjs\naction_for_each.d.mts\naction_for_each.mjs\naction_history.d.mts\naction_history.mjs\naction_schedules.d.mts\naction_schedules.mjs\naction_worktree_context.d.mts\naction_worktree_context.mjs\nactivity_paths.d.mts\nactivity_paths.mjs\nagent_accounts.d.mts\nagent_accounts.mjs\nagent_conversations.d.mts\nagent_conversations.mjs\nagent_event_categories.mjs\nagent_model_catalog.d.mts\nagent_model_catalog.mjs\nagent_profiles.d.mts\nagent_profiles.mjs\nagent_selection.d.mts\nagent_selection.mjs\nagent_token_usage_summary.d.mts\nagent_token_usage_summary.mjs\nagent_usage_math.d.mts\nagent_usage_math.mjs\nbridge_errors.d.mts\nbridge_errors.mjs\ncard_activity.d.mts\ncard_activity.mjs\ndiagram_data.d.mts\ndiagram_data.mjs\nlocal_file_link_errors.d.mts\nlocal_file_link_errors.mjs\nmarkdown_header_fields.d.mts\nmarkdown_header_fields.mjs\npath_utils.d.mts\npath_utils.mjs\nproject_config_defaults.d.mts\nproject_config_defaults.mjs\nproject_stats.d.mts\nproject_stats.mjs\nreleased_card_actions.d.mts\nreleased_card_actions.mjs\nsequence_branch_progress.d.mts\n---\n240:export function supportsModelDiscovery(profile) {\n307:export function supportsPermissionMode(profile) {\n325:export function supportsThinkingLevel(profile, thinkingLevel) {\n398:export function supportsAgentStreaming(profile) {\n403:    if (!supportsAgentStreaming(profile)) throw new Error(`Agent profile does not support streaming: ${profile.name}`)\n---\ndesktop/src/shell/update_service.js\n---\nshared/agent_accounts.mjs:108:export function resolveAgentAccount(accounts, agent, accountId, defaultAccountId) {\nshared/agent_accounts.mjs:116:        defaultAccountId,",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-11",
+          "kind": "event",
+          "label": "ls shared | head -50; echo ---; grep -rnE \"supportsAgentStreaming|function supports\" shared/agent_profiles.mjs | head; echo ---; grep -rlniE \"cliVersion|checkForUpdate|updateCli|agent_update|npm (i|install) -g\" desktop/src app/src shared | grep -v test | head; echo ---; grep -rniE \"initialAccount|seedAccount|defaultAccount|migrat\" shared/agent_accounts.mjs desktop/src/actions/agent/agent_account_service.js | head -20",
+          "providerItemId": "toolu_01G9phGnXG2du1yJwyJ7fgFT",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:28.486Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-12",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp4s1j8P6nPoYJyFpH5:thinking:0",
+          "sequence": 12,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:30.411Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "grep -rniE \"\\-\\-version|cli.?version\" desktop/src shared app/src --include=*.js --include=*.mjs --include=*.ts --include=*.tsx -l | grep -v test | head; echo ---; grep -rniE \"seed|initial.*account|accountsSeeded|ensure.*account\" desktop/src/actions/agent shared/agent_accounts.mjs desktop/src/config 2>/dev/null | grep -v test | head; echo ---; sed -n 230,260p shared/agent_profiles.mjs; sed -n 395,410p shared/agent_profiles.mjs; grep -nE \"builtin|custom\" shared/agent_profiles.mjs | head -20",
+          "content": "desktop/src/actions/agent/agent_codex_cache_diagnostic.js\n---\ndesktop/src/actions/agent/agent_account_environment.js:5: * provider's configuration-directory variable; the initial account keeps the inherited environment.\ndesktop/src/actions/agent/agent_account_service.js:70:/** A removed account must not stay the remembered selection; a missing account ID resolves to the initial account. */\ndesktop/src/actions/agent/agent_account_service.js:91:    if (account.kind !== DIRECTORY_ACCOUNT_KIND) throw new Error(`The initial agent account cannot be removed or assigned a directory: ${accountId}`);\ndesktop/src/actions/agent/agent_conversation.js:14:const { initialAgentAccountId, supportsAgentAccounts } = require('../../../../shared/agent_accounts.mjs');\ndesktop/src/actions/agent/agent_conversation.js:179:/** Resolves the account owning a provider session; a missing `accountId` means the agent's initial account. */\ndesktop/src/actions/agent/agent_conversation.js:183:    return supportsAgentAccounts(session.agent) ? initialAgentAccountId(session.agent) : null;\ndesktop/src/actions/agent/agent_runner_service.js:21:const { initialAgentAccountId, supportsAgentAccounts } = require('./agent_accounts.mjs');\ndesktop/src/actions/agent/agent_runner_service.js:70:/** The account whose usage a run consumes; a run without an explicit account uses the agent's initial account. */\ndesktop/src/actions/agent/agent_runner_service.js:74:    return accountId ?? initialAgentAccountId(agent);\ndesktop/src/actions/agent/agent_runner_service.js:328:        if (account.kind === 'initial') return account;\n---\nexport function validateSpeedMode(value, source) {\n    if (!SPEED_MODES.includes(value)) {\n        const error = new Error(`Invalid speed mode in ${source}: ${String(value)}`);\n        error.code = 'invalid-speed-mode';\n        throw error;\n    }\n\n    return value;\n}\n\nexport function supportsModelDiscovery(profile) {\n    return profile.name === 'codex' || profile.name === 'claude';\n}\n\nexport function validatePermissionMode(value, source) {\n    if (typeof value !== 'string' || !PERMISSION_MODES.includes(value)) {\n        const error = new Error(`Invalid permission mode in ${source}: ${String(value)}`)\n        error.code = 'invalid-permission-mode'\n        throw error\n    }\n\n    return value\n}\n\nexport function validateThinkingLevel(value, source) {\n    if (typeof value !== 'string' || !THINKING_LEVELS.includes(value)) {\n        const error = new Error(`Invalid thinking level in ${source}: ${String(value)}`)\n        error.code = 'invalid-thinking-level'\n        throw error\n    }\n\n    return outputAdapter ? outputAdapter(command, searchEnabled) : command\n}\n\nexport function supportsAgentStreaming(profile) {\n    return STREAMING_COMMAND_ADAPTERS.has(profile.name)\n}\n\nexport function buildAgentStreamingCommand(profile, model, thinkingLevel, permissionMode = undefined, speedSettings = {}, agentTaskTrackingEnabled = true) {\n    if (!supportsAgentStreaming(profile)) throw new Error(`Agent profile does not support streaming: ${profile.name}`)\n    const validatedThinkingLevel = validateThinkingLevel(thinkingLevel, `agent profile ${profile.name}`)\n    let command = buildAgentCommand(profile, model)\n\n    if (validatedThinkingLevel !== 'none') {\n        const thinkingAdapter = THINKING_LEVEL_ADAPTERS.get(profile.name)\n        if (!thinkingAdapter) throw new Error(`Agent profile does not support thinking levels: ${profile.name}`)\n        command = thinkingAdapter(command, validatedThinkingLevel)",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-13",
+          "kind": "event",
+          "label": "grep -rniE \"\\-\\-version|cli.?version\" desktop/src shared app/src --include=*.js --include=*.mjs --include=*.ts --include=*.tsx -l | grep -v test | head; echo ---; grep -rniE \"seed|initial.*account|accountsSeeded|ensure.*account\" desktop/src/actions/agent shared/agent_accounts.mjs desktop/src/config 2>/dev/null | grep -v test | head; echo ---; sed -n 230,260p shared/agent_profiles.mjs; sed -n 395,410p shared/agent_profiles.mjs; grep -nE \"builtin|custom\" shared/agent_profiles.mjs | head -20",
+          "providerItemId": "toolu_013hiuGFW8BcVTtDnuHK55wR",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:32.961Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-14",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp5C1ydxXa4HBiVcVb6:thinking:0",
+          "sequence": 14,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:35.276Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "grep -nE \"export function|ACCOUNT|codex|claude\" shared/agent_accounts.mjs | head -40; echo ---; grep -rniE \"version\" desktop/src/actions/agent/agent_codex_cache_diagnostic.js | head -5; echo ---; grep -rnE \"mergeAgentProfiles|migrateAgentProfiles\" desktop/src app/src --include=*.js --include=*.ts --include=*.mjs | grep -v test | head",
+          "content": "3:export const ACCOUNT_AGENTS = ['codex', 'claude'];\n4:export const INITIAL_ACCOUNT_KIND = 'initial';\n5:export const DIRECTORY_ACCOUNT_KIND = 'directory';\n6:const INITIAL_ACCOUNT_NAME = 'Default';\n7:const INITIAL_ACCOUNT_ID_SUFFIX = '-initial';\n13:export function initialAgentAccountId(agent) {\n14:    return `${agent}${INITIAL_ACCOUNT_ID_SUFFIX}`;\n17:export function supportsAgentAccounts(agent) {\n18:    return ACCOUNT_AGENTS.includes(agent);\n21:export const DEFAULT_AGENT_ACCOUNTS = ACCOUNT_AGENTS.map((agent) => (\n22:    { id: initialAgentAccountId(agent), agent, kind: INITIAL_ACCOUNT_KIND, name: INITIAL_ACCOUNT_NAME }\n55:    if (value.kind === INITIAL_ACCOUNT_KIND) {\n59:        return { id, agent, kind: INITIAL_ACCOUNT_KIND, name };\n61:    if (value.kind !== DIRECTORY_ACCOUNT_KIND) throw new Error(`Invalid agent account kind in ${source}: ${String(value.kind)}`);\n65:    return { id, agent, kind: DIRECTORY_ACCOUNT_KIND, name, configDirectory };\n77:export function validateAgentAccounts(value, source) {\n82:    const directories = accounts.filter(({ kind }) => kind === DIRECTORY_ACCOUNT_KIND)\n85:    for (const agent of ACCOUNT_AGENTS) {\n86:        const hasInitial = accounts.some((account) => account.agent === agent && account.kind === INITIAL_ACCOUNT_KIND);\n94:export function resolveAgentAccounts(value, source) {\n95:    if (value === undefined) return structuredClone(DEFAULT_AGENT_ACCOUNTS);\n100:export function findAgentAccount(accounts, accountId) {\n108:export function resolveAgentAccount(accounts, agent, accountId, defaultAccountId) {\n---\n8:const CODEX_VERSION_PATTERN = /codex-cli\\s+(\\d+\\.\\d+\\.\\d+(?:-[^\\s]+)?)/iu;\n9:const VERSION_CHECK_TIMEOUT_MS = 5000;\n23:function coreVersion(version) {\n24:    return typeof version === 'string' ? version.match(/^\\d+\\.\\d+\\.\\d+/u)?.[0] ?? null : null;\n27:function codexVersionsMatch(runningVersion, cacheVersion) {\n---\ndesktop/src/actions/agent/agent_profiles.mjs:24:    mergeAgentProfiles,\ndesktop/src/actions/agent/agent_profiles.mjs:25:    migrateAgentProfiles,\ndesktop/src/shell/config.js:10:    migrateAgentProfiles,\ndesktop/src/shell/config.js:70:        agentProfiles: validateAgentProfiles(migrateAgentProfiles(values.agentProfiles)),\napp/src/components/actions/shared/use_action_run_settings.ts:6:    mergeAgentProfiles,\napp/src/components/actions/shared/use_action_run_settings.ts:32:    agentProfiles: ReturnType<typeof mergeAgentProfiles>,\napp/src/components/actions/shared/use_action_run_settings.ts:54:    const agentProfiles = mergeAgentProfiles(configuredAgentProfiles)\napp/src/data/agent_profiles.ts:19:    mergeAgentProfiles,\napp/src/data/agent_profiles.ts:20:    migrateAgentProfiles,\napp/src/services/application_startup_service.ts:11:import { mergeAgentProfiles } from '../data/agent_profiles'",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-15",
+          "kind": "event",
+          "label": "grep -nE \"export function|ACCOUNT|codex|claude\" shared/agent_accounts.mjs | head -40; echo ---; grep -rniE \"version\" desktop/src/actions/agent/agent_codex_cache_diagnostic.js | head -5; echo ---; grep -rnE \"mergeAgentProfiles|migrateAgentProfiles\" desktop/src app/src --include=*.js --include=*.ts --include=*.mjs | grep -v test | head",
+          "providerItemId": "toolu_01136EaZ6TtPoqimoyZiYMpQ",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:37.304Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-16",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp5WdQncfB6P78LvaR7:thinking:0",
+          "sequence": 16,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:39.844Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "sed -n 77,98p shared/agent_accounts.mjs; echo ---; grep -rnE \"'codex'|'claude'\" app/src/components/actions/run/schedule/action_schedule_options.ts app/src/components/actions/agent/action_agent_capability_fields.tsx | head; echo ---; ls desktop/src | head -30; grep -rliE \"remote.?client|websocket\" desktop/src --include=*.js | grep -v test | head -5",
+          "content": "export function validateAgentAccounts(value, source) {\n    if (!Array.isArray(value)) throw new Error(`Invalid agent accounts in ${source}`);\n    const accounts = value.map((account, index) => validateAgentAccount(account, `${source}[${index}]`));\n    requireUniqueValues(accounts.map(({ id }) => id), 'ID', source);\n    requireUniqueValues(accounts.map(({ agent, name }) => `${agent}/${name}`), 'name', source);\n    const directories = accounts.filter(({ kind }) => kind === DIRECTORY_ACCOUNT_KIND)\n        .map(({ configDirectory }) => directoryComparisonKey(configDirectory));\n    requireUniqueValues(directories, 'directory', source);\n    for (const agent of ACCOUNT_AGENTS) {\n        const hasInitial = accounts.some((account) => account.agent === agent && account.kind === INITIAL_ACCOUNT_KIND);\n        if (!hasInitial) throw new Error(`Missing initial agent account for ${agent} in ${source}`);\n    }\n\n    return accounts;\n}\n\n/** A missing collection resolves to the initial accounts without persisting them. */\nexport function resolveAgentAccounts(value, source) {\n    if (value === undefined) return structuredClone(DEFAULT_AGENT_ACCOUNTS);\n\n    return validateAgentAccounts(value, source);\n}\n---\napp/src/components/actions/run/schedule/action_schedule_options.ts:11:    agent: 'claude' | 'codex'\napp/src/components/actions/run/schedule/action_schedule_options.ts:28:    const milliseconds = agent === 'codex' && resetsAt < UNIX_MILLISECONDS_THRESHOLD ? resetsAt * 1000 : resetsAt\napp/src/components/actions/run/schedule/action_schedule_options.ts:46:            agent: 'claude' as const,\napp/src/components/actions/run/schedule/action_schedule_options.ts:48:            expectedResetAt: resetTimestamp('claude', window.resetsAt),\napp/src/components/actions/run/schedule/action_schedule_options.ts:64:                    agent: 'codex',\napp/src/components/actions/run/schedule/action_schedule_options.ts:66:                    expectedResetAt: resetTimestamp('codex', bucket.primary.resetsAt),\napp/src/components/actions/run/schedule/action_schedule_options.ts:77:                    agent: 'codex',\napp/src/components/actions/run/schedule/action_schedule_options.ts:79:                    expectedResetAt: resetTimestamp('codex', bucket.secondary.resetsAt),\napp/src/components/actions/agent/action_agent_capability_fields.tsx:88:            speedMode: projected.agent === 'codex' ? projected.speedMode : undefined,\napp/src/components/actions/agent/action_agent_capability_fields.tsx:253:            {definition.agent === 'codex' ? (\n---\nactions\ngit\nintegrations\nproject\nshell\nstats\ntest\ndesktop/src/integrations/remote_control_service.js",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-17",
+          "kind": "event",
+          "label": "sed -n 77,98p shared/agent_accounts.mjs; echo ---; grep -rnE \"'codex'|'claude'\" app/src/components/actions/run/schedule/action_schedule_options.ts app/src/components/actions/agent/action_agent_capability_fields.tsx | head; echo ---; ls desktop/src | head -30; grep -rliE \"remote.?client|websocket\" desktop/src --include=*.js | grep -v test | head -5",
+          "providerItemId": "toolu_01VdVxyJiFiyVPEmir1CorES",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:41.793Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-18",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp5qtYFq1DrgADwCRrK:thinking:0",
+          "sequence": 18,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:08:56.390Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "grep -cE \"codex|claude\" desktop/src/actions/agent/agent_executable_availability.js desktop/src/actions/agent/agent_stderr_filter.js desktop/src/actions/agent/agent_secret_redaction.js desktop/src/actions/agent/agent_file_change.js desktop/src/actions/agent/agent_run_transcript.js",
+          "content": "desktop/src/actions/agent/agent_executable_availability.js:0\ndesktop/src/actions/agent/agent_stderr_filter.js:0\ndesktop/src/actions/agent/agent_secret_redaction.js:0\ndesktop/src/actions/agent/agent_file_change.js:0\ndesktop/src/actions/agent/agent_run_transcript.js:0",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-19",
+          "kind": "event",
+          "label": "grep -cE \"codex|claude\" desktop/src/actions/agent/agent_executable_availability.js desktop/src/actions/agent/agent_stderr_filter.js desktop/src/actions/agent/agent_secret_redaction.js desktop/src/actions/agent/agent_file_change.js desktop/src/actions/agent/agent_run_transcript.js",
+          "providerItemId": "toolu_01RK7xs9crD3ecKwKGgnenJw",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:08:57.936Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-20",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNp72ubjma2tsCVYyoAJ:thinking:0",
+          "sequence": 20,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:09:05.809Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "The doc mostly matches the code, but it isn't complete. The problem statement is accurate, and one requirement adds new functionality without a matching acceptance criterion. I haven't changed anything.\n\n**Confirmed against the code**\n- **Claude as the fallback:** `providerTranscriptEvents` in `desktop/src/actions/agent/agent_provider_protocol.js` treats any agent that isn't Codex as Claude. About 30 files branch on `'codex'` or `'claude'`.\n- **Initial account exactly once:** this criterion is justified. `validateAgentAccounts` in `shared/agent_accounts.mjs` throws if any provider listed in `ACCOUNT_AGENTS` has no initial account. Adding a provider there would make existing saved configs fail to load.\n- **Features the table covers exist today:** resume, fork, compaction, custom command profiles (`mergeAgentProfiles`) and remote clients (`remote_control_service.js`).\n\n**Problems**\n1. **\"Models and updates\" adds a new feature.** MD2 has no CLI version check or CLI update today. The only version probe is the Codex cache diagnostic in `agent_codex_cache_diagnostic.js`, and `desktop/src/shell/update_service.js` updates the app itself. No acceptance criterion covers CLI updates. When F_505 says \"updating models\", it most likely means refreshing the model catalog. I'd drop CLI updates or move them to a separate feature.\n2. **\"Share capability definitions\" is already partly done, and the doc doesn't say what changes.** The definitions already live in `shared/` (`agent_profiles.mjs`, `agent_accounts.mjs`). The problem is that capabilities are keyed by name: `supportsModelDiscovery` checks the profile name for `codex` or `claude`, accounts use the `ACCOUNT_AGENTS` list, and streaming and thinking levels use adapter maps keyed by profile name. The doc should say these name checks become a declared set of capabilities.\n3. **Usage normalization is ambiguous.** `action_schedule_options.ts` in the app converts Codex reset times from seconds to milliseconds. The doc should say providers normalize timestamps on the desktop, so the app needs no provider branch.\n4. **Affected components are missing.** AGENTS.md asks design docs to list affected components and the changes they need. The doc names categories but no modules or call sites. At minimum it should name the shared files, `agent_provider_protocol.js`, the account, usage and catalog services, and the app components that branch on provider names.\n5. **No architecture note.** A provider registry is an architectural decision. Per AGENTS.md, it belongs in its own file under `design/architecture/`, linked from this doc.\n6. **\"Exactly once\" doesn't say how.** It doesn't say whether the missing initial account is injected when the config loads and then persisted, or only resolved in memory. Today, `resolveAgentAccounts` creates the defaults without persisting them.\n7. **Front matter:** `owner` and `affects` are empty.\n\nThe only uncommitted change in this doc is the added `agents:` entry, which looks fine.\n\nWant me to update F_506 to fix problems 1 to 6? If so, should CLI updates be dropped from the doc or kept with a matching acceptance criterion?",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 21,
+          "timestamp": "2026-12-25T17:09:09.270Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -53,29 +321,42 @@
           "agent": "claude",
           "conversationId": "baef3e7e-41af-4597-95e4-1b5f9041593e",
           "createdAt": "2026-12-25T17:08:05.041Z",
-          "lastUsedAt": "2026-12-25T17:08:05.041Z",
-          "synchronizedThroughMessageId": "submission-f9212279-a861-463e-b682-be16de3b7f4e",
+          "lastUsedAt": "2026-12-25T17:09:09.270Z",
+          "synchronizedThroughMessageId": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-1-assistant-1",
           "usageBaseline": {
-            "costUsd": 0,
+            "costUsd": 0.5266222,
+            "resultId": "1b936210-6ca5-4af3-822c-49e5a0dab830",
             "tokens": {
-              "cachedInputTokens": 0,
-              "inputTokens": 0,
-              "outputTokens": 0,
+              "cachedInputTokens": 502359,
+              "inputTokens": 19,
+              "outputTokens": 5061,
               "reasoningTokens": 0,
-              "totalTokens": 0
+              "totalTokens": 507439
             }
           }
         }
       ],
       "startedAt": "2026-12-25T17:08:02.614Z",
-      "status": "running",
+      "status": "waitingForInput",
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-25T17:08:02.614Z"
+        "breakdown": {
+          "reasoningMs": 19465,
+          "toolMs": 17391
+        },
+        "elapsedMs": 66656,
+        "runningStartedAt": null
       },
       "title": "+",
+      "usage": {
+        "cachedInputTokens": 502359,
+        "inputTokens": 19,
+        "outputTokens": 5061,
+        "reasoningTokens": 0,
+        "totalTokens": 507439,
+        "costUsd": 0.5266222
+      },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
