@@ -7,6 +7,7 @@ status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__ddade00d-6fb2-4025-9cbd-dbe107606742.json
 policy:
 ---
 
