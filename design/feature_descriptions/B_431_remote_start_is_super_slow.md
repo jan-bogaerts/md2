@@ -1,0 +1,15 @@
+---
+author: 
+id: B_431
+internalId: ddade00d-6fb2-4025-9cbd-dbe107606742
+title: Remote start is super slow
+status: design
+owner: 
+affects:
+agents:
+policy:
+---
+
+When running the app externally (serve is running), it can take several minutes to start the app. Loading stats is even slower. There is a clear issue
+
+&#x20;What does the app do differently when loaded remotely vs local?
