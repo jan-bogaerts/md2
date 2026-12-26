@@ -29,7 +29,7 @@ Register each built-in provider under a stable ID matching its profile name. Sha
 | Conversation | Decode batch output and define the streaming lifecycle, event payloads, ordering, errors and cleanup. Support follow-up messages, questions, approvals, tools, tasks and subagents where available. |
 | Sessions | Capture provider session and turn IDs. Declare support for resume, fork and compaction independently. |
 | Accounts | Resolve the account environment, isolate credentials, launch login and check authentication. |
-| Models and updates | Discover and refresh models per account. Expose CLI version checks and updates separately from catalog refresh. |
+| Models | Discover and refresh models per account. |
 | Usage | Normalize turn token counts and context usage separately from account quotas, reset windows and polling or live updates. |
 
 Keep process lifecycle, persistence, retries and scheduling in MD2's existing services. Route provider operations through the interfaces. Use the same capability information for desktop and remote clients, including action defaults, sequences, account configuration, usage displays and reset triggers.

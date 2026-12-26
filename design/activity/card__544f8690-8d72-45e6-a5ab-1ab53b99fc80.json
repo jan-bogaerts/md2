@@ -37,7 +37,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 59979
+        "usedTokens": 69397
       },
       "entries": [
         {
@@ -343,6 +343,271 @@
           "role": "assistant",
           "sequence": 24,
           "timestamp": "2026-12-25T17:12:38.821Z"
+        },
+        {
+          "content": "> Models and updates\" adds a new feature.\n\nI dont understand. I did not ask for new features here. What is going on",
+          "id": "submission-c3adcef6-8dff-41c9-8717-bca4ab0bda31",
+          "kind": "message",
+          "role": "user",
+          "sequence": 25,
+          "timestamp": "2026-12-25T17:15:36.134Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-26",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNpcQ1AW1jff6YfNXCJp:thinking:0",
+          "sequence": 26,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:15:38.671Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "You didn't ask for one, but the doc currently asks for one. Line 32 of F_506 says:\n\n> | Models and updates | Discover and refresh models per account. Expose CLI version checks and updates separately from catalog refresh. |\n\nThe second sentence means MD2 would check which version of the Claude or Codex CLI is installed and update it. MD2 doesn't do that today. The only version check in the code is inside the Codex cache diagnostic. So that sentence asks for new functionality, and that doesn't fit a feature whose goal is defining interfaces for what MD2 already does.\n\nIt most likely came from F_505's wording \"updating models\", which got read as updating the CLI. Model catalog refresh, the first sentence of that row, does exist today and belongs there.\n\nThe fix is to delete the second sentence and rename the row from \"Models and updates\" to \"Models\".\n\nWant me to make that edit to F_506?",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-3-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-12-25T17:15:41.334Z"
+        },
+        {
+          "content": "Remove",
+          "id": "submission-cdad4e5f-3c77-493e-8d18-3c0d2ffacce5",
+          "kind": "message",
+          "role": "user",
+          "sequence": 28,
+          "timestamp": "2026-12-25T17:16:37.048Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_506_define_provider_interfaces_for_agent_clis.md",
+          "deletions": 1,
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-29",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_506_define_provider_interfaces_for_agent_clis.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01K9VmMF6NAN6wpEow1Tgbyz",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:16:42.285Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "I removed it from F_506. The row is now called \"Models\" and only says \"Discover and refresh models per account.\" Nothing else in the doc changed.",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-4-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 30,
+          "timestamp": "2026-12-25T17:16:47.623Z"
+        },
+        {
+          "content": "> Affected components are missing\n\nNot a valid problem. Dont focus on this",
+          "id": "submission-b82d846c-56e6-4ed2-806a-03cbe6a6e100",
+          "kind": "message",
+          "role": "user",
+          "sequence": 31,
+          "timestamp": "2026-12-25T17:18:57.760Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-32",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNpsG6KsGgwvKZGUNDvp:thinking:0",
+          "sequence": 32,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:18:59.921Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\.claude\\projects\\C--Users-janbo-Documents-dev-md2\\memory\\feature-docs-no-component-lists.md",
+          "deletions": 0,
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-33",
+          "insertions": 15,
+          "kind": "event",
+          "label": "Write",
+          "output": "File created successfully at: C:\\Users\\janbo\\.claude\\projects\\C--Users-janbo-Documents-dev-md2\\memory\\feature-docs-no-component-lists.md",
+          "providerItemId": "toolu_01BN4Ez3FcCnLMFkW9yZhxcM",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:19:02.747Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "cd /c/Users/janbo/.claude/projects/C--Users-janbo-Documents-dev-md2/memory && echo \"- [Feature docs need no component lists](feature-docs-no-component-lists.md) — don't flag missing affected-module lists in feature doc reviews\" >> MEMORY.md",
+          "content": "Shell cwd was reset to C:\\Users\\janbo\\Documents\\dev\\md2",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-34",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/.claude/projects/C--Users-janbo-Documents-dev-md2/memory && echo \"- [Feature docs need no component lists](feature-docs-no-component-lists.md) — don't flag missing affected-module lists in feature doc reviews\" >> MEMORY.md",
+          "providerItemId": "toolu_01DUPWWdq9rdSgCNEDPBurdG",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:19:07.976Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "OK, I've dropped that one and saved it to memory so I won't raise it in future reviews.\n\nThese are still open: name-keyed capability checks (2), where reset timestamps get normalized (3), the architecture note (5), how the initial account is added \"exactly once\" (6), and the empty front matter (7). Tell me which ones to fix, if any.",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-5-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 35,
+          "timestamp": "2026-12-25T17:19:10.246Z"
+        },
+        {
+          "content": "> Exactly once\" doesn't say how.\n\nBad explenation, dont understand what you are saying",
+          "id": "submission-94d32fae-3a1d-4cfa-9454-4344afad2d98",
+          "kind": "message",
+          "role": "user",
+          "sequence": 36,
+          "timestamp": "2026-12-25T17:19:50.671Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-37",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNpwAHSTX5NV6xyddpiw:thinking:0",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:19:55.215Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Here's what I meant, with an example.\n\nEach provider that supports accounts, currently Claude and Codex, gets a built-in account called \"Default\". When MD2 loads the saved config, `validateAgentAccounts` in `shared/agent_accounts.mjs` checks that each of those providers has its Default account. If one is missing, the config fails to load.\n\nSay Antigravity is added as a provider with accounts. A user's saved config only has Default accounts for Claude and Codex. Without special handling, MD2 would refuse to load that config. Your acceptance criterion covers exactly this: the new provider gets its Default account added, once, with no duplicates.\n\nMy point was that the doc doesn't say when that account gets added: written into the config file at load time, or only created in memory each time.\n\nLooking at it again, that's an implementation choice, not a gap in the design. The criterion already states the required behavior. I'd drop this finding.",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-6-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 38,
+          "timestamp": "2026-12-25T17:19:57.840Z"
+        },
+        {
+          "content": "> and saved it to memory so I won't raise it in future reviews\n\nThis is not important. Remove what you added to mem.",
+          "id": "submission-bca7fc76-df0d-43c4-8ab4-dda162db08f0",
+          "kind": "message",
+          "role": "user",
+          "sequence": 39,
+          "timestamp": "2026-12-25T17:20:45.978Z"
+        },
+        {
+          "command": "cd /c/Users/janbo/.claude/projects/C--Users-janbo-Documents-dev-md2/memory && rm feature-docs-no-component-lists.md && sed -i '/feature-docs-no-component-lists.md/d' MEMORY.md && cat MEMORY.md",
+          "content": "- [App test & typecheck](app-test-and-typecheck.md) — use `npm run typecheck`, never `npm run build` to check types; vitest uses threads pool\n- [No doc rewrites without approval](no-doc-rewrites-without-approval.md) — never modify existing design/feature docs without explicit yes\n- [md2 is simple, free, open source](md2-simple-free-open-source.md) — no vendor backend/paid infra in solutions; prefer simplest design\n- [Granular events, no object republish](granular-events-no-object-republish.md) — scoped EventTarget events only; never hand-rolled listener maps, never republish a card/snapshot for one field\n- [Findings before changes](findings-before-changes.md) — report findings + ask permission before editing; \"fix all\" does not carry to later questions\n- [Services own keyboard shortcuts](services-own-keyboard-shortcuts.md) — global + per-view keyboard services track active view; no registration in tsx\n- [Keep responses short](keep-responses-short.md) — direct answer first, no extra sections unless asked\n- [Readable prose, no shorthand](readable-prose-no-shorthand.md) — avoid bare fragments like \":248 fires\"; name file/function in full sentences\nShell cwd was reset to C:\\Users\\janbo\\Documents\\dev\\md2",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-40",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/.claude/projects/C--Users-janbo-Documents-dev-md2/memory && rm feature-docs-no-component-lists.md && sed -i '/feature-docs-no-component-lists.md/d' MEMORY.md && cat MEMORY.md",
+          "providerItemId": "toolu_01MdPEkcL3f5WEj4L8uTMWvj",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:20:50.126Z",
+          "type": "commandExecution"
+        },
+        {
+          "agent": "claude",
+          "content": "I deleted that memory file and its line in the `MEMORY.md` index, so memory is back to how it was before.",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-7-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 41,
+          "timestamp": "2026-12-25T17:20:51.686Z"
+        },
+        {
+          "content": "> If one is missing, the config fails to load.\n\nNot ok. App needs to load, we can not crash because of bad config. Show warning, dont load that account the.",
+          "id": "submission-4f1bdbbb-f86d-4343-84d2-1a53d0ad9470",
+          "kind": "message",
+          "role": "user",
+          "sequence": 42,
+          "timestamp": "2026-12-25T17:23:04.608Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-43",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNqBTZ9ud5Z2tHWNTwnK:thinking:0",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:23:07.342Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "grep -rnE \"resolveAgentAccounts|validateAgentAccounts\" desktop/src app/src shared --include=*.js --include=*.mjs --include=*.ts --include=*.tsx | grep -v test",
+          "content": "desktop/src/actions/action/action_scheduler_service.js:4:const { initialAgentAccountId, resolveAgentAccount, resolveAgentAccounts } = require('../../../../shared/agent_accounts.mjs');\ndesktop/src/actions/action/action_scheduler_service.js:547:        const accounts = resolveAgentAccounts(this.agentAccountsProvider(), 'desktop config');\ndesktop/src/actions/agent/agent_profiles.mjs:6:import { resolveAgentAccount, resolveAgentAccounts } from '../../../../shared/agent_accounts.mjs';\ndesktop/src/actions/agent/agent_profiles.mjs:61:        resolveAgentAccounts(config.agentAccounts, 'desktop config'),\ndesktop/src/actions/schedule/scheduled_card_sequence_engine.js:2:const { resolveAgentAccount, resolveAgentAccounts } = require('../../../../shared/agent_accounts.mjs');\ndesktop/src/actions/schedule/scheduled_card_sequence_engine.js:421:        resolveAgentAccount(resolveAgentAccounts(agentAccounts, 'desktop config'), schedule.agentSelection.agent, schedule.agentSelection.accountId);\ndesktop/src/shell/config.js:22:    validateAgentAccounts,\ndesktop/src/shell/config.js:64:    const agentAccounts = validateAgentAccounts(values.agentAccounts, 'desktop.agentAccounts');\ndesktop/src/shell/local_bridge_dispatch.js:2:const { resolveAgentAccount, resolveAgentAccounts } = require('../actions/agent/agent_accounts.mjs');\ndesktop/src/shell/local_bridge_dispatch.js:99:        resolveAgentAccounts(agentAccounts, 'desktop config'),\napp/src/components/actions/run/sequence/card_sequence_draft_service.ts:9:import { resolveAgentAccount, resolveAgentAccounts } from '../../../../data/agent_accounts';\napp/src/components/actions/run/sequence/card_sequence_draft_service.ts:149:            resolveAgentAccount(resolveAgentAccounts(sources.accounts, 'sequence execution settings'), selection.agent, selection.accountId);\napp/src/components/actions/run/sequence/card_sequence_draft_service.ts:400:            ? resolveAgentAccount(resolveAgentAccounts(this.sources.accounts, 'sequence execution settings'), selection.agent, selection.accountId)\napp/src/data/agent_accounts.ts:9:    resolveAgentAccounts,\napp/src/data/agent_accounts.ts:11:    validateAgentAccounts,\napp/src/services/config/config_service.ts:11:import { validateAgentAccounts, type AgentAccount } from '../../data/agent_accounts'\napp/src/services/config/config_service.ts:244:    if (entry.type === 'json' && key === 'desktop.agentAccounts') return validateAgentAccounts(value, entry.key) as ConfigValueTypes[K]\nshared/agent_accounts.mjs:77:export function validateAgentAccounts(value, source) {\nshared/agent_accounts.mjs:94:export function resolveAgentAccounts(value, source) {\nshared/agent_accounts.mjs:97:    return validateAgentAccounts(value, source);",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-44",
+          "kind": "event",
+          "label": "grep -rnE \"resolveAgentAccounts|validateAgentAccounts\" desktop/src app/src shared --include=*.js --include=*.mjs --include=*.ts --include=*.tsx | grep -v test",
+          "providerItemId": "toolu_01Saz4L5HpjJyZop8kSduEdH",
+          "sequence": 44,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:23:08.510Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "sed -n 40,110p desktop/src/shell/config.js; grep -rnE \"readDesktopConfig|loadConfig|function .*[Cc]onfig\\(\" desktop/src/shell/config.js | head",
+          "content": "function validateSelectedAccounts(agentSelection, agentAccounts) {\n    for (const [agent, { accountId }] of Object.entries(agentSelection.settingsByAgent)) {\n        resolveAgentAccount(agentAccounts, agent, accountId);\n    }\n}\n\nfunction validateDesktopConfig(values) {\n    if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('Missing desktop config');\n    const editorCommand = requireString(values.editorCommand, 'editorCommand');\n    if (!editorCommand.includes('{{file}}')) throw new Error('Config field desktop.editorCommand requires {{file}} placeholder');\n    const mergeConflictResolverCommand = requireString(values.mergeConflictResolverCommand, 'mergeConflictResolverCommand', true);\n    if (mergeConflictResolverCommand.length > 0 && !mergeConflictResolverCommand.includes('{{file}}')) {\n        throw new Error('Config field desktop.mergeConflictResolverCommand requires {{file}} placeholder when configured');\n    }\n    if (typeof values.codexSearchEnabled !== 'boolean') throw new Error('Missing config field: desktop.codexSearchEnabled');\n    if (values.diffViewType !== 'split' && values.diffViewType !== 'unified') {\n        throw new Error('Config field desktop.diffViewType must be split or unified');\n    }\n    if (typeof values.agentTaskTrackingEnabled !== 'boolean') throw new Error('Missing config field: desktop.agentTaskTrackingEnabled');\n    if (!Number.isInteger(values.remoteControlPort) || values.remoteControlPort < 1 || values.remoteControlPort > 65535) {\n        throw new Error('Config field desktop.remoteControlPort must be an integer from 1 through 65535');\n    }\n\n    const agentSelection = validateAgentSelectionState(values.agentSelection, 'desktop.agentSelection');\n    const agentAccounts = validateAgentAccounts(values.agentAccounts, 'desktop.agentAccounts');\n    validateSelectedAccounts(agentSelection, agentAccounts);\n\n    return {\n        agentSelection,\n        agentAccounts,\n        agentProfiles: validateAgentProfiles(migrateAgentProfiles(values.agentProfiles)),\n        agentTaskTrackingEnabled: values.agentTaskTrackingEnabled,\n        codexSearchEnabled: values.codexSearchEnabled,\n        diffViewType: values.diffViewType,\n        editorCommand,\n        mergeConflictResolverCommand,\n        remoteControlPort: values.remoteControlPort,\n    };\n}\n\nfunction resolveAppUrl(env = process.env) {\n    if (!env.MD2_APP_URL) throw new Error('MD2_APP_URL is required for the unpackaged renderer');\n\n    return env.MD2_APP_URL;\n}\n\nfunction originFromUrl(url) {\n    return new URL(url).origin;\n}\n\nfunction resolveBridgeAllowedOrigins(config, appUrl = resolveAppUrl()) {\n    if (Array.isArray(config.bridgeAllowedOrigins) && config.bridgeAllowedOrigins.length > 0) {\n        return config.bridgeAllowedOrigins.map((origin) => {\n            if (typeof origin !== 'string' || origin.length === 0) throw new Error('Invalid bridgeAllowedOrigins entry');\n\n            return origin;\n        });\n    }\n\n    return [originFromUrl(appUrl)];\n}\n\nfunction resolveDesktopConfig(env = process.env) {\n    // Clone so the MD2_AGENT override below cannot mutate the shared built-in constant.\n    const agentProfiles = structuredClone(BUILTIN_AGENT_PROFILES);\n    if (env.MD2_AGENT) {\n        const defaultProfile = agentProfiles.find((profile) => profile.name === DEFAULT_DESKTOP_AGENT);\n        defaultProfile.command = [env.MD2_AGENT];\n    }\n    const bridgeAllowedOrigins = env.MD2_BRIDGE_ALLOWED_ORIGINS\n        ? env.MD2_BRIDGE_ALLOWED_ORIGINS.split(',').map((origin) => origin.trim()).filter((origin) => origin.length > 0)\n46:function validateDesktopConfig(values) {\n102:function resolveDesktopConfig(env = process.env) {\n127:function readStoredDesktopConfig(store) {\n177:function readDesktopConfig(store, env = process.env) {\n196:function writeDesktopConfig(store, values) {\n204:function saveDesktopConfig(store, values, env = process.env) {\n208:    return validateDesktopConfig(readDesktopConfig(store, env));\n224:    readDesktopConfig,",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-45",
+          "kind": "event",
+          "label": "sed -n 40,110p desktop/src/shell/config.js; grep -rnE \"readDesktopConfig|loadConfig|function .*[Cc]onfig\\(\" desktop/src/shell/config.js | head",
+          "providerItemId": "toolu_01T59mFiC3vnwWByGNy3TFmy",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:23:10.974Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "sed -n 127,215p desktop/src/shell/config.js; grep -rnE \"validateDesktopConfig|readDesktopConfig\\(\" desktop/src --include=*.js | grep -v test | grep -v \"shell/config.js\"",
+          "content": "function readStoredDesktopConfig(store) {\n    return store.get(DESKTOP_CONFIG_STORE_KEY) || {};\n}\n\nfunction removeObsoletePermissionFields(value) {\n    return Object.fromEntries(Object.entries(value).filter(([fieldName]) => (\n        fieldName !== 'accessLevel'\n        && fieldName !== 'agent'\n        && fieldName !== 'approvalPolicy'\n        && fieldName !== 'model'\n        && fieldName !== 'permissionMode'\n        && fieldName !== 'thinkingLevel'\n    )));\n}\n\nfunction migrateStoredAgentSelection(stored) {\n    if (stored.agentSelection !== undefined) return stored;\n    const activeAgent = typeof stored.agent === 'string' && stored.agent.length > 0\n        ? stored.agent\n        : DEFAULT_DESKTOP_AGENT;\n    const model = typeof stored.model === 'string' ? stored.model : DEFAULT_DESKTOP_MODEL;\n    const permissionMode = typeof stored.permissionMode === 'string'\n        ? stored.permissionMode\n        : DEFAULT_DESKTOP_PERMISSION_MODE;\n    const thinkingLevel = typeof stored.thinkingLevel === 'string'\n        ? stored.thinkingLevel\n        : DEFAULT_DESKTOP_THINKING_LEVEL;\n\n    const hasStoredAgentSettings = stored.model !== undefined || stored.thinkingLevel !== undefined;\n    const settingsByAgent = hasStoredAgentSettings ? { [activeAgent]: { model, thinkingLevel } } : {};\n\n    return { ...removeObsoletePermissionFields(stored), agentSelection: { activeAgent, permissionMode, settingsByAgent } };\n}\n\nfunction applyDefaultAgentProfileModels(agentProfiles) {\n    if (!Array.isArray(agentProfiles)) return agentProfiles;\n\n    return agentProfiles.map((profile) => {\n        if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return profile;\n\n        const modelsAreMissing = profile.models === undefined || (Array.isArray(profile.models) && profile.models.length === 0);\n        if (!modelsAreMissing) return profile;\n\n        const builtInProfile = BUILTIN_AGENT_PROFILES.find(({ name }) => name === profile.name);\n        if (!builtInProfile) return profile;\n\n        return { ...profile, models: builtInProfile.models };\n    });\n}\n\nfunction readDesktopConfig(store, env = process.env) {\n    const stored = readStoredDesktopConfig(store);\n    const storedValues = migrateStoredAgentSelection(stored);\n    const resolved = { ...resolveDesktopConfig(env), ...storedValues };\n    const profilesWithDefaultModels = applyDefaultAgentProfileModels(resolved.agentProfiles);\n    const agentProfiles = normalizeAgentProfiles(profilesWithDefaultModels);\n    if (env.MD2_AGENT) {\n        const defaultProfile = agentProfiles.find((profile) => profile.name === DEFAULT_DESKTOP_AGENT);\n        if (defaultProfile) defaultProfile.command = [env.MD2_AGENT];\n    }\n\n    const agentSelection = resolveAgentSelectionState(resolved.agentSelection, agentProfiles);\n    if (JSON.stringify(storedValues) !== JSON.stringify(stored)) {\n        store.set(DESKTOP_CONFIG_STORE_KEY, { ...storedValues, agentSelection });\n    }\n\n    return { ...resolved, agentProfiles, agentSelection };\n}\n\nfunction writeDesktopConfig(store, values) {\n    const storedValues = removeObsoletePermissionFields(readStoredDesktopConfig(store));\n    const next = { ...storedValues, ...values };\n    store.set(DESKTOP_CONFIG_STORE_KEY, next);\n\n    return next;\n}\n\nfunction saveDesktopConfig(store, values, env = process.env) {\n    const normalized = validateDesktopConfig(values);\n    writeDesktopConfig(store, normalized);\n\n    return validateDesktopConfig(readDesktopConfig(store, env));\n}\n\nmodule.exports = {\n    DEFAULT_DESKTOP_AGENT,\n    DEFAULT_DESKTOP_PERMISSION_MODE,\n    DEFAULT_DESKTOP_MODEL,\n    DEFAULT_DESKTOP_THINKING_LEVEL,\ndesktop/src/shell/local_bridge_dispatch.js:94:    const { agentAccounts, agentProfiles, agentSelection } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:112:    const { agentAccounts, agentProfiles } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:266:            const { agentAccounts, agentProfiles } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:358:            const { agentProfiles } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:362:        loadDesktopConfig: () => readDesktopConfig(desktopConfigStore),\ndesktop/src/shell/local_bridge_dispatch.js:732:            const { agentProfiles } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:795:            const { editorCommand } = readDesktopConfig(desktopConfigStore);\ndesktop/src/shell/local_bridge_dispatch.js:837:                readDesktopConfig(desktopConfigStore), {}, false,",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-46",
+          "kind": "event",
+          "label": "sed -n 127,215p desktop/src/shell/config.js; grep -rnE \"validateDesktopConfig|readDesktopConfig\\(\" desktop/src --include=*.js | grep -v test | grep -v \"shell/config.js\"",
+          "providerItemId": "toolu_01Fz4J1hpFxNpf6sLekgouaq",
+          "sequence": 46,
+          "status": "completed",
+          "timestamp": "2026-12-25T17:23:13.344Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-event-47",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiNqC6DnTNeMnK1KfEdix:thinking:0",
+          "sequence": 47,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-25T17:23:20.478Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "I overstated it, sorry. I checked the load path, and the config doesn't fail to load when an account is invalid. Here's what actually happens:\n\n- **Loading:** `readDesktopConfig` in `desktop/src/shell/config.js` doesn't validate accounts, so the desktop config still loads.\n- **Using the accounts:** the error shows up whenever accounts are used. `resolveAgentAccounts` in `shared/agent_accounts.mjs` throws, and it's called for every agent run (`resolveAgentConfiguration`), by the scheduler (`action_scheduler_service.js` and `scheduled_card_sequence_engine.js`), by the bridge (`local_bridge_dispatch.js`) and by sequence runs in the app (`card_sequence_draft_service.ts`). The app's `config_service.ts` also throws when it reads `desktop.agentAccounts`.\n- **Effect:** one bad account entry, or a missing Default account, blocks all agent runs for every provider, not just the broken one.\n\nWhat you're describing is different: skip the invalid account, show a warning, and let everything else keep working. This should go into F_506, because adding a provider is exactly the case where saved accounts become invalid. I'd replace the \"exactly once\" sentence in the third acceptance criterion with:\n\n> Invalid or incomplete saved accounts never block loading or other accounts. MD2 warns, skips the invalid account and adds a missing initial account for a newly supported provider.\n\nWant me to make that change in F_506?",
+          "id": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-8-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 48,
+          "timestamp": "2026-12-25T17:23:20.513Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -353,17 +618,17 @@
           "agent": "claude",
           "conversationId": "baef3e7e-41af-4597-95e4-1b5f9041593e",
           "createdAt": "2026-12-25T17:08:05.041Z",
-          "lastUsedAt": "2026-12-25T17:12:38.821Z",
-          "synchronizedThroughMessageId": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-2-assistant-1",
+          "lastUsedAt": "2026-12-25T17:23:20.513Z",
+          "synchronizedThroughMessageId": "agent-turn-586478ef-1745-4725-a64f-503ac0841c66-turn-8-assistant-1",
           "usageBaseline": {
-            "costUsd": 0.5568674,
-            "resultId": "798c91ca-26ea-4fc6-bdfb-e526adb8e1b8",
+            "costUsd": 0.8637136,
+            "resultId": "3d2150a9-e765-41f6-bd2d-ad541ec70c70",
             "tokens": {
-              "cachedInputTokens": 562014,
-              "inputTokens": 23,
-              "outputTokens": 5520,
+              "cachedInputTokens": 1379006,
+              "inputTokens": 60,
+              "outputTokens": 9081,
               "reasoningTokens": 0,
-              "totalTokens": 567557
+              "totalTokens": 1388147
             }
           }
         }
@@ -372,20 +637,20 @@
       "status": "waitingForInput",
       "timer": {
         "breakdown": {
-          "reasoningMs": 20701,
-          "toolMs": 17391
+          "reasoningMs": 33404,
+          "toolMs": 30243
         },
-        "elapsedMs": 71690,
+        "elapsedMs": 128733,
         "runningStartedAt": null
       },
       "title": "+",
       "usage": {
-        "cachedInputTokens": 562014,
-        "inputTokens": 23,
-        "outputTokens": 5520,
+        "cachedInputTokens": 1379006,
+        "inputTokens": 60,
+        "outputTokens": 9081,
         "reasoningTokens": 0,
-        "totalTokens": 567557,
-        "costUsd": 0.5568674
+        "totalTokens": 1388147,
+        "costUsd": 0.8637136
       },
       "usageSchemaVersion": 1,
       "viewed": false
