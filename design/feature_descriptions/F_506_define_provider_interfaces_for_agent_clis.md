@@ -39,7 +39,7 @@ Keep process lifecycle, persistence, retries and scheduling in MD2's existing se
 
 - Claude and Codex use the interfaces and retain their existing behavior. Custom command profiles still work for non-streaming actions.
 - Unsupported controls are hidden or disabled. Explicit requests for unsupported operations fail clearly before launching the CLI. No provider inherits another provider's commands or protocol by default.
-- Existing configurations load when a built-in provider is added. Preserve user overrides, selected accounts and conversation history. A newly supported account provider gets its initial account exactly once.
+- Existing configurations load when a built-in provider is added. Preserve user overrides, selected accounts and conversation history. Invalid or incomplete saved accounts never block loading or other accounts. MD2 warns, skips the invalid account and adds a missing initial account for a newly supported provider.
 - Continuation preserves MD2 conversation and card identities. Provider sessions stay scoped to the agent and account. Missing-session recovery never repeats a turn that already started.
 - Model catalogs, usage snapshots, metrics and reset schedules stay isolated by provider and account. Switching projects or disconnecting releases obsolete subscriptions and polling resources.
 - In-process tests register a third test provider with a limited set of capabilities. Verify selection, execution, event handling and unsupported operations without adding provider-name branches to shared workflows. Cover malformed events, cancellation, account switching and local and remote behavior with mocked boundaries.
