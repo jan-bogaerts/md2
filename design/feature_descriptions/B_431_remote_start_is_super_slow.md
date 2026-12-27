@@ -17,3 +17,5 @@ When running the app externally (serve is running), it can take several minutes 
 traces:
 
 electron: [CPU-20261227T110945.cpuprofile](file:///C:/Users/janbo/Documents/dev/CPU-20261227T110945.cpuprofile)
+
+remote:&#x20;
