@@ -1,3 +1,4 @@
+import type { ActivityStatsCalculationResult } from '../../../../shared/project_stats.mjs';
 import type { ActionFile } from '../../data/action_types';
 import type { AnySchedule } from '../../data/action_schedule_types';
 import type {
@@ -140,6 +141,19 @@ export class RemoteControlStorageService implements StorageService {
 
     async loadImageFile(filePath: string): Promise<ProjectAsset> {
         return this.client.request<ProjectAsset>('loadImageFile', [filePath]);
+    }
+
+    /** Runs the activity stats calculation on the desktop host so only the aggregated result crosses the socket. */
+    async calculateActivityStats(
+        project: ProjectReference,
+        paths: string[],
+        calculationId: string,
+    ): Promise<ActivityStatsCalculationResult> {
+        return this.client.request<ActivityStatsCalculationResult>('calculateActivityStats', [project, paths, calculationId]);
+    }
+
+    async cancelActivityStatsCalculation(calculationId: string): Promise<void> {
+        await this.client.request('cancelActivityStatsCalculation', [calculationId]);
     }
 
     async listRepositoryFiles(project: ProjectReference): Promise<string[]> {

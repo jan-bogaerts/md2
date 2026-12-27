@@ -14,6 +14,7 @@ const PROJECT = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
 const OPERATION_REQUEST = { project: PROJECT, worktree: 1, worktreeBranch: 'feature' };
 const MERGE_SESSION_REQUEST = { sessionId: 'session-1' };
 const MERGE_PATH_REQUEST = { path: 'src/file.ts', sessionId: 'session-1' };
+const STATS_PATHS = ['design/activity/card__1.json', 'design/activity/card__2.json'];
 
 interface ForwardingCase {
     call: (service: RemoteControlStorageService) => Promise<unknown>;
@@ -38,6 +39,12 @@ const forwardingCases: ForwardingCase[] = [
     { call: (service) => service.loadTextFile(PROJECT, 'design/a.json'), method: 'loadTextFile', params: [PROJECT, 'design/a.json'] },
     { call: (service) => service.loadProjectAsset(PROJECT, 'design/i.png'), method: 'loadProjectAsset', params: [PROJECT, 'design/i.png'] },
     { call: (service) => service.loadImageFile('C:/images/photo.png'), method: 'loadImageFile', params: ['C:/images/photo.png'] },
+    {
+        call: (service) => service.calculateActivityStats(PROJECT, STATS_PATHS, 'stats-1'),
+        method: 'calculateActivityStats',
+        params: [PROJECT, STATS_PATHS, 'stats-1'],
+    },
+    { call: (service) => service.cancelActivityStatsCalculation('stats-1'), method: 'cancelActivityStatsCalculation', params: ['stats-1'] },
     { call: (service) => service.listRepositoryFiles(PROJECT), method: 'listRepositoryFiles', params: [PROJECT] },
     { call: (service) => service.listTopLevelFolders(PROJECT), method: 'listTopLevelFolders', params: [PROJECT] },
     { call: (service) => service.loadActionFiles(PROJECT, 'actions'), method: 'loadActionFiles', params: [PROJECT, 'actions'] },
@@ -146,6 +153,19 @@ describe('RemoteControlStorageService', () => {
         await respond(socket, null);
         await result;
         expect(service.hasPendingPush(PROJECT)).toBe(false);
+    });
+
+    it('returns the activity stats result calculated by the host', async () => {
+        installWebSocket();
+        const service = createService();
+        const calculation = service.calculateActivityStats(PROJECT, STATS_PATHS, 'stats-1');
+        const socket = lastSocket();
+        socket.open();
+        await flushPromises();
+        const calculationResult = { failures: [], stats: { cards: 2 } };
+        await respond(socket, calculationResult);
+
+        await expect(calculation).resolves.toEqual(calculationResult);
     });
 
     it('passes through empty integrations without marking a push pending', async () => {
