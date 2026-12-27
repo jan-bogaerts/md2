@@ -11,6 +11,7 @@ agents:
 policy:
 changedFiles:
   - design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md
+after: eea2b1ed-96e7-4480-9c0a-0d48045878b7
 ---
 we need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.
 
