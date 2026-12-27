@@ -13,44 +13,59 @@ branch: f_503_add_support_for_memory_md
 worktree: 2
 ---
 
-claude uses a file memory.md to store memory notes. Not certain yet where physically on disk. Also not certain how codex does this, but most likely also has something similar.
-
-In list view, we already show a tree node with all the agent instruction files. This should be included in that list
+Show Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.
 
 ## Current state
 
-F_189 added virtual `agent instructions` tree folder. `findAgentInstructionPaths` (`agent_instruction_paths.ts`) picks instruction files from Git-visible repository index. `AgentInstructionsService.load` reads each one through `StorageService.loadTextFile`, which desktop restricts to paths inside project root (`ensureInsideRoot` in `desktop/src/project/project_files.js`). `AgentInstructionFile` holds only `path` and `content`; path is repository-relative and also serves as open-document identity. Saves go through commit batcher (`scheduleFileCommit`) from `InstructionMarkdownDataSource.commit` and `ProjectPersistenceService.flushPendingChanges`. Desktop `watchProject` watches project root only.
+F_189 discovers instructions from the Git-visible repository index. Repository reads, writes and watches are rooted in the checkout. Claude memory lives outside it. Instruction lookup, open documents and pending file changes currently use paths, so a memory filename alone could target a repository file.
 
-Claude Code auto memory lives outside repository: `<home>/.claude/projects/<slug>/memory/`. Folder holds `MEMORY.md` (index Claude loads each session) plus one `*.md` file per memory. `<slug>` is absolute main-repository root path with every non-alphanumeric character replaced by `-` (example: `C:\Users\me\dev\md2` gives `C--Users-me-dev-md2`). All worktrees of one repository share that folder. Files are per machine and never in Git, so md2 currently cannot see, read, or save them.
+Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule instruction edits through DataService.scheduleFileCommit. CommitBatcher already groups repeated edits and separates local-only writes from Git commits. Its current local-only rule checks project folders. Action preparation uses writePending(), which can turn written files into paths for a later Git commit. Both paths need to recognize memory. See [Data saving and commits](../architecture/data_saving_and_commits.md).
 
-Precedent for non-Git writes exists: `DataService.saveLocalJsonFile` writes through storage bridge, then calls `saveReference.acknowledge()`.
+## Implementation details
 
-Codex memory is out of scope; add later in separate card once its location is verified.
+### Desktop and storage
 
-## implementation details
+* Resolve `<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:\Users\me\dev\md2` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.
+* List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.
+* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.
+* A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.
 
-* **Claude memory file**: any `*.md` file directly inside Claude memory folder of current project (no subfolders). Folder missing means no memory files; this is normal, not an error.
-* Desktop: add `desktop/src/project/claude_memory_files.js` with `listClaudeMemoryFiles(project)`, `loadClaudeMemoryFile(project, name)`, `saveClaudeMemoryFile(project, file)`, `watchClaudeMemory(project, onChange, onError)`. Module resolves folder from main-repository root (`git rev-parse --path-format=absolute --git-common-dir`, parent folder) plus `os.homedir()`. `name` must be plain file name ending in `.md` with no path separator or `..`; reject anything else with clear error. Absolute folder path never leaves desktop process.
-* Expose these four methods through `local_bridge_dispatch.js`, `preload.js`, `electron_data_bridge.ts`, and as optional `StorageService` members implemented by `LocalGitStorageService`. GitHub and remote-control storage do not implement them; memory loading is then skipped without warning because capability is absent by design.
-* Extend `AgentInstructionFile` with `source: 'repository' | 'claudeMemory'`. For `claudeMemory`, `path` is file name inside memory folder. Add `agentInstructionDocumentKey(file)` returning `path` for repository files and `claude-memory:<name>` for memory files; use it as open-document identity, tree node id, and event key, so memory names never collide with repository paths.
-* `AgentInstructionsService.load` loads repository files as today, then lists and loads memory files when storage supports it. One unreadable memory file reports one warning via `dialogService` and is skipped, same as repository files. Listing failure reports one warning; repository instructions still load. Stale-load rejection and project/branch reset cover memory files too. Published files sort repository files first, then memory files by name.
-* File tree: `buildAgentInstructionsFolder` labels memory children `claude memory/<name>`, flat inside `agent instructions` folder, structurally read-only like other children. Tab tooltip shows same label.
-* Save: `InstructionMarkdownDataSource.commit` and `ProjectPersistenceService.flushPendingChanges` branch on `source`. `claudeMemory` calls new `DataService.saveClaudeMemoryFile(file, saveReference)` (direct write via storage, then `saveReference.acknowledge()`); no commit batcher, no Git commit. Write failure keeps document dirty and reports through `dialogService.error`. Project read-only mode still blocks editing (`projectAccessService.requireWritable`).
-* Watch: after successful load, renderer starts `watchClaudeMemory`; stop it on project switch, branch switch, or clear. Desktop reports `{ changeKind, name }` for `*.md` files directly in folder, debounced like `watchProject`. Renderer routes event to `AgentInstructionsService`: changed file with clean document reloads content; changed file with dirty document keeps local draft and reports existing external-change conflict error; removed file is removed; new file is loaded and added. Own writes must not raise conflict: ignore event when loaded content equals content on disk. When folder does not exist at load time, no watcher starts; folder created later appears on next project load.
-* Out of scope: Codex memory, `CLAUDE_CONFIG_DIR` or `autoMemoryDirectory` overrides, memory subfolders, creating or deleting memory files from md2.
-* Tests: desktop slug and folder resolution (incl. worktree), name validation, missing folder, list/load/save, watcher filtering; renderer memory loading, partial failure, capability absent, document key uniqueness, tree labels, direct save acknowledge and failure, flush of dirty memory document, watcher clean reload, dirty conflict, add, remove, own-write no conflict.
+### Loading and display
 
-## acceptance criteria
+* Add `source: 'repository' | 'claudeMemory'` to AgentInstructionFile. Keep repository paths unchanged. Memory paths contain only the filename. Use `agentInstructionDocumentKey(file)` for lookup, open documents, tree IDs and scoped events. It returns the repository path or `claude-memory:<name>`. Keep memory out of repository discovery and watch classification.
+* AgentInstructionsService loads repository instructions first, then memory when supported. Warn once through dialogService for a failed listing or once per unreadable file. Keep other files usable. Reject stale results after project or branch changes or clear.
+* Show memory files sorted by name after repository instructions, flat under `agent instructions`. Use `claude memory/<name>` for each label and tab tooltip. Open in the existing Markdown editor. Keep tree operations disabled and enforce project read-only mode.
 
-* Desktop project with Claude memory folder shows every `*.md` file of that folder under `agent instructions` as `claude memory/<name>`, after repository instruction files.
-* Worktree of same repository shows same memory files as primary checkout.
-* Missing memory folder shows no memory entries and no warning. GitHub and remote-control projects show no memory entries and no warning.
-* Absolute home or memory folder path never appears in tree, tab, or renderer state.
-* Opening memory file uses existing Markdown editor. Saving writes file directly on disk, creates no Git commit, and clears dirty state. Failed write keeps draft dirty and shows error. Read-only project blocks editing.
-* Memory file named like repository instruction (e.g. `MEMORY.md` beside repo `MEMORY.md`) opens as separate document.
-* External change by Claude refreshes clean open memory document; never overwrites unsaved draft, shows conflict error instead. New memory file appears and deleted one disappears without project reload. md2's own save raises no conflict.
-* One unreadable memory file warns and is skipped; other instruction files stay usable. Project or branch switch cannot publish stale memory results.
-* Existing agent-instruction, tree, open-document, persistence, and watcher tests still pass.
+### Saving
+
+* Keep the existing instruction save flow for editor changes and dirty documents staged by ProjectPersistenceService. Preserve source, document identity and save reference through scheduling. Make the persistence decision once in the shared batch flow. Keep the existing delay, coalescing, save state, explicit flush and retry behavior.
+* Treat memory as local-only regardless of project folder settings. Reuse the batcher's non-Git write flow and StorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory separate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, merge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other changes.
+* During action preparation, write pending memory before execution. A successful memory write completes that revision without leaving a commit-only path. Preserve newer edits. Keep existing repository staging behavior. A failed write blocks execution.
+* Use existing save references to acknowledge persisted revisions. A failed write leaves the draft dirty and retryable and reports through dialogService. Completion of an older save cannot clear a newer draft.
+
+### Watching
+
+* After loading, watch direct Markdown children using the existing project watch debounce behavior. Deliver `{ changeKind, name }`. Stop subscriptions on project or branch replacement and clear. Clean up disconnected remote subscriptions and resynchronize after reconnect, including changes missed while disconnected.
+* Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.
+* Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.
+
+Out of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.
+
+## Test plan
+
+* Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.
+* Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.
+* Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.
+* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.
+* Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.
+
+## Acceptance criteria
+
+* Electron and remote-control sessions show the same host memory files across worktrees. Every direct Markdown file appears after repository instructions with the specified label and tooltip. Same-name files open and save independently.
+* Missing folders and GitHub projects add no entries or warnings. Listing or read failures warn without blocking other instructions. Absolute memory and home paths stay on desktop.
+* Normal Markdown saves and action preparation persist memory through existing batching without Git activity for memory. Successful saves clear only the saved revision. Failed writes preserve drafts and report errors. Read-only projects block editing.
+* External changes refresh clean documents and update the tree without reload. Unsaved drafts survive conflicts. Local saves raise no conflict. Remote reconnect catches missed changes. No stale results appear after project or branch switches.
+* Related regression tests pass.
 
 ## affected files
 
@@ -69,3 +84,11 @@ Codex memory is out of scope; add later in separate card once its location is ve
 * `app/src/components/editor/data_sources/instruction_markdown_data_source.ts`, `instruction_markdown_data_source.node.test.ts`
 * `app/src/data/file_tree.ts`, `file_tree.node.test.ts`
 * `app/src/components/text_view/file_tree_view.tsx`, `agent_instruction_file_tree.test.tsx`
+* `desktop/src/project/project_files.js`, `project_files.test.mjs`
+* `desktop/src/integrations/remote_control_service.js`, `remote_control_service.test.mjs`
+* `app/src/services/data/remote_control_storage_service.ts`, `remote_control_storage_service.node.test.ts`
+* `app/src/services/data/remote_control_project_watch.ts`, `remote_control_project_watch.node.test.ts`
+* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`
+* `app/src/services/data/card_operation_context.ts`, `card_operations.ts`
+* `app/src/services/project/expected_persistence_storage.ts`, `expected_persistence_outcomes.ts` and related tests
+* `app/src/components/text_view/tab_bar.tsx`

@@ -13,6 +13,20 @@
           "thinkingLevel": "medium"
         }
       }
+    },
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-6.3-astra",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
     }
   },
   "conversations": [
@@ -802,7 +816,7 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
       "cardPath": "design/feature_descriptions/F_503_add_support_for_memory_md.md",
-      "completedAt": null,
+      "completedAt": "2026-12-27T10:26:47.486Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 31525
@@ -1041,7 +1055,7 @@
           "providerTurnId": "01a2b700-a4f6-73f2-b99e-9521880076dd",
           "role": "assistant",
           "sequence": 19,
-          "timestamp": "2026-12-27T10:16:45.261Z"
+          "timestamp": "2026-12-27T10:26:47.486Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1052,12 +1066,12 @@
           "agent": "codex",
           "conversationId": "01a2ae2f-1bcd-7da3-a47f-8be5b0da45dc",
           "createdAt": "2026-12-25T17:10:52.963Z",
-          "lastUsedAt": "2026-12-27T10:16:45.261Z",
+          "lastUsedAt": "2026-12-27T10:26:47.486Z",
           "synchronizedThroughMessageId": "agent-turn-8e3a3525-a31a-4fad-95cc-24750c8874c1-turn-2-assistant-1"
         }
       ],
       "startedAt": "2026-12-25T17:10:52.318Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -1116,7 +1130,11 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
       "cardPath": "design/feature_descriptions/F_503_add_support_for_memory_md.md",
-      "completedAt": null,
+      "completedAt": "2026-12-27T10:26:33.946Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 47383
+      },
       "entries": [
         {
           "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_503_add_support_for_memory_md.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_503_add_support_for_memory_md.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill\n\nKeep it simple  dont over engineer.",
@@ -1296,6 +1314,507 @@
           "role": "assistant",
           "sequence": 13,
           "timestamp": "2026-12-27T10:00:13.113Z"
+        },
+        {
+          "content": "plan not ok. 2 is invalid, you are dropping dev tasks. making it incomplete and broken, why?&#x20;\n\nnote: it is in the spec is not ok, you wrote that as well.",
+          "id": "submission-eb86650c-dcd8-429e-8cb9-a42554c7ea03",
+          "kind": "message",
+          "providerTurnId": "01a2b701-c123-7d20-a32c-190d5f1b70ee",
+          "role": "user",
+          "sequence": 14,
+          "timestamp": "2026-12-27T10:17:54.771Z"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-15",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e5d78b5087d29319f9c90b5965eb",
+          "sequence": 15,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:17:58.984Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I treated the storage exclusion as a reason to block remote access. I’ll check how development sessions reach desktop storage before explaining what that breaks.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2b701-c123-7d20-a32c-190d5f1b70ee",
+          "role": "assistant",
+          "sequence": 16,
+          "timestamp": "2026-12-27T10:18:00.205Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'remote.control|localgitstorage|electronDataBridge' app/src/services/data/*.ts design/architecture app/src/data -g '\"'!*.test.*'\"' | Select-Object -First 35\"",
+          "content": "rg: app/src/services/data/*.ts: The filename, directory name, or volume label syntax is incorrect. (os error 123)\ndesign/architecture\\class_relationships.md:27:    class ElectronDataBridge {\r\ndesign/architecture\\class_relationships.md:72:        class LocalGitStorageService\r\ndesign/architecture\\class_relationships.md:312:    AgentCapabilitiesService --> ElectronDataBridge : executable availability\r\ndesign/architecture\\class_relationships.md:321:    ProjectSessionService ..> LocalGitStorageService : selects local storage\r\ndesign/architecture\\class_relationships.md:327:    StorageService <|.. LocalGitStorageService\r\ndesign/architecture\\class_relationships.md:331:    LocalGitStorageService --> ElectronDataBridge : local IPC\r\ndesign/architecture\\class_relationships.md:332:    ElectronDataBridge --> DesktopHostServices : invokes\r\ndesign/architecture\\class_relationships.md:547:`DataService` is the main renderer domain aggregate: it owns the project state and workflow classes, while global singleton services communicate through direct imports or `EventTarget`. Persistence is selected per project through `StorageService`. Local Electron, remote-control, and GitHub implementations therefore feed the same app-side workflows. Component arrows show direct rendering, component-as-prop usage, portal/plugin composition, and the principal service dependencies; components without project-defined children remain as leaf nodes.\r\ndesign/architecture\\class_relationships.md:576:    class LocalGitStorageService {\r\ndesign/architecture\\class_relationships.md:644:    LocalGitStorageService --> ElectronPreloadBridge : local data bridge\r\ndesign/architecture\\initial description\\desktop app.md:13:- Also, the React app has a **Serve** button on the toolbar to start remote control.\r\ndesign/architecture\\initial description\\desktop app.md:17:  - WebSocket: when \"remote control\" is activated, the Electron app starts a WebSocket server that the React app can connect to.\r\ndesign/architecture\\initial description\\desktop app.md:21:    - Remote control has no authentication, authorization, or encryption. Any device or process that can reach the configured LAN port receives the full remote-control bridge. Non-secure-context browser API gaps (async clipboard, service workers) need fallbacks.\r\ndesign/architecture\\data_saving_and_commits.md:110:| Remote control | Forwards the same request to the connected desktop host, which applies local missing-source behavior. |\r\ndesign/architecture\\data_saving_and_commits.md:119:resynchronization. Local Electron and remote-control storage share this renderer behavior. GitHub storage has no watcher and bypasses tracking.\r\napp/src/data\\remote_control_connection.ts:3:export const REMOTE_CONTROL_ENDPOINT_KEY = 'md2.remoteControl.endpoint'\r\napp/src/data\\remote_control_connection.ts:10:    applicationStorage.setItem(REMOTE_CONTROL_ENDPOINT_KEY, settings.endpoint)\r\napp/src/data\\remote_control_connection.ts:14:    const endpoint = applicationStorage.getItem(REMOTE_CONTROL_ENDPOINT_KEY)\r\napp/src/data\\remote_control_connection.ts:21:    const endpoint = applicationStorage.getItem(REMOTE_CONTROL_ENDPOINT_KEY)\r\napp/src/data\\remote_control_connection.ts:22:    if (!endpoint) throw new Error('Missing remote-control endpoint')\r\napp/src/data\\bridge_error_rehydration.ts:7: * Electron IPC and the remote-control socket both reduce a rejection to its message text, so\r\napp/src/data\\electron_data_bridge.ts:47:export interface ElectronDataBridge {\r\napp/src/data\\electron_data_bridge.ts:119:        md2Data?: ElectronDataBridge\r\napp/src/data\\electron_data_bridge.ts:123:export function getElectronDataBridge() {\r\napp/src/data\\project_storage_activation.ts:5:import { RemoteControlStorageService } from '../services/data/remote_control_storage_service'\r\napp/src/data\\remote_connect_string.ts:1:import type { RemoteControlConnectionSettings } from './remote_control_connection'\r\ndesign/architecture\\initial description\\writings\\running_actions.md:113:- Run, cancel, and live-input controls require an Electron execution backend. A browser using the Electron remote-control bridge still executes on Electron.\r\napp/src/data\\project_session.ts:3:import { LocalGitStorageService } from '../services/data/local_git_storage_service'\r\napp/src/data\\project_session.ts:4:import { RemoteControlStorageService } from '../services/data/remote_control_storage_service'\r\napp/src/data\\project_session.ts:62:    const storage = new LocalGitStorageService()\r\n",
+          "durationMs": 280,
+          "exitCode": 1,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'remote.control|localgitstorage|electronDataBridge' app/src/services/data/*.ts design/architecture app/src/data -g '\"'!*.test.*'\"' | Select-Object -First 35\"",
+          "providerItemId": "exec-316b8802-da88-493c-9958-43064df43bed",
+          "sequence": 17,
+          "status": "failed",
+          "timestamp": "2026-12-27T10:18:02.590Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'loadTextFile|watchProject|saveTextFile|extends' app/src/services/data/*storage* desktop/src/shell/local_bridge_dispatch.js app/src/services/data/remote_control_storage_service.ts app/src/services/data/github_storage_service.ts\"",
+          "content": "rg: app/src/services/data/*storage*: The filename, directory name, or volume label syntax is incorrect. (os error 123)\nrg: app/src/services/data/github_storage_service.ts: The system cannot find the file specified. (os error 2)\napp/src/services/data/remote_control_storage_service.ts:51:interface WorktreesChangedPayload extends RemoteControlSubscriptionPayload {\napp/src/services/data/remote_control_storage_service.ts:55:interface MergeConflictSessionChangedPayload extends RemoteControlSubscriptionPayload {\napp/src/services/data/remote_control_storage_service.ts:133:    async loadTextFile(project: ProjectReference, path: string): Promise<MarkdownFile> {\napp/src/services/data/remote_control_storage_service.ts:134:        return this.client.request<MarkdownFile>('loadTextFile', [project, path]);\napp/src/services/data/remote_control_storage_service.ts:322:    watchProject(\ndesktop/src/shell/local_bridge_dispatch.js:214:        closeCardStateWatcher = localGitService.watchProject(\ndesktop/src/shell/local_bridge_dispatch.js:366:        loadTextFile: (project, path) => localGitService.loadTextFile(project, path),\ndesktop/src/shell/local_bridge_dispatch.js:565:        watchProject: (project, callback) => localGitService.watchProject(\n",
+          "durationMs": 14,
+          "exitCode": 1,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-18",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'loadTextFile|watchProject|saveTextFile|extends' app/src/services/data/*storage* desktop/src/shell/local_bridge_dispatch.js app/src/services/data/remote_control_storage_service.ts app/src/services/data/github_storage_service.ts\"",
+          "providerItemId": "exec-29522e66-4068-41f3-86a6-a76a65d686e2",
+          "sequence": 18,
+          "status": "failed",
+          "timestamp": "2026-12-27T10:18:06.148Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-19",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e5e0ddb087d2ac62fb5c4af85c43",
+          "sequence": 19,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:18:08.244Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I made a design mistake when writing the spec and repeated it during planning.\n\nI classified Claude memory as local-only because files live outside Git. That reasoning ignores how remote control works. Remote-control clients already access files through the same desktop host.\n\nBlock 2 incorrectly drops:\n- Remote-control memory listing, loading and saving.\n- Remote-control watcher subscriptions and cleanup.\n- Corresponding integration tests.\n\nI compounded the mistake by proposing an explicit access restriction.\n\nGitHub storage deserves separate consideration because it has no desktop filesystem access.\n\nNo edits made.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2b701-c123-7d20-a32c-190d5f1b70ee",
+          "role": "assistant",
+          "sequence": 20,
+          "timestamp": "2026-12-27T10:18:11.884Z"
+        },
+        {
+          "content": "fix spec.\n\nalso about saving: this is again too strict most likely, the way it is written now, you will be side stepping what is existing, which is not ok.",
+          "id": "submission-8bbdf4f0-8c79-471b-9610-323568c10405",
+          "kind": "message",
+          "providerTurnId": "01a2b703-925e-7af3-b894-ee2ea19e92b6",
+          "role": "user",
+          "sequence": 21,
+          "timestamp": "2026-12-27T10:19:54.333Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll trace editor saves, pending changes, and remote storage before revising F_503. Only the spec will change.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2b703-925e-7af3-b894-ee2ea19e92b6",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-12-27T10:19:57.045Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"scheduleFileCommit|saveLocalJsonFile|saveReference|flushPendingChanges|saveFiles\" app/src/services/data/data_service.ts app/src/services/project/project_persistence_service.ts'",
+          "content": "app/src/services/data/data_service.ts:145:    const persistenceService = getService<{ flushPendingChanges(): Promise<void> }>('projectPersistenceService')\napp/src/services/data/data_service.ts:146:    await persistenceService.flushPendingChanges()\napp/src/services/data/data_service.ts:235:            flushPendingChanges: flushAggregatePendingChanges,\napp/src/services/data/data_service.ts:305:    async saveLocalJsonFile(file: MarkdownFile, saveReference: OpenDocumentSaveReference) {\napp/src/services/data/data_service.ts:307:        if (!storage.saveLocalJsonFile) throw new Error('Current storage cannot save local JSON files')\napp/src/services/data/data_service.ts:309:        await storage.saveLocalJsonFile(file)\napp/src/services/data/data_service.ts:310:        saveReference.acknowledge()\napp/src/services/data/data_service.ts:369:        saveReference?: OpenDocumentSaveReference,\napp/src/services/data/data_service.ts:383:            saveReference,\napp/src/services/data/data_service.ts:391:    scheduleFileCommit(file: MarkdownFile, message: string, saveReference?: OpenDocumentSaveReference) {\napp/src/services/data/data_service.ts:396:        commitBatcher.schedule(currentProject.branch, [{ ...file, kind: 'file' as const, saveReference }], message)\napp/src/services/data/data_service.ts:415:        this.scheduleFileCommit(file, `Record integration activity in ${path}`)\napp/src/services/data/data_service.ts:541:            flushPendingChanges: flushAggregatePendingChanges,\napp/src/services/project/project_persistence_service.ts:67:    async flushPendingChanges() {\napp/src/services/project/project_persistence_service.ts:91:                dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())\napp/src/services/project/project_persistence_service.ts:96:                    await dataService.saveLocalJsonFile(file, document.createSaveReference())\napp/src/services/project/project_persistence_service.ts:98:                    dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())\n",
+          "durationMs": 53,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"scheduleFileCommit|saveLocalJsonFile|saveReference|flushPendingChanges|saveFiles\" app/src/services/data/data_service.ts app/src/services/project/project_persistence_service.ts'",
+          "providerItemId": "exec-bd4c05b3-ed12-40f3-b4de-7e89921c2c80",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:01.484Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/data_saving_and_commits.md'",
+          "content": "---\r\ninternalId: 965163dc-aad3-4925-981a-71b89a85a633\r\n---\r\n\r\n# Data saving and commits\r\n\r\nEditors update application state immediately. `CommitBatcher` later coalesces repeatable edits into durable repository writes.\r\n\r\n## Batched save flow\r\n\r\n```text\r\nEditor change\r\n  â†’ domain service updates in-memory state\r\n  â†’ CommitBatcher replaces that domain object's pending change\r\n  â†’ configured delay or explicit flush\r\n  â†’ renderer registers exact expected present/absent persistence outcomes\r\n  â†’ StorageService.commit creates one repository commit\r\n  â†’ optional automatic push\r\n  â†’ committed files and path changes are reconciled into application state\r\n```\r\n\r\n`DataService.init` creates one batcher per project. Every scheduled change restarts one global trailing `react.autoCommitDelayMs` timer (30 seconds by default). This timer policy is unchanged by action identity handling.\r\n\r\nPending cards use `Card.header.internalId`; pending actions use `ActionDefinition.id`; generic files use their path. Keys include change kind, preventing card, action, and file identities from colliding. Card and action paths are mutable persistence metadata.\r\n\r\nWhen flushing starts, `CommitBatcher` synchronously transfers the complete pending collection into an isolated active batch and installs a new empty pending collection. Edits received during persistence enter only the new collection. Active success discards the active batch without object-reference comparison. A successful path change rebases only newer pending source-path metadata for the same identity. Active failure restores entries only when no newer entry for that identity exists.\r\n\r\nA single `CommitRequest` passes both ordinary writes (`files`) and path replacements (`moves`: old path, new path, and latest content) to `StorageService.commit`.\r\n\r\n### Commit-only paths\r\n\r\nA commit-only path (`CommitRequest.paths`) is a repository path the batch stages and commits as it exists on disk at flush time; the renderer writes no content and registers no persistence outcome. It is used for desktop-written files whose content the renderer does not own, such as activity files after a conversation view-state change (`DataService.scheduleRepositoryPathCommit`). A content snapshot would be unsafe there: a running agent may write a newer activity version before the flush, and the snapshot would overwrite it. Pending entries use the key `path:<path>`, so repeated schedules for one file coalesce. The local desktop host stages each existing path with `git add` inside `ProjectOperationCoordinator` and skips paths that no longer exist. GitHub storage rejects requests with `paths`.\r\n\r\n## Editor behavior\r\n\r\n### Cards and Markdown\r\n\r\nCard body, title, header, ordering, and policy edits update loaded files, then `CardOperations.saveFile` schedules them. All files share the batcher: editing two cards before a flush produces one request with both latest versions and a combined message.\r\n\r\n### Actions and filenames\r\n\r\n`ActionService` owns drafts by action ID, including current source path and desired target path. It also owns field and graph validation, serialization, and renderer publication. Each persistable change passes its action ID through `DataService.persistActionFile`; later committed edits replace pending content for that same ID. Non-persistable drafts stay in memory until repaired or discarded.\r\n\r\nAn action's filename follows its label:\r\n\r\n1. Trim and lowercase the label.\r\n2. Replace each run of non-ASCII-lowercase-letter-or-digit characters with `-`.\r\n3. Remove leading and trailing `-` characters.\r\n4. Add `.json` under the configured actions folder.\r\n5. If another action owns the path, append `-2`, `-3`, and so on.\r\n\r\nFor example, `Review Feature!` becomes `actions/review-feature.json`.\r\n\r\nFilename and content changes share the batch:\r\n\r\n| Situation | Result |\r\n| --- | --- |\r\n| Persisted source | One path replacement containing the latest JSON. |\r\n| New action not yet stored | One path change targets the final filename; storage writes the target even when the source is absent. |\n[2275 characters omitted]\nore its process starts. Prompt preparation keeps its existing draft flush and pending-file write path.\r\n\r\n## Immediate operations\r\n\r\nCommands needing an immediate repository result bypass `CommitBatcher`: creating cards or folders, deleting files, moving release files, saving project or schedule configuration, and adding or removing Git worktrees.\r\n\r\nCallers flush first when ordering matters. Typing-driven updates must use the batcher.\r\n\r\nAll writes into the primary worktree, renderer saves and desktop writes (activity, schedules, usage metrics, token usage) alike, share `ProjectOperationCoordinator`, which serializes project-wide operations by repository root. Renderer saves take it outside the Git index lock. Desktop writes that do not commit are tracked in `UncommittedProjectWrites`; worktree integration commits them once inside the lock, then rebases, squashes, cleans up the branch and writes the integration history before releasing it, so no primary-worktree file changes during integration.\r\n\r\n## Storage backends\r\n\r\nAll renderer workflows use `StorageService`:\r\n\r\n| Backend | Commit behavior |\r\n| --- | --- |\r\n| Local Electron | Sends `CommitRequest` through the preload bridge. `desktop/src/project/project_files.js` moves an existing source or writes the target directly when source is absent. A tracked, already-absent source deletion is staged before one Git commit. |\r\n| GitHub | Creates content blobs, then one tree containing additions, updates, move targets, and null entries only for move sources present in the current tree. It creates one pending commit from that tree. |\r\n| Remote control | Forwards the same request to the connected desktop host, which applies local missing-source behavior. |\r\n\r\nRenderer persistence tracking registers outcomes before watcher-producing storage calls. Writes expect exact target content; moves expect an absent\r\nsource and exact target content; file and known folder descendants expect absence after deletion. Latest outcome owns each normalized repository path.\r\nOperation settlement does not consume outcomes and does not wait for watcher delivery.\r\n\r\nWatcher callbacks defer a tracked path while any local operation affecting it remains unresolved, then inspect current persisted state. Exact matches\r\nare local echoes: repository-path bookkeeping may update, but action and Markdown domain state do not reload. Contradictions use existing external\r\nreload and conflict handling. Project/branch replacement discards old-scope outcomes; watcher restoration verifies retained outcomes during full\r\nresynchronization. Local Electron and remote-control storage share this renderer behavior. GitHub storage has no watcher and bypasses tracking.\r\n\r\n## Main implementation files\r\n\r\n| File | Responsibility |\r\n| --- | --- |\r\n| `app/src/data/commit_batcher.ts` | Coalescing, delay, serialized flushes, retries, and path-change rebasing. |\r\n| `app/src/services/data/data_service.ts` | Batch lifecycle, action persistence gateway, save state, and flushing. |\r\n| `app/src/services/data/card_operations.ts` | File scheduling, storage commits, direct state reconciliation, and automatic push. |\r\n| `app/src/services/project/expected_persistence_outcomes.ts` | Project-scoped expected outcomes, unresolved operations, matching, bounds, and reset. |\r\n| `app/src/services/project/expected_persistence_storage.ts` | Central outcome derivation around watcher-producing storage mutations. |\r\n| `app/src/services/project/project_loading.ts` | Watcher classification, external reload routing, and restoration verification. |\r\n| `app/src/services/actions/action_service.ts` | Action drafts, validation, filename selection, and post-commit path reconciliation. |\r\n| `app/src/services/project/save_state_service.ts` | Queued and active save tracking. |\r\n| `app/src/data/data_types.ts` | `CommitRequest`, file, move, and storage contracts. |\r\n| `app/src/services/github/github_storage_writer.ts` | GitHub blob, tree, and commit persistence. |\r\n| `desktop/src/project/project_files.js` | Local writes, Git moves, staging, and commits. |\r\n",
+          "durationMs": 130,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-24",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/architecture/data_saving_and_commits.md'",
+          "providerItemId": "exec-c8991b8d-37e5-40e8-a429-a8f8d6825a63",
+          "sequence": 24,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:02.066Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "---\nauthor: \nid: F_503\ninternalId: b1016392-ad47-4655-8940-128ae0b4b4df\ntitle: add support for memory.md\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json\npolicy:\nbranch: f_503_add_support_for_memory_md\nworktree: 2\n---\n\nclaude uses a file memory.md to store memory notes. Not certain yet where physically on disk. Also not certain how codex does this, but most likely also has something similar.\n\nIn list view, we already show a tree node with all the agent instruction files. This should be included in that list\n\n## Current state\n\nF_189 added virtual `agent instructions` tree folder. `findAgentInstructionPaths` (`agent_instruction_paths.ts`) picks instruction files from Git-visible repository index. `AgentInstructionsService.load` reads each one through `StorageService.loadTextFile`, which desktop restricts to paths inside project root (`ensureInsideRoot` in `desktop/src/project/project_files.js`). `AgentInstructionFile` holds only `path` and `content`; path is repository-relative and also serves as open-document identity. Saves go through commit batcher (`scheduleFileCommit`) from `InstructionMarkdownDataSource.commit` and `ProjectPersistenceService.flushPendingChanges`. Desktop `watchProject` watches project root only.\n\nClaude Code auto memory lives outside repository: `<home>/.claude/projects/<slug>/memory/`. Folder holds `MEMORY.md` (index Claude loads each session) plus one `*.md` file per memory. `<slug>` is absolute main-repository root path with every non-alphanumeric character replaced by `-` (example: `C:\\Users\\me\\dev\\md2` gives `C--Users-me-dev-md2`). All worktrees of one repository share that folder. Files are per machine and never in Git, so md2 currently cannot see, read, or save them.\n\nPrecedent for non-Git writes exists: `DataService.saveLocalJsonFile` writes through storage bridge, then calls `saveReference.acknowledge()`.\n\nCodex memory is out of scope; add later in separate card once its location is verified.\n\n## implementation details\n\n* **Claude memory file**: any `*.md` file directly inside Claude memory folder of current project (no subfolders). Folder missing means no memory files; this is normal, not an error.\n* Desktop: add `desktop/src/project/claude_memory_files.js` with `listClaudeMemoryFiles(project)`, `loadClaudeMemoryFile(project, name)`, `saveClaudeMemoryFile(project, file)`, `watchClaudeMemory(project, onChange, onError)`. Module resolves folder from main-repository root (`git rev-parse --path-format=absolute --git-common-dir`, parent folder) plus `os.homedir()`. `name` must be plain file name ending in `.md` with no path separator or `..`; reject anything else with clear error. Absolute folder path never leaves desktop process.\n* Expose these four methods through `local_bridge_dispatch.js`, `preload.js`, `electron_data_bridge.ts`, and as optional `StorageService` members implemented by `LocalGitStorageService`. GitHub and remote-control storage do not implement them; memory loading is then skipped without warning because capability is absent by design.\n* Extend `AgentInstructionFile` with `source: 'repository' | 'claudeMemory'`. For `claudeMemory`, `path` is file name inside memory folder. Add `agentInstructionDocumentKey(file)` returning `path` for repository files and `claude-memory:<name>` for memory files; use it as open-document identity, tree node id, and event key, so memory names never collide with repository paths.\n* `AgentInstructionsService.load` loads repository files as today, then lists and loads memory files when storage supports it. One unreadable memory file reports one warning via `dialogService` and is skipped, same as repository files. Listing failure reports one warning; repository instructions still load. Stale-load rejection and project/branch reset cover memory files too. Published files sort repository files first, then memory files by name.\n* File tree: `buildAgentInstructionsFolder` labels memory children `claude memory/<name>`, flat inside `agent instructions` folder, structur\n[146 characters omitted]\nushPendingChanges` branch on `source`. `claudeMemory` calls new `DataService.saveClaudeMemoryFile(file, saveReference)` (direct write via storage, then `saveReference.acknowledge()`); no commit batcher, no Git commit. Write failure keeps document dirty and reports through `dialogService.error`. Project read-only mode still blocks editing (`projectAccessService.requireWritable`).\n* Watch: after successful load, renderer starts `watchClaudeMemory`; stop it on project switch, branch switch, or clear. Desktop reports `{ changeKind, name }` for `*.md` files directly in folder, debounced like `watchProject`. Renderer routes event to `AgentInstructionsService`: changed file with clean document reloads content; changed file with dirty document keeps local draft and reports existing external-change conflict error; removed file is removed; new file is loaded and added. Own writes must not raise conflict: ignore event when loaded content equals content on disk. When folder does not exist at load time, no watcher starts; folder created later appears on next project load.\n* Out of scope: Codex memory, `CLAUDE_CONFIG_DIR` or `autoMemoryDirectory` overrides, memory subfolders, creating or deleting memory files from md2.\n* Tests: desktop slug and folder resolution (incl. worktree), name validation, missing folder, list/load/save, watcher filtering; renderer memory loading, partial failure, capability absent, document key uniqueness, tree labels, direct save acknowledge and failure, flush of dirty memory document, watcher clean reload, dirty conflict, add, remove, own-write no conflict.\n\n## acceptance criteria\n\n* Desktop project with Claude memory folder shows every `*.md` file of that folder under `agent instructions` as `claude memory/<name>`, after repository instruction files.\n* Worktree of same repository shows same memory files as primary checkout.\n* Missing memory folder shows no memory entries and no warning. GitHub and remote-control projects show no memory entries and no warning.\n* Absolute home or memory folder path never appears in tree, tab, or renderer state.\n* Opening memory file uses existing Markdown editor. Saving writes file directly on disk, creates no Git commit, and clears dirty state. Failed write keeps draft dirty and shows error. Read-only project blocks editing.\n* Memory file named like repository instruction (e.g. `MEMORY.md` beside repo `MEMORY.md`) opens as separate document.\n* External change by Claude refreshes clean open memory document; never overwrites unsaved draft, shows conflict error instead. New memory file appears and deleted one disappears without project reload. md2's own save raises no conflict.\n* One unreadable memory file warns and is skipped; other instruction files stay usable. Project or branch switch cannot publish stale memory results.\n* Existing agent-instruction, tree, open-document, persistence, and watcher tests still pass.\n\n## affected files\n\n* `desktop/src/project/claude_memory_files.js` (new) and `claude_memory_files.test.mjs` (new)\n* `desktop/src/shell/local_bridge_dispatch.js`, `local_bridge_dispatch.test.mjs`\n* `desktop/src/shell/preload.js`\n* `app/src/data/data_types.ts`\n* `app/src/data/electron_data_bridge.ts`\n* `app/src/services/data/local_git_storage_service.ts`, `local_git_storage_service.node.test.ts`\n* `app/src/services/data/data_service.ts`\n* `app/src/services/agent_instructions/agent_instruction_file.ts`\n* `app/src/services/agent_instructions/agent_instructions_service.ts`, `agent_instructions_service.node.test.ts`\n* `app/src/services/project/project_loading.ts`, `agent_instruction_project_loading.test.ts`\n* `app/src/services/project/project_persistence_service.ts`, `project_persistence_service.node.test.ts`\n* `app/src/services/open_files_service.ts`, `open_files_service.node.test.ts`\n* `app/src/components/editor/data_sources/instruction_markdown_data_source.ts`, `instruction_markdown_data_source.node.test.ts`\n* `app/src/data/file_tree.ts`, `file_tree.node.test.ts`\n* `app/src/components/text_view/file_tree_view.tsx`, `agent_instruction_file_tree.test.tsx`\r\n",
+          "durationMs": 44,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-25",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-1ee14afa-0f19-4a4f-bc14-5d4f86a6e783",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:02.631Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/project/project_persistence_service.ts'",
+          "content": "import type { ActionService } from '../actions/action_service'\r\nimport { ACTION_PERSISTENCE_CHANGED_EVENT } from '../actions/action_service_events'\r\nimport type { DataService } from '../data/data_service'\r\nimport { register } from '../service_injector'\r\nimport type { OpenFilesService } from '../open_files_service'\r\nimport { stageMarkdownEditors } from './markdown_editor_staging'\r\n\r\nexport type LocalSaveState = 'dirty' | 'saved' | 'saving'\r\n\r\nexport interface ProjectPersistenceSnapshot {\r\n    hasPendingPush: boolean\r\n    hasPendingSave: boolean\r\n    localSaveState: LocalSaveState\r\n}\r\n\r\nexport interface ProjectPersistenceServiceDependencies {\r\n    actionService: ActionService\r\n    dataService: DataService\r\n    openFilesService: OpenFilesService\r\n}\r\n\r\nconst INITIAL_SNAPSHOT: ProjectPersistenceSnapshot = {\r\n    hasPendingPush: false,\r\n    hasPendingSave: false,\r\n    localSaveState: 'saved',\r\n}\r\nconst MAX_FLUSH_PASSES = 5\r\n\r\nexport class ProjectPersistenceService extends EventTarget {\r\n    private dependencies: ProjectPersistenceServiceDependencies | null = null\r\n    private snapshot = INITIAL_SNAPSHOT\r\n\r\n    constructor() {\r\n        super()\r\n        register('projectPersistenceService', this)\r\n    }\r\n\r\n    init(dependencies: ProjectPersistenceServiceDependencies) {\r\n        if (\r\n            this.dependencies?.actionService === dependencies.actionService\r\n            && this.dependencies.dataService === dependencies.dataService\r\n            && this.dependencies.openFilesService === dependencies.openFilesService\r\n        ) return\r\n\r\n        this.removeDependencyListeners()\r\n        this.dependencies = dependencies\r\n        dependencies.actionService.addEventListener(ACTION_PERSISTENCE_CHANGED_EVENT, this.handleDependencyChanged)\r\n        dependencies.dataService.addEventListener('persistenceChanged', this.handleDependencyChanged)\r\n        dependencies.openFilesService.addEventListener('documentChanged', this.handleDependencyChanged)\r\n        dependencies.openFilesService.addEventListener('removed', this.handleDependencyChanged)\r\n        this.reconcileSnapshot()\r\n    }\r\n\r\n    getSnapshot(): ProjectPersistenceSnapshot {\r\n        return this.snapshot\r\n    }\r\n\r\n    /** Writes current project data for action execution without committing the pending batch. */\r\n    async prepareForActionExecution() {\r\n        const { dataService } = this.requireDependencies()\r\n        await this.stageCurrentChanges()\r\n        await dataService.writePendingFiles()\r\n        await dataService.drainPendingStorageWrites()\r\n        this.reconcileSnapshot()\r\n    }\r\n\r\n    async flushPendingChanges() {\r\n        const { dataService } = this.requireDependencies()\r\n        for (let pass = 0; pass < MAX_FLUSH_PASSES; pass += 1) {\r\n            await this.stageCurrentChanges()\r\n            if (dataService.getPersistenceSnapshot().hasPendingFileCommit) await dataService.cards.flushPendingCommits()\r\n            await dataService.drainPendingStorageWrites()\r\n            this.reconcileSnapshot()\r\n            if (this.getPendingSaveBlockers().length === 0) return\r\n        }\r\n\r\n        const pendingSaveBlockers = this.getPendingSaveBlockers()\r\n        throw new Error(`Pending changes remain after flush: ${pendingSaveBlockers.join(', ')}`)\r\n    }\r\n\r\n    private async stageCurrentChanges() {\r\n        const { actionService, dataService, openFilesService } = this.requireDependencies()\r\n        if (!stageMarkdownEditors()) throw new Error('A Markdown editor could not stage its pending changes')\r\n        if (actionService.draftStore.hasPendingDrafts()) await actionService.draftStore.flushDrafts()\r\n        for (const document of openFilesService.getRegisteredDocuments()) {\r\n            if (document.kind === 'card' && document.dirty) {\r\n                dataService.cards.updateCardBody(document.path, document.getDraft().content, document.createSaveReference())\r\n            }\r\n            if (document.kind === 'instruction' && document.dirty) {\r\n                const file = { content: document.getDraft().content, path: document.path }\r\n                dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())\r\n            }\r\n            if (document.kind === 'json' && document.dirty) {\r\n                const file = { content: document.serialize(), path: document.path }\r\n                if (document.persistence === 'local') {\r\n                    await dataService.saveLocalJsonFile(file, document.createSaveReference())\r\n                } else {\r\n                    dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())\r\n                }\r\n            }\r\n        }\r\n    }\r\n\r\n    private readonly handleDependencyChanged = () => {\r\n        this.reconcileSnapshot()\r\n    }\r\n\r\n    private reconcileSnapshot() {\r\n        const { actionService, dataService, openFilesService } = this.requireDependencies()\r\n        const { hasPendingFileCommit, hasPendingPush, isSaving } = dataService.getPersistenceSnapshot()\r\n        const hasDirtyDocument = openFilesService.getRegisteredDocuments().some(({ dirty }) => dirty)\r\n        const hasPendingSave = isSaving || hasPendingFileCommit || hasDirtyDocument || actionService.draftStore.hasPendingDrafts()\r\n        const nextSnapshot: ProjectPersistenceSnapshot = {\r\n            hasPendingPush,\r\n            hasPendingSave,\r\n            localSaveState: isSaving ? 'saving' : hasPendingSave ? 'dirty' : 'saved',\r\n        }\r\n        if (ProjectPersistenceService.isSameSnapshot(this.snapshot, nextSnapshot)) return\r\n\r\n        this.snapshot = nextSnapshot\r\n        this.dispatchEvent(new CustomEvent<ProjectPersistenceSnapshot>('changed', { detail: nextSnapshot }))\r\n    }\r\n\r\n    private removeDependencyListeners() {\r\n        if (!this.dependencies) return\r\n\r\n        this.dependencies.actionService.removeEventListener(ACTION_PERSISTENCE_CHANGED_EVENT, this.handleDependencyChanged)\r\n        this.dependencies.dataService.removeEventListener('persistenceChanged', this.handleDependencyChanged)\r\n        this.dependencies.openFilesService.removeEventListener('documentChanged', this.handleDependencyChanged)\r\n        this.dependencies.openFilesService.removeEventListener('removed', this.handleDependencyChanged)\r\n    }\r\n\r\n    private getPendingSaveBlockers() {\r\n        const { actionService, dataService, openFilesService } = this.requireDependencies()\r\n        const { hasPendingFileCommit, isSaving } = dataService.getPersistenceSnapshot()\r\n        const dirtyDocuments = openFilesService.getRegisteredDocuments()\r\n            .filter(({ dirty }) => dirty)\r\n            .map(({ kind, path }) => `${kind} document ${path}`)\r\n        const blockers = [...dirtyDocuments]\r\n        if (actionService.draftStore.hasPendingDrafts()) blockers.push('action drafts')\r\n        if (hasPendingFileCommit) blockers.push(`file commit batch: ${dataService.describePendingFileCommits().join(', ')}`)\r\n        if (isSaving) blockers.push('storage writes')\r\n\r\n        return blockers\r\n    }\r\n\r\n    private requireDependencies() {\r\n        if (!this.dependencies) throw new Error('Project persistence service is not initialized')\r\n\r\n        return this.dependencies\r\n    }\r\n\r\n    private static isSameSnapshot(first: ProjectPersistenceSnapshot, second: ProjectPersistenceSnapshot) {\r\n        return first.hasPendingPush === second.hasPendingPush\r\n            && first.hasPendingSave === second.hasPendingSave\r\n            && first.localSaveState === second.localSaveState\r\n    }\r\n}\r\n\r\nexport const projectPersistenceService = new ProjectPersistenceService()\r\n",
+          "durationMs": 121,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-26",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/project/project_persistence_service.ts'",
+          "providerItemId": "exec-8ec96c6c-8edb-471c-ac96-2731c04cff90",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:08.149Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"commitBatcher|writePending|acknowledge|commitChanges|flush\" app/src/services/data/data_service.ts app/src/services/data/card_operations.ts app/src/data/commit_batcher.ts'",
+          "content": "app/src/data/commit_batcher.ts:18:export const COMMIT_BATCHER_FLUSH_FAILED_EVENT = 'flushFailed'\napp/src/data/commit_batcher.ts:50:/** Repository path committed as it exists on disk at flush time; the renderer writes no content. */\napp/src/data/commit_batcher.ts:255:    /** Pauses timer-driven flushes while one caller adds fields that must share a card version. */\napp/src/data/commit_batcher.ts:332:    async writePending() {\napp/src/data/commit_batcher.ts:348:    /** Replaces unchanged in-place entries with commit-only path changes and acknowledges their written revision. */\napp/src/data/commit_batcher.ts:361:            if (card) markdownParsingService.acknowledgeSerializedCard(card, file)\napp/src/data/commit_batcher.ts:362:            change.saveReference?.acknowledge()\napp/src/data/commit_batcher.ts:370:            // The caller of writePending reports the failure; the batch is still pending and gets committed here.\napp/src/data/commit_batcher.ts:374:    async flush() {\napp/src/data/commit_batcher.ts:430:            if (card) markdownParsingService.acknowledgeSerializedCard(card, file)\napp/src/data/commit_batcher.ts:431:            change.saveReference?.acknowledge()\napp/src/data/commit_batcher.ts:449:            void this.flush().catch((error: unknown) => {\napp/src/services/data/data_service.ts:9:import { agentAcknowledgementService } from '../agents/agent_acknowledgement_service'\napp/src/services/data/data_service.ts:144:async function flushAggregatePendingChanges() {\napp/src/services/data/data_service.ts:145:    const persistenceService = getService<{ flushPendingChanges(): Promise<void> }>('projectPersistenceService')\napp/src/services/data/data_service.ts:146:    await persistenceService.flushPendingChanges()\napp/src/services/data/data_service.ts:156:    private commitBatcher: CommitBatcher | null = null\napp/src/services/data/data_service.ts:199:        this.releases = new ReleaseOperations(this.createReleaseOperationsDependencies(), () => this.cards.flushPendingCommits())\napp/src/services/data/data_service.ts:235:            flushPendingChanges: flushAggregatePendingChanges,\napp/src/services/data/data_service.ts:245:        this.commitBatcher = new CommitBatcher(this.cards, () => configService.get('project.autoCommitDelayMs'))\napp/src/services/data/data_service.ts:246:        this.commitBatcher.addEventListener(\napp/src/services/data/data_service.ts:250:        this.commitBatcher.addEventListener(\napp/src/services/data/data_service.ts:287:            hasPendingFileCommit: this.commitBatcher?.hasPending() ?? false,\napp/src/services/data/data_service.ts:310:        saveReference.acknowledge()\napp/src/services/data/data_service.ts:314:    async writePendingFiles() {\napp/src/services/data/data_service.ts:315:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:316:        await commitBatcher.writePending()\napp/src/services/data/data_service.ts:372:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:387:        commitBatcher.schedule(currentProject.branch, [change], message)\napp/src/services/data/data_service.ts:392:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:396:        commitBatcher.schedule(currentProject.branch, [{ ...file, kind: 'file' as const, saveReference }], message)\napp/src/services/data/data_service.ts:399:    /** Queues a desktop-written repository path; the batch commits its on-disk content at flush time. */\napp/src/services/data/data_service.ts:401:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:405:        commitBatcher.schedule(currentProject.branch, [{ kind: 'path' as const, path }], message)\napp/src/services/data/data_service.ts:426:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:431:        commitBatcher.schedule(currentProject.branch, [change], message)\napp/src/services/data/data_service.ts:435:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:436:        commitBatcher.discardPendingFile(path)\napp/src/services/data/data_service.ts:440:        const { commitBatcher } = this.requireDependencies()\napp/src/services/data/data_service.ts:442:        return commitBatcher.hasPendingFile(path)\napp/src/services/data/data_service.ts:446:        return this.commitBatcher?.describePendingChanges() ?? []\napp/src/services/data/data_service.ts:477:            acknowledgeCreatedCardFiles: (files) => this.projectState.acknowledgeCreatedCardFiles(files),\napp/src/services/data/data_service.ts:541:            flushPendingChanges: flushAggregatePendingChanges,\napp/src/services/data/data_service.ts:564:                if (this.cards.ensureCardInternalIds(excludedPaths) > 0) await this.cards.flushPendingCommits()\napp/src/services/data/data_service.ts:652:        await this.cards.flushPendingCommits()\napp/src/services/data/data_service.ts:678:        if (!this.commitBatcher) throw new Error('Data service commit batcher is not initialized')\napp/src/services/data/data_service.ts:680:        return { commitBatcher: this.commitBatcher, config, storage: this.storage }\napp/src/services/data/card_operations.ts:96:        const { commitBatcher, config, project } = this.context.requireProject('create a card')\napp/src/services/data/card_operations.ts:112:        commitBatcher.schedule(project.branch, [change], `Create ${file.path}`)\napp/src/services/data/card_operations.ts:351:        const { commitBatcher, project } = this.context.requireProject('move a card')\napp/src/services/data/card_operations.ts:364:        commitBatcher.schedule(project.branch, changes, `Move ${cardPath}`)\napp/src/services/data/card_operations.ts:377:        const { commitBatcher, config } = this.context.requireProject('delete a file')\napp/src/services/data/card_operations.ts:378:        await commitBatcher.settleActiveFlush()\napp/src/services/data/card_operations.ts:383:        if (action && !loadedFile && !repositoryFile && commitBatcher.hasPendingAction(action.id)) {\napp/src/services/data/card_operations.ts:384:            commitBatcher.discardPendingAction(action.id)\napp/src/services/data/card_operations.ts:410:    flushPendingCommits() {\napp/src/services/data/card_operations.ts:411:        return this.context.flushPendingCommits()\napp/src/services/data/card_operations.ts:415:        const { commitBatcher } = this.context.requireProject('defer automatic card commits')\napp/src/services/data/card_operations.ts:417:        return commitBatcher.deferAutomaticFlush()\n",
+          "durationMs": 30,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-27",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"commitBatcher|writePending|acknowledge|commitChanges|flush\" app/src/services/data/data_service.ts app/src/services/data/card_operations.ts app/src/data/commit_batcher.ts'",
+          "providerItemId": "exec-34e0366c-2985-47e7-bc31-25dd00dd89d9",
+          "sequence": 27,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:08.698Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"watchProject|subscribe|restore|unsubscribe|saveLocalJsonFile\" app/src/services/data/remote_control_storage_service.ts app/src/services/data/remote_control_project_watch.ts'",
+          "content": "app/src/services/data/remote_control_storage_service.ts:322:    watchProject(\napp/src/services/data/remote_control_project_watch.ts:11:const WATCH_PROJECT_METHOD = 'watchProject';\napp/src/services/data/remote_control_project_watch.ts:12:const WATCH_PROJECT_EVENT = 'watchProject';\napp/src/services/data/remote_control_project_watch.ts:51:    /** Stops the watch and best-effort unsubscribes the server subscription. Safe to call repeatedly. */\napp/src/services/data/remote_control_project_watch.ts:64:        this.client.unsubscribeBestEffort(subscriptionId);\napp/src/services/data/remote_control_project_watch.ts:69:            await this.subscribe(false);\napp/src/services/data/remote_control_project_watch.ts:75:    private async restoreSubscription() {\napp/src/services/data/remote_control_project_watch.ts:77:            await this.subscribe(true);\napp/src/services/data/remote_control_project_watch.ts:83:    private async subscribe(restored: boolean) {\napp/src/services/data/remote_control_project_watch.ts:91:                this.client.unsubscribeBestEffort(result.subscriptionId);\napp/src/services/data/remote_control_project_watch.ts:96:            if (restored) this.callbacks.onRestored();\napp/src/services/data/remote_control_project_watch.ts:116:        void this.restoreSubscription();\n",
+          "durationMs": 52,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-28",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"watchProject|subscribe|restore|unsubscribe|saveLocalJsonFile\" app/src/services/data/remote_control_storage_service.ts app/src/services/data/remote_control_project_watch.ts'",
+          "providerItemId": "exec-85cbeff8-6bb7-42d4-861d-2fb667cafb74",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:09.227Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files desktop/src app/src | rg \"remote_control_service|commit_batcher|expected_persistence|save_state_service\"'",
+          "content": "desktop/src\\integrations\\remote_control_service.test.mjs\r\ndesktop/src\\integrations\\remote_control_service.js\r\napp/src\\data\\commit_batcher.ts\r\napp/src\\data\\commit_batcher.test.ts\r\napp/src\\services\\project\\save_state_service.ts\r\napp/src\\services\\project\\save_state_service.node.test.ts\r\napp/src\\services\\project\\expected_persistence_storage.ts\r\napp/src\\services\\project\\expected_persistence_storage.service.test.ts\r\napp/src\\services\\project\\expected_persistence_outcomes.ts\r\napp/src\\services\\project\\expected_persistence_outcomes.service.test.ts\r\n",
+          "durationMs": 85,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-29",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files desktop/src app/src | rg \"remote_control_service|commit_batcher|expected_persistence|save_state_service\"'",
+          "providerItemId": "exec-7575579d-a630-4571-a4a2-93a887892e97",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:09.810Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/data/commit_batcher.ts | Select-Object -Skip 331 -First 104'",
+          "content": "    async writePending() {\r\n        await this.settleActiveFlush()\r\n        if (!this.hasPending()) return\r\n\r\n        const writtenEntries = new Map(this.pendingChanges)\r\n        const { request, serializedChanges } = buildBatchRequest(this.pendingBranch as string, writtenEntries, this.cardOperations)\r\n        const write = this.cardOperations.writeFiles(request)\r\n        this.activeWrite = write\r\n        try {\r\n            await write\r\n        } finally {\r\n            if (this.activeWrite === write) this.activeWrite = null\r\n        }\r\n        this.markWrittenChangesCommitOnly(writtenEntries, serializedChanges)\r\n    }\r\n\r\n    /** Replaces unchanged in-place entries with commit-only path changes and acknowledges their written revision. */\r\n    private markWrittenChangesCommitOnly(\r\n        writtenEntries: Map<string, PendingChange>,\r\n        serializedChanges: Map<string, SerializedChange>,\r\n    ) {\r\n        for (const [key, serializedChange] of serializedChanges) {\r\n            const writtenEntry = writtenEntries.get(key) as PendingChange\r\n            const { card, file, sourcePath } = serializedChange\r\n            if (sourcePath !== file.path || this.pendingChanges.get(key) !== writtenEntry) continue\r\n\r\n            const { change } = writtenEntry\r\n            const commitOnlyChange: CommitPathChange = { kind: 'path', onPersisted: change.onPersisted, path: file.path }\r\n            this.pendingChanges.set(key, { ...writtenEntry, change: commitOnlyChange })\r\n            if (card) markdownParsingService.acknowledgeSerializedCard(card, file)\r\n            change.saveReference?.acknowledge()\r\n        }\r\n    }\r\n\r\n    private async settleActiveWrite() {\r\n        try {\r\n            if (this.activeWrite) await this.activeWrite\r\n        } catch {\r\n            // The caller of writePending reports the failure; the batch is still pending and gets committed here.\r\n        }\r\n    }\r\n\r\n    async flush() {\r\n        if (this.activeWrite) await this.settleActiveWrite()\r\n        const currentFlush = this.activeFlush\r\n        if (currentFlush) await currentFlush\r\n        if (!this.hasPending()) return\r\n        if (this.activeFlush) {\r\n            await this.activeFlush\r\n            return\r\n        }\r\n\r\n        this.clearScheduledDelay()\r\n        const branch = this.pendingBranch as string\r\n        const activeBatch = this.pendingChanges\r\n        const builtBatch = buildPartitionedBatchRequests(branch, activeBatch, this.cardOperations)\r\n        this.pendingChanges = new Map()\r\n        this.pendingBranch = null\r\n        this.dispatchEvent(new Event(COMMIT_BATCHER_PENDING_CHANGED_EVENT))\r\n        this.activeFlush = this.commitActiveBatch(branch, activeBatch, builtBatch)\r\n        try {\r\n            await this.activeFlush\r\n        } finally {\r\n            this.activeFlush = null\r\n        }\r\n    }\r\n\r\n    private async commitActiveBatch(\r\n        branch: string,\r\n        activeBatch: Map<string, PendingChange>,\r\n        builtBatch: ReturnType<typeof buildPartitionedBatchRequests>,\r\n    ) {\r\n        const { gitBatch, gitRequest, localOnlyBatch, localOnlyRequest, serializedChanges } = builtBatch\r\n\r\n        try {\r\n            if (localOnlyBatch.size > 0) await this.cardOperations.writeFiles(localOnlyRequest)\r\n            if (gitBatch.size > 0) await this.cardOperations.commitFiles(gitRequest)\r\n        } catch (error) {\r\n            this.restoreFailedBatch(branch, activeBatch)\r\n            throw error\r\n        }\r\n\r\n        for (const [key, { change, onPathCommitted }] of activeBatch) {\r\n            const serializedChange = serializedChanges.get(key)\r\n            if (change.kind === 'path') {\r\n                change.onPersisted?.()\r\n                onPathCommitted?.(change.path, change.path)\r\n            }\r\n            if (!serializedChange) continue\r\n\r\n            const { card, file, sourcePath } = serializedChange\r\n            const newerPendingChange = this.pendingChanges.get(key)\r\n            if (newerPendingChange && sourcePath !== file.path) {\r\n                this.pendingChanges.set(key, {\r\n                    ...newerPendingChange,\r\n                    change: rebaseChangeSource(newerPendingChange.change, file.path),\r\n                })\r\n            }\r\n            if (card) markdownParsingService.acknowledgeSerializedCard(card, file)\r\n            change.saveReference?.acknowledge()\r\n            change.onPersisted?.()\r\n            onPathCommitted?.(sourcePath, file.path)\r\n        }\r\n        this.dispatchEvent(new Event(COMMIT_BATCHER_PENDING_CHANGED_EVENT))\r\n",
+          "durationMs": 114,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-30",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/data/commit_batcher.ts | Select-Object -Skip 331 -First 104'",
+          "providerItemId": "exec-85b71ceb-2ef6-42cd-b758-bcaea7396e51",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:15.057Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"writeFiles|commit\\\\(|writePending|saveLocalJsonFile\\\" app/src/services/data app/src/services/project/expected_persistence_storage.ts -g \\\"\"'!*.test.ts\" | Select-Object -First 30'",
+          "content": "app/src/services/project/expected_persistence_storage.ts:87:    commit(request: CommitRequest) {\r\napp/src/services/project/expected_persistence_storage.ts:88:        return this.track(request.branch, commitOutcomes(request), () => this.storage.commit(request));\r\napp/src/services/project/expected_persistence_storage.ts:91:    writeFiles(writeFiles: NonNullable<StorageService['writeFiles']>, request: WriteFilesRequest) {\r\napp/src/services/project/expected_persistence_storage.ts:92:        return this.track(request.branch, commitOutcomes(request), () => writeFiles(request));\r\napp/src/services/project/expected_persistence_storage.ts:125:            if (property === 'writeFiles' && target.writeFiles) {\r\napp/src/services/project/expected_persistence_storage.ts:126:                return expectedStorage.writeFiles.bind(expectedStorage, target.writeFiles.bind(target));\r\napp/src/services/data\\card_rename_operations.ts:96:        if (!storage.writeFiles) await this.context.flushPendingCommits()\r\napp/src/services/data\\card_rename_operations.ts:97:        const resumeAutomaticFlush = storage.writeFiles ? commitBatcher.deferAutomaticFlush() : null\r\napp/src/services/data\\card_rename_operations.ts:100:            if (storage.writeFiles) await commitBatcher.writePending()\r\napp/src/services/data\\remote_control_storage_service.ts:185:    async commit(request: CommitRequest): Promise<CommitResult> {\r\napp/src/services/data\\remote_control_storage_service.ts:192:    async writeFiles(request: WriteFilesRequest): Promise<void> {\r\napp/src/services/data\\remote_control_storage_service.ts:193:        await this.client.request('writeFiles', [request]);\r\napp/src/services/data\\local_git_storage_service.ts:307:    async commit(request: CommitRequest): Promise<CommitResult> {\r\napp/src/services/data\\local_git_storage_service.ts:308:        await this.requireBridge().commit(request)\r\napp/src/services/data\\local_git_storage_service.ts:452:    async writeFiles(request: WriteFilesRequest): Promise<void> {\r\napp/src/services/data\\local_git_storage_service.ts:453:        await this.requireBridge().writeFiles(request)\r\napp/src/services/data\\local_git_storage_service.ts:456:    async saveLocalJsonFile(file: Parameters<NonNullable<StorageService['saveLocalJsonFile']>>[0]): Promise<void> {\r\napp/src/services/data\\local_git_storage_service.ts:458:        if (!bridge.saveLocalJsonFile) throw new Error('Electron local Git bridge cannot save local JSON files')\r\napp/src/services/data\\local_git_storage_service.ts:460:        await bridge.saveLocalJsonFile(file)\r\napp/src/services/data\\card_operations.ts:424:    writeFiles(request: WriteFilesRequest) {\r\napp/src/services/data\\card_operation_context.ts:137:        const committedFiles = await storage.commit(request)\r\napp/src/services/data\\card_operation_context.ts:149:        if (!storage.writeFiles) throw new Error('Current storage cannot write files without committing')\r\napp/src/services/data\\card_operation_context.ts:151:        await storage.writeFiles(request)\r\napp/src/services/data\\data_service.ts:305:    async saveLocalJsonFile(file: MarkdownFile, saveReference: OpenDocumentSaveReference) {\r\napp/src/services/data\\data_service.ts:307:        if (!storage.saveLocalJsonFile) throw new Error('Current storage cannot save local JSON files')\r\napp/src/services/data\\data_service.ts:309:        await storage.saveLocalJsonFile(file)\r\napp/src/services/data\\data_service.ts:314:    async writePendingFiles() {\r\napp/src/services/data\\data_service.ts:316:        await commitBatcher.writePending()\r\napp/src/services/data\\project_file_operations.ts:23:        await storage.commit({\r\napp/src/services/data\\project_file_operations.ts:91:            committedRepairFiles = await storage.commit({\r\n",
+          "durationMs": 108,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-31",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n \\\"writeFiles|commit\\\\(|writePending|saveLocalJsonFile\\\" app/src/services/data app/src/services/project/expected_persistence_storage.ts -g \\\"\"'!*.test.ts\" | Select-Object -First 30'",
+          "providerItemId": "exec-7eedc0e0-3407-45ce-87ed-593876a5db5d",
+          "sequence": 31,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:15.676Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/project/project_persistence_service.ts | Select-Object -Skip 80 -First 14'",
+          "content": "    private async stageCurrentChanges() {\r\n        const { actionService, dataService, openFilesService } = this.requireDependencies()\r\n        if (!stageMarkdownEditors()) throw new Error('A Markdown editor could not stage its pending changes')\r\n        if (actionService.draftStore.hasPendingDrafts()) await actionService.draftStore.flushDrafts()\r\n        for (const document of openFilesService.getRegisteredDocuments()) {\r\n            if (document.kind === 'card' && document.dirty) {\r\n                dataService.cards.updateCardBody(document.path, document.getDraft().content, document.createSaveReference())\r\n            }\r\n            if (document.kind === 'instruction' && document.dirty) {\r\n                const file = { content: document.getDraft().content, path: document.path }\r\n                dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())\r\n            }\r\n            if (document.kind === 'json' && document.dirty) {\r\n                const file = { content: document.serialize(), path: document.path }\r\n",
+          "durationMs": 95,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-32",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/project/project_persistence_service.ts | Select-Object -Skip 80 -First 14'",
+          "providerItemId": "exec-bf621405-d4ce-4c33-81ff-4f48f7f3d2d8",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:16.237Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Item C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object Length,LastWriteTime'",
+          "content": "\r\nLength LastWriteTime        \r\n------ -------------        \r\n  8310 12/25/2026 6:08:28 PM\r\n\r\n\r\n",
+          "durationMs": 103,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-33",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Item C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object Length,LastWriteTime'",
+          "providerItemId": "exec-5ce9aeaf-1bdf-4c02-9d0b-c6128300d4d3",
+          "sequence": 33,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:16.853Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"localOnly|LocalOnly|partition|kind === .file\" app/src/data/commit_batcher.ts app/src/services/data/card_operations.ts app/src/services/data/card_operation_context.ts'",
+          "content": "app/src/data/commit_batcher.ts:12:    isLocalOnlyPath(path: string): boolean\napp/src/data/commit_batcher.ts:155:function partitionBatch(batch: Map<string, PendingChange>, cardOperations: CommitBatcherOperations) {\napp/src/data/commit_batcher.ts:157:    const localOnlyBatch = new Map<string, PendingChange>()\napp/src/data/commit_batcher.ts:160:        const localOnly = cardOperations.isLocalOnlyPath(changeSourcePath(change))\napp/src/data/commit_batcher.ts:161:            && cardOperations.isLocalOnlyPath(changeTargetPath(change))\napp/src/data/commit_batcher.ts:162:        const targetBatch = localOnly ? localOnlyBatch : gitBatch\napp/src/data/commit_batcher.ts:166:    return { gitBatch, localOnlyBatch }\napp/src/data/commit_batcher.ts:185:    const { gitBatch, localOnlyBatch } = partitionBatch(batch, cardOperations)\napp/src/data/commit_batcher.ts:186:    const localOnlyBuild = buildBatchRequest(branch, localOnlyBatch, cardOperations)\napp/src/data/commit_batcher.ts:188:    const serializedChanges = new Map([...localOnlyBuild.serializedChanges, ...gitBuild.serializedChanges])\napp/src/data/commit_batcher.ts:192:    return { gitBatch, gitRequest, localOnlyBatch, localOnlyRequest: localOnlyBuild.request, serializedChanges }\napp/src/data/commit_batcher.ts:404:        const { gitBatch, gitRequest, localOnlyBatch, localOnlyRequest, serializedChanges } = builtBatch\napp/src/data/commit_batcher.ts:407:            if (localOnlyBatch.size > 0) await this.cardOperations.writeFiles(localOnlyRequest)\napp/src/services/data/card_operation_context.ts:159:    isLocalOnlyPath(path: string) {\napp/src/services/data/card_operations.ts:428:    isLocalOnlyPath(path: string) {\napp/src/services/data/card_operations.ts:429:        return this.context.isLocalOnlyPath(path)\n",
+          "durationMs": 110,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-34",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"localOnly|LocalOnly|partition|kind === .file\" app/src/data/commit_batcher.ts app/src/services/data/card_operations.ts app/src/services/data/card_operation_context.ts'",
+          "providerItemId": "exec-03c69ad5-1206-44f0-8cab-e400c91cd55c",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:21.447Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"function writeFiles|writeFiles:\" desktop/src/project/project_files.js desktop/src/shell/local_bridge_dispatch.js'",
+          "content": "desktop/src/shell/local_bridge_dispatch.js:573:        writeFiles: (request) => localGitService.writeFiles(request, currentLocalProject),\ndesktop/src/project/project_files.js:324:async function writeFilesNow(request, project) {\ndesktop/src/project/project_files.js:349:function writeFiles(request, project) {\n",
+          "durationMs": 48,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-35",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"function writeFiles|writeFiles:\" desktop/src/project/project_files.js desktop/src/shell/local_bridge_dispatch.js'",
+          "providerItemId": "exec-718f3108-1098-498c-87a9-d059447b0cd2",
+          "sequence": 35,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:21.986Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"local.only|localOnly\" app/src/data/commit_batcher.test.ts'",
+          "content": "64:    it('writes a batch kept entirely in a local-only project folder without committing or pushing it', async () => {\n89:    it('writes local-only changes and commits only changes outside the local-only project folder', async () => {\n116:    it('keeps a failed local-only write pending', async () => {\n",
+          "durationMs": 40,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-36",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"local.only|localOnly\" app/src/data/commit_batcher.test.ts'",
+          "providerItemId": "exec-b5d479f2-7d1b-41ba-ae9d-a9c73ea85523",
+          "sequence": 36,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:22.515Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-37",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e669259487d29cb1edce38738123",
+          "sequence": 37,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:20:24.836Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "`CommitBatcher` already separates disk-only writes from Git commits. The spec’s direct-save rule would bypass that flow. I’ll revise it to cover normal saves and action preparation, which writes pending files before an action starts.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2b703-925e-7af3-b894-ee2ea19e92b6",
+          "role": "assistant",
+          "sequence": 38,
+          "timestamp": "2026-12-27T10:20:25.800Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/project/project_files.js | Select-Object -Skip 323 -First 34'",
+          "content": "async function writeFilesNow(request, project) {\r\n    const rootPath = requireRootPath(project);\r\n\r\n    for (const move of request.moves ?? []) {\r\n        if (!move || typeof move.fromPath !== 'string' || move.fromPath.length === 0) throw new Error('Missing write move source path');\r\n        if (typeof move.toPath !== 'string' || move.toPath.length === 0) throw new Error('Missing write move target path');\r\n        if (typeof move.content !== 'string') throw new Error('Missing write move content');\r\n\r\n        const sourcePath = ensureInsideRoot(rootPath, path.join(rootPath, move.fromPath));\r\n        const targetPath = ensureInsideRoot(rootPath, path.join(rootPath, move.toPath));\r\n        const data = move.encoding === 'base64' ? Buffer.from(move.content, 'base64') : move.content;\r\n        await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });\r\n        if (await pathExists(sourcePath)) await fs.promises.rename(sourcePath, targetPath);\r\n        await fs.promises.writeFile(targetPath, data);\r\n    }\r\n\r\n    for (const file of request.files) {\r\n        const filePath = ensureInsideRoot(rootPath, path.join(rootPath, file.path));\r\n        const data = file.encoding === 'base64' ? Buffer.from(file.content, 'base64') : file.content;\r\n        await fs.promises.mkdir(path.dirname(filePath), { recursive: true });\r\n        await fs.promises.writeFile(filePath, data);\r\n    }\r\n}\r\n\r\n/** Writes pending files and moves to the working tree without staging or committing them. */\r\nfunction writeFiles(request, project) {\r\n    const rootPath = requireRootPath(project);\r\n\r\n    return holdProjectMutation(rootPath, () => writeFilesNow(request, project));\r\n}\r\n\r\nasync function deleteFileNow(request, project) {\r\n    const rootPath = requireRootPath(project);\r\n    await assertGitRoot(rootPath);\r\n",
+          "durationMs": 154,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-39",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/project/project_files.js | Select-Object -Skip 323 -First 34'",
+          "providerItemId": "exec-d96ccf2d-9809-4fdc-9c94-6bc1592951e4",
+          "sequence": 39,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:30.433Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/data/card_operation_context.ts | Select-Object -Skip 145 -First 23'",
+          "content": "    /** Writes files to disk without committing; storage records expected persistence outcomes. */\r\n    async writeTrackingPaths(request: WriteFilesRequest) {\r\n        const { config, storage } = this.dependencies.requireDependencies()\r\n        if (!storage.writeFiles) throw new Error('Current storage cannot write files without committing')\r\n\r\n        await storage.writeFiles(request)\r\n        this.dependencies.mergeWrittenFiles(request.files, config.workingFolder)\r\n        this.dependencies.recordCurrentContent(\r\n            (request.moves ?? []).map(({ content, toPath }) => ({ content, path: toPath })),\r\n        )\r\n    }\r\n\r\n    /** Whether a repository path lies in a project folder kept out of Git, so it is written but never committed. */\r\n    isLocalOnlyPath(path: string) {\r\n        const { config, storage } = this.dependencies.requireDependencies()\r\n        if (config.includeProjectFolderInGit || config.projectFolder.length === 0) return false\r\n        if (!storage.saveProjectFolderGitInclusion) return false\r\n\r\n        return path.startsWith(`${config.projectFolder}/`)\r\n    }\r\n\r\n    /** Commits and merges the result into local state. */\r\n    async commitFiles(request: CommitRequest) {\r\n",
+          "durationMs": 95,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-40",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/data/card_operation_context.ts | Select-Object -Skip 145 -First 23'",
+          "providerItemId": "exec-8bd5d34f-88e0-4c55-87ec-e55ed75643ec",
+          "sequence": 40,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:31.046Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"WriteFilesRequest|interface MarkdownFile\" app/src/data/data_types.ts'",
+          "content": "89:export interface MarkdownFile {\n292:export type WriteFilesRequest = Omit<CommitRequest, 'message'>\n593:    writeFiles?(request: WriteFilesRequest): Promise<void>\n",
+          "durationMs": 26,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-41",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"WriteFilesRequest|interface MarkdownFile\" app/src/data/data_types.ts'",
+          "providerItemId": "exec-b194b4f1-885f-488a-8d54-7e86808e492b",
+          "sequence": 41,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:31.585Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"local.only|remote control|memory\" design/architecture/architectural_decisions.md'",
+          "content": "29:| Card UI subscribes at field level. | A component subscribes only to the primitive or stable reference it renders, using granular `EventTarget` events and `useSyncExternalStore`. Do not clone or stringify a complete card to detect a field change. Group fields only in a deliberately small, stable projection when they are always rendered together. | A one-field change allocates and rerenders only what consumes that field, keeping memory use bounded and the UI responsive. |\n",
+          "durationMs": 42,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-42",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"local.only|remote control|memory\" design/architecture/architectural_decisions.md'",
+          "providerItemId": "exec-d1ab7276-2f56-4d13-a858-11d3963d091e",
+          "sequence": 42,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:20:32.159Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-43",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e6733cdc87d28b964c65f9b8255f",
+          "sequence": 43,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:20:35.613Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-44",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e6943f4c87d28c11278c6f78a151",
+          "sequence": 44,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:21:07.750Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files app/src desktop/src | rg \"(project_files.test|remote_control_storage_service.node|card_operation_context|remote_control_project_watch|tab_bar.tsx)\"'",
+          "content": "desktop/src\\project\\project_files.test.mjs\r\napp/src\\services\\data\\card_operation_context.ts\r\napp/src\\services\\data\\remote_control_storage_service.node.test.ts\r\napp/src\\services\\data\\remote_control_project_watch.ts\r\napp/src\\services\\data\\remote_control_project_watch.node.test.ts\r\napp/src\\components\\text_view\\tab_bar.tsx\r\n",
+          "durationMs": 96,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-45",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files app/src desktop/src | rg \"(project_files.test|remote_control_storage_service.node|card_operation_context|remote_control_project_watch|tab_bar.tsx)\"'",
+          "providerItemId": "exec-3b2ea7d5-3546-4b04-8c08-4543718662eb",
+          "sequence": 45,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:21:09.239Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-46",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0f352a20596f8754016b30e6979fcc87d29af9735e577b0284",
+          "sequence": 46,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:21:11.065Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I found two places where a memory save could affect repository files. Action preparation can queue a written path for a later commit, and write reconciliation can add files to repository state. The revised spec covers both, including same-name files and mixed batches.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2b703-925e-7af3-b894-ee2ea19e92b6",
+          "role": "assistant",
+          "sequence": 47,
+          "timestamp": "2026-12-27T10:21:12.703Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$file = '\"'C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md'\n\"'$original = [IO.File]::ReadAllText($file)\n$start = $original.IndexOf('\"'claude uses a file memory.md')\n\"'$end = $original.IndexOf('\"'## affected files')\nif (\"'$start -lt 0 -or $end -lt $start -or $original.Length -ne 8310) { throw '\"'Unexpected spec version' }\n\"'$newline = if ($original.Contains(\"`r`n\")) { \"`r`n\" } else { \"`n\" }\n$body = @'\"'\nShow Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.\n\n## Current state\n\nF_189 discovers instructions from the Git-visible repository index. Repository reads, writes and watches are rooted in the checkout. Claude memory lives outside it. Instruction lookup, open documents and pending file changes currently use paths, so a memory filename alone could target a repository file.\n\nBoth editor saves and ProjectPersistenceService.stageCurrentChanges schedule instruction edits through DataService.scheduleFileCommit. CommitBatcher already groups repeated edits and separates local-only writes from Git commits. Its current local-only rule checks project folders. Action preparation uses writePending(), which can turn written files into paths for a later Git commit. Both paths need to recognize memory. See [Data saving and commits](../architecture/data_saving_and_commits.md).\n\n## Implementation details\n\n### Desktop and storage\n\n* Resolve \"'`<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:'\"\\\\Users\\\\me\\\\dev\\\\md2\"'` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.\n* List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.\n* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.\n* A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.\n\n### Loading and display\n\n* Add `source: '\"'repository' | 'claudeMemory'\"'` to AgentInstructionFile. Keep repository paths unchanged. Memory paths contain only the filename. Use `agentInstructionDocumentKey(file)` for lookup, open documents, tree IDs and scoped events. It returns the repository path or `claude-memory:<name>`. Keep memory out of repository discovery and watch classification.\n* AgentInstructionsService loads repository instructions first, then memory when supported. Warn once through dialogService for a failed listing or once per unreadable file. Keep other files usable. Reject stale results after project or branch changes or clear.\n* Show memory files sorted by name after repository instructions, flat under `agent instructions`. Use `claude memory/<name>` for each label and tab tooltip. Open in the existing Markdown editor. Keep tree operations disabled and enforce project read-only mode.\n\n### Saving\n\n* Keep the existing instruction save flow for editor changes and dirty documents staged by ProjectPersistenceService. Preserve source, document identity and save reference through scheduling. Make the persistence decision once in the shared batch flow. Keep the existing delay, coalescing, save state, explicit flush and retry behavior.\n* Treat memory as local-only regardless of project folder settings. Reuse the batcher'\"'s non-Git write flow and StorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory separate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, merge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other changes.\n* During action preparation, write pending memory before execution. A successful memory write completes that revision without leaving a commit-only path. Preserve newer edits. Keep existing repository staging behavior. A failed write blocks execution.\n* Use existing save references to acknowledge persisted revisions. A failed write leaves the draft dirty and retryable and reports through dialogService. Completion of an older save cannot clear a newer draft.\n\n### Watching\n\n* After loading, watch direct Markdown children using the existing project watch debounce behavior. Deliver \"'`{ changeKind, name }`. Stop subscriptions on project or branch replacement and clear. Clean up disconnected remote subscriptions and resynchronize after reconnect, including changes missed while disconnected.\n* Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.\n* Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.\n\nOut of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.\n\n## Test plan\n\n* Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.\n* Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.\n* Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.\n* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\n* Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.\n\n## Acceptance criteria\n\n* Electron and remote-control sessions show the same host memory files across worktrees. Every direct Markdown file appears after repository instructions with the specified label and tooltip. Same-name files open and save independently.\n* Missing folders and GitHub projects add no entries or warnings. Listing or read failures warn without blocking other instructions. Absolute memory and home paths stay on desktop.\n* Normal Markdown saves and action preparation persist memory through existing batching without Git activity for memory. Successful saves clear only the saved revision. Failed writes preserve drafts and report errors. Read-only projects block editing.\n* External changes refresh clean documents and update the tree without reload. Unsaved drafts survive conflicts. Local saves raise no conflict. Remote reconnect catches missed changes. No stale results appear after project or branch switches.\n* Related regression tests pass.\n\n\n'\"'@\n\"'$extra = @'\"'\n* \"'`desktop/src/project/project_files.js`, `project_files.test.mjs`\n* `desktop/src/integrations/remote_control_service.js`, `remote_control_service.test.mjs`\n* `app/src/services/data/remote_control_storage_service.ts`, `remote_control_storage_service.node.test.ts`\n* `app/src/services/data/remote_control_project_watch.ts`, `remote_control_project_watch.node.test.ts`\n* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`\n* `app/src/services/data/card_operation_context.ts`, `card_operations.ts`\n* `app/src/services/project/expected_persistence_storage.ts`, `expected_persistence_outcomes.ts` and related tests\n* `app/src/components/text_view/tab_bar.tsx`\n'\"'@\n\"'$updated = $original.Substring(0,$start) + ($body -replace '\"'\\\\r?\\\\n',\"'$newline) + $original.Substring($end).TrimEnd() + $newline + ($extra -replace '\"'\\\\r?\\\\n',\"'$newline) + $newline\n[IO.File]::WriteAllText($file,$updated,[Text.UTF8Encoding]::new($false))\nif ([IO.File]::ReadAllText($file) -cne $updated) { throw '\"'Verification failed' }\"",
+          "content": "",
+          "durationMs": 81,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-48",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command '$file = '\"'C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md'\n\"'$original = [IO.File]::ReadAllText($file)\n$start = $original.IndexOf('\"'claude uses a file memory.md')\n\"'$end = $original.IndexOf('\"'## affected files')\nif (\"'$start -lt 0 -or $end -lt $start -or $original.Length -ne 8310) { throw '\"'Unexpected spec version' }\n\"'$newline = if ($original.Contains(\"`r`n\")) { \"`r`n\" } else { \"`n\" }\n$body = @'\"'\nShow Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.\n\n## Current state\n\nF_189 discovers instructions from the Git-visible repository index. Repository reads, writes and watches are rooted in the checkout. Claude memory lives outside it. Instruction lookup, open documents and pending file changes currently use paths, so a memory filename alone could target a repository file.\n\nBoth editor saves and ProjectPersistenceService.stageCurrentChanges schedule instruction edits through DataService.scheduleFileCommit. CommitBatcher already groups repeated edits and separates local-only writes from Git commits. Its current local-only rule checks project folders. Action preparation uses writePending(), which can turn written files into paths for a later Git commit. Both paths need to recognize memory. See [Data saving and commits](../architecture/data_saving_and_commits.md).\n\n## Implementation details\n\n### Desktop and storage\n\n* Resolve \"'`<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:'\"\\\\Users\\\\me\\\\dev\\\\md2\"'` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.\n* List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.\n* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.\n* A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.\n\n### Loading and display\n\n* Add `source: '\"'repository' | 'claudeMemory'\"'` to AgentInstructionFile. Keep repository paths unchanged. Memory paths contain only the filename. Use `agentInstructionDocumentKey(file)` for lookup, open documents, tree IDs and scoped events. It returns the repository path or `claude-memory:<name>`. Keep memory out of repository discovery and watch classification.\n* AgentInstructionsService loads repository instructions first, then memory when supported. Warn once through dialogService for a failed listing or once per unreadable file. Keep other files usable. Reject stale results after project or branch changes or clear.\n* Show memory files sorted by name after repository instructions, flat under `agent instructions`. Use `claude memory/<name>` for each label and tab tooltip. Open in the existing Markdown editor. Keep tree operations disabled and enforce project read-only mode.\n\n### Saving\n\n* Keep the existing instruction save flow for editor changes and dirty documents staged by ProjectPersistenceService. Preserve source, document identity and save reference through scheduling. Make the persistence decision once in the shared batch flow. Keep the existing delay, coalescing, save state, explicit flush and retry behavior.\n* Treat memory as local-only regardless of project folder settings. Reuse the batcher'\"'s non-Git write flow and StorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory separate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, merge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other changes.\n* During action preparation, write pending memory before execution. A successful memory write completes that revision without leaving a commit-only path. Preserve newer edits. Keep existing repository staging behavior. A failed write blocks execution.\n* Use existing save references to acknowledge persisted revisions. A failed write leaves the draft dirty and retryable and reports through dialogService. Completion of an older save cannot clear a newer draft.\n\n### Watching\n\n* After loading, watch direct Markdown children using the existing project watch debounce behavior. Deliver \"'`{ changeKind, name }`. Stop subscriptions on project or branch replacement and clear. Clean up disconnected remote subscriptions and resynchronize after reconnect, including changes missed while disconnected.\n* Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.\n* Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.\n\nOut of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.\n\n## Test plan\n\n* Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.\n* Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.\n* Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.\n* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\n* Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.\n\n## Acceptance criteria\n\n* Electron and remote-control sessions show the same host memory files across worktrees. Every direct Markdown file appears after repository instructions with the specified label and tooltip. Same-name files open and save independently.\n* Missing folders and GitHub projects add no entries or warnings. Listing or read failures warn without blocking other instructions. Absolute memory and home paths stay on desktop.\n* Normal Markdown saves and action preparation persist memory through existing batching without Git activity for memory. Successful saves clear only the saved revision. Failed writes preserve drafts and report errors. Read-only projects block editing.\n* External changes refresh clean documents and update the tree without reload. Unsaved drafts survive conflicts. Local saves raise no conflict. Remote reconnect catches missed changes. No stale results appear after project or branch switches.\n* Related regression tests pass.\n\n\n'\"'@\n\"'$extra = @'\"'\n* \"'`desktop/src/project/project_files.js`, `project_files.test.mjs`\n* `desktop/src/integrations/remote_control_service.js`, `remote_control_service.test.mjs`\n* `app/src/services/data/remote_control_storage_service.ts`, `remote_control_storage_service.node.test.ts`\n* `app/src/services/data/remote_control_project_watch.ts`, `remote_control_project_watch.node.test.ts`\n* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`\n* `app/src/services/data/card_operation_context.ts`, `card_operations.ts`\n* `app/src/services/project/expected_persistence_storage.ts`, `expected_persistence_outcomes.ts` and related tests\n* `app/src/components/text_view/tab_bar.tsx`\n'\"'@\n\"'$updated = $original.Substring(0,$start) + ($body -replace '\"'\\\\r?\\\\n',\"'$newline) + $original.Substring($end).TrimEnd() + $newline + ($extra -replace '\"'\\\\r?\\\\n',\"'$newline) + $newline\n[IO.File]::WriteAllText($file,$updated,[Text.UTF8Encoding]::new($false))\nif ([IO.File]::ReadAllText($file) -cne $updated) { throw '\"'Verification failed' }\"",
+          "providerItemId": "exec-d9214344-9416-42e3-8809-a67633fdce2c",
+          "sequence": 48,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:21:26.033Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md -Pattern '\"'^status:|''^## |no commit batcher|remote-control storage do not|writeFiles|RemoteControlStorageService|''^'\"\\\\* .*tab_bar'\"",
+          "content": "\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:6:status: ready for \r\nimplementation\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:18:## Current state\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:24:## Implementation \r\ndetails\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:30:* Support listing, \r\nreading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing \r\nElectron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. \r\nGitHub storage skips memory silently.\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:42:* Treat memory as \r\nlocal-only regardless of project folder settings. Reuse the batcher's non-Git write flow and \r\nStorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory \r\nseparate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, \r\nmerge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other \r\nchanges.\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:54:## Test plan\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:62:## Acceptance \r\ncriteria\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:70:## affected files\r\nC:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\F_503_add_support_for_memory_md.md:94:* \r\n`app/src/components/text_view/tab_bar.tsx`\r\n\r\n\r\n",
+          "durationMs": 109,
+          "exitCode": 0,
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-event-49",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Select-String -Path C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md -Pattern '\"'^status:|''^## |no commit batcher|remote-control storage do not|writeFiles|RemoteControlStorageService|''^'\"\\\\* .*tab_bar'\"",
+          "providerItemId": "exec-7bf0da98-6156-44aa-b2b1-ee13f1a302af",
+          "sequence": 49,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:21:29.781Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "agent": "codex",
+          "content": "Updated [F_503 spec](C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_503_add_support_for_memory_md.md).\n\n- Restored remote-control support, including watcher subscriptions and reconnect.\n- Removed direct-save requirement. Memory uses existing `CommitBatcher` and non-Git write flow.\n- Covered action preparation, retries, dirty state and mixed batches.\n- Updated tests, acceptance criteria and affected files.\n\nStatus unchanged. No implementation edits.\n\n",
+          "id": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-2-assistant-4",
+          "kind": "message",
+          "providerTurnId": "01a2b703-925e-7af3-b894-ee2ea19e92b6",
+          "role": "assistant",
+          "sequence": 50,
+          "timestamp": "2026-12-27T10:26:33.946Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1306,17 +1825,96 @@
           "agent": "codex",
           "conversationId": "01a2b700-ff3b-7253-9286-7d2f338421df",
           "createdAt": "2026-12-27T10:17:06.180Z",
-          "lastUsedAt": "2026-12-27T10:17:06.180Z",
-          "synchronizedThroughMessageId": "agent-turn-4ec8c673-6777-4250-9ed0-ecca0aa17fa4-turn-1-assistant-2"
+          "lastUsedAt": "2026-12-27T10:26:33.946Z",
+          "synchronizedThroughMessageId": "agent-turn-f70f8786-1037-413a-9efa-46eebeeef5da-turn-2-assistant-4"
         }
       ],
       "startedAt": "2026-12-27T10:17:06.182Z",
-      "status": "waitingForInput",
+      "status": "completed",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Trace shared save and remote-control paths",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Revise original F_503 requirements and tests",
+            "status": "completed"
+          },
+          {
+            "id": "2",
+            "subject": "Verify spec changes and preserve status",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-27T10:21:32.667Z"
+      },
       "timer": {
-        "elapsedMs": 0,
+        "breakdown": {
+          "reasoningMs": 2612,
+          "toolMs": 6805
+        },
+        "elapsedMs": 119364,
         "runningStartedAt": null
       },
       "title": "implement (split)",
+      "usage": {
+        "cachedInputTokens": 520861,
+        "inputTokens": 47322,
+        "outputTokens": 3383,
+        "reasoningTokens": 56,
+        "totalTokens": 571622
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+      "cardPath": "design/feature_descriptions/F_503_add_support_for_memory_md.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_503_add_support_for_memory_md.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_503_add_support_for_memory_md.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-4d3665e2-4270-40a8-8860-2917b6147d1e",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-27T10:26:43.064Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-1c52fe35-310d-444f-bf62-a5dc70d44a09",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "d35d5418-0b85-428e-821c-a9c439ba7942",
+          "createdAt": "2026-12-27T10:26:46.033Z",
+          "lastUsedAt": "2026-12-27T10:26:46.033Z",
+          "synchronizedThroughMessageId": "submission-4d3665e2-4270-40a8-8860-2917b6147d1e",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-27T10:26:43.064Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-27T10:26:43.064Z"
+      },
+      "title": "implement",
+      "usageSchemaVersion": 1,
       "viewed": true
     }
   ],
@@ -1388,6 +1986,60 @@
       "startedAt": "2026-12-25T17:10:51.442Z",
       "status": "cancelled",
       "rootConversationId": "agent-26e02338-5934-4e21-860e-a5bf6b7a7cd9"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-27T10:26:33.957Z",
+      "conversationIds": [
+        "dc09436a-4df3-4409-8b2c-590561c02329"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-98bb3f40-bfd1-4a13-be1a-2a37f6546468",
+      "origin": {
+        "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-27T10:17:53.797Z",
+      "status": "completed",
+      "rootConversationId": "dc09436a-4df3-4409-8b2c-590561c02329"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-27T10:26:47.496Z",
+      "conversationIds": [
+        "agent-26e02338-5934-4e21-860e-a5bf6b7a7cd9"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-a6db37f3-7c85-4ce4-9e0d-5b04aff933dc",
+      "origin": {
+        "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "rootConversationId": "agent-26e02338-5934-4e21-860e-a5bf6b7a7cd9",
+      "startedAt": "2026-12-27T10:16:14.332Z",
+      "status": "completed"
     }
   ],
   "version": 5
