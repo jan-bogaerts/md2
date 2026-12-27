@@ -3,13 +3,14 @@ author:
 id: F_506
 internalId: 544f8690-8d72-45e6-a5ab-1ab53b99fc80
 title: Define provider interfaces for agent CLIs
-status: design
+status: ready for implementation
 owner:
 affects:
 agents:
   - design/activity/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json
 policy:
-after: a3f669b4-956f-415d-b6c7-2021bf3b7060
+branch: f_506_define_provider_interfaces_for_agent_clis
+worktree: 1
 ---
 
 ## Goal

@@ -11,6 +11,7 @@ agents:
 policy:
 branch: f_503_add_support_for_memory_md
 worktree: 2
+after: 544f8690-8d72-45e6-a5ab-1ab53b99fc80
 ---
 
 Show Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.
