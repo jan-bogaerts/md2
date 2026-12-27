@@ -2548,7 +2548,7 @@
           "providerTurnId": "01a2ae2a-d7c6-7b70-86ab-099c34a8017a",
           "role": "assistant",
           "sequence": 177,
-          "timestamp": "2026-12-25T17:12:06.389Z"
+          "timestamp": "2026-12-27T10:00:13.109Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -2602,7 +2602,7 @@
         "totalTokens": 3610730
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -2635,6 +2635,33 @@
       "rootActionLabel": "investigate",
       "startedAt": "2026-12-25T16:59:08.424Z",
       "status": "completed",
+      "rootConversationId": "agent-d08781dd-192f-408a-9317-4344fb420b49"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-27T10:00:13.132Z",
+      "conversationIds": [
+        "agent-d08781dd-192f-408a-9317-4344fb420b49"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-daebb07d-dcbf-4d03-8b78-487be350e60c",
+      "origin": {
+        "cardInternalId": "ddade00d-6fb2-4025-9cbd-dbe107606742",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-25T17:06:12.169Z",
+      "status": "cancelled",
       "rootConversationId": "agent-d08781dd-192f-408a-9317-4344fb420b49"
     }
   ],
