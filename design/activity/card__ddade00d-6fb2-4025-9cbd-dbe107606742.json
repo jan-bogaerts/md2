@@ -3975,7 +3975,7 @@
         "costUsd": 0.7384588000000001
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -4090,6 +4090,7 @@
     {
       "commits": [
         {
+          "branch": "dev_main",
           "commit": "eb1f6f3aec4190ee8fa8d5fec1690fc27a076bdc",
           "committedAt": "2026-12-27T11:47:07+01:00",
           "deletions": 0,
@@ -4098,8 +4099,7 @@
             "app/src/services/data/remote_control_storage_service.ts"
           ],
           "filesChanged": 2,
-          "insertions": 34,
-          "branch": "dev_main"
+          "insertions": 34
         }
       ],
       "completedAt": "2026-12-27T11:47:07+01:00",

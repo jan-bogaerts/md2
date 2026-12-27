@@ -15,7 +15,6 @@ changedFiles:
   - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json
 after: b1016392-ad47-4655-8940-128ae0b4b4df
 branch: b_431_remote_is_super_slow
-worktree: 3
 ---
 When running the app externally (serve is running), it can take several minutes to start the app. Loading stats is even slower. There is a clear issue
 
