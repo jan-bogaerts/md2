@@ -1186,14 +1186,14 @@
         "agent-3812801c-8eb0-4c92-9c91-4cfbd8366aaa"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-76537a7b-30b2-45bd-aa42-2fd95c9861df",
       "origin": {
@@ -1202,9 +1202,31 @@
       },
       "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "rootActionLabel": "implement",
-      "rootConversationId": "agent-3812801c-8eb0-4c92-9c91-4cfbd8366aaa",
       "startedAt": "2026-12-27T10:03:32.335Z",
-      "status": "cancelled"
+      "status": "cancelled",
+      "rootConversationId": "agent-3812801c-8eb0-4c92-9c91-4cfbd8366aaa"
+    },
+    {
+      "commits": [
+        {
+          "commit": "22e6d73f8abd25c02ed47f93757304aada250d6a",
+          "committedAt": "2026-12-27T11:04:26+01:00",
+          "deletions": 1,
+          "filePaths": [
+            "app/src/components/shell/status_details_surface.tsx"
+          ],
+          "filesChanged": 1,
+          "insertions": 1,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-27T11:04:26+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "9373a454-e5ca-4c81-aaeb-6a6d45135a44",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

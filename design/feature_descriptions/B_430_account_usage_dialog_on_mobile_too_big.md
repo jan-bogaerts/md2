@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__9373a454-e5ca-4c81-aaeb-6a6d45135a44.json
 policy:
-branch: b_430_account_usage_dialog_on_mobile_too_big
-worktree: 1
 changedFiles:
   - app/b430_check.cjs
   - app/b430_check.html
