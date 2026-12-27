@@ -3,7 +3,7 @@ author:
 id: F_506
 internalId: 544f8690-8d72-45e6-a5ab-1ab53b99fc80
 title: Define provider interfaces for agent CLIs
-status: ready for implementation
+status: ready
 owner:
 affects:
 agents:
@@ -11,6 +11,98 @@ agents:
 policy:
 branch: f_506_define_provider_interfaces_for_agent_clis
 worktree: 1
+changedFiles:
+  - app/src/components/actions/agent/action_agent_capability_fields.grouped.test.tsx
+  - app/src/components/actions/agent/action_agent_capability_fields.tsx
+  - app/src/components/actions/agent/action_agent_selectors.tsx
+  - app/src/components/actions/conversation/errors/agent_authentication_required_error.test.tsx
+  - app/src/components/actions/conversation/errors/agent_authentication_required_error.tsx
+  - app/src/components/actions/conversation/errors/agent_authentication_required_event.ts
+  - app/src/components/actions/conversation/errors/claude_authentication_required_error.test.tsx
+  - app/src/components/actions/conversation/errors/claude_authentication_required_error.tsx
+  - app/src/components/actions/conversation/errors/claude_authentication_required_event.ts
+  - app/src/components/actions/conversation/events/action_conversation_event_row.tsx
+  - app/src/components/actions/run/schedule/action_schedule_options.node.test.ts
+  - app/src/components/actions/run/schedule/action_schedule_options.ts
+  - app/src/components/actions/run/schedule/action_schedule_popover.tsx
+  - app/src/components/actions/run/schedule/schedule_trigger_fields.tsx
+  - app/src/components/actions/run/sequence/card_sequence_agent_selection.tsx
+  - app/src/components/actions/run/sequence/card_sequence_dialog.tsx
+  - app/src/components/config/agent_accounts_editor.tsx
+  - app/src/components/config/config_value_editor.tsx
+  - app/src/components/hooks/use_account_rate_limits.ts
+  - app/src/components/shell/menu/action_defaults_dialog.tsx
+  - app/src/data/action_run_types.ts
+  - app/src/data/agent_accounts.ts
+  - app/src/data/agent_profiles.node.test.ts
+  - app/src/data/agent_profiles.ts
+  - app/src/data/agent_provider_capabilities.ts
+  - app/src/services/actions/active_schedule_projection.node.test.ts
+  - app/src/services/actions/active_schedule_projection.ts
+  - app/src/services/actions/active_schedule_service.node.test.ts
+  - app/src/services/actions/active_schedule_service.ts
+  - app/src/services/agents/account_usage_provider.ts
+  - app/src/services/agents/account_usage_providers.ts
+  - app/src/services/agents/agent_capabilities_service.ts
+  - app/src/services/agents/claude_account_usage_provider.ts
+  - app/src/services/agents/codex_account_usage_provider.ts
+  - app/src/services/agents/project_usage_metrics_service.ts
+  - app/src/services/config/config_entries.ts
+  - app/src/services/config/config_service.service.test.ts
+  - app/src/services/config/config_service.ts
+  - design/architecture/agent_provider_interfaces.md
+  - desktop/src/actions/action/action_agent_executor.js
+  - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_scheduler_service.js
+  - desktop/src/actions/agent/agent_account_environment.js
+  - desktop/src/actions/agent/agent_account_service.js
+  - desktop/src/actions/agent/agent_catalog_process.js
+  - desktop/src/actions/agent/agent_claude_streaming_adapter.js
+  - desktop/src/actions/agent/agent_commands.js
+  - desktop/src/actions/agent/agent_compact.test.mjs
+  - desktop/src/actions/agent/agent_conversation.js
+  - desktop/src/actions/agent/agent_environment.js
+  - desktop/src/actions/agent/agent_execution.js
+  - desktop/src/actions/agent/agent_model_catalog_service.js
+  - desktop/src/actions/agent/agent_profiles.mjs
+  - desktop/src/actions/agent/agent_provider_errors.js
+  - desktop/src/actions/agent/agent_provider_fork.js
+  - desktop/src/actions/agent/agent_provider_fork.test.mjs
+  - desktop/src/actions/agent/agent_provider_protocol.js
+  - desktop/src/actions/agent/agent_run_state.js
+  - desktop/src/actions/agent/agent_run_state.test.mjs
+  - desktop/src/actions/agent/agent_runner_service.js
+  - desktop/src/actions/agent/agent_runner_state.test.mjs
+  - desktop/src/actions/agent/agent_streaming_adapter.js
+  - desktop/src/actions/agent/agent_streaming_adapter.test.mjs
+  - desktop/src/actions/agent/agent_streaming_adapter_factory.js
+  - desktop/src/actions/agent/agent_streaming_event_handlers.js
+  - desktop/src/actions/agent/agent_usage_poll_context.js
+  - desktop/src/actions/agent/agent_usage_poll_service.js
+  - desktop/src/actions/agent/agent_usage_poll_service.test.mjs
+  - desktop/src/actions/agent/claude_model_catalog.js
+  - desktop/src/actions/agent/claude_usage_accounting.test.mjs
+  - desktop/src/actions/agent/codex_model_catalog.js
+  - desktop/src/actions/agent/providers/agent_provider_registry.js
+  - desktop/src/actions/agent/providers/agent_provider_registry.test.mjs
+  - desktop/src/actions/agent/providers/claude_account_usage.js
+  - desktop/src/actions/agent/providers/claude_agent_provider.js
+  - desktop/src/actions/agent/providers/claude_batch_decoder.js
+  - desktop/src/actions/agent/providers/codex_account_usage.js
+  - desktop/src/actions/agent/providers/codex_agent_provider.js
+  - desktop/src/actions/agent/providers/codex_batch_decoder.js
+  - desktop/src/actions/agent/usage_metrics_service.js
+  - desktop/src/actions/schedule/schedule_account_snapshots.js
+  - desktop/src/shell/config.js
+  - desktop/src/shell/config.test.mjs
+  - shared/action_definitions.mjs
+  - shared/agent_accounts.d.mts
+  - shared/agent_accounts.mjs
+  - shared/agent_profiles.d.mts
+  - shared/agent_profiles.mjs
+  - shared/agent_provider_capabilities.d.mts
+  - shared/agent_provider_capabilities.mjs
+  - shared/agent_selection.mjs
 ---
 
 ## Goal
