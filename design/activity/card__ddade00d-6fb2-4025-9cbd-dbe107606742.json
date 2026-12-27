@@ -13,6 +13,20 @@
           "thinkingLevel": "medium"
         }
       }
+    },
+    "47dafdc7-0be7-4d56-bb5a-07c813906416": {
+      "activeAgent": "claude",
+      "permissionMode": "approve-for-me",
+      "settingsByAgent": {
+        "codex": {
+          "model": "gpt-6.3-astra",
+          "thinkingLevel": "medium"
+        },
+        "claude": {
+          "model": "opus",
+          "thinkingLevel": "medium"
+        }
+      }
     }
   },
   "conversations": [
@@ -3446,6 +3460,246 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "ddade00d-6fb2-4025-9cbd-dbe107606742",
+      "cardPath": "design/feature_descriptions/B_431_remote_is_super_slow.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 400000,
+        "usedTokens": 59804
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_431_remote_is_super_slow.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_431_remote_is_super_slow.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-91ef3028-8eec-4208-a611-ef31890bdc6b",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-27T10:34:11.733Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design/feature_descriptions/B_431_remote_is_super_slow.md\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-2",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: B_431\n4\tinternalId: ddade00d-6fb2-4025-9cbd-dbe107606742\n5\ttitle: Remote is super slow\n6\tstatus: ready for implementation\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__ddade00d-6fb2-4025-9cbd-dbe107606742.json\n11\tpolicy:\n12\tchangedFiles:\n13\t  - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json\n14\tafter: b1016392-ad47-4655-8940-128ae0b4b4df\n15\tbranch: b_431_remote_is_super_slow\n16\tworktree: 3\n17\t---\n18\tWhen running the app externally (serve is running), it can take several minutes to start the app. Loading stats is even slower. There is a clear issue\n19\t\n20\t&#x20;What does the app do differently when loaded remotely vs local?\n21\t\n22\ttraces:\n23\t\n24\telectron: [CPU-20261227T110945.cpuprofile](file:///C:/Users/janbo/Documents/dev/CPU-20261227T110945.cpuprofile)\n25\t\n26\tremote: [Trace-remote.json](file:///C:/Users/janbo/Documents/dev/Trace-remote.json)\n27\t\n28\t## Fix 1: stats calculation on the remote client\n29\t\n30\t### Cause\n31\t\n32\tOn desktop, `calculateActivityStatsOutsideMainThread` (`app/src/services/stats/project_stats_worker_client.ts`) calls `storage.calculateActivityStats`, so the Electron stats worker reads and aggregates the activity files on the host.\n33\t\n34\t`RemoteControlStorageService` (`app/src/services/data/remote_control_storage_service.ts`) does not implement `calculateActivityStats` or `cancelActivityStatsCalculation`. The remote client therefore falls back to `loadBrowserSources`: one `loadTextFile` WebSocket request per activity file, all sent at once, uncompressed, then parsed in a browser worker. For this repo that is about 51 MB of JSON (52 files in `design/activity`) sent to the phone on every stats load.\n35\t\n36\t### Change\n37\t\n38\tThe desktop side already supports this. `calculateActivityStats` and `cancelActivityStatsCalculation` are on the `dataBridge` in `desktop/src/shell/local_bridge_dispatch.js`, and `RemoteControlService.invoke` forwards any `dataBridge` method through `dispatcher.invoke`. Only the remote client needs a change:\n39\t\n40\t* Add `calculateActivityStats(project, paths, calculationId)` to `RemoteControlStorageService`. It sends the `calculateActivityStats` request and returns the `ActivityStatsCalculationResult`.\n41\t* Add `cancelActivityStatsCalculation(calculationId)` to `RemoteControlStorageService`. It sends the `cancelActivityStatsCalculation` request.\n42\t\n43\tNo change to `project_stats_worker_client.ts` or `project_stats_loader.ts`. The existing `storage.calculateActivityStats` branch then runs for remote clients too, and only the aggregated result goes over the socket.\n44\t\n45\t### Edge cases\n46\t\n47\t* The desktop handler throws `Stats calculation project is not active` when the requested project isn't the active desktop project. The remote client always works on the project the host has open, so this only fires on a real mismatch, and the error reaches the stats view through the existing error path.\n48\t* Cancellation: an aborted stats session calls `cancelActivityStatsCalculation` through the existing abort handler. If the socket is closed, the request rejects, and the calculation result is discarded anyway.\n49\t* Socket closure during a calculation rejects the pending request with `RemoteControlConnectionError`, the same as any other remote request.\n50\t\n51\t### Tests\n52\t\n53\t* `app/src/services/data/remote_control_storage_service.node.test.ts`: `calculateActivityStats` sends the `calculateActivityStats` method with `[project, paths, calculationId]` and returns the result. `cancelActivityStatsCalculation` sends `[calculationId]`.",
+          "providerItemId": "toolu_0199gGnHLwuogXjFM1aqTNh8",
+          "sequence": 2,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:15.497Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev3\\\\app\\\\src\\\\services\\\\data\\\\remote_control_storage_service.ts\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-3",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\timport type { ActionFile } from '../../data/action_types';\n2\timport type { AnySchedule } from '../../data/action_schedule_types';\n3\timport type {\n4\t    AgentConversation,\n5\t    BranchReference,\n6\t    CommitPrimaryChangesRequest,\n7\t    CommitRequest,\n8\t    CommitResult,\n9\t    CommitWorktreeRequest,\n10\t    DeleteFileRequest,\n11\t    DeleteFolderRequest,\n12\t    IntegrateWorktreeRequest,\n13\t    MarkdownFile,\n14\t    MoveFilesRequest,\n15\t    PrepareWorktreeRequest,\n16\t    ProjectAsset,\n17\t    ProjectConfig,\n18\t    ProjectReference,\n19\t    ProjectWatchEvent,\n20\t    RepositoryReference,\n21\t    StorageProjectFiles,\n22\t    StorageService,\n23\t    TopLevelFolderReference,\n24\t    TrashPrimaryChangeRequest,\n25\t    WorktreeOperationRequest,\n26\t    WorktreeRemovalMode,\n27\t    WorktreeState,\n28\t    WriteFilesRequest,\n29\t} from '../../data/data_types';\n30\timport type {\n31\t    MergeConflictPathRequest,\n32\t    MergeConflictSession,\n33\t    MergeConflictSessionRequest,\n34\t    WorktreeIntegrationOutcome,\n35\t    WorktreeOperationOutcome,\n36\t} from '../../data/merge_conflict_types';\n37\timport type { DirtyPrimaryOutcome, PrimaryChange } from '../../data/primary_change_types';\n38\timport { RemoteControlActionBridge } from './remote_control_action_bridge';\n39\timport { RemoteControlBroadcastSubscription } from './remote_control_broadcast_subscription';\n40\timport {\n41\t    startCallbackSubscription,\n42\t    type RemoteControlCallbackSubscriptionOptions,\n43\t    type RemoteControlSubscriptionPayload,\n44\t} from './remote_control_callback_subscription';\n45\timport { RemoteControlClaudeRuntimeBridge } from './remote_control_claude_runtime_bridge';\n46\timport { RemoteControlClient } from './remote_control_client';\n47\timport { RemoteControlCodexRuntimeBridge } from './remote_control_codex_runtime_bridge';\n48\timport { RemoteControlDesktopConfigTransport } from './remote_control_desktop_config_transport';\n49\timport { RemoteControlProjectWatch } from './remote_control_project_watch';\n50\t\n51\tinterface WorktreesChangedPayload extends RemoteControlSubscriptionPayload {\n52\t    state: WorktreeState;\n53\t}\n54\t\n55\tinterface MergeConflictSessionChangedPayload extends RemoteControlSubscriptionPayload {\n56\t    session: MergeConflictSession | null;\n57\t}\n58\t\n59\ttype MergeConflictOptions = RemoteControlCallbackSubscriptionOptions<MergeConflictSessionChangedPayload, MergeConflictSession | null>;\n60\t\n61\tconst MERGE_CONFLICT_SUBSCRIPTION: MergeConflictOptions = {\n62\t    eventName: 'mergeConflictSessionChanged',\n63\t    method: 'onMergeConflictSessionChanged',\n64\t    select: (payload) => payload.session,\n65\t};\n66\t\n67\t/**\n68\t * Project storage backed by a remote desktop host.\n69\t * Owns one remote-control client per instance and exposes it, for connection lifecycle,\n70\t * together with the action, runtime, and desktop-config adapters sharing it.\n71\t */\n72\texport class RemoteControlStorageService implements StorageService {\n73\t    readonly client = new RemoteControlClient();\n74\t    readonly actionBridge = new RemoteControlActionBridge(this.client);\n75\t    readonly claudeRuntimeBridge = new RemoteControlClaudeRuntimeBridge(this.client);\n76\t    readonly codexRuntimeBridge = new RemoteControlCodexRuntimeBridge(this.client);\n77\t    readonly desktopConfigTransport = new RemoteControlDesktopConfigTransport(this.client);\n78\t    private readonly pendingPushBranches = new Set<string>();\n79\t    private readonly worktreeSubscription = new RemoteControlBroadcastSubscription(this.client, {\n80\t        eventName: 'worktreesChanged',\n81\t        method: 'onWorktreesChanged',\n82\t        select: (payload: WorktreesChangedPayload) => payload.state,\n83\t    });\n84\t\n85\t    /** Returns the project currently open in the connected desktop app, or null if none is loaded. */\n86\t    async getActiveProject(): Promise<ProjectReference | null> {\n87\t        return this.client.request<ProjectReference | null>('getActiveProject', []);\n88\t    }\n89\t\n90\t    async listRepositories(): Promise<RepositoryReference[]> {\n91\t        this.client.assertInitialized();\n92\t\n93\t        return [];\n94\t    }\n95\t\n96\t    async\n[7269 characters omitted]\n7\t    async removeWorktree(project: ProjectReference, folderPath: string, mode: WorktreeRemovalMode): Promise<void> {\n248\t        await this.client.request('removeWorktree', [project, folderPath, mode]);\n249\t    }\n250\t\n251\t    async prepareWorktree(request: PrepareWorktreeRequest): Promise<void> {\n252\t        await this.client.request('prepareWorktree', [request]);\n253\t    }\n254\t\n255\t    async commitWorktree(request: CommitWorktreeRequest): Promise<void> {\n256\t        await this.client.request('commitWorktree', [request]);\n257\t    }\n258\t\n259\t    async discardWorktreeChanges(request: WorktreeOperationRequest): Promise<void> {\n260\t        await this.client.request('discardWorktreeChanges', [request]);\n261\t    }\n262\t\n263\t    async parkWorktree(request: WorktreeOperationRequest): Promise<void> {\n264\t        await this.client.request('parkWorktree', [request]);\n265\t    }\n266\t\n267\t    async pullWorktree(request: WorktreeOperationRequest): Promise<void> {\n268\t        await this.client.request('pullWorktree', [request]);\n269\t    }\n270\t\n271\t    async rebaseWorktree(request: WorktreeOperationRequest): Promise<WorktreeOperationOutcome> {\n272\t        return this.client.request<WorktreeOperationOutcome>('rebaseWorktree', [request]);\n273\t    }\n274\t\n275\t    async pushWorktree(request: WorktreeOperationRequest): Promise<void> {\n276\t        await this.client.request('pushWorktree', [request]);\n277\t    }\n278\t\n279\t    async integrateWorktree(request: IntegrateWorktreeRequest): Promise<WorktreeIntegrationOutcome | DirtyPrimaryOutcome> {\n280\t        const outcome = await this.client.request<WorktreeIntegrationOutcome | DirtyPrimaryOutcome>('integrateWorktree', [request]);\n281\t        if (outcome.status !== 'noChanges') this.pendingPushBranches.add(request.project.branch);\n282\t\n283\t        return outcome;\n284\t    }\n285\t\n286\t    async refreshWorktrees(project: ProjectReference): Promise<void> {\n287\t        await this.client.request('refreshWorktrees', [project]);\n288\t    }\n289\t\n290\t    onWorktreesChanged(callback: (state: WorktreeState) => void): () => void {\n291\t        return this.worktreeSubscription.addListener(callback);\n292\t    }\n293\t\n294\t    async getMergeConflictSession(): Promise<MergeConflictSession | null> {\n295\t        return this.client.request<MergeConflictSession | null>('getMergeConflictSession', []);\n296\t    }\n297\t\n298\t    async abortMergeConflict(request: MergeConflictSessionRequest): Promise<void> {\n299\t        await this.client.request('abortMergeConflict', [request]);\n300\t    }\n301\t\n302\t    async continueMergeConflict(request: MergeConflictSessionRequest): Promise<WorktreeIntegrationOutcome> {\n303\t        return this.client.request<WorktreeIntegrationOutcome>('continueMergeConflict', [request]);\n304\t    }\n305\t\n306\t    async launchMergeConflictResolver(request: MergeConflictPathRequest): Promise<void> {\n307\t        await this.client.request('launchMergeConflictResolver', [request]);\n308\t    }\n309\t\n310\t    async markMergeConflictResolved(request: MergeConflictPathRequest): Promise<MergeConflictSession> {\n311\t        return this.client.request<MergeConflictSession>('markMergeConflictResolved', [request]);\n312\t    }\n313\t\n314\t    async rescanMergeConflict(request: MergeConflictSessionRequest): Promise<MergeConflictSession> {\n315\t        return this.client.request<MergeConflictSession>('rescanMergeConflict', [request]);\n316\t    }\n317\t\n318\t    onMergeConflictSessionChanged(callback: (session: MergeConflictSession | null) => void): () => void {\n319\t        return startCallbackSubscription(this.client, MERGE_CONFLICT_SUBSCRIPTION, callback);\n320\t    }\n321\t\n322\t    watchProject(\n323\t        project: ProjectReference,\n324\t        onChange: (event: ProjectWatchEvent) => void,\n325\t        onRestored: () => void,\n326\t        onError: (error: Error) => void,\n327\t    ): () => void {\n328\t        const callbacks = { onChange, onError, onRestored };\n329\t        const watch = new RemoteControlProjectWatch(this.client, project, callbacks);\n330\t        watch.start();\n331\t\n332\t        return () => watch.stop();\n333\t    }\n334\t}\n335\t",
+          "providerItemId": "toolu_01BQWQEzMGE4hzF4JyNQRsg7",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:17.367Z",
+          "type": "tool.Read"
+        },
+        {
+          "content": "{\"pattern\":\"calculateActivityStats|cancelActivityStatsCalculation\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev3\",\"output_mode\":\"content\",\"glob\":\"!**/node_modules/**\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-4",
+          "kind": "event",
+          "label": "Grep",
+          "output": "<persisted-output>\nOutput too large (36.5KB). Full output saved to: C:\\Users\\janbo\\.claude\\projects\\C--Users-janbo-Documents-dev-md2-workers-dev3\\96c2ad84-6b03-4405-977d-18167ba7d5d5\\tool-results\\toolu_01Thr18W3aMg2SMcLxtv5Ngg.txt\n\nPreview (first 2KB):\napp\\src\\data\\data_types.ts:540:    calculateActivityStats?(project: ProjectReference, paths: string[], calculationId: string): Promise<ActivityStatsCalculationResult>\napp\\src\\data\\data_types.ts:541:    cancelActivityStatsCalculation?(calculationId: string): Promise<void>\napp\\src\\data\\electron_data_bridge.ts:73:    calculateActivityStats?(project: ProjectReference, paths: string[], calculationId: string): Promise<ActivityStatsCalculationResult>\napp\\src\\data\\electron_data_bridge.ts:74:    cancelActivityStatsCalculation?(calculationId: string): Promise<void>\napp\\src\\services\\data\\local_git_storage_service.ts:45:    calculateActivityStats?: StorageService['calculateActivityStats']\napp\\src\\services\\data\\local_git_storage_service.ts:46:    cancelActivityStatsCalculation?: StorageService['cancelActivityStatsCalculation']\napp\\src\\services\\data\\local_git_storage_service.ts:71:        this.calculateActivityStats = bridge.calculateActivityStats\napp\\src\\services\\data\\local_git_storage_service.ts:72:            ? (project, paths, calculationId) => bridge.calculateActivityStats!(project, paths, calculationId)\napp\\src\\services\\data\\local_git_storage_service.ts:74:        this.cancelActivityStatsCalculation = bridge.cancelActivityStatsCalculation\napp\\src\\services\\data\\local_git_storage_service.ts:75:            ? (calculationId) => bridge.cancelActivityStatsCalculation!(calculationId)\napp\\src\\services\\release_operations.ts:29:    calculateActivityStatsFromSources,\napp\\src\\services\\release_operations.ts:37:import { calculateActivityStatsOutsideMainThread } from './stats/project_stats_worker_client'\napp\\src\\services\\release_operations.ts:225:            const calculatedStats = await calculateActivityStatsOutsideMainThread(\napp\\src\\services\\release_operations.ts:445:        const calculated = calculateActivityStatsFromSources([{ content: archivedContent, path: archivedPath }])\n...\n</persisted-output>",
+          "providerItemId": "toolu_01Thr18W3aMg2SMcLxtv5Ngg",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:18.766Z",
+          "type": "tool.Grep"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-5",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5dLd3yw6VTTB6RZCWb:thinking:0",
+          "sequence": 5,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:34:27.347Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"calculateActivityStats|cancelActivityStatsCalculation|allowedMethods|ALLOWED\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev3\\\\desktop\\\\src\",\"output_mode\":\"content\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-6",
+          "kind": "event",
+          "label": "Grep",
+          "output": "desktop\\src\\actions\\action\\action_run_request.js:3:const ALLOWED_REQUEST_FIELDS = new Set(['actionId', 'context', 'conversationReservation', 'runInput']);\ndesktop\\src\\actions\\action\\action_run_request.js:4:const ALLOWED_RUN_INPUT_FIELDS = new Set(['accountId', 'agent', 'command', 'conversationId', 'continueFrom', 'diagramPath', 'extraPrompt', 'forEach', 'model', 'permissionMode', 'prompt', 'startPrompt', 'submissionId', 'thinkingLevel', 'speedMode', 'version']);\ndesktop\\src\\actions\\action\\action_run_request.js:35:    const unsupportedField = Object.keys(runInput).find((fieldName) => !ALLOWED_RUN_INPUT_FIELDS.has(fieldName));\ndesktop\\src\\actions\\action\\action_run_request.js:88:    const unsupportedField = Object.keys(request).find((fieldName) => !ALLOWED_REQUEST_FIELDS.has(fieldName));\ndesktop\\src\\shell\\config.js:109:    const bridgeAllowedOrigins = env.MD2_BRIDGE_ALLOWED_ORIGINS\ndesktop\\src\\shell\\config.js:110:        ? env.MD2_BRIDGE_ALLOWED_ORIGINS.split(',').map((origin) => origin.trim()).filter((origin) => origin.length > 0)\ndesktop\\src\\shell\\local_bridge_dispatch.js:281:        calculateActivityStats: (project, paths, calculationId) => {\ndesktop\\src\\shell\\local_bridge_dispatch.js:287:        cancelActivityStatsCalculation: (calculationId) => {\ndesktop\\src\\shell\\local_bridge_dispatch.test.mjs:1519:        await dispatch.dataBridge.calculateActivityStats(project, ['design/activity/project.json'], 'stats-1');\ndesktop\\src\\shell\\local_bridge_dispatch.test.mjs:1520:        await dispatch.dataBridge.cancelActivityStatsCalculation('stats-1');\ndesktop\\src\\shell\\preload.js:31:    'calculateActivityStats',\ndesktop\\src\\shell\\preload.js:33:    'cancelActivityStatsCalculation',\ndesktop\\src\\stats\\project_stats_worker.mjs:4:import { calculateActivityStatsFromSources } from '../../../shared/project_stats.mjs';\ndesktop\\src\\stats\\project_stats_worker.mjs:32:    const calculated = calculateActivityStatsFromSources(sources);",
+          "providerItemId": "toolu_01QgdakfpyXFgPfu84YDBFTP",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:28.286Z",
+          "type": "tool.Grep"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev3/app/src/services/data; sed -n 1,80p remote_control_storage_service.node.test.ts; grep -n \"describe\\|it(\" remote_control_storage_service.node.test.ts | head -60",
+          "content": "import { afterEach, describe, expect, it, vi } from 'vitest';\nimport {\n    flushPromises,\n    installWebSocket,\n    lastSocket,\n    MockWebSocket,\n    openConnection,\n    settle,\n    TEST_ENDPOINT,\n} from '../test_support/mock_web_socket';\nimport { RemoteControlStorageService } from './remote_control_storage_service';\n\nconst PROJECT = { branch: 'main', id: 'local', rootPath: 'C:/repo' };\nconst OPERATION_REQUEST = { project: PROJECT, worktree: 1, worktreeBranch: 'feature' };\nconst MERGE_SESSION_REQUEST = { sessionId: 'session-1' };\nconst MERGE_PATH_REQUEST = { path: 'src/file.ts', sessionId: 'session-1' };\n\ninterface ForwardingCase {\n    call: (service: RemoteControlStorageService) => Promise<unknown>;\n    method: string;\n    params: unknown[];\n}\n\nconst forwardingCases: ForwardingCase[] = [\n    { call: (service) => service.getActiveProject(), method: 'getActiveProject', params: [] },\n    { call: (service) => service.listBranches(PROJECT), method: 'listBranches', params: [PROJECT] },\n    { call: (service) => service.checkoutBranch(PROJECT, 'topic'), method: 'checkoutBranch', params: [PROJECT, 'topic'] },\n    { call: (service) => service.deleteLocalBranch(PROJECT, 'feature'), method: 'deleteLocalBranch', params: [PROJECT, 'feature'] },\n    { call: (service) => service.loadProject(PROJECT, 'design'), method: 'loadProject', params: [PROJECT, 'design'] },\n    {\n        call: (service) => service.loadProject(PROJECT, 'design', 'design/active'),\n        method: 'loadProject',\n        params: [PROJECT, 'design', 'design/active'],\n    },\n    { call: (service) => service.loadProjectRoot(PROJECT, 'design'), method: 'loadProjectRoot', params: [PROJECT, 'design'] },\n    { call: (service) => service.loadProjectConfig(PROJECT), method: 'loadProjectConfig', params: [PROJECT] },\n    { call: (service) => service.loadFile(PROJECT, 'design/F-1.md'), method: 'loadFile', params: [PROJECT, 'design/F-1.md'] },\n    { call: (service) => service.loadTextFile(PROJECT, 'design/a.json'), method: 'loadTextFile', params: [PROJECT, 'design/a.json'] },\n    { call: (service) => service.loadProjectAsset(PROJECT, 'design/i.png'), method: 'loadProjectAsset', params: [PROJECT, 'design/i.png'] },\n    { call: (service) => service.loadImageFile('C:/images/photo.png'), method: 'loadImageFile', params: ['C:/images/photo.png'] },\n    { call: (service) => service.listRepositoryFiles(PROJECT), method: 'listRepositoryFiles', params: [PROJECT] },\n    { call: (service) => service.listTopLevelFolders(PROJECT), method: 'listTopLevelFolders', params: [PROJECT] },\n    { call: (service) => service.loadActionFiles(PROJECT, 'actions'), method: 'loadActionFiles', params: [PROJECT, 'actions'] },\n    { call: (service) => service.loadActionSchedules(PROJECT, 'actions'), method: 'loadActionSchedules', params: [PROJECT, 'actions'] },\n    { call: (service) => service.saveActionSchedules(PROJECT, 'actions', []), method: 'saveActionSchedules', params: [PROJECT, 'actions', []] },\n    {\n        call: (service) => service.cancelActionSchedule(PROJECT, 'actions', 'schedule-1'),\n        method: 'cancelActionSchedule',\n        params: [PROJECT, 'actions', 'schedule-1'],\n    },\n    { call: (service) => service.loadAgentConversation(PROJECT, 'a.json#c=1'), method: 'loadAgentConversation', params: ['a.json#c=1'] },\n    { call: (service) => service.loadActivityConversations(PROJECT, 'a.json'), method: 'loadActivityConversations', params: ['a.json'] },\n    {\n        call: (service) => service.listAgentConversationReferences(PROJECT, 'design'),\n        method: 'listAgentConversationReferences',\n        params: [PROJECT, 'design'],\n    },\n    { call: (service) => service.stopAgent(PROJECT, 'run-1'), method: 'stopAgent', params: ['run-1'] },\n    { call: (service) => service.trashPrimaryChange({ path: 'a.md' } as never), method: 'trashPrimaryChange', params: [{ path: 'a.md' }] },\n    { call: (service) => service.pull(PROJECT), method: 'pull', params: [PROJECT] },\n    { call: (service) => service.selectWorktreeFolder(), method: 'selectWorktreeFolder', params: [] },\n    { call: (service) => service.addWorktree(PROJECT, 'C:/feature'), method: 'addWorktree', params: [PROJECT, 'C:/feature'] },\n    {\n        call: (service) => service.removeWorktree(PROJECT, 'C:/feature', 'files'),\n        method: 'removeWorktree',\n        params: [PROJECT, 'C:/feature', 'files'],\n    },\n    {\n        call: (service) => service.prepareWorktree({ ...OPERATION_REQUEST, branchName: 'card-title' }),\n        method: 'prepareWorktree',\n        params: [{ ...OPERATION_REQUEST, branchName: 'card-title' }],\n    },\n    {\n        call: (service) => service.commitWorktree({ ...OPERATION_REQUEST, message: 'F-1: Card' }),\n        method: 'commitWorktree',\n        params: [{ ...OPERATION_REQUEST, message: 'F-1: Card' }],\n    },\n    { call: (service) => service.discardWorktreeChanges(OPERATION_REQUEST), method: 'discardWorktreeChanges', params: [OPERATION_REQUEST] },\n    { call: (service) => service.parkWorktree(OPERATION_REQUEST), method: 'parkWorktree', params: [OPERATION_REQUEST] },\n    { call: (service) => service.pullWorktree(OPERATION_REQUEST), method: 'pullWorktree', params: [OPERATION_REQUEST] },\n1:import { afterEach, describe, expect, it, vi } from 'vitest';\n106:    { call: (service) => service.commit({ branch: 'main', files: [], message: 'Commit' }), method: 'commit', params: [] },\n121:    service.client.init({ endpoint: TEST_ENDPOINT });\n131:describe('RemoteControlStorageService', () => {\n151:    it('passes through empty integrations without marking a push pending', async () => {\n178:    it('clears the pending push of the branch after a primary push', async () => {\n182:        const commit = service.commit({ branch: 'main', files: [], message: 'Commit' });\n196:    it('replaces cached pending-push state with the host result', async () => {\n214:    it('lists no repositories without a remote request after initialization', async () => {\n222:    it('reports its connection settings and connection changes', async () => {\n235:    it('rejects requests after retirement without creating a socket', async () => {\n246:    it('delivers worktree state and merge-conflict sessions through their server subscriptions', async () => {\n271:    it('watches a project through its server subscription', async () => {\n291:    it('shares one client between storage and its adapters', async () => {\n310:    it('keeps sockets, subscriptions, and pending-push state isolated per instance', async () => {\n317:        const commit = first.commit({ branch: 'main', files: [], message: 'Commit' });",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-7",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev3/app/src/services/data; sed -n 1,80p remote_control_storage_service.node.test.ts; grep -n \"describe\\|it(\" remote_control_storage_service.node.test.ts | head -60",
+          "providerItemId": "toolu_016bCbbpx6JVxvnkG1AGZEQA",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:29.728Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-8",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5e9hVuEckxx7z3bUGt:thinking:0",
+          "sequence": 8,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:34:36.136Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2_workers/dev3/app/src/services/data; sed -n 80,150p remote_control_storage_service.node.test.ts; grep -n \"ActivityStatsCalculationResult\" ../../data/data_types.ts | head -3",
+          "content": "    { call: (service) => service.pullWorktree(OPERATION_REQUEST), method: 'pullWorktree', params: [OPERATION_REQUEST] },\n    { call: (service) => service.rebaseWorktree(OPERATION_REQUEST), method: 'rebaseWorktree', params: [OPERATION_REQUEST] },\n    { call: (service) => service.pushWorktree(OPERATION_REQUEST), method: 'pushWorktree', params: [OPERATION_REQUEST] },\n    { call: (service) => service.refreshWorktrees(PROJECT), method: 'refreshWorktrees', params: [PROJECT] },\n    { call: (service) => service.getMergeConflictSession(), method: 'getMergeConflictSession', params: [] },\n    { call: (service) => service.abortMergeConflict(MERGE_SESSION_REQUEST), method: 'abortMergeConflict', params: [MERGE_SESSION_REQUEST] },\n    { call: (service) => service.continueMergeConflict(MERGE_SESSION_REQUEST), method: 'continueMergeConflict', params: [MERGE_SESSION_REQUEST] },\n    { call: (service) => service.rescanMergeConflict(MERGE_SESSION_REQUEST), method: 'rescanMergeConflict', params: [MERGE_SESSION_REQUEST] },\n    {\n        call: (service) => service.launchMergeConflictResolver(MERGE_PATH_REQUEST),\n        method: 'launchMergeConflictResolver',\n        params: [MERGE_PATH_REQUEST],\n    },\n    {\n        call: (service) => service.markMergeConflictResolved(MERGE_PATH_REQUEST),\n        method: 'markMergeConflictResolved',\n        params: [MERGE_PATH_REQUEST],\n    },\n    {\n        call: (service) => service.writeFiles({ branch: 'main', files: [{ content: '# New', path: 'design/F-1.md' }] }),\n        method: 'writeFiles',\n        params: [{ branch: 'main', files: [{ content: '# New', path: 'design/F-1.md' }] }],\n    },\n];\n\nconst pendingPushCases: ForwardingCase[] = [\n    { call: (service) => service.commit({ branch: 'main', files: [], message: 'Commit' }), method: 'commit', params: [] },\n    { call: (service) => service.deleteFile({ branch: 'main', message: 'Delete', path: 'a.md' }), method: 'deleteFile', params: [] },\n    { call: (service) => service.deleteFolder({ branch: 'main', message: 'Delete', path: 'notes' }), method: 'deleteFolder', params: [] },\n    { call: (service) => service.moveFiles({ branch: 'main', moves: [] } as never), method: 'moveFiles', params: [] },\n    {\n        call: (service) => service.integrateWorktree({ ...OPERATION_REQUEST, cardInternalId: 'card-1', projectFolder: 'design' }),\n        method: 'integrateWorktree',\n        params: [],\n    },\n    { call: (service) => service.commitPrimaryChanges({ message: 'Primary', project: PROJECT } as never), method: 'commitPrimaryChanges', params: [] },\n    { call: (service) => service.saveProjectConfig(PROJECT, {} as never), method: 'saveProjectConfig', params: [] },\n];\n\nfunction createService() {\n    const service = new RemoteControlStorageService();\n    service.client.init({ endpoint: TEST_ENDPOINT });\n\n    return service;\n}\n\nasync function respond(socket: MockWebSocket, result: unknown) {\n    socket.receive({ id: socket.request(-1).id, result });\n    await flushPromises();\n}\n\ndescribe('RemoteControlStorageService', () => {\n    afterEach(() => {\n        vi.unstubAllGlobals();\n    });\n\n    it.each(forwardingCases)('forwards $method with unchanged parameters', async ({ call, method, params }) => {\n        installWebSocket();\n        const service = createService();\n        const result = call(service);\n        const socket = lastSocket();\n        socket.open();\n        await flushPromises();\n\n        expect(socket.request(0)).toMatchObject({ method, params });\n        expect(socket.request(0).params).toHaveLength(params.length);\n        await respond(socket, null);\n        await result;\n        expect(service.hasPendingPush(PROJECT)).toBe(false);\n    });\n\n6:import type { ActivityStatsCalculationResult } from '../../../shared/project_stats.mjs'\n540:    calculateActivityStats?(project: ProjectReference, paths: string[], calculationId: string): Promise<ActivityStatsCalculationResult>",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-9",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2_workers/dev3/app/src/services/data; sed -n 80,150p remote_control_storage_service.node.test.ts; grep -n \"ActivityStatsCalculationResult\" ../../data/data_types.ts | head -3",
+          "providerItemId": "toolu_01FeCevRUPuSdr1Nz6zSV7zQ",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:37.282Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "Desktop already forwards the dataBridge methods, so I'm only adding calculateActivityStats and cancelActivityStatsCalculation to the remote client, plus tests for them and setting the spec to ready.\n\n",
+          "details": [
+            "Desktop already forwards the dataBridge methods, so I'm only adding calculateActivityStats and cancelActivityStatsCalculation to the remote client, plus tests for them and setting the spec to ready.\n\n"
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-10",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5ehhLx7geGA4ZcjToc:thinking:0",
+          "sequence": 10,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:34:45.881Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "Desktop already forwards the dataBridge methods, so I'm only adding calculateActivityStats and cancelActivityStatsCalculation to the remote client, plus tests for them and setting the spec to ready.\n\n",
+          "details": [
+            "Desktop already forwards the dataBridge methods, so I'm only adding calculateActivityStats and cancelActivityStatsCalculation to the remote client, plus tests for them and setting the spec to ready.\n\n"
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-11",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5ehhLx7geGA4ZcjToc:thinking:1",
+          "sequence": 11,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:34:45.881Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskCreate\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-12",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskCreate\"}]",
+          "providerItemId": "toolu_01HBSERd9HakqXMpbXKqAE9z",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:34:45.881Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "agent": "claude",
+          "content": "I made one task for each block. I haven't edited anything yet.\n\n1. Add `calculateActivityStats` and `cancelActivityStatsCalculation` to `RemoteControlStorageService`. Each one sends a request of the same name to the desktop host, which already handles both. The stats loader then uses the host's calculation path, so only the summed-up result goes over the socket instead of the roughly 51 MB of activity files.\n2. Add tests in `remote_control_storage_service.node.test.ts`:\n   - two rows in the existing table that checks method names and parameters;\n   - one test that `calculateActivityStats` returns what the host sends back. The table tests only answer with `null`, so they can't check this.\n\n   Then run that test file, lint and typecheck in `app`.\n3. Set `status: ready` in the spec file in the `md2` checkout.\n\nShall I implement these three blocks?",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 13,
+          "timestamp": "2026-12-27T10:34:55.229Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-474df6bc-150c-410a-b408-935c0c72bcd3",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "96c2ad84-6b03-4405-977d-18167ba7d5d5",
+          "createdAt": "2026-12-27T10:34:14.598Z",
+          "lastUsedAt": "2026-12-27T10:34:55.229Z",
+          "synchronizedThroughMessageId": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-1-assistant-1",
+          "usageBaseline": {
+            "costUsd": 0.4431090000000001,
+            "resultId": "3fe0c32e-ea5b-4d80-932c-128d335d13c1",
+            "tokens": {
+              "cachedInputTokens": 367240,
+              "inputTokens": 16,
+              "outputTokens": 2523,
+              "reasoningTokens": 0,
+              "totalTokens": 369779
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-27T10:34:11.733Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "1",
+            "subject": "Block 1: add stats methods to RemoteControlStorageService",
+            "status": "pending",
+            "activeForm": "Adding remote stats methods"
+          },
+          {
+            "id": "2",
+            "subject": "Block 2: tests for remote stats methods",
+            "status": "pending",
+            "activeForm": "Adding remote stats tests"
+          },
+          {
+            "id": "3",
+            "subject": "Block 3: set spec status to ready",
+            "status": "pending",
+            "activeForm": "Updating spec status"
+          }
+        ],
+        "updatedAt": "2026-12-27T10:34:50.345Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 7569,
+          "toolMs": 6377
+        },
+        "elapsedMs": 43496,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 367240,
+        "inputTokens": 16,
+        "outputTokens": 2523,
+        "reasoningTokens": 0,
+        "totalTokens": 369779,
+        "costUsd": 0.4431090000000001
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
@@ -3514,12 +3768,12 @@
         "agent-6f0ba277-f6d7-48ec-92b3-b351b808e715"
       ],
       "details": {
+        "type": "agent",
         "accountId": "claude-initial",
         "agent": "claude",
         "model": "opus",
         "permissionMode": "approve-for-me",
-        "thinkingLevel": "medium",
-        "type": "agent"
+        "thinkingLevel": "medium"
       },
       "runId": "action-fb1c34c3-7b76-4d55-bfa8-0f431bc800d8",
       "origin": {
@@ -3528,9 +3782,9 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-6f0ba277-f6d7-48ec-92b3-b351b808e715",
       "startedAt": "2026-12-27T10:14:59.019Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-6f0ba277-f6d7-48ec-92b3-b351b808e715"
     }
   ],
   "version": 5
