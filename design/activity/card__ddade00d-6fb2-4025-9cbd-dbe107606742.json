@@ -3465,10 +3465,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "ddade00d-6fb2-4025-9cbd-dbe107606742",
       "cardPath": "design/feature_descriptions/B_431_remote_is_super_slow.md",
-      "completedAt": null,
+      "completedAt": "2026-12-27T10:38:50.890Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 59804
+        "usedTokens": 67296
       },
       "entries": [
         {
@@ -3639,6 +3639,274 @@
           "role": "user",
           "sequence": 14,
           "timestamp": "2026-12-27T10:37:10.618Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts",
+          "deletions": 0,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-15",
+          "insertions": 9,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01PkEeKHnn29bmjjJmDb7sfr",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:15.793Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts",
+          "deletions": 0,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-16",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_015oZK6rKDfQeR12cvovqZbk",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:15.793Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-17",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5rPb1eg7r8TQ4cBhNq:thinking:0",
+          "sequence": 17,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:37:24.180Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"pattern\":\"shared/project_stats.mjs\",\"path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev3\\\\app\\\\src\\\\services\",\"output_mode\":\"content\",\"head_limit\":5}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-18",
+          "kind": "event",
+          "label": "Grep",
+          "output": "remote_control_storage_service.ts:1:import type { ActivityStatsCalculationResult } from '../../../../shared/project_stats.mjs';\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\release_operations.service.test.ts:11:import { parseProjectStatsFile } from '../../../shared/project_stats.mjs'\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\release_operations.ts:33:} from '../../../shared/project_stats.mjs'\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\stats\\project_stats_loader.ts:8:} from '../../../../shared/project_stats.mjs';\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\stats\\project_stats_schema.node.test.ts:8:} from '../../../../shared/project_stats.mjs'\n\n[Showing results with pagination = limit: 5]",
+          "providerItemId": "toolu_01P29PRK2nQUUDLir8FJr3VG",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:24.967Z",
+          "type": "tool.Grep"
+        },
+        {
+          "agent": "claude",
+          "content": "Path right. Now tests.",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 19,
+          "timestamp": "2026-12-27T10:37:31.894Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-20",
+          "insertions": 6,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01J3jE6jhoXgdby3LxVK9rVq",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:38.365Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-21",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01FxUat1zVzcZDQ8NNe71mXX",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:38.406Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts",
+          "deletions": 0,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-22",
+          "insertions": 13,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.node.test.ts has been updated successfully.",
+          "providerItemId": "toolu_01KKBebTNPBVBUyQVVMYrGyN",
+          "sequence": 22,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:38.423Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev3\\\\app; npm run test -- src/services/data/remote_control_storage_service.node.test.ts 2>&1 | Select-Object -Last 15\",\"description\":\"Run remote storage service tests\",\"timeout\":300000}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-23",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@1.1.3 test\r\n> vitest run src/services/data/remote_control_storage_service.node.test.ts\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev3/app\r\n\r\n\r\n Test Files  1 passed (1)\r\n      Tests  62 passed (62)\r\n   Start at  11:37:42\r\n   Duration  314ms (transform 96ms, setup 20ms, import 114ms, tests 39ms, environment 0ms)",
+          "providerItemId": "toolu_01CzjmjXAY5ceM5TuFAvSqML",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:37:42.690Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/services/data/remote_control_storage_service.ts src/services/data/remote_control_storage_service.node.test.ts\",\"description\":\"Lint changed files\",\"timeout\":300000}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-24",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "Exit code 1\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts\n  147:1  error  This line has a length of 142. Maximum allowed is 140  max-len\n\n✖ 1 problem (1 error, 0 warnings)",
+          "providerItemId": "toolu_015SfqcnkpZcD2f4R1uW6XA3",
+          "sequence": 24,
+          "status": "failed",
+          "timestamp": "2026-12-27T10:37:52.882Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npm run typecheck 2>&1 | Select-Object -Last 15\",\"description\":\"Typecheck app\",\"timeout\":600000}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-25",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@1.1.3 typecheck\r\n> tsc --noEmit",
+          "providerItemId": "toolu_012Bg7xFvN5ndWzPJnAomChe",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:13.772Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts",
+          "deletions": 2,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-26",
+          "insertions": 8,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_019tQZxFuk6YP6X78Dc93dEh",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:17.124Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-27",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5vujqY9SWgMidfn9uA:thinking:0",
+          "sequence": 27,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:38:19.866Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts",
+          "deletions": 3,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-28",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev3\\app\\src\\services\\data\\remote_control_storage_service.ts has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_016vjna7QMh9JWkMHTjNLPJX",
+          "sequence": 28,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:21.205Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"npx eslint src/services/data/remote_control_storage_service.ts src/services/data/remote_control_storage_service.node.test.ts\",\"description\":\"Re-lint changed files\",\"timeout\":300000}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-29",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "(PowerShell completed with no output)",
+          "providerItemId": "toolu_01ToaspwSqhCJsQd1ah8hVme",
+          "sequence": 29,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:27.122Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"npm run test -- src/services/data/remote_control_storage_service.node.test.ts 2>&1 | Select-Object -Last 5\",\"description\":\"Re-run remote storage service tests\",\"timeout\":300000}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-30",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": " Test Files  1 passed (1)\r\n      Tests  62 passed (62)\r\n   Start at  11:38:28\r\n   Duration  259ms (transform 81ms, setup 14ms, import 98ms, tests 36ms, environment 0ms)",
+          "providerItemId": "toolu_01Ab6DfNacNjhTf1MpVU4ZxS",
+          "sequence": 30,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:28.464Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nCode and tests done, lint clean, typecheck passes. Now spec status.",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-2-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 31,
+          "timestamp": "2026-12-27T10:38:30.963Z"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_431_remote_is_super_slow.md",
+          "deletions": 1,
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-32",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/B_431_remote_is_super_slow.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_019PrSKoTVvLrbiQif8HcnmN",
+          "sequence": 32,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:33.473Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-33",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5x7XnDt2eReUU1dL2q:thinking:0",
+          "sequence": 33,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:38:40.922Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "{\"query\":\"select:TaskUpdate\"}",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-event-34",
+          "kind": "event",
+          "label": "ToolSearch",
+          "output": "[{\"type\":\"tool_reference\",\"tool_name\":\"TaskUpdate\"}]",
+          "providerItemId": "toolu_019sfFTquoMDLYDAUMfbooqK",
+          "sequence": 34,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:38:41.083Z",
+          "type": "tool.ToolSearch"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nRemote stats now calculate on the desktop host, so only the summed-up result goes over the socket instead of every activity file. The changed test file passes (62 tests), lint is clean on both changed files, and `npm run typecheck` passes. Nothing has been checked against a real remote session yet.\n\n**Block 1** (`app/src/services/data/remote_control_storage_service.ts`): I added two methods.\n- `calculateActivityStats(project, paths, calculationId)` sends a `calculateActivityStats` request to the host and returns its result.\n- `cancelActivityStatsCalculation(calculationId)` sends a `cancelActivityStatsCalculation` request.\n\nBecause these methods now exist, `project_stats_worker_client.ts` uses its existing host-calculation path for remote clients too. Before, it fell back to one `loadTextFile` request per activity file (about 51 MB). The desktop side already handled both requests, so it is unchanged.\n\n**Block 2** (`remote_control_storage_service.node.test.ts`):\n- I added two rows to the existing `forwardingCases` table, checking that each method sends the right name and parameters.\n- I added one test that `calculateActivityStats` returns the result the host sends back.\n\n**Block 3:** The spec's `status` is now `ready`, in the `md2` checkout.",
+          "id": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-2-assistant-3",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 35,
+          "timestamp": "2026-12-27T10:38:50.890Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -3649,65 +3917,65 @@
           "agent": "claude",
           "conversationId": "96c2ad84-6b03-4405-977d-18167ba7d5d5",
           "createdAt": "2026-12-27T10:34:14.598Z",
-          "lastUsedAt": "2026-12-27T10:37:11.938Z",
-          "synchronizedThroughMessageId": "submission-7675f2f0-46cd-4335-96f8-097653e214cf",
+          "lastUsedAt": "2026-12-27T10:38:50.890Z",
+          "synchronizedThroughMessageId": "agent-turn-74d8b054-c431-421b-b7b0-5ff4e0785f49-turn-2-assistant-3",
           "usageBaseline": {
-            "costUsd": 0.4431090000000001,
-            "resultId": "3fe0c32e-ea5b-4d80-932c-128d335d13c1",
+            "costUsd": 0.7384588,
+            "resultId": "6426e982-3d36-4868-a1d5-e2da9828ecf9",
             "tokens": {
-              "cachedInputTokens": 367240,
-              "inputTokens": 16,
-              "outputTokens": 2523,
+              "cachedInputTokens": 1133541,
+              "inputTokens": 44,
+              "outputTokens": 6700,
               "reasoningTokens": 0,
-              "totalTokens": 369779
+              "totalTokens": 1140285
             }
           }
         }
       ],
       "startedAt": "2026-12-27T10:34:11.733Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "1",
             "subject": "Block 1: add stats methods to RemoteControlStorageService",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Adding remote stats methods"
           },
           {
             "id": "2",
             "subject": "Block 2: tests for remote stats methods",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Adding remote stats tests"
           },
           {
             "id": "3",
             "subject": "Block 3: set spec status to ready",
-            "status": "pending",
+            "status": "completed",
             "activeForm": "Updating spec status"
           }
         ],
-        "updatedAt": "2026-12-27T10:34:50.345Z"
+        "updatedAt": "2026-12-27T10:38:44.904Z"
       },
       "timer": {
         "breakdown": {
-          "reasoningMs": 7569,
-          "toolMs": 6377
+          "reasoningMs": 8794,
+          "toolMs": 61450
         },
-        "elapsedMs": 43496,
-        "runningStartedAt": "2026-12-27T10:37:10.618Z"
+        "elapsedMs": 143768,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 367240,
-        "inputTokens": 16,
-        "outputTokens": 2523,
+        "cachedInputTokens": 1133541,
+        "inputTokens": 44,
+        "outputTokens": 6700,
         "reasoningTokens": 0,
-        "totalTokens": 369779,
-        "costUsd": 0.4431090000000001
+        "totalTokens": 1140285,
+        "costUsd": 0.7384588000000001
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -3793,6 +4061,31 @@
       "startedAt": "2026-12-27T10:14:59.019Z",
       "status": "completed",
       "rootConversationId": "agent-6f0ba277-f6d7-48ec-92b3-b351b808e715"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-27T10:38:50.905Z",
+      "conversationIds": [
+        "agent-474df6bc-150c-410a-b408-935c0c72bcd3"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-d47f7772-6e4a-4933-8c39-610cea113ceb",
+      "origin": {
+        "cardInternalId": "ddade00d-6fb2-4025-9cbd-dbe107606742",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-27T10:34:10.752Z",
+      "status": "completed",
+      "rootConversationId": "agent-474df6bc-150c-410a-b408-935c0c72bcd3"
     }
   ],
   "version": 5

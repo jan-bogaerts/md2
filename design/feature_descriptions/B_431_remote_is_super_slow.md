@@ -3,13 +3,15 @@ author:
 id: B_431
 internalId: ddade00d-6fb2-4025-9cbd-dbe107606742
 title: Remote is super slow
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__ddade00d-6fb2-4025-9cbd-dbe107606742.json
 policy:
 changedFiles:
+  - app/src/services/data/remote_control_storage_service.node.test.ts
+  - app/src/services/data/remote_control_storage_service.ts
   - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json
 after: b1016392-ad47-4655-8940-128ae0b4b4df
 branch: b_431_remote_is_super_slow
