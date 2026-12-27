@@ -18,4 +18,6 @@ traces:
 
 electron: [CPU-20261227T110945.cpuprofile](file:///C:/Users/janbo/Documents/dev/CPU-20261227T110945.cpuprofile)
 
-remote:&#x20;
+remote: [Trace-remote.json](file:///C:/Users/janbo/Documents/dev/Trace-remote.json)
+
+app:&#x20;
