@@ -4086,6 +4086,29 @@
       "startedAt": "2026-12-27T10:34:10.752Z",
       "status": "completed",
       "rootConversationId": "agent-474df6bc-150c-410a-b408-935c0c72bcd3"
+    },
+    {
+      "commits": [
+        {
+          "commit": "eb1f6f3aec4190ee8fa8d5fec1690fc27a076bdc",
+          "committedAt": "2026-12-27T11:47:07+01:00",
+          "deletions": 0,
+          "filePaths": [
+            "app/src/services/data/remote_control_storage_service.node.test.ts",
+            "app/src/services/data/remote_control_storage_service.ts"
+          ],
+          "filesChanged": 2,
+          "insertions": 34,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-27T11:47:07+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "ddade00d-6fb2-4025-9cbd-dbe107606742",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
