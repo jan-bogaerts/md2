@@ -2626,7 +2626,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 100420
+        "usedTokens": 105205
       },
       "entries": [
         {
@@ -3273,6 +3273,133 @@
           "role": "assistant",
           "sequence": 51,
           "timestamp": "2026-12-27T10:17:17.386Z"
+        },
+        {
+          "content": "lets first start with fixing the stats. put how to fix it in the card",
+          "id": "submission-d054f794-ef1a-4614-a17c-a013f3f6fd9e",
+          "kind": "message",
+          "role": "user",
+          "sequence": 52,
+          "timestamp": "2026-12-27T10:30:00.497Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-53",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5JKCwYauvMisFH1gta:thinking:0",
+          "sequence": 53,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:30:03.420Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2; grep -n \"calculateActivityStats\\|cancelActivityStatsCalculation\" desktop/src/shell/local_bridge_dispatch.js desktop/src/shell/preload.js app/src/data/electron_data_bridge.ts app/src/services/data/local_git_storage_service.ts app/src/data/data_types.ts; sed -n 935,975p desktop/src/shell/local_bridge_dispatch.js",
+          "content": "desktop/src/shell/local_bridge_dispatch.js:281:        calculateActivityStats: (project, paths, calculationId) => {\ndesktop/src/shell/local_bridge_dispatch.js:287:        cancelActivityStatsCalculation: (calculationId) => {\ndesktop/src/shell/preload.js:31:    'calculateActivityStats',\ndesktop/src/shell/preload.js:33:    'cancelActivityStatsCalculation',\napp/src/data/electron_data_bridge.ts:73:    calculateActivityStats?(project: ProjectReference, paths: string[], calculationId: string): Promise<ActivityStatsCalculationResult>\napp/src/data/electron_data_bridge.ts:74:    cancelActivityStatsCalculation?(calculationId: string): Promise<void>\napp/src/services/data/local_git_storage_service.ts:45:    calculateActivityStats?: StorageService['calculateActivityStats']\napp/src/services/data/local_git_storage_service.ts:46:    cancelActivityStatsCalculation?: StorageService['cancelActivityStatsCalculation']\napp/src/services/data/local_git_storage_service.ts:71:        this.calculateActivityStats = bridge.calculateActivityStats\napp/src/services/data/local_git_storage_service.ts:72:            ? (project, paths, calculationId) => bridge.calculateActivityStats!(project, paths, calculationId)\napp/src/services/data/local_git_storage_service.ts:74:        this.cancelActivityStatsCalculation = bridge.cancelActivityStatsCalculation\napp/src/services/data/local_git_storage_service.ts:75:            ? (calculationId) => bridge.cancelActivityStatsCalculation!(calculationId)\napp/src/data/data_types.ts:540:    calculateActivityStats?(project: ProjectReference, paths: string[], calculationId: string): Promise<ActivityStatsCalculationResult>\napp/src/data/data_types.ts:541:    cancelActivityStatsCalculation?(calculationId: string): Promise<void>\n    const localMethods = { ...methods, ...agentAccountBridge };\n\n    return {\n        actionBridge,\n        agentAccountBridge,\n        claudeRuntimeBridge,\n        codexRuntimeBridge,\n        dataBridge,\n        invoke: (method, params = []) => invokeMethod(methods, method, params),\n        invokeLocal: (method, params = []) => invokeMethod(localMethods, method, params),\n    };\n}\n\nfunction requireAgentAccountService(agentAccountService) {\n    if (!agentAccountService) throw new Error('Agent account service is not available');\n\n    return agentAccountService;\n}\n\nfunction invokeMethod(methods, method, params) {\n    const handler = methods[method];\n    if (!handler) throw new Error(`Unknown remote-control method: ${method}`);\n    if (!Array.isArray(params)) throw new Error('Remote-control params must be an array');\n\n    return handler(...params);\n}\n\nmodule.exports = { createLocalBridgeDispatch };",
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-54",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2; grep -n \"calculateActivityStats\\|cancelActivityStatsCalculation\" desktop/src/shell/local_bridge_dispatch.js desktop/src/shell/preload.js app/src/data/electron_data_bridge.ts app/src/services/data/local_git_storage_service.ts app/src/data/data_types.ts; sed -n 935,975p desktop/src/shell/local_bridge_dispatch.js",
+          "providerItemId": "toolu_018aTjP5wemWvb36JKJjqW2f",
+          "sequence": 54,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:30:05.138Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2; sed -n 270,295p desktop/src/shell/local_bridge_dispatch.js; grep -n \"const methods\\|remoteMethods\\|REMOTE_\\|delete methods\\|localOnly\" desktop/src/shell/local_bridge_dispatch.js | head; sed -n 120,140p app/src/services/data/remote_control_storage_service.ts; ls app/src/services/data/ | grep remote_control_storage",
+          "content": "    }\n\n    const onAgentModelCatalogChanged = (callback) => {\n        const handleCatalog = (event) => callback(event.detail);\n        agentModelCatalogService.addEventListener('catalog', handleCatalog);\n        for (const catalog of agentModelCatalogService.catalogs.values()) callback(catalog);\n\n        return () => agentModelCatalogService.removeEventListener('catalog', handleCatalog);\n    };\n\n    const dataBridge = {\n        calculateActivityStats: (project, paths, calculationId) => {\n            if (!isCurrentProject(project)) throw new Error('Stats calculation project is not active');\n            if (!projectStatsWorkerService) throw new Error('Stats worker is not available');\n\n            return projectStatsWorkerService.calculate(project.rootPath, paths, calculationId);\n        },\n        cancelActivityStatsCalculation: (calculationId) => {\n            if (!projectStatsWorkerService) return undefined;\n\n            return projectStatsWorkerService.cancel(calculationId);\n        },\n        checkoutBranch: async (project, branch) => {\n            const checkedOutProject = await localGitService.checkoutBranch(project, branch);\n            await activateProject(checkedOutProject);\n\n61:        const localOnly = !isGitPath(uncommittedProjectWrites, rootPath, move.fromPath)\n63:        const target = localOnly ? localMoves : gitMoves;\n933:    const methods = { ...dataBridge, ...actionBridge, ...claudeRuntimeBridge, ...codexRuntimeBridge };\n    async loadProjectConfig(project: ProjectReference): Promise<Partial<ProjectConfig> | null> {\n        return this.client.request<Partial<ProjectConfig> | null>('loadProjectConfig', [project]);\n    }\n\n    async saveProjectConfig(project: ProjectReference, config: ProjectConfig): Promise<void> {\n        await this.client.request('saveProjectConfig', [project, config]);\n        this.pendingPushBranches.add(project.branch);\n    }\n\n    async loadFile(project: ProjectReference, path: string): Promise<MarkdownFile> {\n        return this.client.request<MarkdownFile>('loadFile', [project, path]);\n    }\n\n    async loadTextFile(project: ProjectReference, path: string): Promise<MarkdownFile> {\n        return this.client.request<MarkdownFile>('loadTextFile', [project, path]);\n    }\n\n    async loadProjectAsset(project: ProjectReference, path: string): Promise<ProjectAsset> {\n        return this.client.request<ProjectAsset>('loadProjectAsset', [project, path]);\n    }\n\nremote_control_storage_service.node.test.ts\nremote_control_storage_service.ts",
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-55",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2; sed -n 270,295p desktop/src/shell/local_bridge_dispatch.js; grep -n \"const methods\\|remoteMethods\\|REMOTE_\\|delete methods\\|localOnly\" desktop/src/shell/local_bridge_dispatch.js | head; sed -n 120,140p app/src/services/data/remote_control_storage_service.ts; ls app/src/services/data/ | grep remote_control_storage",
+          "providerItemId": "toolu_01CtJyELbPqZkQf8WukzRmx6",
+          "sequence": 55,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:30:08.132Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-56",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5JrytgW5Yb3D93LJF1:thinking:0",
+          "sequence": 56,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:30:11.190Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2/app/src; f=$(grep -rl \"projectUsageMetricsService =\" services); echo $f; grep -n \"storage\\.\\w*\" $f | head",
+          "content": "services/agents/project_usage_metrics_service.ts\n266:        if (!storage.loadTextFile) throw new Error('Repository text file loading is not available')\n268:        const file = await storage.loadTextFile(project, path)",
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-57",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2/app/src; f=$(grep -rl \"projectUsageMetricsService =\" services); echo $f; grep -n \"storage\\.\\w*\" $f | head",
+          "providerItemId": "toolu_0184952MbVZ9KAf8pTPFLbfC",
+          "sequence": 57,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:30:12.484Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-58",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5KBWcVPiUaNMcoSDWW:thinking:0",
+          "sequence": 58,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:30:14.405Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_431_remote_start_is_super_slow.md",
+          "deletions": 1,
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-59",
+          "insertions": 28,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_431_remote_start_is_super_slow.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01WkJuj6sc17nmRG4XXmTQFy",
+          "sequence": 59,
+          "status": "completed",
+          "timestamp": "2026-12-27T10:30:23.006Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-event-60",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiS5KxgioRfE2YDNcdqmU:thinking:0",
+          "sequence": 60,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T10:30:27.000Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "I added a \"Fix 1: stats calculation on the remote client\" section to `design/feature_descriptions/B_431_remote_start_is_super_slow.md`. I appended it below the trace links; the existing text is unchanged, and no code has been changed yet.\n\nThe fix only touches the remote client. The desktop side already exposes `calculateActivityStats` and `cancelActivityStatsCalculation`, and the remote server forwards any desktop bridge method it receives. The only thing missing is those two methods on `RemoteControlStorageService`. Once they exist, the stats code already uses the desktop calculation when storage offers it, so only the finished result goes over the WebSocket. Today the phone downloads about 51 MB of activity files instead.\n\nThe section also covers what happens if the host has a different project open, cancellation, and the socket closing mid-calculation. It lists one test to add, in `remote_control_storage_service.node.test.ts`.",
+          "id": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 61,
+          "timestamp": "2026-12-27T10:30:27.022Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -3283,17 +3410,17 @@
           "agent": "claude",
           "conversationId": "6a568460-ed67-4ddc-bdcf-e1edc5b96ee2",
           "createdAt": "2026-12-27T10:15:01.760Z",
-          "lastUsedAt": "2026-12-27T10:17:17.386Z",
-          "synchronizedThroughMessageId": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-turn-1-assistant-4",
+          "lastUsedAt": "2026-12-27T10:30:27.022Z",
+          "synchronizedThroughMessageId": "agent-turn-00ea68f1-1915-4100-9037-235b9c6db259-turn-2-assistant-1",
           "usageBaseline": {
-            "costUsd": 1.2842947999999996,
-            "resultId": "9477bf73-8615-4144-bcec-6730d98fb91c",
+            "costUsd": 1.4800557999999997,
+            "resultId": "15ce747f-34e5-4906-92a0-41e4fbef0656",
             "tokens": {
-              "cachedInputTokens": 2080198,
-              "inputTokens": 53,
-              "outputTokens": 11171,
+              "cachedInputTokens": 2594224,
+              "inputTokens": 65,
+              "outputTokens": 13710,
               "reasoningTokens": 0,
-              "totalTokens": 2091422
+              "totalTokens": 2607999
             }
           }
         }
@@ -3302,20 +3429,20 @@
       "status": "waitingForInput",
       "timer": {
         "breakdown": {
-          "reasoningMs": 38189,
-          "toolMs": 52974
+          "reasoningMs": 44202,
+          "toolMs": 66325
         },
-        "elapsedMs": 138364,
+        "elapsedMs": 164889,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 2080198,
-        "inputTokens": 53,
-        "outputTokens": 11171,
+        "cachedInputTokens": 2594224,
+        "inputTokens": 65,
+        "outputTokens": 13710,
         "reasoningTokens": 0,
-        "totalTokens": 2091422,
-        "costUsd": 1.2842947999999996
+        "totalTokens": 2607999,
+        "costUsd": 1.4800557999999997
       },
       "usageSchemaVersion": 1,
       "viewed": true
