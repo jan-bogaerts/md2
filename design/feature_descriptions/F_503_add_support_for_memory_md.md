@@ -3,7 +3,7 @@ author:
 id: F_503
 internalId: b1016392-ad47-4655-8940-128ae0b4b4df
 title: add support for memory.md
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -12,6 +12,50 @@ policy:
 branch: f_503_add_support_for_memory_md
 worktree: 2
 after: 544f8690-8d72-45e6-a5ab-1ab53b99fc80
+changedFiles:
+  - app/src/components/editor/data_sources/instruction_markdown_data_source.node.test.ts
+  - app/src/components/editor/data_sources/instruction_markdown_data_source.ts
+  - app/src/components/hooks/use_active_document.ts
+  - app/src/components/text_view/agent_instruction_file_tree.test.tsx
+  - app/src/components/text_view/file_tree_node_row.tsx
+  - app/src/components/text_view/file_tree_view.tsx
+  - app/src/components/text_view/instruction_editor.test.tsx
+  - app/src/components/text_view/tab_bar.tsx
+  - app/src/data/commit_batcher.test.ts
+  - app/src/data/commit_batcher.ts
+  - app/src/data/data_types.ts
+  - app/src/data/electron_data_bridge.ts
+  - app/src/data/file_tree.node.test.ts
+  - app/src/data/file_tree.ts
+  - app/src/services/agent_instructions/agent_instruction_file.ts
+  - app/src/services/agent_instructions/agent_instructions_service.node.test.ts
+  - app/src/services/agent_instructions/agent_instructions_service.ts
+  - app/src/services/data/data_service.ts
+  - app/src/services/data/local_git_storage_service.node.test.ts
+  - app/src/services/data/local_git_storage_service.ts
+  - app/src/services/data/remote_control_project_watch.node.test.ts
+  - app/src/services/data/remote_control_project_watch.ts
+  - app/src/services/data/remote_control_storage_service.node.test.ts
+  - app/src/services/data/remote_control_storage_service.ts
+  - app/src/services/open_files_service.node.test.ts
+  - app/src/services/open_files_service.ts
+  - app/src/services/project/agent_instruction_project_loading.test.ts
+  - app/src/services/project/expected_persistence_storage.service.test.ts
+  - app/src/services/project/expected_persistence_storage.ts
+  - app/src/services/project/project_loading.test.ts
+  - app/src/services/project/project_loading.ts
+  - app/src/services/project/project_persistence_service.node.test.ts
+  - app/src/services/project/project_persistence_service.ts
+  - desktop/main.js
+  - desktop/src/git/local_git_service.js
+  - desktop/src/integrations/remote_control_service.js
+  - desktop/src/integrations/remote_control_service.test.mjs
+  - desktop/src/project/claude_memory_files.js
+  - desktop/src/project/claude_memory_files.test.mjs
+  - desktop/src/project/project_files.js
+  - desktop/src/shell/local_bridge_dispatch.js
+  - desktop/src/shell/local_bridge_dispatch.test.mjs
+  - desktop/src/shell/preload.js
 ---
 
 Show Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.
