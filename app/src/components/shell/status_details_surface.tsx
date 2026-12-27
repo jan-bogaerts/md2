@@ -21,7 +21,7 @@ export function StatusDetailsSurface(props: StatusDetailsSurfaceProps) {
                 maxWidth="xs"
                 onClose={onClose}
                 open={!!anchorElement}
-                slotProps={{ paper: { sx: { m: 1, maxHeight: 'calc(100vh - 16px)', maxWidth: 'calc(100vw - 16px)' } } }}
+                slotProps={{ paper: { sx: { m: 1, maxHeight: 'calc(100vh - 16px)', width: 'calc(100% - 16px)' } } }}
             >
                 {children}
             </Dialog>
