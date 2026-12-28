@@ -3,7 +3,7 @@ author:
 id: F_508
 internalId: 3c890830-0ff2-499f-9133-bf1dcbd3f87e
 title: antigravity account usage popup styling
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,9 @@ agents:
 policy:
 branch: f_508_antigravity_account_usage_popup_styling
 worktree: 1
+changedFiles:
+  - app/src/components/shell/antigravity_rate_limit_details.tsx
+  - app/src/components/shell/antigravity_rate_limit_status.test.tsx
 ---
 We need to fix the styling and layout of the antigravity's popup for showing the account usage. it does not look ok at the moment. See:
 
