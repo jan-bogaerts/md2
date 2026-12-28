@@ -9,6 +9,8 @@ affects:
 agents:
   - design/activity/card__3c890830-0ff2-499f-9133-bf1dcbd3f87e.json
 policy:
+branch: f_508_antigravity_account_usage_popup_styling
+worktree: 1
 ---
 We need to fix the styling and layout of the antigravity's popup for showing the account usage. it does not look ok at the moment. See:
 

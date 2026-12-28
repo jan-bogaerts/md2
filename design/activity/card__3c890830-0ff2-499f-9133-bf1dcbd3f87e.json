@@ -363,7 +363,7 @@
         "totalTokens": 347800
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
@@ -390,14 +390,14 @@
         "agent-97470746-f5a5-4e66-848b-7fa679398139"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-8294fad9-808d-455e-8914-1c6e1b8aba30",
       "origin": {
@@ -406,9 +406,28 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-97470746-f5a5-4e66-848b-7fa679398139",
       "startedAt": "2026-12-28T15:05:00.852Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-97470746-f5a5-4e66-848b-7fa679398139"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T15:09:57.748Z",
+      "conversationIds": [],
+      "details": {
+        "command": "",
+        "output": "Missing agent prompt",
+        "type": "command"
+      },
+      "runId": "action-48e2892c-0622-49d1-ad9b-18b7e366cd70",
+      "origin": {
+        "cardInternalId": "3c890830-0ff2-499f-9133-bf1dcbd3f87e",
+        "kind": "card"
+      },
+      "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
+      "rootActionLabel": "complete",
+      "startedAt": "2026-12-28T15:09:57.745Z",
+      "status": "failed"
     }
   ],
   "version": 5
