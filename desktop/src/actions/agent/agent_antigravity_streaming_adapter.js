@@ -159,7 +159,7 @@ class AntigravityStreamingAdapter {
             }
             await this.options.onEvent({ type: 'assistant', content: content.text, itemId });
         } else if (sessionUpdate === 'tool_call' || sessionUpdate === 'tool_call_update') {
-            const event = toolRevision(update, this.tools.get(update.toolCallId));
+            const event = toolRevision(update, this.tools.get(update.toolCallId), this.options.rootPath);
             this.tools.set(event.providerItemId, event);
             await this.options.onEvent({ type: 'event', event });
             if (this.options.taskTrackingEnabled && update.name === 'update_steps' && update.status === 'completed') {

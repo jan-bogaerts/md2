@@ -1,6 +1,7 @@
+const { normalizeAntigravityChangedPaths } = require('../antigravity_events');
 const { AntigravityUsageTracker } = require('../antigravity_usage_tracker');
 
-function toolEvent(step) {
+function toolEvent(step, rootPath) {
     const { state, tool_info: info, tool_name: label } = step;
     const content = info?.output ?? '';
     const denied = state === 'DENIED' || /permission denied|tool (?:use )?denied|rejected by user/iu.test(content);
@@ -12,12 +13,13 @@ function toolEvent(step) {
     return {
         content: denied ? `Permission denied: ${label}` : String(content), label, status, type,
         providerItemId: `${step.conversation_id}:${step.step_index}`,
-        ...(command ? { command } : {}), ...(path ? { paths: [path] } : {}),
+        ...(command ? { command } : {}), ...(path ? { paths: normalizeAntigravityChangedPaths(rootPath, [path]) } : {}),
     };
 }
 
 class AntigravityBatchDecoder {
-    constructor({ usageTracker }) {
+    constructor({ rootPath, usageTracker }) {
+        this.rootPath = rootPath;
         this.tracker = usageTracker ?? new AntigravityUsageTracker();
         this.requestedId = this.tracker.conversationId;
         this.failure = null;
@@ -49,7 +51,7 @@ class AntigravityBatchDecoder {
             if (!Number.isInteger(step.step_index)) throw new Error('Invalid Antigravity step');
             decoded.turnEvent = true;
             if (step.usage) this.steps.set(step.step_index, step.usage);
-            if (step.step_type === 'tool') decoded.providerEvents.push(toolEvent(step));
+            if (step.step_type === 'tool') decoded.providerEvents.push(toolEvent(step, this.rootPath));
         } else if (event.event === 'result') {
             const result = event.result;
             this.finished = true;

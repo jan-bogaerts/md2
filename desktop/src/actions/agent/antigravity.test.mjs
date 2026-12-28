@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -64,6 +65,36 @@ describe('Antigravity settings and discovery', () => {
         expect(execute).toHaveBeenCalledWith('agy', ['update'], expect.any(Object));
         execute.mockRejectedValue(new Error('secret'));
         await expect(updateAntigravityCli(execute)).rejects.toThrow('Antigravity update failed');
+    });
+});
+
+describe('Antigravity file changes', () => {
+    const rootPath = path.resolve('/project').replaceAll('\\', '/');
+    const card = 'design/feature_descriptions/B_439_about_and_diagram_order.md';
+    const absolute = rootPath + '/' + card;
+    const equivalentPaths = [absolute, card];
+    if (process.platform === 'win32') equivalentPaths.unshift('/' + absolute);
+
+    it('retains unique project paths when ACP completes an edit without locations', async () => {
+        const { adapter, onEvent } = fixture();
+        await start(adapter);
+        const locations = [...equivalentPaths, '../outside.md', 'app/a.ts'].map((path) => ({ path }));
+        await adapter.handleMessage(update({ sessionUpdate: 'tool_call', toolCallId: 'edit', kind: 'edit', locations }));
+        await adapter.handleMessage(update({ sessionUpdate: 'tool_call_update', toolCallId: 'edit', status: 'completed' }));
+        const edits = onEvent.mock.calls.map(([message]) => message.event).filter((event) => event?.type === 'fileChange');
+        expect(edits.map(({ paths }) => paths)).toEqual([[card, 'app/a.ts'], [card, 'app/a.ts']]);
+        expect(edits.at(-1).status).toBe('completed');
+    });
+
+    it('emits the same relative batch target for equivalent paths and excludes outside files', () => {
+        const decoder = provider.conversation.createBatchDecoder({ rootPath });
+        const outside = process.platform === 'win32' ? '/C:/outside.md' : '/outside.md';
+        for (const [step_index, TargetFile] of [...equivalentPaths, outside].entries()) {
+            const tool_info = { parameters: { TargetFile } };
+            const step_update = { conversation_id: sessionId, step_index, step_type: 'tool', state: 'DONE', tool_info };
+            const decoded = decoder.decode({ event: 'step_update', step_update });
+            expect(decoded.providerEvents[0]).toMatchObject({ type: 'fileChange', paths: TargetFile === outside ? [] : [card] });
+        }
     });
 });
 

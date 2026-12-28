@@ -1,17 +1,30 @@
+const { normalizeChangedPaths } = require('./agent_event_utils');
+
+/** Antigravity can prefix Windows drive paths with a slash. */
+function normalizeAntigravityChangedPaths(rootPath, paths) {
+    const filePaths = process.platform === 'win32'
+        ? paths.map((path) => typeof path === 'string' ? path.replace(/^\/(?=[A-Za-z]:\/)/u, '') : path)
+        : paths;
+
+    return normalizeChangedPaths(rootPath, filePaths);
+}
+
 /** Keep the initial tool metadata when ACP sends a partial revision. */
-function toolRevision(update, previous) {
+function toolRevision(update, previous, rootPath) {
     const { toolCallId, kind, locations, title, status } = update;
     if (!toolCallId) throw new Error('Missing ACP tool ID');
-    const paths = locations?.map(({ path }) => path);
-    const parentItemId = update._meta?.parentToolCallId ?? previous?.parentItemId;
     const types = { edit: 'fileChange', execute: 'commandExecution', agent: 'collabAgentToolCall', search: 'tool.search' };
+    const type = update.name === 'invoke_subagent' ? 'collabAgentToolCall' : types[kind] ?? previous?.type ?? 'tool.call';
+    const reportedPaths = locations?.map(({ path }) => path);
+    const paths = reportedPaths && type === 'fileChange' ? normalizeAntigravityChangedPaths(rootPath, reportedPaths) : reportedPaths;
+    const parentItemId = update._meta?.parentToolCallId ?? previous?.parentItemId;
     const content = update.content?.map(({ content: block, newText }) => block?.text ?? newText ?? '').join('\n');
     const label = title ?? previous?.label ?? 'Antigravity tool';
 
     return {
         ...previous, providerItemId: toolCallId, label, content: content || previous?.content || label,
         status: status === 'completed' || status === 'failed' ? status : previous?.status ?? 'inProgress',
-        type: update.name === 'invoke_subagent' ? 'collabAgentToolCall' : types[kind] ?? previous?.type ?? 'tool.call',
+        type,
         ...(paths ? { paths } : {}), ...(parentItemId ? { parentItemId } : {}),
     };
 }
@@ -47,4 +60,4 @@ function formQuestions(params) {
     });
 }
 
-module.exports = { approvalEvent, formQuestions, taskListEvent, toolRevision };
+module.exports = { approvalEvent, formQuestions, normalizeAntigravityChangedPaths, taskListEvent, toolRevision };
