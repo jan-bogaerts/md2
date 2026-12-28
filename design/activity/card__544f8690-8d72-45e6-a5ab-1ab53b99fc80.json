@@ -7531,6 +7531,53 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
+      "cardPath": "design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md. I asked another agent to perform a review on the implementation. he wrote:\n\n```\n**F_506 is not fully implemented.** I found 11 substantive issues.\n\n### Critical\n\n1. **Compaction and forks can use the wrong account.** When a saved session's account was removed, account resolution silently falls back to another account. The original provider session ID is then used with different credentials.  \n   **Fix:** Require an exact account match for session-bound operations. Reject unavailable accounts before launching the CLI.  \n   `action_agent_executor.js:193`, `action_runner_service.js:161`\n\n2. **Malformed provider events can crash the desktop process.** I reproduced an uncaught exception with a Codex task-list event containing a null item. The parser catches invalid JSON but leaves decoder exceptions unhandled.  \n   **Fix:** Validate event payloads and catch decoding failures at the protocol boundary. Report malformed events safely.  \n   `agent_provider_protocol.js:37`, `codex_batch_decoder.js:49`\n\n3. **Codex credential isolation is incomplete.** Login and status commands force file-based credentials, but execution, discovery and usage polling do not enforce the same setting.  \n   **Fix:** Apply account-specific credential arguments consistently across every provider process.  \n   `codex_agent_provider.js:14`, `agent_environment.js:29`\n\n### Functional gaps\n\n4. **Existing configurations can exclude newly added providers.** Saved profiles replace the built-in profile collection. Availability checks and usage polling then skip missing providers. I reproduced this with a configuration containing only Codex.  \n   **Fix:** Merge missing built-in profiles during configuration loading while preserving user overrides.  \n   `desktop/src/shell/config.js:183`\n\n5. **Account recovery can produce invalid configuration.** A directory account named `Default` and a missing initial account produce duplicate names after normalization. I reproduced the subsequent validation failure.  \n   **Fix:** Generate a unique initial account name and ensure normalized accounts satisfy strict validation.  \n   `shared/agent_accounts.mjs:138`\n\n6. **Providers without resume support cannot reliably continue conversations.** Any captured session ID triggers native resume, even when the provider does not support it.  \n   **Fix:** Check resume capability before selecting a session. Replay conversation context when native resume is unavailable.  \n   `action_agent_executor.js:29`\n\n7. **Unsupported controls remain available.** The compact menu ignores compaction support. Permission selectors expose every permission mode whenever a provider supports even one. Switching to a custom profile can also retain an unsupported permission setting.  \n   **Fix:** Filter controls against the exact declared capabilities and clear incompatible settings when switching agents.  \n   `action_prompt_menu.tsx:185`, `action_agent_capability_fields.tsx:87`, `agent_profiles.mjs:173`\n\n8. **Model catalogs can become stale across account or remote connection changes.** Changing an account directory preserves its ID and cached catalog. Reconnecting also preserves pending requests that can publish results from the previous host.  \n   **Fix:** Invalidate affected catalogs and discard results belonging to obsolete account configurations or connections.  \n   `agent_model_catalog_service.js:34`, `agent_capabilities_service.ts:129`\n\n9. **Unsupported reset schedules can execute.** Registration validates the timestamp but does not verify provider usage capabilities or account ownership. The timer can still launch the action.  \n   **Fix:** Validate reset capabilities and account ownership during registration and before execution.  \n   `action_scheduler_service.js:86`, `schedule_timers.js:44`\n\n### Architecture and provider interfaces\n\n10. **Provider registration accepts broken implementations.** I registered a provider with null command builders, a non-callable adapter and compaction without streaming support. Registration succeeded. Adapter construction also happens after spawning the process, potentially leaving an unmanaged child.  \n    **Fix:** Validate member types, capability dependencies and required adapter methods before spawning. Guarantee cleanup on initialization failure.  \n    `agent_provider_registry.js:43`, `agent_runner_service.js:236`\n\n11. **Provider registration is not self-contained.** Profile defaults remain separately defined, initial accounts are computed once at module load, and runtime usage dependencies remain hardcoded to Claude and Codex. Desktop registration alone does not propagate capabilities to remote clients.  \n    **Fix:** Derive profiles and initial accounts from shared provider declarations, inject runtime services through the registry and expose the same capabilities to connected clients.  \n    `shared/agent_profiles.mjs:28`, `shared/agent_accounts.mjs:31`, `agent_usage_poll_service.js:30`\n\n**Verification:** App typecheck passed. Focused in-process probes confirmed several failures above. No files were changed. Missing tests were excluded from the review.\n\n\n```\n\nI have a suspicion that the other agent over reacted. What is your opinion? which are real issues that we should solve?",
+          "id": "submission-0951cd64-0167-4c41-9419-1f07e9814b07",
+          "kind": "message",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T09:55:21.214Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-4362a492-26d1-4b52-a1b8-41c2c9a4183b",
+      "providerSessions": [
+        {
+          "accountId": "claude-initial",
+          "agent": "claude",
+          "conversationId": "cf149994-c711-43ff-b536-c555862c09f0",
+          "createdAt": "2026-12-28T09:55:23.794Z",
+          "lastUsedAt": "2026-12-28T09:55:23.794Z",
+          "synchronizedThroughMessageId": "submission-0951cd64-0167-4c41-9419-1f07e9814b07",
+          "usageBaseline": {
+            "costUsd": 0,
+            "tokens": {
+              "cachedInputTokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "startedAt": "2026-12-28T09:55:21.214Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-28T09:55:21.214Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -7620,14 +7667,14 @@
         "agent-e1ccd2b7-ddd1-4b1a-854c-edf8d1d99b71"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-76e29ad0-6f77-46f4-8753-8c20d9ae02ac",
       "origin": {
@@ -7636,9 +7683,9 @@
       },
       "rootActionId": "32eceaf6-37d1-48b4-9bc1-c3f051eb7d8e",
       "rootActionLabel": "review",
-      "rootConversationId": "agent-e1ccd2b7-ddd1-4b1a-854c-edf8d1d99b71",
       "startedAt": "2026-12-27T12:39:42.930Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-e1ccd2b7-ddd1-4b1a-854c-edf8d1d99b71"
     }
   ],
   "version": 5
