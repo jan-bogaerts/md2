@@ -10,8 +10,6 @@ agents:
   - design/activity/card__eea2b1ed-96e7-4480-9c0a-0d48045878b7.json
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
-branch: f_504_add_support_for_antigravity_cli
-worktree: 1
 changedFiles:
   - app/src/data/agent_profiles.node.test.ts
   - app/src/services/agents/agent_capabilities_service.ts
