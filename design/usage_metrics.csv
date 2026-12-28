@@ -17305,3 +17305,4 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-28T10:29:35.473Z,token_usage,claude,,,,,31,1069632,11065,0,1080728,,,claude-initial
 2026-12-28T10:30:33.681Z,token_usage,claude,,,,,15,408601,2885,0,411501,,,claude-initial
 2026-12-28T10:32:22.869Z,token_usage,claude,,,,,10,256387,3690,0,260087,,,claude-initial
+2026-12-28T10:33:09.129Z,token_usage,codex,,,,,42173,2043140,9058,794,2095165,,,codex-initial
