@@ -18,6 +18,7 @@ import { getCardIdPrefix } from '../../data/card_identifiers'
 import { defaultColumnAccent, type CardTypeConfig, type Card } from '../../data/data_types'
 import type { TreeNode, TreeNodeKind } from '../../data/file_tree'
 import { canShowInFileExplorer } from '../../services/file_explorer'
+import { isClaudeMemoryDocumentKey } from '../../services/agent_instructions/agent_instruction_file'
 import { ActionEntryPoints } from '../actions/run/trigger/action_entry_points'
 import { CardPathMenuItems } from '../card_view/card_path_menu_items'
 import { OpenInFileExplorerMenuItem } from '../card_view/open_in_file_explorer_menu_item'
@@ -38,7 +39,8 @@ function nodeContext(node: TreeNode, cardTypes: CardTypeConfig[], cardsByPath: M
 
 /** Repository-relative location revealed in the file explorer, or null for groups that are not real folders. */
 function fileExplorerPath(node: TreeNode) {
-    if (node.kind === 'file') return node.path
+    // Claude memory lives outside the repository, which is all the file explorer can resolve.
+    if (node.kind === 'file') return node.path && !isClaudeMemoryDocumentKey(node.path) ? node.path : null
     if (node.kind === 'folder' || node.kind === 'special') return node.directoryPath
 
     return null
@@ -79,7 +81,7 @@ export function FileTreeNodeRow(props: NodeRendererProps<TreeNode>) {
     const isMenuOpen = !!menuAnchor || !!menuPosition
     const structuralReadOnly = !!treeNode.structuralReadOnly
     const explorerPath = fileExplorerPath(treeNode)
-    const hasInstructionMenu = structuralReadOnly && canShowInFileExplorer(project?.rootPath)
+    const hasInstructionMenu = structuralReadOnly && !!explorerPath && canShowInFileExplorer(project?.rootPath)
 
     const handleRowClick = (event: MouseEvent<HTMLElement>) => {
         event.stopPropagation()

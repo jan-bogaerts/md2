@@ -4,6 +4,8 @@ import type { ActivityStatsCalculationResult } from '../../../shared/project_sta
 import type {
     AgentConversation,
     BranchReference,
+    ClaudeMemoryFile,
+    ClaudeMemoryWatchNotification,
     CommitPrimaryChangesRequest,
     CommitWorktreeRequest,
     CommitResult,
@@ -86,6 +88,8 @@ export interface ElectronDataBridge {
     hasTrackedProjectFolderFiles?(project: ProjectReference, projectFolder: string): Promise<boolean>
     listAgentConversationReferences?(project: ProjectReference, projectFolder: string): Promise<string[]>
     listBranches(project: ProjectReference): Promise<BranchReference[]>
+    listClaudeMemoryFiles?(project: ProjectReference): Promise<string[]>
+    loadClaudeMemoryFile?(project: ProjectReference, name: string): Promise<ClaudeMemoryFile>
     listTopLevelFolders(project: ProjectReference): Promise<TopLevelFolderReference[]>
     moveFiles(request: MoveFilesRequest): Promise<void>
     openProjectFolder(): Promise<ProjectReference | null>
@@ -108,6 +112,7 @@ export interface ElectronDataBridge {
     removeWorktree?(project: ProjectReference, folderPath: string, mode: WorktreeRemovalMode): Promise<void>
     stopAgent?(runId: string): Promise<void>
     trashPrimaryChange?(request: TrashPrimaryChangeRequest): Promise<PrimaryChange[]>
+    watchClaudeMemory?(project: ProjectReference, callback: (notification: ClaudeMemoryWatchNotification) => void): () => void
     watchProject(project: ProjectReference, callback: (notification: ProjectWatchNotification) => void): () => void
     loadFile(project: ProjectReference, path: string): Promise<MarkdownFile>
     writeFiles(request: WriteFilesRequest): Promise<void>

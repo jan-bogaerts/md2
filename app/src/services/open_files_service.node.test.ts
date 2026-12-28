@@ -128,7 +128,7 @@ describe('OpenFilesService', () => {
 
     it('opens instruction documents by path, refreshes clean content, and removes disappeared files', () => {
         const ownerState = owners()
-        let files = [{ content: '# Initial', path: 'docs/AGENTS.md' }]
+        let files = [{ content: '# Initial', path: 'docs/AGENTS.md', source: 'repository' as const }]
         const instructionOwner = Object.assign(new EventTarget(), {getSnapshot: () => ({ errors: [], files, projectKey: 'project:main' })})
         const service = new OpenFilesService()
         service.init({
@@ -142,13 +142,36 @@ describe('OpenFilesService', () => {
         expect(document.path).toBe('docs/AGENTS.md')
         expect(document.getDraft()).toEqual({ content: '# Initial' })
 
-        files = [{ content: '# External', path: 'docs/AGENTS.md' }]
+        files = [{ content: '# External', path: 'docs/AGENTS.md', source: 'repository' as const }]
         instructionOwner.dispatchEvent(new Event('filesChanged'))
         expect(document.getDraft()).toEqual({ content: '# External' })
 
         files = []
         instructionOwner.dispatchEvent(new Event('filesChanged'))
         expect(service.getSnapshot()).toEqual({ activeDocument: null, documents: [] })
+    })
+
+    it('opens same-name repository and Claude memory instructions as separate documents', () => {
+        const ownerState = owners()
+        const files = [
+            { content: '# Repository', path: 'CLAUDE.md', source: 'repository' as const },
+            { content: '# Memory', path: 'CLAUDE.md', source: 'claudeMemory' as const },
+        ]
+        const instructionOwner = Object.assign(new EventTarget(), {getSnapshot: () => ({ errors: [], files, projectKey: 'project:main' })})
+        const service = new OpenFilesService()
+        service.init({
+            actionService: ownerState.actionOwner,
+            agentInstructionsService: instructionOwner,
+            dataService: ownerState.dataOwner,
+        })
+
+        const repositoryDocument = service.openPath('CLAUDE.md')
+        const memoryDocument = service.openPath('claude-memory:CLAUDE.md')
+
+        expect(memoryDocument).not.toBe(repositoryDocument)
+        expect(repositoryDocument.getDraft()).toEqual({ content: '# Repository' })
+        expect(memoryDocument.getDraft()).toEqual({ content: '# Memory' })
+        expect(service.getSnapshot().documents).toEqual([repositoryDocument, memoryDocument])
     })
 
     it('keeps one stable wrapper while card metadata and path renew', () => {

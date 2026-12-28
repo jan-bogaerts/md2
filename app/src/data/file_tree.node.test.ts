@@ -36,7 +36,7 @@ function findChild(nodes: TreeNode[], label: string): TreeNode | undefined {
 function treeOptions(overrides: Partial<FileTreeOptions> = {}): FileTreeOptions {
     return {
         actions: [],
-        agentInstructionPaths: [],
+        agentInstructions: [],
         hiddenFolderPaths: ['design/logs'],
         projectFolder: 'design',
         repositoryFiles: [],
@@ -182,7 +182,7 @@ describe('buildFileTree', () => {
     it('excludes root logs when projectFolder is empty', () => {
         const tree = buildFileTree([], [], '', {
             actions: [],
-            agentInstructionPaths: [],
+            agentInstructions: [],
             hiddenFolderPaths: ['logs'],
             projectFolder: '',
             repositoryFiles: ['logs/conversation__project__one.json', 'notes/readme.md'],
@@ -194,7 +194,11 @@ describe('buildFileTree', () => {
     })
 
     it('builds one flat structurally read-only instruction folder', () => {
-        const tree = buildFileTree([], [], 'design/active', treeOptions({agentInstructionPaths: ['.github/copilot-instructions.md', 'docs/AGENTS.md']}))
+        const agentInstructions = [
+            { content: '', path: '.github/copilot-instructions.md', source: 'repository' as const },
+            { content: '', path: 'docs/AGENTS.md', source: 'repository' as const },
+        ]
+        const tree = buildFileTree([], [], 'design/active', treeOptions({ agentInstructions }))
         const instructions = findChild(tree, 'agent instructions')
 
         expect(instructions).toMatchObject({ kind: 'virtual', structuralReadOnly: true })
@@ -203,6 +207,24 @@ describe('buildFileTree', () => {
             expect.objectContaining({ label: 'docs/AGENTS.md', path: 'docs/AGENTS.md', structuralReadOnly: true }),
         ])
         expect(instructions?.children.every(({ children }) => children.length === 0)).toBe(true)
+    })
+
+    it('keys and labels Claude memory leaves apart from same-name repository files', () => {
+        const agentInstructions = [
+            { content: '', path: 'CLAUDE.md', source: 'repository' as const },
+            { content: '', path: 'CLAUDE.md', source: 'claudeMemory' as const },
+        ]
+        const tree = buildFileTree([], [], 'design/active', treeOptions({ agentInstructions }))
+
+        expect(findChild(tree, 'agent instructions')?.children).toEqual([
+            expect.objectContaining({ id: 'CLAUDE.md', label: 'CLAUDE.md', path: 'CLAUDE.md' }),
+            expect.objectContaining({
+                id: 'claude-memory:CLAUDE.md',
+                label: 'claude memory/CLAUDE.md',
+                path: 'claude-memory:CLAUDE.md',
+                structuralReadOnly: true,
+            }),
+        ])
     })
 })
 

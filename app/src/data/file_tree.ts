@@ -1,5 +1,10 @@
 import { groupByStatus, UNASSIGNED_STATUS } from './card_ordering'
 import type { Card } from './data_types'
+import {
+    agentInstructionDocumentKey,
+    agentInstructionLabel,
+    type AgentInstructionFile,
+} from '../services/agent_instructions/agent_instruction_file'
 
 /** The kinds of node the text-view tree can contain. */
 export type TreeNodeKind = 'status' | 'folder' | 'special' | 'virtual' | 'file'
@@ -24,7 +29,7 @@ export interface FileTreeAction {
 
 export interface FileTreeOptions {
     actions: FileTreeAction[]
-    agentInstructionPaths: string[]
+    agentInstructions: readonly AgentInstructionFile[]
     hiddenFolderPaths: string[]
     projectFolder: string
     repositoryFiles: string[]
@@ -173,20 +178,25 @@ function buildFolderRoots(
     return root
 }
 
-function buildAgentInstructionsFolder(paths: string[]): TreeNode | null {
-    if (paths.length === 0) return null
+/** Flat instruction leaves keyed by document key, so same-name repository and memory files stay distinct. */
+function buildAgentInstructionsFolder(instructions: readonly AgentInstructionFile[]): TreeNode | null {
+    if (instructions.length === 0) return null
 
     return {
-        children: paths.map((path) => ({
-            children: [],
-            directoryPath: '',
-            id: path,
-            kind: 'file',
-            label: path,
-            path,
-            status: null,
-            structuralReadOnly: true,
-        })),
+        children: instructions.map((instruction) => {
+            const key = agentInstructionDocumentKey(instruction)
+
+            return {
+                children: [],
+                directoryPath: '',
+                id: key,
+                kind: 'file' as const,
+                label: agentInstructionLabel(instruction),
+                path: key,
+                status: null,
+                structuralReadOnly: true,
+            }
+        }),
         directoryPath: '',
         id: 'agent-instructions',
         kind: 'virtual',
@@ -207,12 +217,12 @@ export function buildFileTree(
     workingFolder: string,
     options: FileTreeOptions,
 ): TreeNode[] {
-    const { actions, agentInstructionPaths, hiddenFolderPaths, projectFolder, repositoryFiles, specialFolderPaths } = options
+    const { actions, agentInstructions, hiddenFolderPaths, projectFolder, repositoryFiles, specialFolderPaths } = options
     const hiddenPathSet = new Set(hiddenFolderPaths)
     const specialPathSet = new Set(specialFolderPaths)
     const root = buildFolderRoots(actions, backgroundCards, projectFolder, repositoryFiles, hiddenPathSet, specialPathSet)
     const statusGroups = buildStatusGroups(activeCards, projectFolder)
-    const instructionFolder = buildAgentInstructionsFolder(agentInstructionPaths)
+    const instructionFolder = buildAgentInstructionsFolder(agentInstructions)
     const topLevelNodes = instructionFolder ? [instructionFolder, ...root.children] : root.children
     if (workingFolder === projectFolder) return [...statusGroups, ...topLevelNodes]
 

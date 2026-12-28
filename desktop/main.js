@@ -90,6 +90,7 @@ const SUBSCRIPTION_METHODS = new Set([
     'onCodexUpdateRequired',
     'onMergeConflictSessionChanged',
     'onWorktreesChanged',
+    'watchClaudeMemory',
     'watchProject',
 ]);
 

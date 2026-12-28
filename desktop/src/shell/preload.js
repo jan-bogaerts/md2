@@ -48,6 +48,7 @@ const DATA_METHODS = [
     'launchMergeConflictResolver',
     'listBranches',
     'listAgentConversationReferences',
+    'listClaudeMemoryFiles',
     'listRepositoryFiles',
     'listTopLevelFolders',
     'loadActionFiles',
@@ -56,6 +57,7 @@ const DATA_METHODS = [
     'loadAgentModelCatalog',
     'loadAgentConversation',
     'loadActivityConversations',
+    'loadClaudeMemoryFile',
     'loadFile',
     'loadImageFile',
     'loadLocalJsonFile',
@@ -316,6 +318,7 @@ if (!isAllowedOrigin()) {
         onMergeConflictSessionChanged: (callback) => subscribeBridge('onMergeConflictSessionChanged', [], callback),
         onAgentModelCatalogChanged: (callback) => subscribeBridge('onAgentModelCatalogChanged', [], callback),
         onWorktreesChanged: (callback) => subscribeBridge('onWorktreesChanged', [], callback),
+        watchClaudeMemory: (project, callback) => subscribeBridge('watchClaudeMemory', [project], callback),
         watchProject: (project, callback) => subscribeBridge('watchProject', [project], callback),
     };
     const actionBridge = {

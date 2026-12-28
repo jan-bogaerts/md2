@@ -1,9 +1,17 @@
-import { AUTO_COMMIT_DELAY_MS, type CommitRequest, type MarkdownFile, type MoveFile, type WriteFilesRequest } from './data_types'
+import {
+    AUTO_COMMIT_DELAY_MS,
+    type ClaudeMemoryFile,
+    type CommitRequest,
+    type MarkdownFile,
+    type MoveFile,
+    type WriteFilesRequest,
+} from './data_types'
 
 import { markdownParsingService } from '../services/data/markdown_parsing_service'
 import type { OpenDocumentSaveReference } from '../services/open_files_service'
 import type { Card } from './data_types'
 import { normalizePath } from '../../../shared/path_utils.mjs'
+import { claudeMemoryDocumentKey } from '../services/agent_instructions/agent_instruction_file'
 
 type DelayId = number
 
@@ -53,8 +61,20 @@ export interface CommitPathChange extends CommitChangeBase {
     path: string
 }
 
-export type CommitChange = CommitActionChange | CommitCardChange | CommitDiagramChange | CommitFileChange | CommitPathChange
-type ContentChange = Exclude<CommitChange, CommitPathChange>
+/** Claude memory content written to the host memory folder; always local-only and never sent to Git. */
+export interface CommitClaudeMemoryChange extends ClaudeMemoryFile, CommitChangeBase {
+    baseline: { content: string }
+    kind: 'claudeMemory'
+}
+
+export type CommitChange =
+    | CommitActionChange
+    | CommitCardChange
+    | CommitClaudeMemoryChange
+    | CommitDiagramChange
+    | CommitFileChange
+    | CommitPathChange
+type ContentChange = Exclude<CommitChange, CommitClaudeMemoryChange | CommitPathChange>
 
 interface PendingChange {
     change: CommitChange
@@ -73,18 +93,24 @@ function changeKey(change: CommitChange) {
     if (change.kind === 'action') return `action:${change.actionId}`
     if (change.kind === 'diagram') return `diagram:${change.diagramId}`
     if (change.kind === 'path') return `path:${change.path}`
+    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)
 
     return `file:${change.path}`
 }
 
+/** Memory changes report their document key, so they never match a repository path. */
 function changeSourcePath(change: CommitChange) {
     if (change.kind === 'action' || change.kind === 'diagram') return change.sourcePath
+    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)
 
     return change.path
 }
 
 function changeTargetPath(change: CommitChange) {
-    return change.kind === 'card' ? change.targetPath ?? change.path : change.path
+    if (change.kind === 'card') return change.targetPath ?? change.path
+    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)
+
+    return change.path
 }
 
 function serializeChange(change: ContentChange, cardOperations: CommitBatcherOperations): SerializedChange {
@@ -129,7 +155,7 @@ function buildBatchRequest(branch: string, batch: Map<string, PendingChange>, ca
     const paths: string[] = []
     for (const [key, { change }] of batch) {
         if (change.kind === 'path') paths.push(change.path)
-        else serializedChanges.set(key, serializeChange(change, cardOperations))
+        else if (change.kind !== 'claudeMemory') serializedChanges.set(key, serializeChange(change, cardOperations))
     }
     requireUniqueTargetPaths(serializedChanges)
     const files: MarkdownFile[] = []
@@ -146,12 +172,39 @@ function buildBatchRequest(branch: string, batch: Map<string, PendingChange>, ca
             })
         }
     }
-    const request: WriteFilesRequest = { branch, files, ...(moves.length > 0 ? { moves } : {}), ...(paths.length > 0 ? { paths } : {}) }
+    const request: WriteFilesRequest = {
+        branch,
+        files,
+        ...(moves.length > 0 ? { moves } : {}),
+        ...(paths.length > 0 ? { paths } : {}),
+    }
 
     return { request, serializedChanges }
 }
 
-/** Splits changes kept entirely in the local-only project folder from changes Git may persist. */
+/** Separate host files before building either repository request. */
+function splitMemory(batch: Map<string, PendingChange>) {
+    const memory = new Map<string, PendingChange>()
+    const repository = new Map<string, PendingChange>()
+    for (const [key, entry] of batch) {
+        const target = entry.change.kind === 'claudeMemory' ? memory : repository
+        target.set(key, entry)
+    }
+
+    return { memory, repository }
+}
+
+async function settleWrites(writes: Promise<unknown>[]) {
+    const results = await Promise.allSettled(writes)
+    const failures = results.filter((result) => result.status === 'rejected')
+    if (failures.length === 1) throw failures[0].reason
+    if (failures.length > 1) {
+        const errors = failures.map(({ reason }) => reason)
+        throw new AggregateError(errors, errors.map(String).join('\n'))
+    }
+}
+
+/** Separates local-only project folders from Git changes. */
 function partitionBatch(batch: Map<string, PendingChange>, cardOperations: CommitBatcherOperations) {
     const gitBatch = new Map<string, PendingChange>()
     const localOnlyBatch = new Map<string, PendingChange>()
@@ -333,16 +386,48 @@ export class CommitBatcher extends EventTarget {
         await this.settleActiveFlush()
         if (!this.hasPending()) return
 
-        const writtenEntries = new Map(this.pendingChanges)
-        const { request, serializedChanges } = buildBatchRequest(this.pendingBranch as string, writtenEntries, this.cardOperations)
-        const write = this.cardOperations.writeFiles(request)
+        const branch = this.pendingBranch as string
+        const { memory, repository } = splitMemory(this.pendingChanges)
+        const { request, serializedChanges } = buildBatchRequest(branch, repository, this.cardOperations)
+        const writes = this.memoryWrites(branch, memory)
+        if (repository.size > 0) writes.push(this.prepareRepository(request, repository, serializedChanges))
+        const write = settleWrites(writes)
         this.activeWrite = write
         try {
             await write
         } finally {
             if (this.activeWrite === write) this.activeWrite = null
         }
-        this.markWrittenChangesCommitOnly(writtenEntries, serializedChanges)
+    }
+
+    private async prepareRepository(
+        request: WriteFilesRequest,
+        repository: Map<string, PendingChange>,
+        serialized: Map<string, SerializedChange>,
+    ) {
+        await this.cardOperations.writeFiles(request)
+        this.markWrittenChangesCommitOnly(repository, serialized)
+    }
+
+    private memoryWrites(branch: string, memory: Map<string, PendingChange>) {
+        return [...memory].map(async ([key, entry]) => {
+            const { change } = entry
+            if (change.kind !== 'claudeMemory') throw new Error('Expected Claude memory change')
+
+            const { baseline, content, name } = change
+            const request = { branch, claudeMemoryFiles: [{ content, expectedContent: baseline.content, name }], files: [] }
+            try {
+                await this.cardOperations.writeFiles(request)
+            } catch (error) {
+                this.restoreFailedBatch(branch, new Map([[key, entry]]))
+                throw error
+            }
+            baseline.content = content
+            if (this.pendingChanges.get(key) === entry) this.discardPendingFile(key)
+            if (this.pendingChanges.has(key)) return
+            change.saveReference?.acknowledge()
+            change.onPersisted?.()
+        })
     }
 
     /** Replaces unchanged in-place entries with commit-only path changes and acknowledges their written revision. */
@@ -383,12 +468,14 @@ export class CommitBatcher extends EventTarget {
 
         this.clearScheduledDelay()
         const branch = this.pendingBranch as string
-        const activeBatch = this.pendingChanges
+        const { memory, repository: activeBatch } = splitMemory(this.pendingChanges)
         const builtBatch = buildPartitionedBatchRequests(branch, activeBatch, this.cardOperations)
         this.pendingChanges = new Map()
         this.pendingBranch = null
         this.dispatchEvent(new Event(COMMIT_BATCHER_PENDING_CHANGED_EVENT))
-        this.activeFlush = this.commitActiveBatch(branch, activeBatch, builtBatch)
+        const writes = this.memoryWrites(branch, memory)
+        if (activeBatch.size > 0) writes.push(this.commitActiveBatch(branch, activeBatch, builtBatch))
+        this.activeFlush = settleWrites(writes)
         try {
             await this.activeFlush
         } finally {

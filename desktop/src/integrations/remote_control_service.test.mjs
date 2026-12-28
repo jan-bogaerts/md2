@@ -91,6 +91,31 @@ describe('RemoteControlService push protocol', () => {
             expect(cleanups.get(method)).toHaveBeenCalledOnce();
         }
     });
+    it('pushes Claude memory watch events and cleans up on unsubscribe and disconnect', async () => {
+        const cleanups = [vi.fn(), vi.fn()];
+        const dispatcher = { invoke: vi.fn(() => cleanups[dispatcher.invoke.mock.calls.length - 1]) };
+        const service = new RemoteControlService(dispatcher);
+        const client = createClient();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        const first = await service.invoke(client, 'watchClaudeMemory', [project], 'memory-request');
+        const [, [watchedProject, callback]] = dispatcher.invoke.mock.calls[0];
+        const memoryEvent = { changeKind: 'changed', name: 'MEMORY.md' };
+
+        callback(memoryEvent);
+        await service.invoke(client, 'watchClaudeMemory', [project], 'memory-request-2');
+        service.unsubscribe(client, [first.subscriptionId]);
+        service.clearClientSubscriptions(client);
+
+        expect(dispatcher.invoke.mock.calls[0][0]).toBe('watchClaudeMemory');
+        expect(watchedProject).toEqual(project);
+        expect(JSON.parse(client.send.mock.calls[0][0])).toEqual({
+            event: 'watchClaudeMemory',
+            payload: { event: memoryEvent, requestId: 'memory-request', subscriptionId: first.subscriptionId },
+        });
+        expect(cleanups[0]).toHaveBeenCalledOnce();
+        expect(cleanups[1]).toHaveBeenCalledOnce();
+    });
+
     it('pushes shared model lists through remote subscriptions and cleans up', async () => {
         const cleanup = vi.fn();
         const dispatcher = { invoke: vi.fn(() => cleanup) };

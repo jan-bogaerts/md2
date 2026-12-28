@@ -4,6 +4,8 @@ import type { AnySchedule } from '../../data/action_schedule_types';
 import type {
     AgentConversation,
     BranchReference,
+    ClaudeMemoryFile,
+    ClaudeMemoryWatchEvent,
     CommitPrimaryChangesRequest,
     CommitRequest,
     CommitResult,
@@ -47,7 +49,7 @@ import { RemoteControlClaudeRuntimeBridge } from './remote_control_claude_runtim
 import { RemoteControlClient } from './remote_control_client';
 import { RemoteControlCodexRuntimeBridge } from './remote_control_codex_runtime_bridge';
 import { RemoteControlDesktopConfigTransport } from './remote_control_desktop_config_transport';
-import { RemoteControlProjectWatch } from './remote_control_project_watch';
+import { CLAUDE_MEMORY_WATCH_SUBSCRIPTION, RemoteControlProjectWatch } from './remote_control_project_watch';
 
 interface WorktreesChangedPayload extends RemoteControlSubscriptionPayload {
     state: WorktreeState;
@@ -133,6 +135,14 @@ export class RemoteControlStorageService implements StorageService {
 
     async loadTextFile(project: ProjectReference, path: string): Promise<MarkdownFile> {
         return this.client.request<MarkdownFile>('loadTextFile', [project, path]);
+    }
+
+    async listClaudeMemoryFiles(project: ProjectReference): Promise<string[]> {
+        return this.client.request<string[]>('listClaudeMemoryFiles', [project]);
+    }
+
+    async loadClaudeMemoryFile(project: ProjectReference, name: string): Promise<ClaudeMemoryFile> {
+        return this.client.request<ClaudeMemoryFile>('loadClaudeMemoryFile', [project, name]);
     }
 
     async loadProjectAsset(project: ProjectReference, path: string): Promise<ProjectAsset> {
@@ -331,6 +341,19 @@ export class RemoteControlStorageService implements StorageService {
 
     onMergeConflictSessionChanged(callback: (session: MergeConflictSession | null) => void): () => void {
         return startCallbackSubscription(this.client, MERGE_CONFLICT_SUBSCRIPTION, callback);
+    }
+
+    watchClaudeMemory(
+        project: ProjectReference,
+        onChange: (event: ClaudeMemoryWatchEvent) => void,
+        onRestored: () => void,
+        onError: (error: Error) => void,
+    ): () => void {
+        const callbacks = { onChange, onError, onRestored };
+        const watch = new RemoteControlProjectWatch(this.client, project, callbacks, CLAUDE_MEMORY_WATCH_SUBSCRIPTION);
+        watch.start();
+
+        return () => watch.stop();
     }
 
     watchProject(

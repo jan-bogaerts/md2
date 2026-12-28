@@ -1095,6 +1095,7 @@ describe('ProjectLoading', () => {
 
             expect(snapshot.activeCards.map(({ path }) => path)).toEqual(['design/F-1-root.md'])
             expect(warnings.messages).toContain(`Some project files could not be loaded and were skipped: ${invalidFile.path}`)
+            await vi.waitFor(() => expect(service.isFullProjectLoaded()).toBe(true))
         } finally {
             parseCard.mockRestore()
             warnings.stop()

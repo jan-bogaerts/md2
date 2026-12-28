@@ -282,6 +282,7 @@ class RemoteControlService {
         if (method === 'onCodexRateLimits') return this.onCodexRateLimits(client, id);
         if (method === 'onMergeConflictSessionChanged') return this.onMergeConflictSessionChanged(client, id);
         if (method === 'onWorktreesChanged') return this.onWorktreesChanged(client, id);
+        if (method === 'watchClaudeMemory') return this.watchClaudeMemory(client, params, id);
         if (method === 'watchProject') return this.watchProject(client, params, id);
         if (!this.dispatcher) throw new Error('Remote-control dispatch is not configured');
         if (AGENT_EVENT_METHODS.has(method)) {
@@ -299,6 +300,20 @@ class RemoteControlService {
         const cleanup = this.dispatcher.invoke('watchProject', [
             params[0],
             (event) => sendJson(client, { event: 'watchProject', payload: { event, requestId: id, subscriptionId } }),
+        ]);
+        this.addSubscription(client, subscriptionId, cleanup);
+
+        return { subscriptionId };
+    }
+
+    watchClaudeMemory(client, params, id) {
+        if (!this.dispatcher) throw new Error('Remote-control dispatch is not configured');
+        if (!Array.isArray(params)) throw new Error('Remote-control params must be an array');
+
+        const subscriptionId = crypto.randomUUID();
+        const cleanup = this.dispatcher.invoke('watchClaudeMemory', [
+            params[0],
+            (event) => sendJson(client, { event: 'watchClaudeMemory', payload: { event, requestId: id, subscriptionId } }),
         ]);
         this.addSubscription(client, subscriptionId, cleanup);
 

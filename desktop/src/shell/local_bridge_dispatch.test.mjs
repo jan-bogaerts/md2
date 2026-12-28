@@ -123,7 +123,11 @@ function createDispatch(options = {}) {
         runCommand: vi.fn(async () => ({ exitCode: 0, stderr: '', stdout: 'ok' })),
         splitActivityConversation: vi.fn(async (_project, reference, messageId) => ({ id: 'split-1', messageId, path: `${reference}-split` })),
         push: vi.fn(async () => undefined),
+        listClaudeMemoryFiles: vi.fn(async () => ['MEMORY.md']),
+        loadClaudeMemoryFile: vi.fn(async (_project, name) => ({ content: '# Memory', name })),
+        watchClaudeMemory: vi.fn(() => vi.fn()),
         watchProject: vi.fn(() => vi.fn()),
+        writeClaudeMemoryFiles: vi.fn(async () => undefined),
         writeFiles: vi.fn(async () => undefined),
     };
     const actionWorktreeRunService = {
@@ -382,6 +386,41 @@ describe('createLocalBridgeDispatch', () => {
         onError(error);
 
         expect(callback).toHaveBeenCalledWith({ error: error.message });
+    });
+
+    it('lists, loads and watches Claude memory for the requested project', async () => {
+        const { dispatch, localGitService } = createDispatch();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        const callback = vi.fn();
+
+        await expect(dispatch.invoke('listClaudeMemoryFiles', [project])).resolves.toEqual(['MEMORY.md']);
+        await expect(dispatch.invoke('loadClaudeMemoryFile', [project, 'MEMORY.md'])).resolves.toEqual({ content: '# Memory', name: 'MEMORY.md' });
+        const cleanup = dispatch.invoke('watchClaudeMemory', [project, callback]);
+        const [watchedProject, onChange, onError] = localGitService.watchClaudeMemory.mock.calls[0];
+        onChange({ changeKind: 'removed', name: 'MEMORY.md' });
+        onError(new Error('watch failed'));
+
+        expect(watchedProject).toEqual(project);
+        expect(cleanup).toBe(localGitService.watchClaudeMemory.mock.results[0].value);
+        expect(callback).toHaveBeenNthCalledWith(1, { changeKind: 'removed', name: 'MEMORY.md' });
+        expect(callback).toHaveBeenNthCalledWith(2, { error: 'watch failed' });
+    });
+
+    it('writes Claude memory files separately from repository files', async () => {
+        const { dispatch, localGitService } = createDispatch();
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
+        await dispatch.dataBridge.loadProject(project, 'design');
+        const claudeMemoryFiles = [{ content: '# Memory', name: 'CLAUDE.md' }];
+        const request = { branch: 'main', claudeMemoryFiles, files: [{ content: '# Repo', path: 'CLAUDE.md' }] };
+
+        localGitService.writeFiles.mockImplementationOnce(async () => {
+            await dispatch.dataBridge.loadProject({ ...project, rootPath: 'C:/other' }, 'design');
+        });
+        await dispatch.dataBridge.writeFiles(request);
+
+        expect(localGitService.writeFiles).toHaveBeenCalledWith(request, project);
+        expect(localGitService.writeClaudeMemoryFiles).toHaveBeenCalledWith(project, claudeMemoryFiles);
+        expect(localGitService.commit).not.toHaveBeenCalled();
     });
 
     it('loads and saves desktop config without requiring an active project', async () => {

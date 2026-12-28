@@ -8,7 +8,7 @@ import {
     openConnection,
     settle,
 } from '../test_support/mock_web_socket';
-import { RemoteControlProjectWatch } from './remote_control_project_watch';
+import { CLAUDE_MEMORY_WATCH_SUBSCRIPTION, RemoteControlProjectWatch } from './remote_control_project_watch';
 
 const PROJECT = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
 const CHANGE = { changeKind: 'changed', path: 'design/F-1.md' };
@@ -110,6 +110,33 @@ describe('RemoteControlProjectWatch', () => {
 
         expect(thirdSocket.sent).toEqual([]);
         expect(callbacks.onRestored).toHaveBeenCalledOnce();
+    });
+
+    it('restores a Claude memory watch with its own method and event after reconnect', async () => {
+        installWebSocket();
+        const client = createTestClient();
+        const callbacks = { onChange: vi.fn(), onError: vi.fn(), onRestored: vi.fn() };
+        const watch = new RemoteControlProjectWatch(client, PROJECT, callbacks, CLAUDE_MEMORY_WATCH_SUBSCRIPTION);
+        watch.start();
+        const firstSocket = lastSocket();
+        firstSocket.open();
+        await flushPromises();
+        expect(firstSocket.methods()).toEqual(['watchClaudeMemory']);
+        await confirmSubscription(firstSocket, 'memory-1');
+
+        firstSocket.close();
+        const secondSocket = await openConnection(client);
+        await settle();
+        await confirmSubscription(secondSocket, 'memory-2');
+        secondSocket.receive({
+            event: 'watchClaudeMemory',
+            payload: { event: { changeKind: 'added', name: 'notes.md' }, requestId: 'other', subscriptionId: 'memory-2' },
+        });
+        watch.stop();
+
+        expect(secondSocket.methods()).toEqual(['watchClaudeMemory', 'unsubscribe']);
+        expect(callbacks.onRestored).toHaveBeenCalledOnce();
+        expect(callbacks.onChange).toHaveBeenCalledWith({ changeKind: 'added', name: 'notes.md' });
     });
 
     it('cleans up locally without reconnecting after retirement', async () => {

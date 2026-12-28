@@ -102,6 +102,13 @@ const forwardingCases: ForwardingCase[] = [
         method: 'markMergeConflictResolved',
         params: [MERGE_PATH_REQUEST],
     },
+    { call: (service) => service.listClaudeMemoryFiles(PROJECT), method: 'listClaudeMemoryFiles', params: [PROJECT] },
+    { call: (service) => service.loadClaudeMemoryFile(PROJECT, 'MEMORY.md'), method: 'loadClaudeMemoryFile', params: [PROJECT, 'MEMORY.md'] },
+    {
+        call: (service) => service.writeFiles({ branch: 'main', claudeMemoryFiles: [{ content: '# M', expectedContent: '# Memory', name: 'MEMORY.md' }], files: [] }),
+        method: 'writeFiles',
+        params: [{ branch: 'main', claudeMemoryFiles: [{ content: '# M', expectedContent: '# Memory', name: 'MEMORY.md' }], files: [] }],
+    },
     {
         call: (service) => service.writeFiles({ branch: 'main', files: [{ content: '# New', path: 'design/F-1.md' }] }),
         method: 'writeFiles',
@@ -306,6 +313,31 @@ describe('RemoteControlStorageService', () => {
 
         expect(onChange).toHaveBeenCalledWith({ changeKind: 'changed', path: 'design/F-1.md' });
         expect(socket.request(-1)).toMatchObject({ method: 'unsubscribe', params: ['watch-1'] });
+    });
+
+    it('watches Claude memory through its own server subscription', async () => {
+        installWebSocket();
+        const service = createService();
+        const onChange = vi.fn();
+        const stop = service.watchClaudeMemory(PROJECT, onChange, vi.fn(), vi.fn());
+        const socket = lastSocket();
+        socket.open();
+        await flushPromises();
+        expect(socket.request(0)).toMatchObject({ method: 'watchClaudeMemory', params: [PROJECT] });
+        await respond(socket, { subscriptionId: 'memory-1' });
+        socket.receive({
+            event: 'watchProject',
+            payload: { event: { changeKind: 'changed', path: 'MEMORY.md' }, requestId: 'other', subscriptionId: 'memory-1' },
+        });
+        socket.receive({
+            event: 'watchClaudeMemory',
+            payload: { event: { changeKind: 'removed', name: 'MEMORY.md' }, requestId: 'other', subscriptionId: 'memory-1' },
+        });
+        stop();
+
+        expect(onChange).toHaveBeenCalledOnce();
+        expect(onChange).toHaveBeenCalledWith({ changeKind: 'removed', name: 'MEMORY.md' });
+        expect(socket.request(-1)).toMatchObject({ method: 'unsubscribe', params: ['memory-1'] });
     });
 
     it('shares one client between storage and its adapters', async () => {

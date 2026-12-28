@@ -72,7 +72,7 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins
 
 * Resolve `<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:\Users\me\dev\md2` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.
 * List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.
-* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.
+* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder once during listing and reuses it for reads, writes and watching. GitHub storage skips memory silently.
 * A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.
 
 ### Loading and display
@@ -85,6 +85,8 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins
 
 * Keep the existing instruction save flow for editor changes and dirty documents staged by ProjectPersistenceService. Preserve source, document identity and save reference through scheduling. Make the persistence decision once in the shared batch flow. Keep the existing delay, coalescing, save state, explicit flush and retry behavior.
 * Treat memory as local-only regardless of project folder settings. Reuse the batcher's non-Git write flow and StorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory separate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, merge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other changes.
+* Capture the host project before starting asynchronous writes. Write each memory file independently through StorageService.writeFiles and acknowledge each success independently of Git.
+* Before writing, compare disk content with the last loaded or saved version. If the file already matches the draft, accept the save. Otherwise, if disk content changed, preserve both the external file and the draft and report a conflict.
 * During action preparation, write pending memory before execution. A successful memory write completes that revision without leaving a commit-only path. Preserve newer edits. Keep existing repository staging behavior. A failed write blocks execution.
 * Use existing save references to acknowledge persisted revisions. A failed write leaves the draft dirty and retryable and reports through dialogService. Completion of an older save cannot clear a newer draft.
 
@@ -92,6 +94,7 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins
 
 * After loading, watch direct Markdown children using the existing project watch debounce behavior. Deliver `{ changeKind, name }`. Stop subscriptions on project or branch replacement and clear. Clean up disconnected remote subscriptions and resynchronize after reconnect, including changes missed while disconnected.
 * Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.
+* Recheck the active project, branch and draft after every watcher read, including failed reads.
 * Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.
 
 Out of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.
@@ -101,7 +104,7 @@ Out of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` ove
 * Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.
 * Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.
 * Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.
-* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.
+* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, independent memory and Git failures, external edits before a write, already matching saves, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.
 * Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.
 
 ## Acceptance criteria

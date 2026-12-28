@@ -128,7 +128,7 @@ export function FileTreeView(props: FileTreeViewProps) {
     const hiddenFolderPaths = useMemo(() => [folderPath(projectFolder, LOGS_FOLDER_NAME)], [projectFolder])
     const nodes = useMemo(() => buildFileTree(activeCards, backgroundCards, workingFolder, {
         actions,
-        agentInstructionPaths: agentInstructionFiles.map(({ path }) => path),
+        agentInstructions: agentInstructionFiles,
         hiddenFolderPaths,
         projectFolder,
         repositoryFiles,

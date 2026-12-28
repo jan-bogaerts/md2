@@ -10,7 +10,7 @@ import { createStorage } from '../../services/test_support/data_service_test_sup
 import { AppThemeProvider } from '../../theme/theme_provider'
 import { FileTreeView } from './file_tree_view'
 
-async function renderInstructionTree(project: ProjectReference) {
+async function renderInstructionTree(project: ProjectReference, memoryNames: string[] = []) {
     const snapshot: ProjectSnapshot = { activeCards: [], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' }
     const state: DataServiceState = {
         project,
@@ -21,7 +21,11 @@ async function renderInstructionTree(project: ProjectReference) {
     await agentInstructionsService.load(
         project,
         ['docs/AGENTS.md', '.github/copilot-instructions.md'],
-        createStorage({ loadTextFile: vi.fn(async (_project, path) => ({ content: path, path })) }),
+        createStorage({
+            listClaudeMemoryFiles: vi.fn(async () => memoryNames),
+            loadClaudeMemoryFile: vi.fn(async (_project, name) => ({ content: `memory ${name}`, name })),
+            loadTextFile: vi.fn(async (_project, path) => ({ content: path, path })),
+        }),
     )
     openFilesService.init({ actionService, agentInstructionsService, dataService })
 
@@ -68,6 +72,25 @@ describe('agent instruction file tree', () => {
         expect(openFilesService.getSnapshot().activeDocument?.kind).toBe('instruction')
         expect(screen.getByRole('button', { name: 'New folder' })).toBeDisabled()
         expect(screen.getByRole('button', { name: 'New Markdown file' })).toBeDisabled()
+    })
+
+    it('lists Claude memory after repository instructions and opens it without a file explorer menu', async () => {
+        const showInFileExplorer = vi.fn().mockResolvedValue(undefined)
+        window.md2Data = { showInFileExplorer } as Partial<ElectronDataBridge> as ElectronDataBridge
+        await renderInstructionTree({ branch: 'main', id: 'project', rootPath: 'C:\\repo' }, ['MEMORY.md'])
+
+        fireEvent.click(screen.getByRole('button', { name: 'agent instructions 3' }))
+        const labels = screen.getAllByRole('treeitem').map((item) => item.textContent)
+        expect(labels.at(-1)).toContain('claude memory/MEMORY.md')
+        const memoryButton = screen.getByRole('button', { name: 'claude memory/MEMORY.md' })
+        fireEvent.contextMenu(memoryButton)
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+
+        act(() => fireEvent.click(memoryButton))
+
+        const activeDocument = openFilesService.getSnapshot().activeDocument
+        expect(activeDocument?.kind).toBe('instruction')
+        expect(activeDocument?.getDraft()).toEqual({ content: 'memory MEMORY.md' })
     })
 
     it('offers only Open in file explorer when right-clicking an instruction file', async () => {

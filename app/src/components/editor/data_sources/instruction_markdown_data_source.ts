@@ -1,5 +1,9 @@
 import type { DataService } from '../../../services/data/data_service'
 import { agentInstructionsService } from '../../../services/agent_instructions/agent_instructions_service'
+import {
+    agentInstructionDocumentKey,
+    agentInstructionLabel,
+} from '../../../services/agent_instructions/agent_instruction_file'
 import { dialogService } from '../../../services/dialog_service'
 import {
     openFilesService,
@@ -14,11 +18,17 @@ import {
     type MarkdownDocumentTarget,
 } from './markdown_data_source'
 
-type InstructionPersistence = Pick<DataService, 'scheduleFileCommit'>
+type InstructionPersistence = Pick<DataService, 'scheduleAgentInstructionCommit'>
 type InstructionDocumentOwner = EventTarget & Pick<OpenFilesService, 'getSnapshot'>
 
 function instructionTarget(target: MarkdownDocumentTarget): asserts target is { document: InstructionOpenDocument } {
     if (target.document.kind !== 'instruction') throw new Error('Instruction Markdown source requires an instruction document')
+}
+
+function targetLabel(target: MarkdownDocumentTarget) {
+    const { document } = target
+
+    return document.kind === 'instruction' ? agentInstructionLabel(document.getObject()) : document.path
 }
 
 function readInstructionMarkdown(target: MarkdownDocumentTarget) {
@@ -31,7 +41,7 @@ function editInstructionMarkdown(binding: MarkdownBindingKind, target: MarkdownD
     if (binding !== 'list-instruction') throw new Error('Instruction Markdown source requires list-instruction binding')
     instructionTarget(target)
     projectAccessService.requireWritable()
-    agentInstructionsService.updateContent(target.document.path, markdown, () => {
+    agentInstructionsService.updateContent(agentInstructionDocumentKey(target.document.getObject()), markdown, () => {
         if (target.document.getDraft().content !== markdown) target.document.updateDraft({ content: markdown }, binding)
     })
 }
@@ -61,14 +71,16 @@ export class InstructionMarkdownDataSource extends MarkdownDataSourceBase {
     commit(binding: MarkdownBindingKind, target: MarkdownDocumentTarget, markdown: string) {
         try {
             this.edit(binding, target, markdown)
+            instructionTarget(target)
             const persistence = this.requirePersistence()
-            const file = agentInstructionsService.getFile(target.document.path)
-            if (!file) throw new Error(`Cannot save missing agent instruction: ${target.document.path}`)
-            persistence.scheduleFileCommit(file, `Update ${file.path}`, target.document.createSaveReference())
+            const key = agentInstructionDocumentKey(target.document.getObject())
+            const file = agentInstructionsService.getFile(key)
+            if (!file) throw new Error(`Cannot save missing agent instruction: ${agentInstructionLabel(target.document.getObject())}`)
+            persistence.scheduleAgentInstructionCommit(file, target.document.createSaveReference())
 
             return true
         } catch (error) {
-            dialogService.error(error, { fallbackMessage: `Agent instruction update failed: ${target.document.path}` })
+            dialogService.error(error, { fallbackMessage: `Agent instruction update failed: ${targetLabel(target)}` })
 
             return false
         }

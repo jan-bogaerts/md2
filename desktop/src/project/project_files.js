@@ -561,6 +561,8 @@ module.exports = {
     isWatchedProjectEvent,
     isWatchedProjectPath,
     moveFiles,
+    WATCH_SETTLE_MS,
+    WATCHER_BACKEND,
     resolveExistingProjectEntry,
     saveProjectConfig,
     saveLocalJsonFile,

@@ -49,4 +49,37 @@ describe('InstructionEditor', () => {
         expect(await screen.findByText('Plain agent guidance')).toBeInTheDocument()
         expect(screen.getByRole('textbox')).toHaveAttribute('readonly')
     })
+
+    it('labels Claude memory tabs and keeps them read-only in read-only projects', async () => {
+        vi.spyOn(dataService, 'getState').mockReturnValue({
+            project: { branch: 'main', id: 'project' },
+            runningAgents: [],
+            snapshot: { activeCards: [], backgroundCards: [], repositoryFiles: [], workingFolder: 'design' },
+        })
+        await agentInstructionsService.load(
+            { branch: 'main', id: 'project' },
+            [],
+            createStorage({
+                listClaudeMemoryFiles: vi.fn(async () => ['MEMORY.md']),
+                loadClaudeMemoryFile: vi.fn(async (_project, name) => ({ content: 'Remembered guidance', name })),
+            }),
+        )
+        openFilesService.init({ actionService, agentInstructionsService, dataService })
+        instructionMarkdownDataSource.init(dataService)
+        const file = agentInstructionsService.getFile('claude-memory:MEMORY.md')
+        if (!file) throw new Error('Missing memory file')
+        openFilesService.openDocument(file)
+        projectAccessService.setReadOnly(true)
+
+        render(
+            <AppThemeProvider>
+                <TabBar actionsFolder="design/actions" cardTypes={[]} />
+                <InstructionEditor />
+            </AppThemeProvider>,
+        )
+
+        expect(screen.getByRole('tab', { name: 'claude memory/MEMORY.md' })).toHaveAttribute('title', 'claude memory/MEMORY.md')
+        expect(await screen.findByText('Remembered guidance')).toBeInTheDocument()
+        expect(screen.getByRole('textbox')).toHaveAttribute('readonly')
+    })
 })

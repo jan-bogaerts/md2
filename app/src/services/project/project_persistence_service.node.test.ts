@@ -7,6 +7,7 @@ import { ACTION_PERSISTENCE_CHANGED_EVENT } from '../actions/action_service_even
 import { registerMarkdownEditorStage } from './markdown_editor_staging'
 import type { MarkdownFile } from '../../data/data_types'
 import { JsonDataDocument } from '../json/json_data_document'
+import type { AgentInstructionFile, AgentInstructionSource } from '../agent_instructions/agent_instruction_file'
 
 class TestActionService extends EventTarget {
     pendingDrafts = false
@@ -37,6 +38,10 @@ class TestDataService extends EventTarget {
     })
     readonly writePendingFiles = vi.fn(async () => undefined)
     readonly scheduleFileCommit = vi.fn((_file: MarkdownFile, _message: string, saveReference?: OpenDocumentSaveReference) => {
+        if (saveReference) this.saveReferences.push(saveReference)
+        this.snapshot = { ...this.snapshot, hasPendingFileCommit: true }
+    })
+    readonly scheduleAgentInstructionCommit = vi.fn((_file: AgentInstructionFile, saveReference?: OpenDocumentSaveReference) => {
         if (saveReference) this.saveReferences.push(saveReference)
         this.snapshot = { ...this.snapshot, hasPendingFileCommit: true }
     })
@@ -93,12 +98,12 @@ function dirtyCardDocument(): CardOpenDocument {
     return document
 }
 
-function dirtyInstructionDocument(): InstructionOpenDocument {
-    const instruction = { content: 'Draft guidance', path: 'AGENTS.md' }
+function dirtyInstructionDocument(path = 'AGENTS.md', source: AgentInstructionSource = 'repository'): InstructionOpenDocument {
+    const instruction = { content: 'Saved guidance', path, source }
     let dirty = true
     const document = Object.assign(new EventTarget(), {
         createSaveReference: vi.fn(() => ({ document, acknowledge: () => { dirty = false } })),
-        getDraft: () => ({ content: instruction.content }), getObject: () => instruction, kind: 'instruction' as const,
+        getDraft: () => ({ content: 'Draft guidance' }), getObject: () => instruction, kind: 'instruction' as const,
         path: instruction.path, replaceDraft: vi.fn(), updateDraft: vi.fn(),
     }) as unknown as InstructionOpenDocument
     Object.defineProperty(document, 'dirty', { get: () => dirty })
@@ -171,7 +176,7 @@ describe('ProjectPersistenceService', () => {
             calls.push('card')
             dataService.snapshot = { ...dataService.snapshot, hasPendingFileCommit: true }
         })
-        dataService.scheduleFileCommit.mockImplementation(() => {
+        dataService.scheduleAgentInstructionCommit.mockImplementation(() => {
             calls.push('instruction')
             dataService.snapshot = { ...dataService.snapshot, hasPendingFileCommit: true }
         })
@@ -242,12 +247,28 @@ describe('ProjectPersistenceService', () => {
 
         await service.flushPendingChanges()
 
-        expect(dataService.scheduleFileCommit).toHaveBeenCalledWith(
-            { content: 'Draft guidance', path: 'AGENTS.md' },
-            'Update AGENTS.md',
+        expect(dataService.scheduleAgentInstructionCommit).toHaveBeenCalledWith(
+            { content: 'Draft guidance', path: 'AGENTS.md', source: 'repository' },
             expect.objectContaining({ document }),
         )
         expect(document.dirty).toBe(false)
+    })
+
+    it('stages dirty Claude memory documents with their source for local-only persistence', async () => {
+        const { dataService, openFilesService, service } = initService()
+        const repositoryDocument = dirtyInstructionDocument('CLAUDE.md')
+        const memoryDocument = dirtyInstructionDocument('CLAUDE.md', 'claudeMemory')
+        openFilesService.documents = [repositoryDocument, memoryDocument]
+
+        await service.prepareForActionExecution()
+
+        expect(dataService.scheduleAgentInstructionCommit).toHaveBeenNthCalledWith(
+            2,
+            { content: 'Draft guidance', path: 'CLAUDE.md', source: 'claudeMemory' },
+            expect.objectContaining({ document: memoryDocument }),
+        )
+        expect(dataService.writePendingFiles).toHaveBeenCalledOnce()
+        expect(dataService.cards.flushPendingCommits).not.toHaveBeenCalled()
     })
 
     it('stages stable pretty-printed JSON and acknowledges it after persistence', async () => {
