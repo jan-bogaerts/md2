@@ -2707,6 +2707,407 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "6e05571a-e93b-4e56-be1a-520efa28fd3f",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 28104
+      },
+      "entries": [
+        {
+          "content": "we have a merge conflict. can you resolve it?",
+          "id": "submission-007879ef-f904-4e68-8c0d-cc6dfd8beb74",
+          "kind": "message",
+          "providerTurnId": "01a2bc4f-5651-7b02-8c9a-d754aa256115",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T11:00:45.415Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the Git state and compare both sides of the conflict before editing.\n\n",
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bc4f-5651-7b02-8c9a-d754aa256115",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-28T11:00:49.822Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status'",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\ninteractive rebase in progress; onto dc2fa6cee\nLast command done (1 command done):\n   pick 6cbfa9c14 # F_503: add support for memory.md\nNo commands remaining.\nYou are currently rebasing branch 'f_503_add_support_for_memory_md' on 'dc2fa6cee'.\n  (fix conflicts and then run \"git rebase --continue\")\n  (use \"git rebase --skip\" to skip this patch)\n  (use \"git rebase --abort\" to check out the original branch)\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app/src/components/editor/data_sources/instruction_markdown_data_source.node.test.ts\n\tmodified:   app/src/components/editor/data_sources/instruction_markdown_data_source.ts\n\tmodified:   app/src/components/hooks/use_active_document.ts\n\tmodified:   app/src/components/text_view/agent_instruction_file_tree.test.tsx\n\tmodified:   app/src/components/text_view/file_tree_node_row.tsx\n\tmodified:   app/src/components/text_view/file_tree_view.tsx\n\tmodified:   app/src/components/text_view/instruction_editor.test.tsx\n\tmodified:   app/src/components/text_view/tab_bar.tsx\n\tmodified:   app/src/data/commit_batcher.test.ts\n\tmodified:   app/src/data/commit_batcher.ts\n\tmodified:   app/src/data/data_types.ts\n\tmodified:   app/src/data/electron_data_bridge.ts\n\tmodified:   app/src/data/file_tree.node.test.ts\n\tmodified:   app/src/data/file_tree.ts\n\tmodified:   app/src/services/agent_instructions/agent_instruction_file.ts\n\tmodified:   app/src/services/agent_instructions/agent_instructions_service.node.test.ts\n\tmodified:   app/src/services/agent_instructions/agent_instructions_service.ts\n\tmodified:   app/src/services/data/data_service.ts\n\tmodified:   app/src/services/data/local_git_storage_service.node.test.ts\n\tmodified:   app/src/services/data/local_git_storage_service.ts\n\tmodified:   app/src/services/data/remote_control_project_watch.node.test.ts\n\tmodified:   app/src/services/data/remote_control_project_watch.ts\n\tmodified:   app/src/services/data/remote_control_storage_service.node.test.ts\n\tmodified:   app/src/services/data/remote_control_storage_service.ts\n\tmodified:   app/src/services/open_files_service.node.test.ts\n\tmodified:   app/src/services/open_files_service.ts\n\tmodified:   app/src/services/project/agent_instruction_project_loading.test.ts\n\tmodified:   app/src/services/project/expected_persistence_storage.service.test.ts\n\tmodified:   app/src/services/project/expected_persistence_storage.ts\n\tmodified:   app/src/services/project/project_loading.test.ts\n\tmodified:   app/src/services/project/project_loading.ts\n\tmodified:   app/src/services/project/project_persistence_service.node.test.ts\n\tmodified:   app/src/services/project/project_persistence_service.ts\n\tmodified:   desktop/main.js\n\tmodified:   desktop/src/git/local_git_service.js\n\tmodified:   desktop/src/integrations/remote_control_service.js\n\tmodified:   desktop/src/integrations/remote_control_service.test.mjs\n\tnew file:   desktop/src/project/claude_memory_files.js\n\tnew file:   desktop/src/project/claude_memory_files.test.mjs\n\tmodified:   desktop/src/project/project_files.js\n\tmodified:   desktop/src/shell/local_bridge_dispatch.js\n\tmodified:   desktop/src/shell/local_bridge_dispatch.test.mjs\n\tmodified:   desktop/src/shell/preload.js\n\nUnmerged paths:\n  (use \"git restore --staged <file>...\" to unstage)\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   design/feature_descriptions/F_503_add_support_for_memory_md.md\n\n",
+          "durationMs": 114,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git status'",
+          "providerItemId": "exec-a12b183d-4f05-43bf-9e06-2a863727139c",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:00:52.474Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Encoding UTF8 design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "---\r\nauthor: \r\nid: F_503\r\ninternalId: b1016392-ad47-4655-8940-128ae0b4b4df\r\ntitle: add support for memory.md\r\nstatus: ready\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json\r\npolicy:\r\nbranch: f_503_add_support_for_memory_md\r\nworktree: 2\r\nafter: 544f8690-8d72-45e6-a5ab-1ab53b99fc80\r\nchangedFiles:\r\n  - app/src/components/editor/data_sources/instruction_markdown_data_source.node.test.ts\r\n  - app/src/components/editor/data_sources/instruction_markdown_data_source.ts\r\n  - app/src/components/hooks/use_active_document.ts\r\n  - app/src/components/text_view/agent_instruction_file_tree.test.tsx\r\n  - app/src/components/text_view/file_tree_node_row.tsx\r\n  - app/src/components/text_view/file_tree_view.tsx\r\n  - app/src/components/text_view/instruction_editor.test.tsx\r\n  - app/src/components/text_view/tab_bar.tsx\r\n  - app/src/data/commit_batcher.test.ts\r\n  - app/src/data/commit_batcher.ts\r\n  - app/src/data/data_types.ts\r\n  - app/src/data/electron_data_bridge.ts\r\n  - app/src/data/file_tree.node.test.ts\r\n  - app/src/data/file_tree.ts\r\n  - app/src/services/agent_instructions/agent_instruction_file.ts\r\n  - app/src/services/agent_instructions/agent_instructions_service.node.test.ts\r\n  - app/src/services/agent_instructions/agent_instructions_service.ts\r\n  - app/src/services/data/data_service.ts\r\n  - app/src/services/data/local_git_storage_service.node.test.ts\r\n  - app/src/services/data/local_git_storage_service.ts\r\n  - app/src/services/data/remote_control_project_watch.node.test.ts\r\n  - app/src/services/data/remote_control_project_watch.ts\r\n  - app/src/services/data/remote_control_storage_service.node.test.ts\r\n  - app/src/services/data/remote_control_storage_service.ts\r\n  - app/src/services/open_files_service.node.test.ts\r\n  - app/src/services/open_files_service.ts\r\n  - app/src/services/project/agent_instruction_project_loading.test.ts\r\n  - app/src/services/project/expected_persistence_storage.service.test.ts\r\n  - app/src/services/project/expected_persistence_storage.ts\r\n  - app/src/services/project/project_loading.test.ts\r\n  - app/src/services/project/project_loading.ts\r\n  - app/src/services/project/project_persistence_service.node.test.ts\r\n  - app/src/services/project/project_persistence_service.ts\r\n  - desktop/main.js\r\n  - desktop/src/git/local_git_service.js\r\n  - desktop/src/integrations/remote_control_service.js\r\n  - desktop/src/integrations/remote_control_service.test.mjs\r\n  - desktop/src/project/claude_memory_files.js\r\n  - desktop/src/project/claude_memory_files.test.mjs\r\n  - desktop/src/project/project_files.js\r\n  - desktop/src/shell/local_bridge_dispatch.js\r\n  - desktop/src/shell/local_bridge_dispatch.test.mjs\r\n  - desktop/src/shell/preload.js\r\n---\r\n\r\nShow Claude Code auto memory alongside repository instructions in list view. Electron and remote-control users work with the same files on the connected desktop host.\r\n\r\n## Current state\r\n\r\nF_189 discovers instructions from the Git-visible repository index. Repository reads, writes and watches are rooted in the checkout. Claude memory lives outside it. Instruction lookup, open documents and pending file changes currently use paths, so a memory filename alone could target a repository file.\r\n\r\nBoth editor saves and ProjectPersistenceService.stageCurrentChanges schedule instruction edits through DataService.scheduleFileCommit. CommitBatcher already groups repeated edits and separates local-only writes from Git commits. Its current local-only rule checks project folders. Action preparation uses writePending(), which can turn written files into paths for a later Git commit. Both paths need to recognize memory. See [Data saving and commits](../architecture/data_saving_and_commits.md).\r\n\r\n## Implementation details\r\n\r\n### Desktop and storage\r\n\r\n* Resolve `<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:\\Users\\me\\dev\\md2` becomes \n[9426 characters omitted]\nher instructions. Absolute memory and home paths stay on desktop.\r\n* Normal Markdown saves and action preparation persist memory through existing batching without Git activity for memory. Successful saves clear only the saved revision. Failed writes preserve drafts and report errors. Read-only projects block editing.\r\n* External changes refresh clean documents and update the tree without reload. Unsaved drafts survive conflicts. Local saves raise no conflict. Remote reconnect catches missed changes. No stale results appear after project or branch switches.\r\n* Related regression tests pass.\r\n=======\r\n* Desktop project with Claude memory folder shows every `*.md` file of that folder under `agent instructions` as `claude memory/<name>`, after repository instruction files.\r\n* Worktree of same repository shows same memory files as primary checkout.\r\n* Missing memory folder shows no memory entries and no warning. Remote-control projects show and edit the desktop host's memory files. GitHub projects show no memory entries and no warning.\r\n* Absolute home or memory folder path never appears in tree, tab, or renderer state.\r\n* Opening memory file uses existing Markdown editor. Saving writes file directly on disk, creates no Git commit, and clears dirty state. Failed write keeps draft dirty and shows error. Read-only project blocks editing.\r\n* Memory file named like repository instruction (e.g. `MEMORY.md` beside repo `MEMORY.md`) opens as separate document.\r\n* External change by Claude refreshes clean open memory document; never overwrites unsaved draft, shows conflict error instead. New memory file appears and deleted one disappears without project reload. md2's own save raises no conflict.\r\n* One unreadable memory file warns and is skipped; other instruction files stay usable. Project or branch switch cannot publish stale memory results.\r\n* Existing agent-instruction, tree, open-document, persistence, and watcher tests still pass.\r\n>>>>>>> 6cbfa9c14 (F_503: add support for memory.md)\r\n\r\n## affected files\r\n\r\n* `desktop/src/project/claude_memory_files.js` (new) and `claude_memory_files.test.mjs` (new)\r\n* `desktop/src/shell/local_bridge_dispatch.js`, `local_bridge_dispatch.test.mjs`\r\n* `desktop/src/shell/preload.js`\r\n* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`\r\n* `desktop/src/integrations/remote_control_service.js`, `app/src/services/data/remote_control_storage_service.ts`, `remote_control_project_watch.ts`\r\n* `app/src/data/data_types.ts`\r\n* `app/src/data/electron_data_bridge.ts`\r\n* `app/src/services/data/local_git_storage_service.ts`, `local_git_storage_service.node.test.ts`\r\n* `app/src/services/data/data_service.ts`\r\n* `app/src/services/agent_instructions/agent_instruction_file.ts`\r\n* `app/src/services/agent_instructions/agent_instructions_service.ts`, `agent_instructions_service.node.test.ts`\r\n* `app/src/services/project/project_loading.ts`, `agent_instruction_project_loading.test.ts`\r\n* `app/src/services/project/project_persistence_service.ts`, `project_persistence_service.node.test.ts`\r\n* `app/src/services/open_files_service.ts`, `open_files_service.node.test.ts`\r\n* `app/src/components/editor/data_sources/instruction_markdown_data_source.ts`, `instruction_markdown_data_source.node.test.ts`\r\n* `app/src/data/file_tree.ts`, `file_tree.node.test.ts`\r\n* `app/src/components/text_view/file_tree_view.tsx`, `agent_instruction_file_tree.test.tsx`\r\n* `desktop/src/project/project_files.js`, `project_files.test.mjs`\r\n* `desktop/src/integrations/remote_control_service.js`, `remote_control_service.test.mjs`\r\n* `app/src/services/data/remote_control_storage_service.ts`, `remote_control_storage_service.node.test.ts`\r\n* `app/src/services/data/remote_control_project_watch.ts`, `remote_control_project_watch.node.test.ts`\r\n* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`\r\n* `app/src/services/data/card_operation_context.ts`, `card_operations.ts`\r\n* `app/src/services/project/expected_persistence_storage.ts`, `expected_persistence_outcomes.ts` and related tests\r\n* `app/src/components/text_view/tab_bar.tsx`\r\n",
+          "durationMs": 173,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Encoding UTF8 design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-900ef21a-ab7a-4864-a4bb-fbda431722da",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:00:57.118Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git log -3 --oneline -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "ab947f398 Update 2 files\n487fd95bf Update 5 files\ncd19460e7 Update 2 files\n",
+          "durationMs": 158,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git log -3 --oneline -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-4413220a-6620-43f3-98c3-51a745c1ebd7",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:00:57.118Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cc -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "diff --cc design/feature_descriptions/F_503_add_support_for_memory_md.md\nindex 1262e2e65,7d081757b..000000000\n--- a/design/feature_descriptions/F_503_add_support_for_memory_md.md\n+++ b/design/feature_descriptions/F_503_add_support_for_memory_md.md\n@@@ -62,55 -19,39 +62,81 @@@ Show Claude Code auto memory alongside \n  \n  ## Current state\n  \n -F_189 added virtual `agent instructions` tree folder. `findAgentInstructionPaths` (`agent_instruction_paths.ts`) picks instruction files from Git-visible repository index. `AgentInstructionsService.load` reads each one through `StorageService.loadTextFile`, which desktop restricts to paths inside project root (`ensureInsideRoot` in `desktop/src/project/project_files.js`). `AgentInstructionFile` holds only `path` and `content`; path is repository-relative and also serves as open-document identity. Saves go through commit batcher (`scheduleFileCommit`) from `InstructionMarkdownDataSource.commit` and `ProjectPersistenceService.flushPendingChanges`. Desktop `watchProject` watches project root only.\n +F_189 discovers instructions from the Git-visible repository index. Repository reads, writes and watches are rooted in the checkout. Claude memory lives outside it. Instruction lookup, open documents and pending file changes currently use paths, so a memory filename alone could target a repository file.\n  \n -Claude Code auto memory lives outside repository: `<home>/.claude/projects/<slug>/memory/`. Folder holds `MEMORY.md` (index Claude loads each session) plus one `*.md` file per memory. `<slug>` is absolute main-repository root path with every non-alphanumeric character replaced by `-` (example: `C:\\Users\\me\\dev\\md2` gives `C--Users-me-dev-md2`). All worktrees of one repository share that folder. Files are per machine and never in Git, so md2 currently cannot see, read, or save them.\n +Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule instruction edits through DataService.scheduleFileCommit. CommitBatcher already groups repeated edits and separates local-only writes from Git commits. Its current local-only rule checks project folders. Action preparation uses writePending(), which can turn written files into paths for a later Git commit. Both paths need to recognize memory. See [Data saving and commits](../architecture/data_saving_and_commits.md).\n  \n -Precedent for non-Git writes exists: `DataService.saveLocalJsonFile` writes through storage bridge, then calls `saveReference.acknowledge()`.\n +## Implementation details\n  \n -Codex memory is out of scope; add later in separate card once its location is verified.\n +### Desktop and storage\n  \n -## implementation details\n +* Resolve `<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:\\Users\\me\\dev\\md2` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.\n +* List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.\n +* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.\n +* A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.\n  \n++<<<<<<< HEAD\n +### Loading and display\n++=======\n+ * **Claude memory file**: any `*.md` file directly inside Claude memory folder of current project (no subfolders). Folder missing means no memory files; this is normal, not an error.\n+ * Desktop: add `deskt\n[6358 characters omitted]\nonnected.\n +* Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.\n +* Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.\n  \n +Out of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.\n +\n +## Test plan\n +\n +* Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.\n +* Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.\n +* Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.\n +* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\n +* Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.\n +\n +## Acceptance criteria\n +\n +* Electron and remote-control sessions show the same host memory files across worktrees. Every direct Markdown file appears after repository instructions with the specified label and tooltip. Same-name files open and save independently.\n +* Missing folders and GitHub projects add no entries or warnings. Listing or read failures warn without blocking other instructions. Absolute memory and home paths stay on desktop.\n +* Normal Markdown saves and action preparation persist memory through existing batching without Git activity for memory. Successful saves clear only the saved revision. Failed writes preserve drafts and report errors. Read-only projects block editing.\n +* External changes refresh clean documents and update the tree without reload. Unsaved drafts survive conflicts. Local saves raise no conflict. Remote reconnect catches missed changes. No stale results appear after project or branch switches.\n +* Related regression tests pass.\n++=======\n+ * Desktop project with Claude memory folder shows every `*.md` file of that folder under `agent instructions` as `claude memory/<name>`, after repository instruction files.\n+ * Worktree of same repository shows same memory files as primary checkout.\n+ * Missing memory folder shows no memory entries and no warning. Remote-control projects show and edit the desktop host's memory files. GitHub projects show no memory entries and no warning.\n+ * Absolute home or memory folder path never appears in tree, tab, or renderer state.\n+ * Opening memory file uses existing Markdown editor. Saving writes file directly on disk, creates no Git commit, and clears dirty state. Failed write keeps draft dirty and shows error. Read-only project blocks editing.\n+ * Memory file named like repository instruction (e.g. `MEMORY.md` beside repo `MEMORY.md`) opens as separate document.\n+ * External change by Claude refreshes clean open memory document; never overwrites unsaved draft, shows conflict error instead. New memory file appears and deleted one disappears without project reload. md2's own save raises no conflict.\n+ * One unreadable memory file warns and is skipped; other instruction files stay usable. Project or branch switch cannot publish stale memory results.\n+ * Existing agent-instruction, tree, open-document, persistence, and watcher tests still pass.\n++>>>>>>> 6cbfa9c14 (F_503: add support for memory.md)\n  \n  ## affected files\n  \n",
+          "durationMs": 135,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cc -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-dd801f0d-36db-448d-9957-bcde6260e0ae",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:00:57.117Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'Memory|memory' app/src/data/commit_batcher.ts app/src/services/agent_instructions/agent_instructions_service.ts desktop/src/project/claude_memory_files.js | Select-Object -First 42\"",
+          "content": "app/src/data/commit_batcher.ts:3:    type ClaudeMemoryFile,\r\napp/src/data/commit_batcher.ts:14:import { claudeMemoryDocumentKey } from '../services/agent_instructions/agent_instruction_file'\r\napp/src/data/commit_batcher.ts:64:/** Claude memory content written to the host memory folder; always local-only and never sent to Git. */\r\napp/src/data/commit_batcher.ts:65:export interface CommitClaudeMemoryChange extends ClaudeMemoryFile, CommitChangeBase {\r\napp/src/data/commit_batcher.ts:67:    kind: 'claudeMemory'\r\napp/src/data/commit_batcher.ts:73:    | CommitClaudeMemoryChange\r\napp/src/data/commit_batcher.ts:77:type ContentChange = Exclude<CommitChange, CommitClaudeMemoryChange | CommitPathChange>\r\napp/src/data/commit_batcher.ts:96:    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)\r\napp/src/data/commit_batcher.ts:101:/** Memory changes report their document key, so they never match a repository path. */\r\napp/src/data/commit_batcher.ts:104:    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)\r\napp/src/data/commit_batcher.ts:111:    if (change.kind === 'claudeMemory') return claudeMemoryDocumentKey(change.name)\r\napp/src/data/commit_batcher.ts:158:        else if (change.kind !== 'claudeMemory') serializedChanges.set(key, serializeChange(change, cardOperations))\r\napp/src/data/commit_batcher.ts:186:function splitMemory(batch: Map<string, PendingChange>) {\r\napp/src/data/commit_batcher.ts:187:    const memory = new Map<string, PendingChange>()\r\napp/src/data/commit_batcher.ts:190:        const target = entry.change.kind === 'claudeMemory' ? memory : repository\r\napp/src/data/commit_batcher.ts:194:    return { memory, repository }\r\napp/src/data/commit_batcher.ts:390:        const { memory, repository } = splitMemory(this.pendingChanges)\r\napp/src/data/commit_batcher.ts:392:        const writes = this.memoryWrites(branch, memory)\r\napp/src/data/commit_batcher.ts:412:    private memoryWrites(branch: string, memory: Map<string, PendingChange>) {\r\napp/src/data/commit_batcher.ts:413:        return [...memory].map(async ([key, entry]) => {\r\napp/src/data/commit_batcher.ts:415:            if (change.kind !== 'claudeMemory') throw new Error('Expected Claude memory change')\r\napp/src/data/commit_batcher.ts:418:            const request = { branch, claudeMemoryFiles: [{ content, expectedContent: baseline.content, name }], files: [] }\r\napp/src/data/commit_batcher.ts:471:        const { memory, repository: activeBatch } = splitMemory(this.pendingChanges)\r\napp/src/data/commit_batcher.ts:476:        const writes = this.memoryWrites(branch, memory)\r\ndesktop/src/project/claude_memory_files.js:12:const MEMORY_FOLDER = 'memory';\r\ndesktop/src/project/claude_memory_files.js:24:/** Resolves the shared memory folder of a primary or linked checkout from its Git common directory. */\r\ndesktop/src/project/claude_memory_files.js:25:async function resolveClaudeMemoryFolder(project) {\r\ndesktop/src/project/claude_memory_files.js:33:/** Accepts only a plain Markdown file name directly inside the memory folder. */\r\ndesktop/src/project/claude_memory_files.js:34:function requireClaudeMemoryFileName(name) {\r\ndesktop/src/project/claude_memory_files.js:35:    if (typeof name !== 'string' || name.length === 0) throw new Error('Missing Claude memory file name');\r\ndesktop/src/project/claude_memory_files.js:38:        throw new Error(`Invalid Claude memory file name: ${name}`);\r\ndesktop/src/project/claude_memory_files.js:47:async function memoryFolder(project) {\r\ndesktop/src/project/claude_memory_files.js:52:    const entry = { rootPath, home, folder: resolveClaudeMemoryFolder(project) };\r\ndesktop/src/project/claude_memory_files.js:62:function memoryFilePath(folderPath, name) {\r\ndesktop/src/project/claude_memory_files.js:63:    const filePath = path.resolve(folderPath, requireClaudeMemoryFileName(name));\r\ndesktop/src/project/claude_memory_files.js:64:    if (path.dirname(filePath) !== path.resolve(folderPath)) throw new Error(`Claude memory file escapes its folder: ${name}`);\r\ndesktop/src/project/claude_memory_files.js:96:/** Lists direct Markdown file names; a missing memory folder lists nothing. */\r\ndesktop/src/project/claude_memory_files.js:97:function listClaudeMemoryFiles(project) {\r\ndesktop/src/project/claude_memory_files.js:100:        const folderPath = await memoryFolder(project);\r\ndesktop/src/project/claude_memory_files.js:116:function loadClaudeMemoryFile(project, name) {\r\ndesktop/src/project/claude_memory_files.js:118:        const folderPath = await memoryFolder(project);\r\ndesktop/src/project/claude_memory_files.js:119:        const content = await fs.promises.readFile(memoryFilePath(folderPath, name), 'utf8');\r\n",
+          "durationMs": 200,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'Memory|memory' app/src/data/commit_batcher.ts app/src/services/agent_instructions/agent_instructions_service.ts desktop/src/project/claude_memory_files.js | Select-Object -First 42\"",
+          "providerItemId": "exec-14d10a3d-3499-4237-b82b-9bb752dcd1f5",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:02.390Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show HEAD:design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object -Skip 25 -First 30'",
+          "content": "  - app/src/data/data_types.ts\r\n  - app/src/data/electron_data_bridge.ts\r\n  - app/src/data/file_tree.node.test.ts\r\n  - app/src/data/file_tree.ts\r\n  - app/src/services/agent_instructions/agent_instruction_file.ts\r\n  - app/src/services/agent_instructions/agent_instructions_service.node.test.ts\r\n  - app/src/services/agent_instructions/agent_instructions_service.ts\r\n  - app/src/services/data/data_service.ts\r\n  - app/src/services/data/local_git_storage_service.node.test.ts\r\n  - app/src/services/data/local_git_storage_service.ts\r\n  - app/src/services/data/remote_control_project_watch.node.test.ts\r\n  - app/src/services/data/remote_control_project_watch.ts\r\n  - app/src/services/data/remote_control_storage_service.node.test.ts\r\n  - app/src/services/data/remote_control_storage_service.ts\r\n  - app/src/services/open_files_service.node.test.ts\r\n  - app/src/services/open_files_service.ts\r\n  - app/src/services/project/agent_instruction_project_loading.test.ts\r\n  - app/src/services/project/expected_persistence_storage.service.test.ts\r\n  - app/src/services/project/expected_persistence_storage.ts\r\n  - app/src/services/project/project_loading.test.ts\r\n  - app/src/services/project/project_loading.ts\r\n  - app/src/services/project/project_persistence_service.node.test.ts\r\n  - app/src/services/project/project_persistence_service.ts\r\n  - desktop/main.js\r\n  - desktop/src/git/local_git_service.js\r\n  - desktop/src/integrations/remote_control_service.js\r\n  - desktop/src/integrations/remote_control_service.test.mjs\r\n  - desktop/src/project/claude_memory_files.js\r\n  - desktop/src/project/claude_memory_files.test.mjs\r\n  - desktop/src/project/project_files.js\r\n",
+          "durationMs": 213,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show HEAD:design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object -Skip 25 -First 30'",
+          "providerItemId": "exec-440d62b8-631d-4fa7-bc07-81b1f8e3537d",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:02.422Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -U0 REBASE_HEAD''^ REBASE_HEAD -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "diff --git a/design/feature_descriptions/F_503_add_support_for_memory_md.md b/design/feature_descriptions/F_503_add_support_for_memory_md.md\nindex 82d4a5ac0..7d081757b 100644\n--- a/design/feature_descriptions/F_503_add_support_for_memory_md.md\n+++ b/design/feature_descriptions/F_503_add_support_for_memory_md.md\n@@ -33,2 +33,2 @@ Codex memory is out of scope; add later in separate card once its location is ve\n-* Desktop: add `desktop/src/project/claude_memory_files.js` with `listClaudeMemoryFiles(project)`, `loadClaudeMemoryFile(project, name)`, `saveClaudeMemoryFile(project, file)`, `watchClaudeMemory(project, onChange, onError)`. Module resolves folder from main-repository root (`git rev-parse --path-format=absolute --git-common-dir`, parent folder) plus `os.homedir()`. `name` must be plain file name ending in `.md` with no path separator or `..`; reject anything else with clear error. Absolute folder path never leaves desktop process.\n-* Expose these four methods through `local_bridge_dispatch.js`, `preload.js`, `electron_data_bridge.ts`, and as optional `StorageService` members implemented by `LocalGitStorageService`. GitHub and remote-control storage do not implement them; memory loading is then skipped without warning because capability is absent by design.\n+* Desktop: add `desktop/src/project/claude_memory_files.js` with `listClaudeMemoryFiles(project)`, `loadClaudeMemoryFile(project, name)`, `writeClaudeMemoryFiles(project, files)`, `watchClaudeMemory(project, onChange, onError)`. Module resolves folder from main-repository root (`git rev-parse --path-format=absolute --git-common-dir`, parent folder) plus `os.homedir()`. `name` must be plain file name ending in `.md` with no path separator or `..`; reject anything else with clear error. Resolve the folder once when listing files and reuse it for reads, writes and watching. Absolute folder path never leaves desktop process.\n+* Expose listing, loading and watching through the Electron and remote-control bridges. Both local Git and remote-control storage use the host's memory folder. Remote control resynchronizes after reconnect. GitHub skips memory loading without warning.\n@@ -38 +38,2 @@ Codex memory is out of scope; add later in separate card once its location is ve\n-* Save: `InstructionMarkdownDataSource.commit` and `ProjectPersistenceService.flushPendingChanges` branch on `source`. `claudeMemory` calls new `DataService.saveClaudeMemoryFile(file, saveReference)` (direct write via storage, then `saveReference.acknowledge()`); no commit batcher, no Git commit. Write failure keeps document dirty and reports through `dialogService.error`. Project read-only mode still blocks editing (`projectAccessService.requireWritable`).\n+* Save through the existing delayed batcher for both editor changes and project flushes. Persist each memory file independently via `writeFiles`, including during action preparation. Capture the host project before any asynchronous writes. Acknowledge successful memory writes independently of Git. Failed files stay dirty and report an error.\n+* Before writing, compare disk content to the last loaded or saved version. If it changed, preserve both the external file and the local draft. Accept an already matching save. Recheck project and draft state after watcher reads, including failed reads.\n@@ -41 +42 @@ Codex memory is out of scope; add later in separate card once its location is ve\n-* Tests: desktop slug and folder resolution (incl. worktree), name validation, missing folder, list/load/save, watcher filtering; renderer memory loading, partial failure, capability absent, document key uniqueness, tree labels, direct save acknowledge and failure, flush of dirty memory document, watcher clean reload, dirty conflict, add, remove, own-write no conflict.\n+* Tests: desktop slug and folder resolution (incl. worktree), name validation, missing folder, list/load/save, watcher filtering; renderer memory loading, partial failure, capability absent, document key uniqueness, tree labels, independent memory and Git failures, remote reconnection, flush of dirty memory document, watcher clean reload, dirty conflict, add, remove, own-write no conflict.\n@@ -47 +48 @@ Codex memory is out of scope; add later in separate card once its location is ve\n-* Missing memory folder shows no memory entries and no warning. GitHub and remote-control projects show no memory entries and no warning.\n+* Missing memory folder shows no memory entries and no warning. Remote-control projects show and edit the desktop host's memory files. GitHub projects show no memory entries and no warning.\n@@ -59,0 +61,2 @@ Codex memory is out of scope; add later in separate card once its location is ve\n+* `app/src/data/commit_batcher.ts`, `commit_batcher.test.ts`\n+* `desktop/src/integrations/remote_control_service.js`, `app/src/services/data/remote_control_storage_service.ts`, `remote_control_project_watch.ts`\n",
+          "durationMs": 116,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff -U0 REBASE_HEAD''^ REBASE_HEAD -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-c6760c96-8d29-403a-99d2-efe8480ff852",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:02.320Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'project|draft|await' app/src/services/agent_instructions/agent_instructions_service.ts | Select-Object -Last 23\"",
+          "content": "34:const EMPTY_SNAPSHOT: AgentInstructionsSnapshot = { errors: [], files: [], projectKey: null }\r\n39:function projectKey(project: ProjectReference) {\r\n40:    return `${project.id}:${project.branch}`\r\n62:async function loadRepositoryInstructions(project: ProjectReference, paths: string[], storage: StorageService) {\r\n63:    const results = await Promise.all(paths.map(async (path) => {\r\n65:            const loadedFile = await storage.loadTextFile?.(project, path)\r\n84:async function loadClaudeMemoryInstructions(project: ProjectReference, storage: StorageService): Promise<LoadedInstructions> {\r\n90:        names = await listClaudeMemoryFiles.call(storage, project)\r\n94:    const results = await Promise.all(names.map(async (name) => {\r\n96:            const { content } = await loadClaudeMemoryFile.call(storage, project, name)\r\n150:    setProject(project: ProjectReference) {\r\n151:        const nextProjectKey = projectKey(project)\r\n152:        if (this.snapshot.projectKey === nextProjectKey) return\r\n155:        this.setSnapshot({ errors: [], files: [], projectKey: nextProjectKey })\r\n165:    async load(project: ProjectReference, repositoryPaths: readonly string[], storage: StorageService) {\r\n166:        const nextProjectKey = projectKey(project)\r\n167:        this.setProject(project)\r\n179:        const repositoryInstructions = await loadRepositoryInstructions(project, paths, storage)\r\n180:        const memoryInstructions = await loadClaudeMemoryInstructions(project, storage)\r\n224:        return this.snapshot.projectKey === expectedProjectKey && this.loadRevision === loadRevision\r\n227:    private publishLoadResult(projectKeyValue: string, files: AgentInstructionFile[], errors: AgentInstructionLoadError[]) {\r\n233:        this.setSnapshot({ errors, files, projectKey: projectKeyValue })\r\n239:        if (snapshot.projectKey !== this.snapshot.projectKey) this.memoryBaselines.clear()\r\n",
+          "durationMs": 482,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'project|draft|await' app/src/services/agent_instructions/agent_instructions_service.ts | Select-Object -Last 23\"",
+          "providerItemId": "exec-b3254641-6778-4325-9855-814001e69ba2",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:08.582Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show HEAD:design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object -Skip 70 -First 38'",
+          "content": "### Desktop and storage\r\n\r\n* Resolve `<home>/.claude/projects/<slug>/memory/` on the desktop host using `os.homedir()` and the parent of `git rev-parse --path-format=absolute --git-common-dir`. Replace each non-alphanumeric character in the absolute main checkout path with `-`. For example, `C:\\Users\\me\\dev\\md2` becomes `C--Users-me-dev-md2`. Linked worktrees share this folder.\r\n* List, load, update and watch existing direct `*.md` files, including `MEMORY.md`. Accept only plain Markdown filenames without separators or `..`. Reject invalid names clearly and prevent access outside the folder. Keep absolute home and memory paths out of bridge responses, events and errors. Preserve repository root checks.\r\n* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.\r\n* A missing folder gives an empty list without warning or watcher. If created later, discover it on the next project load. An existing empty folder still needs a watcher.\r\n\r\n### Loading and display\r\n\r\n* Add `source: 'repository' | 'claudeMemory'` to AgentInstructionFile. Keep repository paths unchanged. Memory paths contain only the filename. Use `agentInstructionDocumentKey(file)` for lookup, open documents, tree IDs and scoped events. It returns the repository path or `claude-memory:<name>`. Keep memory out of repository discovery and watch classification.\r\n* AgentInstructionsService loads repository instructions first, then memory when supported. Warn once through dialogService for a failed listing or once per unreadable file. Keep other files usable. Reject stale results after project or branch changes or clear.\r\n* Show memory files sorted by name after repository instructions, flat under `agent instructions`. Use `claude memory/<name>` for each label and tab tooltip. Open in the existing Markdown editor. Keep tree operations disabled and enforce project read-only mode.\r\n\r\n### Saving\r\n\r\n* Keep the existing instruction save flow for editor changes and dirty documents staged by ProjectPersistenceService. Preserve source, document identity and save reference through scheduling. Make the persistence decision once in the shared batch flow. Keep the existing delay, coalescing, save state, explicit flush and retry behavior.\r\n* Treat memory as local-only regardless of project folder settings. Reuse the batcher's non-Git write flow and StorageService.writeFiles. Distinguish memory by source so desktop can route it to the memory folder. Keep memory separate from repository files in pending keys, write tracking and state reconciliation. Never send memory to Git, merge it into the repository index or trigger a push for it. Mixed batches retain normal behavior for all other changes.\r\n* During action preparation, write pending memory before execution. A successful memory write completes that revision without leaving a commit-only path. Preserve newer edits. Keep existing repository staging behavior. A failed write blocks execution.\r\n* Use existing save references to acknowledge persisted revisions. A failed write leaves the draft dirty and retryable and reports through dialogService. Completion of an older save cannot clear a newer draft.\r\n\r\n### Watching\r\n\r\n* After loading, watch direct Markdown children using the existing project watch debounce behavior. Deliver `{ changeKind, name }`. Stop subscriptions on project or branch replacement and clear. Clean up disconnected remote subscriptions and resynchronize after reconnect, including changes missed while disconnected.\r\n* Reuse expected persistence outcomes keyed separately for memory. Wait for in-flight writes to settle before comparing disk content with the expected saved revision. Ignore matching local writes even if the user has typed again.\r\n* Route external changes through AgentInstructionsService. Refresh clean documents, add new files and remove deleted files. If an external change or deletion would discard unsaved edits, preserve the draft and report the existing conflict error.\r\n\r\nOut of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` overrides, subfolders, and creating or deleting memory files from md2.\r\n\r\n## Test plan\r\n\r\n* Desktop tests cover slug resolution for primary and linked checkouts, invalid names, folder containment, missing and empty folders, list, load, update, watcher filtering and path-free errors.\r\n* Test Electron and remote-control requests, host-side writes, event delivery, unsubscribe, disconnect, reconnect and missed changes. Verify GitHub skips memory silently.\r\n* Test ordering, labels, tooltips, same-name documents, partial failures, stale loads and watcher cleanup across project and branch switches.\r\n* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\r\n* Test clean reload, dirty conflict, additions, deletions and local write events before and after save completion. Run related instruction, tree, open-document, batcher, persistence, bridge and watcher tests only.\r\n\r\n## Acceptance criteria\r\n\r\n",
+          "durationMs": 559,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git show HEAD:design/feature_descriptions/F_503_add_support_for_memory_md.md | Select-Object -Skip 70 -First 38'",
+          "providerItemId": "exec-206c21ae-0e62-43d3-9745-da9af0484a69",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:08.647Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'expectedContent|content ===|writeClaudeMemoryFiles' desktop/src/project/claude_memory_files.js\"",
+          "content": "126:async function updateMemoryFile(filePath, { content, expectedContent, name }) {\n131:        if (current !== expectedContent) {\n145:function writeClaudeMemoryFiles(project, files) {\n246:    writeClaudeMemoryFiles,\n",
+          "durationMs": 167,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'expectedContent|content ===|writeClaudeMemoryFiles' desktop/src/project/claude_memory_files.js\"",
+          "providerItemId": "exec-985a6eaf-25d9-4338-a52c-b6f71a31bf34",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:08.418Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'claudeMemory|ClaudeMemory' app/src/services/data/remote_control_storage_service.ts\"",
+          "content": "7:    ClaudeMemoryFile,\n8:    ClaudeMemoryWatchEvent,\n140:    async listClaudeMemoryFiles(project: ProjectReference): Promise<string[]> {\n141:        return this.client.request<string[]>('listClaudeMemoryFiles', [project]);\n144:    async loadClaudeMemoryFile(project: ProjectReference, name: string): Promise<ClaudeMemoryFile> {\n145:        return this.client.request<ClaudeMemoryFile>('loadClaudeMemoryFile', [project, name]);\n346:    watchClaudeMemory(\n348:        onChange: (event: ClaudeMemoryWatchEvent) => void,\n",
+          "durationMs": 182,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'claudeMemory|ClaudeMemory' app/src/services/data/remote_control_storage_service.ts\"",
+          "providerItemId": "exec-3805c997-5782-4534-9984-60be5b355a08",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:08.542Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-14",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0ade7ba3f4c3e285016b3241763f5887d28d898dabb3db79d9",
+          "sequence": 14,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T11:01:11.387Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "The rebase stopped on one file, the F_503 feature description. I’ll keep the updated structure and metadata, bring over the feature branch’s save and watcher safeguards, and remove duplicate file entries.\n\n",
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bc4f-5651-7b02-8c9a-d754aa256115",
+          "role": "assistant",
+          "sequence": 15,
+          "timestamp": "2026-12-28T11:01:12.405Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "i/lf    w/lf    attr/                 \tdesign/feature_descriptions/F_503_add_support_for_memory_md.md\ni/lf    w/lf    attr/                 \tdesign/feature_descriptions/F_503_add_support_for_memory_md.md\ni/lf    w/lf    attr/                 \tdesign/feature_descriptions/F_503_add_support_for_memory_md.md\n",
+          "durationMs": 55,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files --eol -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-0e392f92-6961-4e00-866c-56f8b01a43d2",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:14.682Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"node -e \\\"const fs=require('fs');const file='design/feature_descriptions/F_503_add_support_for_memory_md.md';const source=require('child_process').execFileSync('git',['show','HEAD:'+file],{encoding:'utf8'});const result=source.replace('The connected desktop resolves the folder.', 'The connected desktop resolves the folder once during listing and reuses it for reads, writes and watching.').replace('* During action preparation', '* Capture the host project before starting asynchronous writes. Write each memory file independently through StorageService.writeFiles and acknowledge each success independently of Git.\\\\n* Before writing, compare disk content with the last loaded or saved version. If the file already matches the draft, accept the save. Otherwise, if disk content changed, preserve both the external file and the draft and report a conflict.\\\\n* During action preparation').replace('* Route external changes', '* Recheck the active project, branch and draft after every watcher read, including failed reads.\\\\n* Route external changes').replace('mixed batches, same-name repository files','mixed batches, independent memory and Git failures, external edits before a write, already matching saves, same-name repository files');fs.writeFileSync(file,result);\\\"\"",
+          "content": "",
+          "durationMs": 131,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"node -e \\\"const fs=require('fs');const file='design/feature_descriptions/F_503_add_support_for_memory_md.md';const source=require('child_process').execFileSync('git',['show','HEAD:'+file],{encoding:'utf8'});const result=source.replace('The connected desktop resolves the folder.', 'The connected desktop resolves the folder once during listing and reuses it for reads, writes and watching.').replace('* During action preparation', '* Capture the host project before starting asynchronous writes. Write each memory file independently through StorageService.writeFiles and acknowledge each success independently of Git.\\\\n* Before writing, compare disk content with the last loaded or saved version. If the file already matches the draft, accept the save. Otherwise, if disk content changed, preserve both the external file and the draft and report a conflict.\\\\n* During action preparation').replace('* Route external changes', '* Recheck the active project, branch and draft after every watcher read, including failed reads.\\\\n* Route external changes').replace('mixed batches, same-name repository files','mixed batches, independent memory and Git failures, external edits before a write, already matching saves, same-name repository files');fs.writeFileSync(file,result);\\\"\"",
+          "providerItemId": "exec-08bdc418-aca6-4f16-86db-32cc681b8158",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:22.404Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git add -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "fatal: Unable to create 'C:/Users/janbo/Documents/dev/md2/.git/worktrees/dev2/index.lock': Permission denied\n",
+          "durationMs": 71,
+          "exitCode": 1,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-18",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git add -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-7fc75ea6-4913-4483-9e1b-98f31f793190",
+          "sequence": 18,
+          "status": "failed",
+          "timestamp": "2026-12-28T11:01:22.935Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git add -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "",
+          "durationMs": 84,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-19",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git add -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-ad4f95c6-c330-48af-a7fe-a9965d837716",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:28.902Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cached --check'",
+          "content": "",
+          "durationMs": 165,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-20",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cached --check'",
+          "providerItemId": "exec-010e6e25-c9a6-404e-99a2-801a4e1e2f7e",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:32.855Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files -u'",
+          "content": "",
+          "durationMs": 88,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-21",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git ls-files -u'",
+          "providerItemId": "exec-b8fa17c8-36a4-49bb-8481-04fba2f4273f",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:33.153Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cached -U0 -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "content": "warning: unable to access 'C:\\Users\\janbo/.config/git/ignore': Permission denied\ndiff --git a/design/feature_descriptions/F_503_add_support_for_memory_md.md b/design/feature_descriptions/F_503_add_support_for_memory_md.md\nindex 1262e2e65..e40162e74 100644\n--- a/design/feature_descriptions/F_503_add_support_for_memory_md.md\n+++ b/design/feature_descriptions/F_503_add_support_for_memory_md.md\n@@ -75 +75 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins\n-* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder. GitHub storage skips memory silently.\n+* Support listing, reading, saving and watching through both LocalGitStorageService and RemoteControlStorageService. Use the existing Electron bridge and remote-control request and subscription mechanisms. The connected desktop resolves the folder once during listing and reuses it for reads, writes and watching. GitHub storage skips memory silently.\n@@ -87,0 +88,2 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins\n+* Capture the host project before starting asynchronous writes. Write each memory file independently through StorageService.writeFiles and acknowledge each success independently of Git.\n+* Before writing, compare disk content with the last loaded or saved version. If the file already matches the draft, accept the save. Otherwise, if disk content changed, preserve both the external file and the draft and report a conflict.\n@@ -94,0 +97 @@ Both editor saves and ProjectPersistenceService.stageCurrentChanges schedule ins\n+* Recheck the active project, branch and draft after every watcher read, including failed reads.\n@@ -104 +107 @@ Out of scope are Codex memory, `CLAUDE_CONFIG_DIR` and `autoMemoryDirectory` ove\n-* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\n+* Test delayed and explicit saves, dirty document staging, action preparation, mixed batches, independent memory and Git failures, external edits before a write, already matching saves, same-name repository files, failed writes and retry, newer drafts during saves and read-only access. Verify memory never reaches Git or repository state.\n",
+          "durationMs": 89,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-22",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --cached -U0 -- design/feature_descriptions/F_503_add_support_for_memory_md.md'",
+          "providerItemId": "exec-e52d5f68-acda-4f27-b219-4fab9dae673e",
+          "sequence": 22,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:33.202Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --name-only'",
+          "content": "",
+          "durationMs": 80,
+          "exitCode": 0,
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-event-23",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --name-only'",
+          "providerItemId": "exec-5c7e7b13-e4d9-4253-b52b-f94f5b32bbdc",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-28T11:01:33.202Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev2"
+        },
+        {
+          "agent": "codex",
+          "content": "Resolved and staged the conflict in `F_503_add_support_for_memory_md.md`, preserving changes from both branches.\n\n- No unresolved conflicts remain.\n- Git whitespace checks passed.\n- The rebase is paused and ready for `git rebase --continue`.\n\n",
+          "id": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-turn-1-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2bc4f-5651-7b02-8c9a-d754aa256115",
+          "role": "assistant",
+          "sequence": 24,
+          "timestamp": "2026-12-28T11:01:38.578Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-bc63fa95-4d52-4d66-95d6-cb3affaf2212",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bc4f-55c4-7af1-8d32-88bd3d74afb0",
+          "createdAt": "2026-12-28T11:00:46.054Z",
+          "lastUsedAt": "2026-12-28T11:01:38.578Z",
+          "synchronizedThroughMessageId": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-turn-1-assistant-3"
+        }
+      ],
+      "startedAt": "2026-12-28T11:00:45.415Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Inspect the conflict and both versions",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Resolve and stage the conflicted files",
+            "status": "completed"
+          },
+          {
+            "id": "2",
+            "subject": "Verify the resolution",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-28T11:01:35.245Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 650,
+          "toolMs": 4840
+        },
+        "elapsedMs": 53163,
+        "runningStartedAt": null
+      },
+      "title": "merge",
+      "usage": {
+        "cachedInputTokens": 219019,
+        "inputTokens": 28076,
+        "outputTokens": 1097,
+        "reasoningTokens": 27,
+        "totalTokens": 248219
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
@@ -2852,14 +3253,14 @@
         "agent-0d5a4ae1-aae3-4706-8c61-728f16c7791d"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-3453d44d-6855-4f29-926c-859c6cd5867a",
       "origin": {
@@ -2867,9 +3268,9 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-0d5a4ae1-aae3-4706-8c61-728f16c7791d",
       "startedAt": "2026-12-28T09:28:32.016Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-0d5a4ae1-aae3-4706-8c61-728f16c7791d"
     }
   ],
   "version": 5
