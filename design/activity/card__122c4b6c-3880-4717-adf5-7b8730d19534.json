@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "122c4b6c-3880-4717-adf5-7b8730d19534",
+      "cardPath": "design/feature_descriptions/F_507_add_docs_for_antigravity_cli_support.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/F_507_add_docs_for_antigravity_cli_support.md. lets first investigate where we need to do updates. list them",
+          "id": "submission-f5f6d0b6-f766-4c47-8329-91ee17153d74",
+          "kind": "message",
+          "providerTurnId": "01a2bcfd-de55-7782-81fc-383db2bdafb7",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T14:11:23.083Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-c065bc95-b7f2-4085-8538-77cc88336222",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bcfd-dc36-72f1-bc0a-6156e189dfb8",
+          "createdAt": "2026-12-28T14:11:24.114Z",
+          "lastUsedAt": "2026-12-28T14:11:24.114Z",
+          "synchronizedThroughMessageId": "submission-f5f6d0b6-f766-4c47-8329-91ee17153d74"
+        }
+      ],
+      "startedAt": "2026-12-28T14:11:23.083Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-28T14:11:23.083Z"
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "122c4b6c-3880-4717-adf5-7b8730d19534",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}
