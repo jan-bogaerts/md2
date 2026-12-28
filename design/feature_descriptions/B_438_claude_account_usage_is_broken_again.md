@@ -19,6 +19,7 @@ changedFiles:
   - desktop/src/actions/agent/claude_usage_terminal.js
   - desktop/src/actions/agent/claude_usage_terminal.test.mjs
   - desktop/src/actions/agent/claude_usage_terminal_worker.js
+after: 938fea82-324f-4757-b297-0f13d8a851ba
 ---
 This issue keeps recurring. Clearly our parser for this feature is far to restrict. Why is this again broken?
 

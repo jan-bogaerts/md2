@@ -5,7 +5,7 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "122c4b6c-3880-4717-adf5-7b8730d19534",
       "cardPath": "design/feature_descriptions/F_507_add_docs_for_antigravity_cli_support.md",
-      "completedAt": null,
+      "completedAt": "2026-12-28T14:39:39.111Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 41448
@@ -1119,7 +1119,7 @@
           "providerTurnId": "01a2bd0b-47b0-7ee3-94f5-5c469bc05417",
           "role": "assistant",
           "sequence": 78,
-          "timestamp": "2026-12-28T14:27:59.347Z"
+          "timestamp": "2026-12-28T14:39:39.111Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -1130,12 +1130,12 @@
           "agent": "codex",
           "conversationId": "01a2bcfd-dc36-72f1-bc0a-6156e189dfb8",
           "createdAt": "2026-12-28T14:11:24.114Z",
-          "lastUsedAt": "2026-12-28T14:27:59.347Z",
+          "lastUsedAt": "2026-12-28T14:39:39.111Z",
           "synchronizedThroughMessageId": "agent-turn-7c355417-21ed-42a6-bb14-c6328236c044-turn-2-assistant-4"
         }
       ],
       "startedAt": "2026-12-28T14:11:23.083Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -1173,13 +1173,41 @@
         "totalTokens": 796753
       },
       "usageSchemaVersion": 1,
-      "viewed": false
+      "viewed": true
     }
   ],
   "origin": {
     "cardInternalId": "122c4b6c-3880-4717-adf5-7b8730d19534",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T14:39:39.118Z",
+      "conversationIds": [
+        "agent-c065bc95-b7f2-4085-8538-77cc88336222"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-8454705c-bfa0-4c57-9af6-25a4a2a5cf91",
+      "origin": {
+        "cardInternalId": "122c4b6c-3880-4717-adf5-7b8730d19534",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-c065bc95-b7f2-4085-8538-77cc88336222",
+      "startedAt": "2026-12-28T14:11:23.082Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }

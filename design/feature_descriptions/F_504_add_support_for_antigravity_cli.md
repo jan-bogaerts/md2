@@ -9,7 +9,7 @@ affects:
 agents:
   - design/activity/card__eea2b1ed-96e7-4480-9c0a-0d48045878b7.json
 policy:
-after: 4a21c801-2683-4752-967a-d71ff6999153
+after: 122c4b6c-3880-4717-adf5-7b8730d19534
 changedFiles:
   - app/src/data/agent_profiles.node.test.ts
   - app/src/services/agents/agent_capabilities_service.ts

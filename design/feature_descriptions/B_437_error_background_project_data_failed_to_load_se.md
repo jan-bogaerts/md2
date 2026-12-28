@@ -15,6 +15,7 @@ sentryOrganization: elastetic
 changedFiles:
   - app/src/services/project/project_loading.test.ts
   - app/src/services/project/project_loading.ts
+after: 002704d6-9b22-4162-9902-374ad58de247
 ---
 
 ## Sentry issue
