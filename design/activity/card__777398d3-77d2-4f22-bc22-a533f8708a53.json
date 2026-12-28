@@ -1622,6 +1622,32 @@
       "startedAt": "2026-12-28T15:51:21.098Z",
       "status": "completed",
       "rootConversationId": "agent-c7e39b34-9c37-453b-8407-5c243d47265b"
+    },
+    {
+      "commits": [
+        {
+          "commit": "be98889275e69bf70f97e51e070e96b2210189e8",
+          "committedAt": "2026-12-28T17:06:16+01:00",
+          "deletions": 10,
+          "filePaths": [
+            "desktop/src/actions/action/action_run.test.mjs",
+            "desktop/src/actions/agent/agent_antigravity_streaming_adapter.js",
+            "desktop/src/actions/agent/antigravity.test.mjs",
+            "desktop/src/actions/agent/antigravity_events.js",
+            "desktop/src/actions/agent/providers/antigravity_batch_decoder.js"
+          ],
+          "filesChanged": 5,
+          "insertions": 80,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-28T17:06:16+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "777398d3-77d2-4f22-bc22-a533f8708a53",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

@@ -10,8 +10,6 @@ agents:
   - design/activity/card__777398d3-77d2-4f22-bc22-a533f8708a53.json
 policy:
 after: 4971d84a-a76b-4dd7-83c3-5fba921e1f3a
-branch: b_440_antigravity_conversation_failed_action
-worktree: 2
 changedFiles:
   - desktop/src/actions/action/action_run.test.mjs
   - desktop/src/actions/agent/agent_antigravity_streaming_adapter.js
