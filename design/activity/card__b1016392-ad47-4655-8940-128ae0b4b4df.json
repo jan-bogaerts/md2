@@ -7429,6 +7429,15 @@
           "role": "assistant",
           "sequence": 25,
           "timestamp": "2026-12-28T09:57:49.514Z"
+        },
+        {
+          "content": "> Remote-control support\n\nno, spec was wrong, of course it needs to be included!\n\nthe rest is approved. fix it",
+          "id": "submission-93e63033-c4ca-4590-9ff6-17cf99454359",
+          "kind": "message",
+          "providerTurnId": "01a2bc30-a683-7d80-b2dc-b3a0df72a7b6",
+          "role": "user",
+          "sequence": 26,
+          "timestamp": "2026-12-28T10:27:14.690Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -7439,19 +7448,19 @@
           "agent": "codex",
           "conversationId": "01a2bc15-0641-76a1-9d13-77489796afd1",
           "createdAt": "2026-12-28T09:57:05.149Z",
-          "lastUsedAt": "2026-12-28T09:57:49.514Z",
-          "synchronizedThroughMessageId": "agent-turn-649728dd-c2b4-4f47-87b9-bfec2888d2f5-turn-1-assistant-2"
+          "lastUsedAt": "2026-12-28T10:27:14.790Z",
+          "synchronizedThroughMessageId": "submission-93e63033-c4ca-4590-9ff6-17cf99454359"
         }
       ],
       "startedAt": "2026-12-28T09:57:03.901Z",
-      "status": "waitingForInput",
+      "status": "running",
       "timer": {
         "breakdown": {
           "reasoningMs": 247,
           "toolMs": 1592
         },
         "elapsedMs": 45613,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-28T10:27:14.690Z"
       },
       "title": "+",
       "usage": {
