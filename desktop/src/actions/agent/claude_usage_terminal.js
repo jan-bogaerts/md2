@@ -14,7 +14,15 @@ const CLAUDE_USAGE_TRUST_ANSWER = '\r';
 const CLAUDE_USAGE_LOGIN_MARKERS = ['Select login method:', 'Paste code here if prompted'];
 const CLAUDE_USAGE_ONBOARDING_MARKERS = ['Choose the text style that looks best with your terminal'];
 
-/** Reads the visible screen only; scanning the whole scrollback on every redraw stalls the host process. */
+function terminalUsageResult(screen, observedAt) {
+    const { payload, unreadableResets } = parseClaudeUsageOutput(screen, observedAt);
+    if (!payload) return null;
+    const reportScreen = unreadableResets.length > 0 ? screen : '';
+
+    return { payload, reason: null, reportScreen, screenExcerpt: '', unreadableResets };
+}
+
+/** Reads only the visible screen because scanning scrollback on every redraw stalls the host process. */
 function terminalScreenText(terminal) {
     const lines = [];
     const { active } = terminal.buffer;
@@ -135,13 +143,13 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
             clearPollTimeout(timeout);
             timeout = setPollTimeout(() => {
                 const screen = terminalScreenText(terminal);
-                const payload = parseClaudeUsageOutput(screen, observedAt);
+                const result = terminalUsageResult(screen, observedAt);
                 // The parent only ever sees a deadline of its own when this reply never arrives, so the
                 // screen and the teardown are traced here, where they still exist.
-                logUsagePollStage('report-deadline', { hasPayload: Boolean(payload), screenExcerpt: usageScreenExcerpt(screen) });
+                logUsagePollStage('report-deadline', { hasPayload: !!result, screenExcerpt: usageScreenExcerpt(screen) });
                 killProcess();
                 logUsagePollStage('report-deadline-killed');
-                if (payload) finish({ payload, reason: null, screenExcerpt: '' });
+                if (result) finish(result);
                 else finishWithoutUsage(CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout, screen);
             }, reportTimeoutMs);
         };
@@ -177,10 +185,10 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
                 return;
             }
             if (!commandSent) return;
-            const payload = parseClaudeUsageOutput(output, observedAt);
-            if (!payload) return;
+            const result = terminalUsageResult(output, observedAt);
+            if (!result) return;
             killProcess();
-            finish({ payload, reason: null, screenExcerpt: '' });
+            finish(result);
         };
         // The exit can arrive while xterm still has queued chunks, so the screen is only judged once they land.
         const settleExit = (exitCode) => {
@@ -191,8 +199,8 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
             }
             const screen = terminalScreenText(terminal);
             // A failed exit still counts when the screen holds a complete report; only a screen without one is a failure.
-            const payload = parseClaudeUsageOutput(screen, observedAt);
-            if (!payload && exitCode !== 0) {
+            const result = terminalUsageResult(screen, observedAt);
+            if (!result && exitCode !== 0) {
                 const error = new Error('Claude usage terminal failed');
                 error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;
                 error.reportScreen = isCompleteClaudeUsageReport(screen) ? screen : '';
@@ -200,8 +208,8 @@ function collectTerminalUsage(processHandle, terminal, observedAt, dependencies)
                 finish(null, error);
                 return;
             }
-            if (payload) {
-                finish({ payload, reason: null, screenExcerpt: '' });
+            if (result) {
+                finish(result);
                 return;
             }
             // Claude ending on its own is a different fault before and after `/usage` went out.
@@ -253,7 +261,7 @@ function createHeadlessTerminal() {
 }
 
 /**
- * Drives one `/usage` poll through a real pty and resolves with `{ payload, reason, screenExcerpt }`.
+ * Drives one `/usage` poll through a real pty and resolves with `{ payload, reason, reportScreen, screenExcerpt, unreadableResets }`.
  * Only the usage worker may call this: node-pty's ConPTY layer can fault natively, which would end
  * whichever process hosts it.
  */

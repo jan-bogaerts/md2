@@ -67,13 +67,17 @@ function usageReportScreen(text) {
 function createCompleteUsageParseFailureReporter(reportError = captureError) {
     let reported = false;
 
-    return ({ attempt, reportScreen }) => {
+    return ({ attempt, reportScreen, unreadableResets = [] }) => {
         if (reported) return;
         reported = true;
-        const error = new Error('Claude returned a complete usage report that could not be parsed');
-        const context = { extra: { attempt, reportScreen: usageReportScreen(reportScreen) } };
+        const resetFailure = unreadableResets.length > 0;
+        const error = new Error(resetFailure
+            ? 'Claude usage reset time could not be parsed'
+            : 'Claude usage complete report could not be parsed');
+        const extra = { attempt, reportScreen: usageReportScreen(reportScreen) };
+        if (resetFailure) extra.unreadableResets = unreadableResets;
         try {
-            reportError(error, context);
+            reportError(error, { extra });
         } catch {
             // Telemetry must not affect usage polling.
         }

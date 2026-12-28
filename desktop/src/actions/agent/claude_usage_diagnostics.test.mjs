@@ -48,13 +48,28 @@ describe('complete usage parse failure reporting', () => {
         const reportScreen = [...usageLines, '', ...trailingLines].join('\n');
 
         reportFailure({ attempt: 'stdout', reportScreen });
-        reportFailure({ attempt: 'pty', reportScreen: 'later report' });
+        reportFailure({ attempt: 'pty', reportScreen: 'later report', unreadableResets: [{ id: 'weekly', text: 'later' }] });
 
         expect(reportError).toHaveBeenCalledOnce();
         const [error, context] = reportError.mock.calls[0];
-        expect(error.message).toBe('Claude returned a complete usage report that could not be parsed');
+        expect(error.message).toBe('Claude usage complete report could not be parsed');
         expect(context.extra.attempt).toBe('stdout');
         expect(context.extra.reportScreen).toBe([...usageLines, ...trailingLines].join('\n'));
+    });
+
+    it('reports both unreadable resets once and suppresses a later complete failure', () => {
+        const reportError = vi.fn();
+        const reportFailure = createCompleteUsageParseFailureReporter(reportError);
+        const unreadableResets = [{ id: 'five_hour', text: 'soon' }, { id: 'weekly', text: 'later' }];
+        const details = { attempt: 'pty', reportScreen: 'usage screen', unreadableResets };
+
+        reportFailure(details);
+        reportFailure({ attempt: 'stdout', reportScreen: 'invalid report' });
+
+        expect(reportError).toHaveBeenCalledOnce();
+        const [error, context] = reportError.mock.calls[0];
+        expect(error.message).toBe('Claude usage reset time could not be parsed');
+        expect(context.extra).toEqual(details);
     });
 
     it('bounds a runaway report screen from its start, where the usage windows are', () => {

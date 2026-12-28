@@ -270,12 +270,21 @@ describe('runTerminalUsagePoll', () => {
         expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
     });
 
+    it('returns the screen alongside usage when a reset has an invalid zone', async () => {
+        const output = TERMINAL_USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone');
+        const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild(output, 0) });
+
+        expect(result.reportScreen).toContain('Invalid/Zone');
+        expect(result.unreadableResets).toEqual([{ id: 'five_hour', text: '3:20pm (Invalid/Zone)' }]);
+        expect(result.payload.windows[0]).toEqual({ id: 'five_hour', resetsAt: null, usedPercent: 1 });
+    });
+
     it('marks a complete report that cannot be parsed after the screen settles', async () => {
-        const malformedOutput = TERMINAL_USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone');
+        const malformedOutput = TERMINAL_USAGE_OUTPUT.replace('1% used', '101% used');
 
         const result = await runTerminalUsagePoll(REQUEST, { ptySpawn: () => terminalChild(malformedOutput, 0) });
 
-        expect(result.reportScreen).toContain('Invalid/Zone');
+        expect(result.reportScreen).toContain('101% used');
         expect(result.payload).toBeNull();
         expect(result.reason).toBe(CLAUDE_USAGE_POLL_REASONS.ptyExitedWithoutReport);
     });

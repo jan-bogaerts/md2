@@ -378,10 +378,71 @@ describe('ClaudeUsagePoller', () => {
         poller.stop();
     });
 
+    it('publishes both windows on each poll when stdout has an unreadable reset', async () => {
+        const output = USAGE_OUTPUT.replace('Aug 15, 9:49pm (Europe/Brussels)', 'later');
+        const reportError = vi.fn();
+        const onRuntimeEvent = vi.fn();
+        const terminalPoll = vi.fn();
+        const poller = new ClaudeUsagePoller({
+            cooldownMs: 0,
+            onRuntimeEvent,
+            reportParseFailure: createCompleteUsageParseFailureReporter(reportError),
+            spawn: () => completedChild(output),
+            terminalPoll,
+        });
+        const observedAt = Date.parse('2026-08-15T18:00:00Z');
+
+        poller.requestPoll({ executable: 'claude', observedAt });
+        await poller.activePoll;
+        poller.requestPoll({ executable: 'claude', observedAt });
+        await poller.activePoll;
+
+        expect(terminalPoll).not.toHaveBeenCalled();
+        expect(onRuntimeEvent).toHaveBeenCalledTimes(2);
+        expect(onRuntimeEvent).toHaveBeenLastCalledWith({
+            kind: 'snapshot',
+            observedAt,
+            payload: {
+                windows: [
+                    { id: 'five_hour', resetsAt: null, usedPercent: 17 },
+                    { id: 'weekly', resetsAt: Date.parse('2026-08-16T16:59:00Z'), usedPercent: 13 },
+                ],
+            },
+        });
+        expect(reportError).toHaveBeenCalledOnce();
+        expect(reportError.mock.calls[0][1].extra).toEqual({
+            attempt: 'stdout',
+            reportScreen: output.replace('\n\n', '\n').trim(),
+            unreadableResets: [{ id: 'five_hour', text: 'later' }],
+        });
+        poller.stop();
+    });
+
+    it('reports an unreadable terminal reset and publishes only the payload', async () => {
+        const onRuntimeEvent = vi.fn();
+        const reportParseFailure = vi.fn();
+        const unreadableResets = [{ id: 'weekly', text: 'later' }];
+        const reportScreen = 'terminal report with unknown reset';
+        const payload = { windows: [{ id: 'weekly', usedPercent: 12, resetsAt: null }] };
+        const poller = new ClaudeUsagePoller({
+            onRuntimeEvent,
+            reportParseFailure,
+            spawn: () => completedChild('partial stdout'),
+            terminalPoll: async () => ({ payload, reportScreen, unreadableResets, unavailable: false }),
+        });
+
+        poller.requestPoll({ executable: 'claude' });
+        await poller.activePoll;
+
+        expect(reportParseFailure).toHaveBeenCalledWith({ attempt: 'pty', reportScreen, unreadableResets });
+        expect(onRuntimeEvent).toHaveBeenCalledWith(expect.objectContaining({ kind: 'snapshot', payload }));
+        poller.stop();
+    });
+
     it('reports the first complete parse failure once across attempts, polls, and accounts', async () => {
         const reportError = vi.fn();
         const reportParseFailure = createCompleteUsageParseFailureReporter(reportError);
-        const invalidOutput = DESCRIPTIVE_USAGE_OUTPUT.replace('Europe/Brussels', 'Invalid/Zone');
+        const invalidOutput = DESCRIPTIVE_USAGE_OUTPUT.replace('19% used', '101% used');
         const createPoller = () => new ClaudeUsagePoller({
             cooldownMs: 0,
             onRuntimeEvent: vi.fn(),
