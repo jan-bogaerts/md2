@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__990f26d1-4d35-4b1d-bd74-5f9f353c6197.json
 policy:
-branch: b_438_claude_account_usage_is_broken_again
-worktree: 1
 changedFiles:
   - desktop/src/actions/agent/claude_usage_diagnostics.js
   - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs

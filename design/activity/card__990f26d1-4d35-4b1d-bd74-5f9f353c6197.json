@@ -1705,6 +1705,36 @@
       "startedAt": "2026-12-28T12:41:53.127Z",
       "status": "completed",
       "rootConversationId": "agent-a7b3a47c-816c-4a4d-9da1-61f0d03c1e37"
+    },
+    {
+      "commits": [
+        {
+          "commit": "84675f11bb5cefb57c768ab6450186f7797974e3",
+          "committedAt": "2026-12-28T14:04:37+01:00",
+          "deletions": 145,
+          "filePaths": [
+            "desktop/src/actions/agent/claude_usage_diagnostics.js",
+            "desktop/src/actions/agent/claude_usage_diagnostics.test.mjs",
+            "desktop/src/actions/agent/claude_usage_parsing.js",
+            "desktop/src/actions/agent/claude_usage_parsing.test.mjs",
+            "desktop/src/actions/agent/claude_usage_poller.js",
+            "desktop/src/actions/agent/claude_usage_poller.test.mjs",
+            "desktop/src/actions/agent/claude_usage_terminal.js",
+            "desktop/src/actions/agent/claude_usage_terminal.test.mjs",
+            "desktop/src/actions/agent/claude_usage_terminal_worker.js"
+          ],
+          "filesChanged": 9,
+          "insertions": 245,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-28T14:04:37+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "990f26d1-4d35-4b1d-bd74-5f9f353c6197",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

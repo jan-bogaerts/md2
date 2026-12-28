@@ -11,6 +11,7 @@ agents:
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 branch: f_504_add_support_for_antigravity_cli
+worktree: 1
 ---
 Lets add support for google's antigravity cli like we have codex and claude.
 
