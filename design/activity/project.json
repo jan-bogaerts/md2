@@ -3493,6 +3493,24 @@
       "rootActionLabel": "build",
       "startedAt": "2026-12-28T16:09:40.268Z",
       "status": "completed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T16:15:43.659Z",
+      "conversationIds": [],
+      "details": {
+        "command": "npm run build:windows",
+        "output": "",
+        "type": "command"
+      },
+      "runId": "action-1c141eb2-b756-49ab-aa14-d2a261e0147f",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "edcbc3cf-20de-415c-97fe-b36ca9953fdc",
+      "rootActionLabel": "build",
+      "startedAt": "2026-12-28T16:13:41.094Z",
+      "status": "completed"
     }
   ],
   "version": 5
