@@ -17,10 +17,11 @@ md² starts the tools you already have. Install the ones you want to use:
 | [Git](https://git-scm.com/) | Everything. Projects are Git repositories. |
 | Codex CLI (`codex`) | Agent actions with the `codex` profile. |
 | Claude Code (`claude`) | Agent actions with the `claude` profile. |
+| [Google Antigravity CLI](https://github.com/google-antigravity/antigravity-cli) (`agy`) | Agent actions with the `antigravity` profile. |
 
-Both agent CLIs must be on your PATH and signed in. md² checks for them at startup and disables what it cannot find; it never calls a model API directly, so no API keys are configured in md².
+Add each CLI you plan to use to your PATH and sign in. For Antigravity, run `agy login` and check `agy login --status`. md² checks for installed CLIs at startup and disables any it cannot find. You do not need to enter API keys in md².
 
-Neither agent is required to use md² as a Markdown-backed board.
+You can use md² as a Markdown-backed board without an agent CLI.
 
 ## Building the installer yourself
 

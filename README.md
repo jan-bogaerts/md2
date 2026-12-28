@@ -12,13 +12,13 @@
 
 md² organizes AI-assisted development around feature cards and diagrams instead of disconnected chats, terminals, and worktree folders. Cards, designs actions and conversations stay in your Git repository, where both you and your coding agents can use them.
 
-md² starts the [Codex CLI](https://github.com/openai/codex) and [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) already installed and authenticated on your machine. It does not call model APIs directly, and either CLI is optional when using md² as a Markdown-backed project board.
+md² runs [Codex CLI](https://github.com/openai/codex), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), or [Google Antigravity CLI](https://github.com/google-antigravity/antigravity-cli) using your local installation and login. It does not call model APIs directly. You can use the Markdown-backed project board without an agent CLI.
 
 ## Features
 
 - [Cards](https://jan-bogaerts.github.io/md2/concepts/cards-and-files.html) — Keep each specification, conversation, worktree, and result in one Markdown-backed unit of work.
 - [Board view](https://jan-bogaerts.github.io/md2/guide/board-view.html) — Move and order cards through configurable workflow columns.
-- [Agents and accounts](https://jan-bogaerts.github.io/md2/actions/agent-setup.html) — Use Codex, Claude, or custom profiles with separate local accounts and models.
+- [Agents and accounts](https://jan-bogaerts.github.io/md2/actions/agent-setup.html) — Choose Codex, Claude, Antigravity, or a custom profile and configure the supported account and model settings.
 - [Reusable actions and conversations](https://jan-bogaerts.github.io/md2/concepts/actions-and-agents.html) — Run versioned prompts or commands and keep their history with the target.
 - [Git worktrees](https://jan-bogaerts.github.io/md2/guide/worktrees.html) — Give parallel card work its own branch and checkout.
 - [Commits and diffs](https://jan-bogaerts.github.io/md2/guide/git-and-commits.html) — Save, review, push, and compare the work recorded for a card.

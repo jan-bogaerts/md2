@@ -249,7 +249,7 @@ describe('AppMenu', () => {
     it('renders the requested top-level menu tabs and home sections', () => {
         renderMenu()
 
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Diagram', 'About']);
         expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeInTheDocument();
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
@@ -654,14 +654,14 @@ describe('AppMenu', () => {
         expect(screen.getByRole('button', { name: 'Metadata' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Adjust New font size' })).toBeDisabled();
         act(() => workspaceViewService.setViewMode('diagrams'));
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Diagram', 'About']);
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
 
         act(() => workspaceViewService.setViewMode('cards'))
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
 
         await act(async () => { workspaceViewService.setViewMode('text'); });
-        expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About']);
         expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     })
 
@@ -709,7 +709,7 @@ describe('AppMenu', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Stats view' }))
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Stats']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Stats', 'About']);
         fireEvent.click(screen.getByRole('tab', { name: 'Stats' }))
 
         expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')

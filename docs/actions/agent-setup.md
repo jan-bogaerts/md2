@@ -23,11 +23,13 @@ An individual action can override agent, account, model, reasoning, permission, 
 
 ## Accounts
 
-Open the configuration dialog and use **Agent accounts** to manage Codex and Claude logins. Each provider has an **Initial** account, which uses the CLI login inherited from the desktop environment. **Add account** lets you choose a separate configuration folder and complete that provider's login flow.
+Open **Agent accounts** in the configuration dialog to manage logins. Each built-in provider has an **Initial** account that uses the CLI login inherited from the desktop environment.
+
+Antigravity uses only the **Initial** account. Sign in with `agy login` and verify the login with `agy login --status`. For Codex and Claude, **Add account** lets you choose a separate configuration folder and complete the provider's login flow.
 
 Each account row shows its login status. You can rename an account, log in or reauthenticate, and choose a replacement folder when its configured folder is missing or unreadable. Removing an additional account removes it from md² but leaves its folder and credentials on disk. The Initial account cannot be removed or moved.
 
-Account selectors appear only for the built-in Codex and Claude profiles. Choose a provider's default account on the **Run** tab, store an override in an action definition, or choose an account for one run, schedule, or sequence. Model discovery, live usage, provider sessions, and account-reset schedules stay isolated by account. Switching accounts in an existing md² conversation starts or resumes the provider session belonging to that agent and account.
+Choose a provider's default account on the **Run** tab, store an override in an action definition, or choose an account for one run, schedule, or sequence. Model discovery, live usage, provider sessions, and account-reset schedules stay isolated by account. Switching accounts in an existing md² conversation starts or resumes the provider session belonging to that agent and account.
 
 ## Built-in profiles
 
@@ -35,14 +37,19 @@ Account selectors appear only for the built-in Codex and Claude profiles. Choose
 | --- | --- | --- |
 | `codex` | `codex` | `gpt-5.5`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
 | `claude` | `claude` | `default`, `sonnet`, `fable`, `opus`, `haiku` |
+| `antigravity` | `agy` | `default` until md² discovers the models available to your account |
 
 At startup md² checks whether these executables are on the PATH and enables or disables them accordingly. Model catalogs are loaded separately for each account. No API key is configured in md².
+
+To use Antigravity, select **Antigravity** on the **Run** tab. md² discovers models at startup. Choose **Refresh models** to reload the list after signing in or changing your subscription. If md² offers a CLI update, you can approve it before the refresh.
 
 `desktop.codexSearchEnabled` adds `--search` to Codex runs.
 
 ## Reasoning levels
 
-`none`, `low`, `medium`, `high`, `max`. `none` passes no override. `max` maps to the provider's highest level (`xhigh` for Codex). Reasoning level can only be set once an agent and model are explicitly chosen.
+Choose an agent and model before setting a reasoning level. Codex and Claude support `none`, `low`, `medium`, `high` and `max`. The `max` setting selects the provider's highest level (`xhigh` for Codex).
+
+Antigravity defaults to `none`, which leaves the model's own reasoning setting in place. Choose `low`, `medium` or `high` to override it. Antigravity supports **Ask for approval** and **Full access**. Full access disables approvals. **Approve for me** and speed selection are unavailable.
 
 ## Custom profiles
 
@@ -80,18 +87,22 @@ Invalid profiles are dropped when configuration is read rather than blocking sta
 
 ## How turns are executed
 
-| Mode | Codex | Claude |
-| --- | --- | --- |
-| One-shot | `exec --json` | `--print --verbose --output-format stream-json` |
-| Streaming | `app-server --stdio` | adds `--input-format stream-json` and a stdio permission prompt tool |
+| Mode | Codex | Claude | Antigravity |
+| --- | --- | --- | --- |
+| One-shot | `exec --json` | `--print --verbose --output-format stream-json` | `--input-format stream-json --output-format stream-json` |
+| Streaming | `app-server --stdio` | adds `--input-format stream-json` and a stdio permission prompt tool | `agy acp` (Agent Client Protocol) |
 
-Parsed events stream into the conversation panel and into the persisted log: assistant messages, reasoning, tool and command activity, commits, token usage, account identity, and Codex rate-limit status.
+The conversation panel and saved log show assistant messages, reasoning, tool and command activity, commits, token usage, account identity and Codex rate-limit status. Antigravity can also report task progress when task tracking is enabled.
+
+You can monitor Antigravity account limits and [schedule an action](running-actions.md) for a reported quota reset. See [How usage and cost are calculated](../concepts/usage-and-cost.md) for which limits appear in Stats.
 
 ## Conversation logs
 
 Transcripts are JSON files under `<projectFolder>/activity`, one per card plus one for project-level runs, referenced from the card's `agents` header field. Each log stores the full ordered transcript, which agent produced each assistant message, and the provider session id used to resume.
 
 Resuming uses the provider session recorded for the same agent and account. Switching to another provider or account starts a separate provider session and sends the normalized transcript as context, so the md² conversation is not lost or resumed under the wrong login.
+
+With Antigravity, you can resume a conversation across one-shot and streaming runs or fork it at an earlier message. Session compaction is unavailable.
 
 Closing the project or quitting the app ends live streaming sessions; a streaming process that dies before **Finish** fails the action.
 

@@ -123,9 +123,9 @@ export function AppMenu(props: AppMenuProps) {
     const availableMenuTabs = [
         { label: 'Home', value: 'home' },
         { label: 'Run', value: 'agents' },
-        { label: 'About', value: 'about' },
         ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),
         ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),
+        { label: 'About', value: 'about' },
     ]
     const isCurrentTabOutOfView = !availableMenuTabs.some(tab => tab.value === currentTab);
     const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab

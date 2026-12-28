@@ -42,10 +42,10 @@ One JSON file per action, stored in the project's actions folder. Edit them thro
 | `streaming` | no | Agent actions only. `true` keeps one live provider session across turns. |
 | `autoFinish` | no | Agent actions only, requires `streaming`. `{ "state": "<card state>" }` finishes when a card reaches that state. Diagram-output actions can use `{ "when": "diagram-created" }` to finish when the diagram is created. |
 | `agent` | no | Agent profile override. Required when `model` is set. |
-| `accountId` | no | Codex or Claude account override. Requires an explicit built-in `agent`; omitted means that agent's configured default, then its Initial account. |
+| `accountId` | no | Account override for an explicit built-in `agent`. If omitted, md² uses the agent's configured default, then its Initial account. Antigravity has only the Initial account. |
 | `model` | no | Model override. Requires `agent`. |
-| `thinkingLevel` | no | `none`, `low`, `medium`, `high`, or `max`. Requires `agent` and `model`. |
-| `permissionMode` | no | Agent permission override. Requires an explicit agent that supports the selected mode. |
+| `thinkingLevel` | no | `none`, `low`, `medium`, `high`, or `max`. Antigravity supports all except `max`. Requires `agent` and `model`. |
+| `permissionMode` | no | Agent permission override. Requires an explicit agent that supports the selected mode. Antigravity accepts `ask-for-approval` and `full-access`. |
 | `speedMode` | no | Agent speed override. Explicit non-default speed requires a Codex agent action. |
 | `phrases` | no | Named snippets (`title` + `text`) offered as quick buttons while running the action. |
 

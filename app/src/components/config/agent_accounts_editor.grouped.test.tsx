@@ -74,6 +74,9 @@ describe('AgentAccountsEditor', () => {
 
         const codex = providerSection('Codex');
         const claude = providerSection('Claude');
+        const antigravity = within(providerSection('Antigravity'));
+        expect(antigravity.getByText('CLI supports one account')).toBeInTheDocument();
+        expect(antigravity.queryByRole('button', { name: 'Add account' })).not.toBeInTheDocument();
         const codexNames = await within(codex).findAllByRole('textbox', { name: 'Account name' });
         expect(codexNames.map((field) => (field as HTMLInputElement).value)).toEqual(['Default', 'work']);
         expect(within(codex).getByText('Initial')).toBeInTheDocument();

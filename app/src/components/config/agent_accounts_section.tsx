@@ -28,9 +28,13 @@ export function AgentAccountsSection(props: AgentAccountsSectionProps) {
                     {label}
                 </Typography>
                 <Box sx={{ flex: 1 }} />
-                {!agentSupports(agent, 'initialAccountOnly') && <Button disabled={disabled} onClick={handleAddClick} size="small" startIcon={<Add />} variant="outlined">
-                    Add account
-                </Button>}
+                {agentSupports(agent, 'initialAccountOnly') ? (
+                    <Typography sx={{ color: 'custom.text4' }} variant="caption">CLI supports one account</Typography>
+                ) : (
+                    <Button disabled={disabled} onClick={handleAddClick} size="small" startIcon={<Add />} variant="outlined">
+                        Add account
+                    </Button>
+                )}
             </Box>
             {accounts.map(({ id }) => <AgentAccountRow accountId={id} agent={agent} disabled={disabled} key={id} />)}
         </Stack>
