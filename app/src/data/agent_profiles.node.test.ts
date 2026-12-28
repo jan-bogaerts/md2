@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { buildResumeAgentCommand, migrateAgentProfiles, validateAgentProfiles, validateAgentSelection } from './agent_profiles'
+import { selectAgent } from './agent_selection'
+import { permissionModeOptions, migrateAgentProfiles, validateAgentProfiles, validateAgentSelection } from './agent_profiles'
 
 describe('agent profile validation', () => {
+    it('keeps a supported permission mode when switching to Antigravity and rejects unsupported approval modes', () => {
+        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };
+        const selection = selectAgent(previous, 'antigravity', []);
+        expect(selection.permissionMode).toBe('full-access');
+        expect(selectAgent({ ...previous, permissionMode: 'approve-for-me' }, 'antigravity', []).permissionMode).toBe('ask-for-approval');
+        expect(selection.settingsByAgent.antigravity.thinkingLevel).toBe('none');
+        expect(permissionModeOptions('antigravity').map(({ value }) => value)).toEqual(['ask-for-approval', 'full-access']);
+        expect(() => validateAgentSelection([], { agent: 'antigravity', model: 'default', permissionMode: 'approve-for-me' }, 'test')).toThrow();
+    });
+
     it('accepts unlisted models for builtin and custom agents', () => {
         expect(() => validateAgentSelection([], { agent: 'codex', model: 'new-provider-model', thinkingLevel: 'medium' }, 'test'))
             .not.toThrow();
@@ -31,7 +42,7 @@ describe('agent profile validation', () => {
         }])
 
         expect(profile).not.toHaveProperty('sessionIdPattern')
-        expect(buildResumeAgentCommand(profile, 'session-1')).toEqual(['agent', 'resume', 'session-1'])
+        expect(profile.resumeCommand).toEqual(['agent', 'resume', '{{sessionId}}'])
     })
 
     it('allows profiles without configured model suggestions or with an unlisted default', () => {

@@ -87,8 +87,8 @@ export class ProjectPersistenceService extends EventTarget {
                 dataService.cards.updateCardBody(document.path, document.getDraft().content, document.createSaveReference())
             }
             if (document.kind === 'instruction' && document.dirty) {
-                const file = { content: document.getDraft().content, path: document.path }
-                dataService.scheduleFileCommit(file, `Update ${file.path}`, document.createSaveReference())
+                const file = { ...document.getObject(), content: document.getDraft().content }
+                dataService.scheduleAgentInstructionCommit(file, document.createSaveReference())
             }
             if (document.kind === 'json' && document.dirty) {
                 const file = { content: document.serialize(), path: document.path }

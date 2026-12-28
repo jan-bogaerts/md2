@@ -12,7 +12,7 @@ The **Dataset** control offers four views:
 | --- | --- |
 | **Activity over time** | How many cards and actions were completed? How many project tokens were used? |
 | **Agent/model performance** | Which agents or models use the most measured time, tokens, or tool calls? |
-| **Project usage vs account usage** | How does project work compare with Claude and Codex account-limit consumption? What is the estimated subscription cost? |
+| **Project usage vs account usage** | How does project work compare with overall account usage for Codex, Claude and Antigravity? What is the estimated subscription cost? |
 | **Totals by Card/Action** | Which cards or reusable actions account for the most time, tokens, or estimated cost? |
 
 All datasets share the **Releases**, **From**, and **To** controls. Dates are entered in local time. Charts group values by UTC day, week, or month where the selected dataset supports that choice.
@@ -56,6 +56,8 @@ This dataset aligns several day- or week-based charts:
 - Project activity by agent and action.
 
 Claude and Codex series keep distinct color families across these charts. Accounts of the same provider remain separate where account identity matters, while provider totals combine their measurements. Hover or focus a bar for its exact value and calculation context.
+
+Antigravity quotas that report only a count are [excluded from account usage history](../concepts/usage-and-cost.md).
 
 Account usage is account-wide. It may include other projects and direct CLI sessions, so these charts compare project work with account consumption; they do not prove that all account consumption came from this project.
 

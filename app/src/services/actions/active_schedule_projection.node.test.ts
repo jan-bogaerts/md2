@@ -4,6 +4,8 @@ import type { AnySchedule } from '../../data/action_schedule_types'
 import type { Card } from '../../data/data_types'
 import { projectActiveSchedules } from './active_schedule_projection'
 import { DEFAULT_AGENT_ACCOUNTS } from '../../data/agent_accounts'
+import { accountUsageKey } from '../agents/account_usage_provider'
+import { ACCOUNT_USAGE_PROVIDERS } from '../agents/account_usage_providers'
 
 const action = { id: 'implement', label: 'Implement' } as ActionDefinition
 const card = {
@@ -45,7 +47,7 @@ describe('projectActiveSchedules', () => {
     it('resolves a current card path by internal ID instead of persisted context path', () => {
         const sources = {
             actions: [action], agentAccounts: DEFAULT_AGENT_ACCOUNTS, cards: [card],
-            claudeSnapshots: new Map(), codexSnapshots: new Map(),
+            accountUsageProviders: ACCOUNT_USAGE_PROVIDERS, accountUsageSnapshots: new Map(),
             defaultAccountId: () => 'claude-initial',
         }
         const [item] = projectActiveSchedules([actionSchedule()], sources)
@@ -60,8 +62,8 @@ describe('projectActiveSchedules', () => {
             actions: [action],
             agentAccounts: DEFAULT_AGENT_ACCOUNTS,
             cards: [card],
-            claudeSnapshots: new Map([['claude-initial', { accountId: 'claude-initial', available: true, observedAt: 1, windows: [{ id: 'weekly', resetsAt: 2, usedPercent: 10 }] }]]),
-            codexSnapshots: new Map(),
+            accountUsageProviders: ACCOUNT_USAGE_PROVIDERS,
+            accountUsageSnapshots: new Map([[accountUsageKey('claude', 'claude-initial'), { accountId: 'claude-initial', available: true, observedAt: 1, windows: [{ id: 'weekly', resetsAt: 2, usedPercent: 10 }] }]]),
             defaultAccountId: () => 'claude-initial',
         })
 
@@ -82,11 +84,11 @@ describe('projectActiveSchedules', () => {
             actions: [action],
             agentAccounts: DEFAULT_AGENT_ACCOUNTS,
             cards: [card],
-            claudeSnapshots: new Map([['claude-initial', {
+            accountUsageProviders: ACCOUNT_USAGE_PROVIDERS,
+            accountUsageSnapshots: new Map([[accountUsageKey('claude', 'claude-initial'), {
                 accountId: 'claude-initial', available: true, observedAt: 1,
                 windows: [{ id: 'weekly', resetsAt: 2, usedPercent: 10 }],
             }]]),
-            codexSnapshots: new Map(),
             defaultAccountId: () => 'claude-initial',
         })
 

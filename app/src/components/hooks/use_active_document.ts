@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { openFilesService, type OpenDocument } from '../../services/open_files_service'
 import { useDialogError } from './use_dialog_error'
+import { agentInstructionDocumentKey } from '../../services/agent_instructions/agent_instruction_file'
 
 const INVALID_ACTION_PATH_PREFIX = '\u0000invalid-action-path:'
 const ACTIVE_DOCUMENT_STATUS = { active: true, error: null }
@@ -15,6 +16,7 @@ function subscribeToOpenFiles(onStoreChange: () => void) {
 
 function documentPath(document: OpenDocument | null) {
     if (!document) return null
+    if (document.kind === 'instruction') return agentInstructionDocumentKey(document.getObject())
     if (document.kind !== 'action') return document.getObject().path
     const { id, sourcePath } = document.getObject()
     if (!sourcePath) return `${INVALID_ACTION_PATH_PREFIX}${id}`

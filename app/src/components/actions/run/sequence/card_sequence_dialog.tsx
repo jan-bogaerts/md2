@@ -18,9 +18,7 @@ import { DEFAULT_AGENT_SELECTION } from '../../../../data/agent_selection';
 import { DEFAULT_AGENT_ACCOUNTS } from '../../../../data/agent_accounts';
 import { mergeAgentProfiles } from '../../../../data/agent_profiles';
 import { agentModelOptions } from '../../../../data/agent_model_options';
-import { useClaudeRateLimits } from '../../../hooks/use_claude_rate_limits'
-import { useCodexRateLimits } from '../../../hooks/use_codex_rate_limits'
-import { initialAgentAccountId } from '../../../../data/agent_accounts'
+import { useAccountRateLimits } from '../../../hooks/use_account_rate_limits'
 import { useProjectConfig } from '../../../hooks/use_project_config'
 import { useWorktrees } from '../../../hooks/use_worktrees';
 import { accountTrackerOptions, cardScheduleOptions, scheduleTargetStates } from '../schedule/action_schedule_options'
@@ -99,10 +97,7 @@ export function CardSequenceDialog({ service = cardSequenceDraftService }: CardS
     const triggerAccount = snapshot.triggerType === 'account-reset'
         ? accounts.find(({ id }) => id === snapshot.accountId) ?? null
         : null
-    const claudeTriggerAccount = triggerAccount?.agent === 'claude' ? triggerAccount : null
-    const codexTriggerAccount = triggerAccount?.agent === 'codex' ? triggerAccount : null
-    const claudeState = useClaudeRateLimits(claudeTriggerAccount?.id ?? initialAgentAccountId('claude'))
-    const codexState = useCodexRateLimits(codexTriggerAccount?.id ?? initialAgentAccountId('codex'))
+    const triggerAccountState = useAccountRateLimits(triggerAccount)
     const handleCardSourcesChange = useCallback(() => service.refreshCardSources(), [service]);
     useEffect(() => {
         if (!snapshot.open) return;
@@ -133,8 +128,8 @@ export function CardSequenceDialog({ service = cardSequenceDraftService }: CardS
     )
     const readyStates = useMemo(() => scheduleTargetStates(projectConfig?.states), [projectConfig?.states])
     const accountTrackers = useMemo(
-        () => accountTrackerOptions(claudeTriggerAccount, claudeState, codexTriggerAccount, codexState),
-        [claudeState, claudeTriggerAccount, codexState, codexTriggerAccount],
+        () => accountTrackerOptions(triggerAccount, triggerAccountState),
+        [triggerAccount, triggerAccountState],
     )
     const triggerCards = useMemo(
         () => cardScheduleOptions(activeCards.filter(({ header }) => (

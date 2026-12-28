@@ -48,6 +48,7 @@ const DATA_METHODS = [
     'launchMergeConflictResolver',
     'listBranches',
     'listAgentConversationReferences',
+    'listClaudeMemoryFiles',
     'listRepositoryFiles',
     'listTopLevelFolders',
     'loadActionFiles',
@@ -56,6 +57,7 @@ const DATA_METHODS = [
     'loadAgentModelCatalog',
     'loadAgentConversation',
     'loadActivityConversations',
+    'loadClaudeMemoryFile',
     'loadFile',
     'loadImageFile',
     'loadLocalJsonFile',
@@ -146,6 +148,7 @@ const AGENT_ACCOUNT_METHODS = [
 const EVENT_METHODS = new Set(['runSearchRegexpAgent']);
 const CODEX_RUNTIME_METHODS = ['consumeCodexRateLimitResetCredit', 'getCodexRateLimits'];
 const CLAUDE_RUNTIME_METHODS = ['getClaudeRateLimits'];
+const ANTIGRAVITY_RUNTIME_METHODS = ['getAntigravityRateLimits', 'updateAntigravityCli'];
 
 let nextEventId = 1;
 let desktopConfig = readArgumentJson('md2-desktop-config', {});
@@ -316,6 +319,7 @@ if (!isAllowedOrigin()) {
         onMergeConflictSessionChanged: (callback) => subscribeBridge('onMergeConflictSessionChanged', [], callback),
         onAgentModelCatalogChanged: (callback) => subscribeBridge('onAgentModelCatalogChanged', [], callback),
         onWorktreesChanged: (callback) => subscribeBridge('onWorktreesChanged', [], callback),
+        watchClaudeMemory: (project, callback) => subscribeBridge('watchClaudeMemory', [project], callback),
         watchProject: (project, callback) => subscribeBridge('watchProject', [project], callback),
     };
     const actionBridge = {
@@ -333,6 +337,10 @@ if (!isAllowedOrigin()) {
     const claudeRuntimeBridge = {
         ...createBridge(CLAUDE_RUNTIME_METHODS),
         onClaudeRateLimits: (callback) => subscribeBridge('onClaudeRateLimits', [], callback),
+    };
+    const antigravityRuntimeBridge = {
+        ...createBridge(ANTIGRAVITY_RUNTIME_METHODS),
+        onAntigravityRateLimits: (callback) => subscribeBridge('onAntigravityRateLimits', [], callback),
     };
     const agentAccountBridge = createBridge(AGENT_ACCOUNT_METHODS);
     const updatesBridge = {
@@ -360,6 +368,7 @@ if (!isAllowedOrigin()) {
     contextBridge.exposeInMainWorld('md2Actions', actionBridge);
     contextBridge.exposeInMainWorld('md2AgentAccounts', agentAccountBridge);
     contextBridge.exposeInMainWorld('md2ClaudeRuntime', claudeRuntimeBridge);
+    contextBridge.exposeInMainWorld('md2AntigravityRuntime', antigravityRuntimeBridge);
     contextBridge.exposeInMainWorld('md2CodexRuntime', codexRuntimeBridge);
     contextBridge.exposeInMainWorld('md2Updates', updatesBridge);
 }

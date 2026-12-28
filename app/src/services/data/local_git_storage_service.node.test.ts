@@ -73,6 +73,46 @@ describe('LocalGitStorageService binary write path', () => {
         expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'Native watcher unavailable' }))
     })
 
+    it('lists, loads and writes Claude memory through the bridge', async () => {
+        const project = { branch: 'main', id: 'local', rootPath: 'C:/repo' }
+        const listClaudeMemoryFiles = vi.fn().mockResolvedValue(['MEMORY.md'])
+        const loadClaudeMemoryFile = vi.fn().mockResolvedValue({ content: '# Memory', name: 'MEMORY.md' })
+        const writeFiles = vi.fn(async () => undefined)
+        const service = new LocalGitStorageService()
+        service.init({ bridge: createBridge({ listClaudeMemoryFiles, loadClaudeMemoryFile, writeFiles }) })
+        const request = { branch: 'main', claudeMemoryFiles: [{ content: '# New', expectedContent: '# Memory', name: 'MEMORY.md' }], files: [] }
+
+        await expect(service.listClaudeMemoryFiles(project)).resolves.toEqual(['MEMORY.md'])
+        await expect(service.loadClaudeMemoryFile(project, 'MEMORY.md')).resolves.toEqual({ content: '# Memory', name: 'MEMORY.md' })
+        await service.writeFiles(request)
+
+        expect(writeFiles).toHaveBeenCalledWith(request)
+        expect(service.hasPendingPush(project)).toBe(false)
+    })
+
+    it('routes Claude memory watch events and failures and returns the bridge cleanup', () => {
+        let notify: Parameters<NonNullable<ElectronDataBridge['watchClaudeMemory']>>[1] = () => undefined
+        const cleanup = vi.fn()
+        const watchClaudeMemory = vi.fn((_project, callback: typeof notify) => {
+            notify = callback
+
+            return cleanup
+        })
+        const service = new LocalGitStorageService()
+        service.init({ bridge: createBridge({ watchClaudeMemory }) })
+        const onChange = vi.fn()
+        const onError = vi.fn()
+
+        const stop = service.watchClaudeMemory({ branch: 'main', id: 'local', rootPath: 'C:/repo' }, onChange, vi.fn(), onError)
+        notify({ changeKind: 'changed', name: 'MEMORY.md' })
+        notify({ error: 'watch failed' })
+        stop()
+
+        expect(onChange).toHaveBeenCalledWith({ changeKind: 'changed', name: 'MEMORY.md' })
+        expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'watch failed' }))
+        expect(cleanup).toHaveBeenCalledOnce()
+    })
+
     it('forwards worktree state subscription and cleanup to the bridge', () => {
         const cleanup = vi.fn()
         const onWorktreesChanged = vi.fn(() => cleanup)

@@ -1,8 +1,11 @@
+import type { ActivityStatsCalculationResult } from '../../../../shared/project_stats.mjs';
 import type { ActionFile } from '../../data/action_types';
 import type { AnySchedule } from '../../data/action_schedule_types';
 import type {
     AgentConversation,
     BranchReference,
+    ClaudeMemoryFile,
+    ClaudeMemoryWatchEvent,
     CommitPrimaryChangesRequest,
     CommitRequest,
     CommitResult,
@@ -43,10 +46,11 @@ import {
     type RemoteControlSubscriptionPayload,
 } from './remote_control_callback_subscription';
 import { RemoteControlClaudeRuntimeBridge } from './remote_control_claude_runtime_bridge';
+import { RemoteControlAntigravityRuntimeBridge } from './remote_control_antigravity_runtime_bridge';
 import { RemoteControlClient } from './remote_control_client';
 import { RemoteControlCodexRuntimeBridge } from './remote_control_codex_runtime_bridge';
 import { RemoteControlDesktopConfigTransport } from './remote_control_desktop_config_transport';
-import { RemoteControlProjectWatch } from './remote_control_project_watch';
+import { CLAUDE_MEMORY_WATCH_SUBSCRIPTION, RemoteControlProjectWatch } from './remote_control_project_watch';
 
 interface WorktreesChangedPayload extends RemoteControlSubscriptionPayload {
     state: WorktreeState;
@@ -73,6 +77,7 @@ export class RemoteControlStorageService implements StorageService {
     readonly client = new RemoteControlClient();
     readonly actionBridge = new RemoteControlActionBridge(this.client);
     readonly claudeRuntimeBridge = new RemoteControlClaudeRuntimeBridge(this.client);
+    readonly antigravityRuntimeBridge = new RemoteControlAntigravityRuntimeBridge(this.client);
     readonly codexRuntimeBridge = new RemoteControlCodexRuntimeBridge(this.client);
     readonly desktopConfigTransport = new RemoteControlDesktopConfigTransport(this.client);
     private readonly pendingPushBranches = new Set<string>();
@@ -134,12 +139,33 @@ export class RemoteControlStorageService implements StorageService {
         return this.client.request<MarkdownFile>('loadTextFile', [project, path]);
     }
 
+    async listClaudeMemoryFiles(project: ProjectReference): Promise<string[]> {
+        return this.client.request<string[]>('listClaudeMemoryFiles', [project]);
+    }
+
+    async loadClaudeMemoryFile(project: ProjectReference, name: string): Promise<ClaudeMemoryFile> {
+        return this.client.request<ClaudeMemoryFile>('loadClaudeMemoryFile', [project, name]);
+    }
+
     async loadProjectAsset(project: ProjectReference, path: string): Promise<ProjectAsset> {
         return this.client.request<ProjectAsset>('loadProjectAsset', [project, path]);
     }
 
     async loadImageFile(filePath: string): Promise<ProjectAsset> {
         return this.client.request<ProjectAsset>('loadImageFile', [filePath]);
+    }
+
+    /** Runs the activity stats calculation on the desktop host so only the aggregated result crosses the socket. */
+    async calculateActivityStats(
+        project: ProjectReference,
+        paths: string[],
+        calculationId: string,
+    ): Promise<ActivityStatsCalculationResult> {
+        return this.client.request<ActivityStatsCalculationResult>('calculateActivityStats', [project, paths, calculationId]);
+    }
+
+    async cancelActivityStatsCalculation(calculationId: string): Promise<void> {
+        await this.client.request('cancelActivityStatsCalculation', [calculationId]);
     }
 
     async listRepositoryFiles(project: ProjectReference): Promise<string[]> {
@@ -317,6 +343,19 @@ export class RemoteControlStorageService implements StorageService {
 
     onMergeConflictSessionChanged(callback: (session: MergeConflictSession | null) => void): () => void {
         return startCallbackSubscription(this.client, MERGE_CONFLICT_SUBSCRIPTION, callback);
+    }
+
+    watchClaudeMemory(
+        project: ProjectReference,
+        onChange: (event: ClaudeMemoryWatchEvent) => void,
+        onRestored: () => void,
+        onError: (error: Error) => void,
+    ): () => void {
+        const callbacks = { onChange, onError, onRestored };
+        const watch = new RemoteControlProjectWatch(this.client, project, callbacks, CLAUDE_MEMORY_WATCH_SUBSCRIPTION);
+        watch.start();
+
+        return () => watch.stop();
     }
 
     watchProject(

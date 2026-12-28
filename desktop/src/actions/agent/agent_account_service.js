@@ -7,6 +7,7 @@ const { findAgentProfile } = require('../../../../shared/agent_profiles.mjs');
 const { normalizePath } = require('../../../../shared/path_utils.mjs');
 const { DIRECTORY_ACCOUNT_KIND, findAgentAccount, supportsAgentAccounts } = require('./agent_accounts.mjs');
 const { createAgentAccountEnvironment } = require('./agent_account_environment');
+const { requireAgentProviderCapability } = require('./providers/agent_provider_registry');
 const { terminateProcessTree } = require('../process_tree');
 
 const AGENT_ACCOUNT_STATUS = Object.freeze({
@@ -16,10 +17,6 @@ const AGENT_ACCOUNT_STATUS = Object.freeze({
     loginRequired: 'loginRequired',
     notIsolated: 'notIsolated',
 });
-// Codex may otherwise keep credentials in the shared OS credential store, which defeats directory isolation.
-const CODEX_FILE_CREDENTIAL_STORE_ARGUMENTS = ['-c', 'cli_auth_credentials_store=file'];
-const CODEX_CREDENTIAL_FILE_NAME = 'auth.json';
-const CLAUDE_LOGIN_PROMPT = '/login';
 const STATUS_CHECK_TIMEOUT_MS = 30000;
 const SUCCESS_EXIT_CODE = 0;
 const FIRST_NAME_SUFFIX = 2;
@@ -39,18 +36,9 @@ function directoryComparisonKey(directory, platform) {
     return platform === 'win32' ? normalized.toLowerCase() : normalized;
 }
 
-function buildLoginArguments(account) {
-    if (account.agent === 'claude') return [CLAUDE_LOGIN_PROMPT];
-    const storeArguments = account.kind === DIRECTORY_ACCOUNT_KIND ? CODEX_FILE_CREDENTIAL_STORE_ARGUMENTS : [];
-
-    return ['login', ...storeArguments];
-}
-
-function buildStatusArguments(account) {
-    if (account.agent === 'claude') return ['auth', 'status'];
-    const storeArguments = account.kind === DIRECTORY_ACCOUNT_KIND ? CODEX_FILE_CREDENTIAL_STORE_ARGUMENTS : [];
-
-    return ['login', 'status', ...storeArguments];
+/** The provider's account interface; explicit requests for an agent without accounts fail before any CLI starts. */
+function accountProvider(account) {
+    return requireAgentProviderCapability(account.agent, 'accounts').accounts;
 }
 
 /** Derives a display name from the folder name that is unique among the agent's accounts. */
@@ -123,6 +111,7 @@ class AgentAccountService {
     /** Lets the user pick one folder, creates it when needed, and stores a new directory account for it. */
     async addAccount(agent) {
         if (!supportsAgentAccounts(agent)) throw new Error(`Agent does not support accounts: ${String(agent)}`);
+        if (!accountProvider({ agent }).directoryVariable) throw new Error(`Agent does not support account directories: ${agent}`);
         const directory = await this.selectAccountDirectory(null);
         if (!directory) return null;
         const config = this.loadConfig();
@@ -182,7 +171,8 @@ class AgentAccountService {
         const account = requireAccount(config, accountId);
         this.requireNoLogin(accountId);
         if (!(await this.isDirectoryAvailable(account))) throw new Error(`Agent account directory is unavailable: ${account.configDirectory}`);
-        const { argumentsList, environment, executable } = await this.resolveCommand(config, account, buildLoginArguments(account));
+        const loginArguments = accountProvider(account).buildLoginArguments(account);
+        const { argumentsList, environment, executable } = await this.resolveCommand(config, account, loginArguments);
         const child = this.spawn(executable, argumentsList, {
             cwd: this.homeDirectory,
             detached: true,
@@ -210,7 +200,8 @@ class AgentAccountService {
 
     async checkStatus(account) {
         if (!(await this.isDirectoryAvailable(account))) return AGENT_ACCOUNT_STATUS.directoryUnavailable;
-        const statusArguments = buildStatusArguments(account);
+        const accounts = accountProvider(account);
+        const statusArguments = accounts.buildStatusArguments(account);
         const { argumentsList, environment, executable } = await this.resolveCommand(this.loadConfig(), account, statusArguments);
         const child = this.spawn(executable, argumentsList, {
             cwd: this.homeDirectory,
@@ -221,8 +212,8 @@ class AgentAccountService {
         });
         const exitCode = await this.waitForExit(child, this.statusTimeoutMs);
         if (exitCode !== SUCCESS_EXIT_CODE) return AGENT_ACCOUNT_STATUS.loginRequired;
-        if (account.agent === 'codex' && account.kind === DIRECTORY_ACCOUNT_KIND) {
-            const credentialFile = path.join(path.resolve(account.configDirectory), CODEX_CREDENTIAL_FILE_NAME);
+        if (accounts.isolationCredentialFile && account.kind === DIRECTORY_ACCOUNT_KIND) {
+            const credentialFile = path.join(path.resolve(account.configDirectory), accounts.isolationCredentialFile);
             if (!(await this.pathExists(credentialFile))) return AGENT_ACCOUNT_STATUS.notIsolated;
         }
 

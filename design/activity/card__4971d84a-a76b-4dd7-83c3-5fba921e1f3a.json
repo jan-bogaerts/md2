@@ -1,0 +1,359 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": "4971d84a-a76b-4dd7-83c3-5fba921e1f3a",
+      "cardPath": "design/feature_descriptions/J_84_check_for_features.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 26746
+      },
+      "entries": [
+        {
+          "content": "can you check that repo and see which features we could pull into our own app?",
+          "id": "submission-11050a71-3bb7-4faa-a6d9-e2b31595ba06",
+          "kind": "message",
+          "providerTurnId": "01a2b733-1386-7fc2-8790-8acfc0e7de75",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-27T11:11:46.333Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the workspace for a reference to the repo and review what our app already supports so I can identify useful gaps.\n\n",
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2b733-1386-7fc2-8790-8acfc0e7de75",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-27T11:11:52.857Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem design/feature_descriptions -Name'",
+          "content": "diagram_edit_refactor\r\nB_287_error_remote_method_prepareworktree_failed_linke.md\r\nB_288_error_requested_project_is_not_the_active_worktre.md\r\nB_292_error_conversation_entry_index_out_of_range_152.md\r\nB_293_error_resolved_local_repository_has_no_root_path.md\r\nB_295_error_git_command_timed_out_command_git_statu.md\r\nB_368_error_minified_lexical_error_66_visit_https_l.md\r\nB_369_error_markdown_insertion_requires_a_mounted_edito.md\r\nB_370_error_unsupported_project_asset_type_json.md\r\nB_371_error_agent_conversation_is_no_longer_waiting_for.md\r\nB_372_error_unknown_autofinish_state_ready_in_design_ac.md\r\nB_373_error_missing_agent_prompt.md\r\nB_398_error_command_failed_git_commit_m_add_missing_c.md\r\nB_399_error_command_failed_git_commit_m_add_missing_c.md\r\nB_400_error_linked_worktree_is_currently_being_rebased.md\r\nB_401_error_linked_worktree_has_no_changes_to_integrate.md\r\nB_424_error_cannot_update_a_card_that_is_not_loaded_60.md\r\nB_427_linux_build_not_triggered.md\r\nB_428_dark_theme_not_applied.md\r\nB_429_error_data_service_storage_is_not_initialized.md\r\nB_430_account_usage_dialog_on_mobile_too_big.md\r\nB_431_remote_is_super_slow.md\r\nF-6-animations.md\r\nF_123_release_cards_very_slow.md\r\nF_180_add_extra_event_logging.md\r\nF_198_reconnect_websocket_incomplete.md\r\nF_210_account_limits_use_icon.md\r\nF_226_investigate_integration_of_opencodex.md\r\nF_235_improve_default_values_for_agent_config.md\r\nF_237_add_menu_items_to_markdown_editor.md\r\nF_245_add_support_for_api_pricing_calculation.md\r\nF_258_add_support_for_tags.md\r\nF_259_add_tags_to_stats.md\r\nF_260_remove_owner_components.md\r\nF_332_delete_conversations.md\r\nF_333_bad_error_diagram_action.md\r\nF_334_remove_5_hourly_account_usage.md\r\nF_366_add_support_for_agent_specific_instructions_on_actions_and_global.md\r\nF_367_add_support_for_jev.md\r\nF_374_add_docs_about_editable_diagrams.md\r\nF_381_check_for_codex_cli_updates_at_startup.md\r\nF_390_add_intro.md\r\nF_399_add_switch_to_hide_actions.md\r\nF_403_allow_relabaling_conversations.md\r\nF_415_search_for_poorly_named_items.md\r\nF_425_show_creation_date_and_last_modified_for_cards.md\r\nF_427_shared_actions.md\r\nF_456_open_non_git_folder.md\r\nF_496_compare_tool_and_copy_features.md\r\nF_497_diagrams_linked_to_cards.md\r\nF_500_create_skills_so_it_is_easy_to_write_action_json_files.md\r\nF_501_sentry_allow_multiple_projects.md\r\nF_502_add_about_tab.md\r\nF_503_add_support_for_memory_md.md\r\nF_504_add_support_for_antigravity_cli.md\r\nF_505_documentation_for_adding_agents.md\r\nF_506_define_provider_interfaces_for_agent_clis.md\r\nJ_28_finishing_action_very_slow.md\r\nJ_78_improve_docs.md\r\nJ_81_actions_and_agents_documentation.md\r\nJ_82_dark_theme_too_blue.md\r\nJ_83_remove_affects_button_and_popup.md\r\nJ_84_check_for_features.md\r\npasted-image-1c4cf12a-2a6c-4e32-b42b-134214d25ad3.png\r\npasted-image-3a55203e-7cbc-461a-963e-c92dbb4b01ab.png\r\npasted-image-3cbbe0db-ce0f-4ca2-90c4-cf4199623005.png\r\npasted-image-4e056b05-a9dd-4bb2-bb13-094ca7510720.png\r\npasted-image-63b5e4b1-ce8b-4be3-8218-cf5b7e66dafc.png\r\npasted-image-8ea0621f-14f6-4c38-808a-40ee71b4518f.png\r\npasted-image-93dd1734-6210-40c8-b4b4-b5489b65820a.png\r\npasted-image-cc80c8e3-db60-4f6f-b92e-6cbdf400109f.png\r\n",
+          "durationMs": 125,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem design/feature_descriptions -Name'",
+          "providerItemId": "exec-2eb6d820-5135-4803-8c37-fa06c2ae03f7",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:11:55.771Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git remote -v'",
+          "content": "origin\thttps://github.com/jan-bogaerts/md2.git (fetch)\norigin\thttps://github.com/jan-bogaerts/md2.git (push)\n",
+          "durationMs": 106,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git remote -v'",
+          "providerItemId": "exec-a9d888a6-8a25-4b6c-b027-64931e4f4861",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:11:55.633Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Name'",
+          "content": ".agents\r\n.claude\r\n.codex-schema-temp\r\n.github\r\n.playwright-cli\r\n.tmp-doc-preview\r\n.vscode\r\napp\r\ndesign\r\ndesktop\r\ndocs\r\nnode_modules\r\nrelease\r\nscreenshots\r\nscripts\r\nshared\r\n.gitignore\r\nagents.md\r\nLICENSE\r\nmd2.config.json\r\npackage-lock.json\r\npackage.json\r\nREADME.md\r\n",
+          "durationMs": 351,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Name'",
+          "providerItemId": "exec-0d973459-9be1-4d8e-b9b6-343c3c39d775",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:11:55.875Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content README.md -TotalCount 30'",
+          "content": "# mdÂ²\r\n\r\n**Plan, run, and track AI coding work feature by featureâ€”with local Markdown cards and Git worktrees.**\r\n\r\n> **Download:** [Get the latest Windows x64 installer](https://github.com/jan-bogaerts/md2/releases/latest) Â· [Installation guide](https://jan-bogaerts.github.io/md2/getting-started/install.html)\r\n>\r\n> **Platforms:** mdÂ² is an Electron desktop app. Windows x64 has a signed installer; macOS and Linux can run from source, but do not have prebuilt packages yet.\r\n\r\n[https://github.com/user-attachments/assets/260ec55c-2905-47fa-9952-8f07b8c31c13](https://github.com/user-attachments/assets/260ec55c-2905-47fa-9952-8f07b8c31c13)\r\n\r\n## What mdÂ² does\r\n\r\nmdÂ² organizes AI-assisted development around feature cards and diagrams instead of disconnected chats, terminals, and worktree folders. Cards, designs actions and conversations stay in your Git repository, where both you and your coding agents can use them.\r\n\r\nmdÂ² starts the [Codex CLI](https://github.com/openai/codex) and [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) already installed and authenticated on your machine. It does not call model APIs directly, and either CLI is optional when using mdÂ² as a Markdown-backed project board.\r\n\r\n## Features\r\n\r\n- [Cards](https://jan-bogaerts.github.io/md2/concepts/cards-and-files.html) â€” Keep each specification, conversation, worktree, and result in one Markdown-backed unit of work.\r\n- [Board view](https://jan-bogaerts.github.io/md2/guide/board-view.html) â€” Move and order cards through configurable workflow columns.\r\n- [Agents and accounts](https://jan-bogaerts.github.io/md2/actions/agent-setup.html) â€” Use Codex, Claude, or custom profiles with separate local accounts and models.\r\n- [Reusable actions and conversations](https://jan-bogaerts.github.io/md2/concepts/actions-and-agents.html) â€” Run versioned prompts or commands and keep their history with the target.\r\n- [Git worktrees](https://jan-bogaerts.github.io/md2/guide/worktrees.html) â€” Give parallel card work its own branch and checkout.\r\n- [Commits and diffs](https://jan-bogaerts.github.io/md2/guide/git-and-commits.html) â€” Save, review, push, and compare the work recorded for a card.\r\n- [Scheduling](https://jan-bogaerts.github.io/md2/actions/running-actions.html#scheduling) â€” Start an action by time, account reset, or another card's state.\r\n- [Card sequences](https://jan-bogaerts.github.io/md2/actions/running-actions.html#card-sequences) â€” Run one action across ordered cards with a ready-state gate.\r\n- [For-each actions](https://jan-bogaerts.github.io/md2/actions/for-each.html) â€” Apply one agent action across JSON records with progress and failure controls.\r\n- [JSON data editing](https://jan-bogaerts.github.io/md2/guide/json-data-editor.html) â€” Edit linked objects and tables without leaving the feature context.\r\n- [Diagrams and mindmaps](https://jan-bogaerts.github.io/md2/guide/diagrams.html) â€” Create, explore, edit, and review architecture, dependency, sequence, flowchart, state, entity, and mindmap diagrams.\r\n- [Usage, performance, and cost statistics](https://jan-bogaerts.github.io/md2/guide/stats.html) â€” Compare time, tokens, tool calls, account usage, performance, and estimated subscription cost.\r\n",
+          "durationMs": 141,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content README.md -TotalCount 30'",
+          "providerItemId": "exec-652dfaf5-6a72-4b78-9b8b-5314f6f9f76d",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:00.257Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/J_84_check_for_features.md'",
+          "content": "---\r\nauthor: \r\nid: J_84\r\ninternalId: 4971d84a-a76b-4dd7-83c3-5fba921e1f3a\r\ntitle: check for features\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__4971d84a-a76b-4dd7-83c3-5fba921e1f3a.json\r\npolicy:\r\nafter: a3f669b4-956f-415d-b6c7-2021bf3b7060\r\n---\r\n\r\nsee: [https://github.com/hashfunction/MarkuprPlus](https://github.com/hashfunction/MarkuprPlus)\r\n\r\nwe might introduce a similar feature for recording short videos or screenshots of bugs\r\n",
+          "durationMs": 370,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/J_84_check_for_features.md'",
+          "providerItemId": "exec-4a0de341-c916-4114-85d2-d94614287a6b",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:00.521Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/F_496_compare_tool_and_copy_features.md -TotalCount 20'",
+          "content": "---\r\nauthor: \r\nid: F_496\r\ninternalId: f13bd463-28b4-41aa-b44c-8f31073069e9\r\ntitle: compare tool and copy features\r\nstatus: new\r\nowner: \r\naffects:\r\nagents:\r\npolicy:\r\nafter: 006aa070-18d9-459f-b952-dddb3c46f9ef\r\n---\r\n\r\nfrom: [https://github.com/Soju06/codex-lb](https://github.com/Soju06/codex-lb)\r\n",
+          "durationMs": 233,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/F_496_compare_tool_and_copy_features.md -TotalCount 20'",
+          "providerItemId": "exec-8b69ae77-1e70-46d5-9d67-6b232bcd8f1d",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:00.374Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -il \"desktopCapturer|MediaRecorder|screen capture|screenshot|video recording\" app/src desktop/src docs | Select-Object -First 35'",
+          "content": "docs\\README.md\r\ndocs\\guide\\remote-control.md\r\ndocs\\guide\\git-and-commits.md\r\ndocs\\guide\\board-view.md\r\ndocs\\guide\\text-view.md\r\ndocs\\guide\\sentry.md\r\ndocs\\actions\\running-actions.md\r\ndocs\\concepts\\actions-and-agents.md\r\n",
+          "durationMs": 134,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -il \"desktopCapturer|MediaRecorder|screen capture|screenshot|video recording\" app/src desktop/src docs | Select-Object -First 35'",
+          "providerItemId": "exec-605c5157-c288-4dde-8f9d-9e306bd097e6",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:10.209Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "Repository full name: hashfunction/MarkuprPlus\nPath: README.md",
+          "durationMs": 1381,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-10",
+          "kind": "event",
+          "label": "codex_apps: github.fetch_file",
+          "output": "Type: text\nText: Action completed.\nContent: <p align=\"center\">\n  <img src=\"src/renderer/assets/logo.svg\" alt=\"MarkuprPlus\" width=\"80\" height=\"80\">\n</p>\n\n<h1 align=\"center\">MarkuprPlus</h1>\n\n<p align=\"center\">\n  <strong>You see it. You say it. Your AI fixes it.</strong>\n</p>\n\n<p align=\"center\">\n  <strong>A Windows and macOS desktop app, CLI, and MCP server for visual feedback.</strong><br>\n  Record and annotate from your desktop, process recordings from the terminal, or give your AI agent screen capture tools.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/releases/latest\"><strong>Download for Windows or macOS</strong></a> &middot;\n  <a href=\"#cli\">Use the CLI</a> &middot;\n  <a href=\"#mcp-server\">Connect an MCP client</a> &middot;\n  <a href=\"markuprx-action/README.md\">GitHub Action</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"marketing-video/markuprplus-explainer-v10b-four-step-tour-natural-agent.mp4\">\n    <img src=\"docs/images/markuprplus/product-tour-v10-poster.png\" alt=\"Watch the 33-second MarkuprPlus product tour\" width=\"900\">\n  </a>\n</p>\n\n<p align=\"center\">\n  <a href=\"marketing-video/markuprplus-explainer-v10b-four-step-tour-natural-agent.mp4\"><strong>▶ Watch the 33-second product tour</strong></a>\n</p>\n\n<p align=\"center\">\n  Pick a window. Talk through what's wrong. Circle it while it happens.<br>\n  Every circle becomes its own issue, with its own screenshot, ready to paste into your coding agent.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/ci.yml?query=branch%3Amain\"><img src=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/ci.yml/badge.svg?branch=main\" alt=\"CI\"></a>\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/nightly.yml\"><img src=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/nightly.yml/badge.svg\" alt=\"Nightly\"></a>\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/deploy-landing.yml?query=branch%3Amain\"><img src=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/deploy-landing.yml/badge.svg?branch=main\" alt=\"Deploy\"></a>\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/test-action.yml\"><img src=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/test-action.yml/badge.svg\" alt=\"Action\"></a>\n  <a href=\"https://github.com/hashfunction/MarkuprPlus/actions/workflows/ci.yml\"><img src=\"https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/hashfunction/MarkuprPlus/badges/coverage.json\" alt=\"Coverage\"></a>\n</p>\n\n<p align=\"center\">\n  <img src=\"https://img.shields.io/badge/version-3.2.0-f59e0b?style=flat-square\" alt=\"Version 3.2.0\">\n  <img src=\"https://img.shields.io/badge/desktop-Windows%20%7C%20macOS-lightgrey?style=flat-square\" alt=\"Desktop app for Windows and macOS\">\n  <a href=\"#cli\"><img src=\"https://img.shields.io/badge/CLI-markuprplus-blue?style=flat-square\" alt=\"MarkuprPlus CLI\"></a>\n  <a href=\"#mcp-server\"><img src=\"https://img.shields.io/badge/MCP-server-blue?style=flat-square\" alt=\"MCP server for AI agents\"></a>\n  <img src=\"https://img.shields.io/badge/transcription-local%20Whisper-4ade80?style=flat-square\" alt=\"Local Whisper transcription\">\n  <a href=\"LICENSE\"><img src=\"https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square\" alt=\"License\"></a>\n</p>\n\n<p align=\"center\">\n  <a href=\"#quick-start\">Quick Start</a> &middot;\n  <a href=\"#the-loop\">The Loop</a> &middot;\n  <a href=\"#what-lands-in-your-folder\">Output</a> &middot;\n  <a href=\"#every-surface\">Screenshots</a> &middot;\n  <a href=\"#report-providers\">Providers</a> &middot;\n  <a href=\"#mcp-server\">MCP</a> &middot;\n  <a href=\"#cli\">CLI</a>\n</p>\n\n---\n\n<p align=\"center\">\n  <img src=\"docs/images/markuprplus/target-clean.png\" alt=\"An app under review, unmarked\" width=\"290\">\n  &nbsp;&nbsp;\n  <img src=\"docs/images/markuprplus/marked-issue-001.png\" alt=\"The same screen with a red freehand ellipse around the problem\" width=\"290\">\n</p>\n\n<p align=\"center\">\n  <em>Hold <code>Ctrl</code> on Windows or <code>Cmd</code> on macOS, \n[19756 characters omitted]\n|\n|---|---|\n| `markuprplus analyze <video>` | Turn an existing recording into a structured report |\n| `markuprplus watch [dir]` | Process new recordings from a folder as they land |\n| `markuprplus doctor` | Check your environment for dependencies and configuration |\n| `markuprplus init` | Scaffold configuration |\n| `markuprplus push github <report>` | Create GitHub issues from a report |\n| `markuprplus push linear <report>` | Create Linear issues from a report |\n\n```bash\nmarkuprplus analyze ./recording.mov --output ./reports\nmarkuprplus analyze ./recording.mov --template github-issue\nmarkuprplus analyze ./recording.mov --no-frames        # transcript only\nmarkuprplus watch ~/Desktop --output ./reports\nmarkuprplus push github ./report.md --repo myorg/myapp --dry-run\n```\n\n**Output templates:** `markdown` (default) · `json` · `github-issue` · `linear` · `jira`\nThe desktop app also exports `html` and `pdf`.\n\n**Requirements:** Node.js 20.9+ and [ffmpeg](https://ffmpeg.org/) on your `PATH` (`brew install ffmpeg` / `apt install ffmpeg` / `choco install ffmpeg`).\n\n<p align=\"center\">\n  <img src=\"assets/demo-cli.gif\" alt=\"MarkuprPlus desktop-to-report workflow demo\" width=\"800\">\n</p>\n\n## Integrations\n\n### GitHub Action\n\nAnalyze recordings in CI and post structured feedback on the pull request that needs it:\n\n```yaml\n- uses: eddiesanjuan/markuprx-action@v1\n  with:\n    video-path: ./recordings/\n    github-token: ${{ secrets.GITHUB_TOKEN }}\n    create-issues: 'true'\n```\n\nSee [markuprx-action/README.md](markuprx-action/README.md) for every input.\n\n### Issue trackers\n\nPush each finding straight into GitHub Issues or Linear — screenshot, narration, timestamp, and capture context already formatted — from the app, the CLI, or your agent over MCP.\n\n## Keyboard Shortcuts\n\n| Action | macOS | Windows |\n|---|---|---|\n| Start / stop recording | `Cmd+Shift+F` | `Ctrl+Shift+F` |\n| Mark the live screen | hold `Cmd` and drag | hold `Ctrl` and drag |\n| Manual screenshot | `Cmd+Shift+S` | `Ctrl+Shift+S` |\n| Pause / resume | `Cmd+Shift+P` | `Ctrl+Shift+P` |\n| Settings | `Cmd+,` | `Ctrl+,` |\n\nRecording, screenshot, and pause are global and rebindable in **Settings → Hotkeys**. Full reference: [docs/KEYBOARD_SHORTCUTS.md](docs/KEYBOARD_SHORTCUTS.md).\n\n## How It Works\n\n```\n                    +-----------+\n  Screen + Voice -> | Whisper   | -> Timestamped transcript\n                    +-----------+\n                         |\n                    +-----------+\n                    | Aligner   | -> Marks matched to the words around them\n                    +-----------+\n                         |\n                    +-----------+\n                    | Provider  | -> Structure and severity (or local rules)\n                    +-----------+\n                         |\n                    +-----------+\n                    | Generator | -> Markdown, HTML, JSON, PDF, or tracker-ready\n                    +-----------+\n```\n\nThe pipeline degrades gracefully at every step. No ffmpeg? Transcript-only output. No Whisper model? Timer-based screenshots. No provider? Local rules. A failure anywhere still leaves you a report and the raw session on disk.\n\nFor architecture details, see [CLAUDE.md](CLAUDE.md).\n\n## Development\n\n```bash\nnpm install\nnpm run dev\n```\n\n| Command | Description |\n|---------|-------------|\n| `npm run dev` | Development mode with hot reload |\n| `npm run build` | Build everything (desktop + CLI + MCP) |\n| `npm test` | Run all tests |\n| `npm run lint` | Lint |\n| `npm run typecheck` | Type check |\n\n## Contributing\n\n1. Fork the repository\n2. Create a feature branch: `git checkout -b feature/your-feature`\n3. Run tests: `npm test && npm run lint && npm run typecheck`\n4. Open a Pull Request\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.\n\n## License\n\nMIT — see [LICENSE](LICENSE).\n\n---\n\n<p align=\"center\">\n  <a href=\"https://www.markuprplus.com\">www.markuprplus.com</a>\n</p>\n\nEncoding: utf-8\nSha: fda158053dcd8ffbf9ad48ba6cb963c8ff2c6182\nDisplay url: https://github.com/hashfunction/MarkuprPlus/blob/main/README.md\nDisplay title: README.md",
+          "providerItemId": "exec-af0b1542-c3a4-44be-a4b3-59a9d3755f53",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:15.452Z",
+          "type": "mcpToolCall"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"paste|image|attachment|dictat|voice\" docs/guide/text-view.md docs/actions/running-actions.md'",
+          "content": "docs/guide/text-view.md:24:Card tabs show their properties above a Markdown editor with a formatting toolbar for bold, italic, lists, links, images, tables, and code blocks. Plain Markdown files use the same editor without card properties. Actions and JSON data use their own structured editors, described below.\n",
+          "durationMs": 94,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"paste|image|attachment|dictat|voice\" docs/guide/text-view.md docs/actions/running-actions.md'",
+          "providerItemId": "exec-439fa683-b6b3-41e6-b2e4-e4718b8d4d90",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:20.755Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files app/src desktop/src | rg -i \"paste.*image|image.*paste|speech|dictat|project_asset|voice|attachment\" | Select-Object -First 35'",
+          "content": "app/src\\services\\attachments\\new_card_attachment_workflow.ts\r\napp/src\\services\\attachments\\new_card_attachment_workflow.service.test.ts\r\napp/src\\services\\attachments\\card_image_source.ts\r\napp/src\\services\\attachments\\card_image_source.service.test.ts\r\napp/src\\services\\attachments\\attachment_workflow.ts\r\napp/src\\services\\attachments\\attachment_workflow.service.test.ts\r\napp/src\\services\\attachments\\attachment_choice_service.ts\r\napp/src\\services\\attachments\\attachment_choice_service.service.test.ts\r\napp/src\\services\\data\\card_attachment_operations.ts\r\napp/src\\services\\data\\card_attachment_operations.test.ts\r\napp/src\\components\\editor\\attachments\\markdown_attachment_control.tsx\r\napp/src\\components\\editor\\attachments\\markdown_attachment_control.grouped.test.tsx\r\napp/src\\components\\editor\\attachments\\attachment_choice_dialog.tsx\r\napp/src\\components\\editor\\attachments\\attachment_choice_dialog.grouped.test.tsx\r\napp/src\\components\\shell\\project\\new_card_dialog_attachment.grouped.test.tsx\r\n",
+          "durationMs": 194,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files app/src desktop/src | rg -i \"paste.*image|image.*paste|speech|dictat|project_asset|voice|attachment\" | Select-Object -First 35'",
+          "providerItemId": "exec-50479acd-5bf8-43b3-bdec-626811806744",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:20.873Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/attachments/new_card_attachment_workflow.ts -TotalCount 65'",
+          "content": "import { copyAndApplyAttachments } from '../data/card_attachment_operations'\r\nimport { projectSessionService } from '../project/project_session_service'\r\nimport { attachmentChoiceService } from './attachment_choice_service'\r\nimport { attachmentMarkdown, type AttachmentMarkdownInserter } from './attachment_workflow'\r\n\r\n/** Runs Markdown attachment choice with new-card draft ownership. */\r\nexport async function attachFilesToNewCardMarkdown(files: File[], insertMarkdown: AttachmentMarkdownInserter) {\r\n    const selection = await attachmentChoiceService.choose(files)\r\n    if (!selection) return\r\n\r\n    if (selection.choice === 'original') {\r\n        if (!selection.originalPaths) throw new Error('Original attachment paths are unavailable')\r\n        await insertMarkdown(attachmentMarkdown(files, selection.originalPaths, true))\r\n        return\r\n    }\r\n\r\n    await copyAndApplyAttachments(\r\n        files,\r\n        (selectedFiles) => projectSessionService.copyNewCardAttachments(selectedFiles),\r\n        async (attachments) => insertMarkdown(attachmentMarkdown(\r\n            files,\r\n            attachments.map(({ fileName }) => fileName),\r\n            false,\r\n        )),\r\n        (paths) => projectSessionService.deleteNewCardDraftAttachments(paths),\r\n    )\r\n}\r\n",
+          "durationMs": 66,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/attachments/new_card_attachment_workflow.ts -TotalCount 65'",
+          "providerItemId": "exec-215614bf-3fd2-42c2-a3fd-f806cdefb8ba",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:25.932Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"webm|mp4|video/|pasted-image|image/png\" app/src/services desktop/src shared -g \"!*test*\" | Select-Object -First 20'",
+          "content": "desktop/src\\project\\project_files.js:36:    '.png': 'image/png',\r\napp/src/services\\github\\github_storage_normalizers.ts:66:    if (extension === 'png') return 'image/png'\r\ndesktop/src\\integrations\\remote_control_service.js:22:    '.png': 'image/png',\r\napp/src/services\\data\\card_image_operations.ts:9:const PASTED_IMAGE_NAME_PREFIX = 'pasted-image-'\r\napp/src/services\\data\\card_image_operations.ts:13:    'image/png': '.png',\r\n",
+          "durationMs": 159,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -in \"webm|mp4|video/|pasted-image|image/png\" app/src/services desktop/src shared -g \"!*test*\" | Select-Object -First 20'",
+          "providerItemId": "exec-6cde75c7-df54-4282-be12-9bbfac024500",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:25.932Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-15",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07ad1e1104dcf8cc016b30f29d3b5c87d2a3b7a25ccf0c7d4c",
+          "sequence": 15,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T11:12:28.623Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/attachments/attachment_workflow.ts -TotalCount 48'",
+          "content": "import type { SavedCardAttachment } from '../data/card_attachment_operations'\r\nimport { copyAndApplyAttachments } from '../data/card_attachment_operations'\r\nimport { dataService } from '../data/data_service'\r\nimport { attachmentChoiceService } from './attachment_choice_service'\r\nimport { getOriginalFilePaths } from '../../data/electron_file_bridge'\r\nimport { openFilesService } from '../open_files_service'\r\n\r\nexport type AttachmentMarkdownInserter = (markdown: string) => void | Promise<void>\r\n\r\nfunction escapeMarkdownLabel(label: string) {\r\n    return label.replace(/([\\\\\\]])/gu, '\\\\$1')\r\n}\r\n\r\n/** Converts a trusted absolute filesystem path to Markdown's absolute file URL form. */\r\nexport function absoluteFileUrl(filePath: string) {\r\n    const normalizedPath = filePath.replace(/\\\\/gu, '/')\r\n    const encodedPath = encodeURI(normalizedPath).replace(/#/gu, '%23').replace(/\\?/gu, '%3F')\r\n    if (normalizedPath.startsWith('//')) return `file:${encodedPath}`\r\n    if (/^[a-z]:\\//iu.test(normalizedPath)) return `file:///${encodedPath}`\r\n    if (normalizedPath.startsWith('/')) return `file://${encodedPath}`\r\n\r\n    throw new Error(`Original attachment path is not absolute: ${filePath}`)\r\n}\r\n\r\nfunction attachmentMarkdown(files: File[], paths: string[], originalLocation: boolean) {\r\n    return files.map((file, index) => {\r\n        const target = originalLocation ? absoluteFileUrl(paths[index]) : paths[index]\r\n        const label = escapeMarkdownLabel(file.name)\r\n\r\n        return file.type.toLowerCase().startsWith('image/')\r\n            ? `![${label}](<${target}>)`\r\n            : `[${label}](<${target}>)`\r\n    }).join('\\n')\r\n}\r\n\r\n/** Appends dropped links to the latest body of one board card and persists the edit. */\r\nexport async function attachFilesToBoardCardMarkdown(cardInternalId: string, files: File[]) {\r\n    if (files.length === 0) return false\r\n    const selectedCard = dataService.getState().snapshot?.activeCards.find(({ header }) => header.internalId === cardInternalId)\r\n    if (!selectedCard) throw new Error(`Cannot attach files to an unloaded card: ${cardInternalId}`)\r\n    let inserted = false\r\n    const insertMarkdown = async (markdown: string) => {\r\n        const card = dataService.getState().snapshot?.activeCards.find(({ header }) => header.internalId === cardInternalId)\r\n        if (!card) throw new Error(`Cannot attach files to an unloaded card: ${cardInternalId}`)\r\n        const document = openFilesService.findDocument(card)\r\n        const previousBody = document?.kind === 'card' && document.dirty ? document.getDraft().content : card.content\r\n        const separator = previousBody.length === 0 || previousBody.endsWith('\\n') ? '' : '\\n'\r\n        const nextBody = `${previousBody}${separator}${markdown}\\n`\r\n",
+          "durationMs": 57,
+          "exitCode": 0,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/services/attachments/attachment_workflow.ts -TotalCount 48'",
+          "providerItemId": "exec-ddf18e78-877d-42d8-b9ec-0fc55d36a0bf",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:30.574Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "Repository full name: hashfunction/MarkuprPlus\nPath: package.json",
+          "durationMs": 526,
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-17",
+          "kind": "event",
+          "label": "codex_apps: github.fetch_file",
+          "output": "Type: text\nText: Action completed.\nContent: {\n  \"name\": \"markuprplus\",\n  \"productName\": \"MarkuprPlus\",\n  \"version\": \"3.2.0\",\n  \"description\": \"Record your screen, narrate feedback, get structured Markdown with screenshots. Desktop app, CLI, and MCP server for AI coding agents like Claude Code, Cursor, and Windsurf.\",\n  \"type\": \"module\",\n  \"main\": \"dist/main/index.mjs\",\n  \"bin\": {\n    \"markuprplus\": \"dist/cli/index.mjs\",\n    \"markuprplus-mcp\": \"dist/mcp/index.mjs\"\n  },\n  \"files\": [\n    \"dist/cli\",\n    \"dist/mcp\",\n    \"scripts/postinstall.mjs\"\n  ],\n  \"author\": \"Eddie San Juan\",\n  \"license\": \"MIT\",\n  \"homepage\": \"https://markuprplus.com\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/hashfunction/MarkuprPlus.git\"\n  },\n  \"bugs\": {\n    \"url\": \"https://github.com/hashfunction/MarkuprPlus/issues\"\n  },\n  \"mcpName\": \"io.github.hashfunction/markuprplus\",\n  \"keywords\": [\n    \"mcp\",\n    \"mcp-server\",\n    \"model-context-protocol\",\n    \"screen-recording\",\n    \"screenshot\",\n    \"developer-tools\",\n    \"ai-agent\",\n    \"claude-code\",\n    \"cursor\",\n    \"windsurf\",\n    \"ai-coding\",\n    \"feedback\",\n    \"visual-feedback\",\n    \"bug-reporting\",\n    \"bug-report\",\n    \"markdown\",\n    \"transcription\",\n    \"whisper\",\n    \"voice\",\n    \"voice-recording\",\n    \"code-review\",\n    \"developer-experience\",\n    \"devtools\",\n    \"cli\",\n    \"electron\",\n    \"menu-bar\",\n    \"macos\",\n    \"windows\",\n    \"markuprplus\",\n    \"github-action\"\n  ],\n  \"engines\": {\n    \"node\": \">=20.9.0\"\n  },\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"scripts\": {\n    \"postinstall\": \"node scripts/postinstall.mjs\",\n    \"rebuild\": \"electron-rebuild\",\n    \"dev\": \"electron-vite dev\",\n    \"build\": \"node scripts/build.mjs\",\n    \"start\": \"node site/server.js\",\n    \"build:desktop\": \"electron-vite build\",\n    \"build:mas\": \"MARKUPRPLUS_DISTRIBUTION=mas node scripts/build.mjs\",\n    \"preview\": \"electron-vite preview\",\n    \"package\": \"electron-builder --config electron-builder.yml && npm run verify:package\",\n    \"package:mac\": \"electron-builder --mac --config electron-builder.yml && npm run verify:package\",\n    \"package:mas\": \"npm run generate:mas-icon && npm run build:mas && node scripts/package-mas.mjs && npm run verify:mas\",\n    \"package:mac:unsigned\": \"CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --config electron-builder.yml && npm run verify:package\",\n    \"package:win\": \"electron-builder --win --config electron-builder.yml && npm run verify:package\",\n    \"dist:mac\": \"npm run build && electron-builder --mac --config electron-builder.yml && npm run verify:package\",\n    \"dist:mac:universal\": \"npm run build && electron-builder --mac --universal --config electron-builder.yml && npm run verify:package\",\n    \"dist:mac:x64\": \"npm run build && electron-builder --mac --x64 --config electron-builder.yml && npm run verify:package\",\n    \"dist:mac:arm64\": \"npm run build && electron-builder --mac --arm64 --config electron-builder.yml && npm run verify:package\",\n    \"dist:win\": \"electron-builder --win && npm run verify:package\",\n    \"dist:win:portable\": \"electron-builder --win portable && npm run verify:package\",\n    \"dist:win:nsis\": \"electron-builder --win nsis && npm run verify:package\",\n    \"package:linux\": \"electron-builder --linux --config electron-builder.yml && npm run verify:package\",\n    \"notarize:dmg\": \"node scripts/notarize-dmg.mjs\",\n    \"verify:signing\": \"node scripts/verify-signing.mjs\",\n    \"release:mac\": \"MARKUPRX_REQUIRE_NOTARIZATION=1 npm run build && MARKUPRX_REQUIRE_NOTARIZATION=1 electron-builder --mac --config electron-builder.yml && npm run verify:package && MARKUPRX_REQUIRE_NOTARIZATION=1 npm run notarize:dmg && npm run verify:signing\",\n    \"test\": \"vitest\",\n    \"test:unit\": \"vitest tests/unit\",\n    \"test:integration\": \"vitest tests/integration\",\n    \"test:e2e\": \"vitest tests/e2e\",\n    \"test:ci\": \"vitest run --coverage\",\n    \"test:coverage\": \"vitest --coverage\",\n    \"test:watch\": \"vitest --watch\",\n    \"test:ui\": \"vitest --ui\",\n    \"test:ui-electron\": \"playwright test\",\n    \"test:mcp:package\": \"node scripts/smoke-npm-package.mjs\",\n    \"test:package-smoke\": \"node scripts/smoke-packaged-app.mjs\",\n    \"test:all\": \"npm run test:ci && npm run build:desktop && npm run test:ui-electron\",\n    \"lint\": \"eslint src --ext .ts,.tsx\",\n    \"lint:fix\": \"eslint src --ext .ts,.tsx --fix\",\n    \"verify:brand\": \"node scripts/verify-brand.mjs\",\n    \"verify:ci\": \"node scripts/verify-ci.mjs\",\n    \"verify:source\": \"npm run verify:brand && npm run lint && npm run typecheck && npm run test:ci && npm run build:desktop\",\n    \"verify:package\": \"node scripts/verify-package.mjs\",\n    \"verify:mas\": \"node scripts/verify-package.mjs --dir-only release-mas && node scripts/verify-mas-package.mjs release-mas\",\n    \"audit\": \"npm audit --omit=dev --audit-level=high\",\n    \"audit:prod\": \"npm audit --omit=dev --audit-level=high\",\n    \"setup:markuprx\": \"bash ./scripts/setup-markuprx.sh\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"generate:icons\": \"node scripts/generate-icons.mjs && node scripts/generate-tray-icons.mjs\",\n    \"generate:mas-icon\": \"node scripts/generate-mas-icons.mjs\",\n    \"generate:tray-icons\": \"node scripts/generate-tray-icons.mjs\",\n    \"generate:installer-images\": \"node scripts/generate-installer-images.cjs\",\n    \"prebuild:win\": \"npm run generate:installer-images\",\n    \"build:cli\": \"node scripts/build-cli.mjs\",\n    \"build:mcp\": \"node scripts/build-mcp.mjs\",\n    \"prepublishOnly\": \"npm run build:cli && npm run build:mcp\"\n  },\n  \"devDependencies\": {\n    \"@electron/notarize\": \"^3.1.1\",\n    \"@electron/rebuild\": \"^4.2.0\",\n    \"@playwright/test\": \"^1.62.1\",\n    \"@types/node\": \"^20.10.0\",\n    \"@types/react\": \"^18.2.0\",\n    \"@types/react-dom\": \"^18.2.0\",\n    \"@typescript-eslint/eslint-plugin\": \"^6.0.0\",\n    \"@typescript-eslint/parser\": \"^6.0.0\",\n    \"@vitejs/plugin-react\": \"^5.1.3\",\n    \"@vitest/coverage-v8\": \"^1.6.1\",\n    \"axe-core\": \"^4.13.0\",\n    \"electron\": \"^28.0.0\",\n    \"electron-builder\": \"^24.0.0\",\n    \"electron-vite\": \"^2.0.0\",\n    \"esbuild\": \"^0.28.2\",\n    \"eslint\": \"^8.0.0\",\n    \"eslint-plugin-react\": \"^7.0.0\",\n    \"eslint-plugin-react-hooks\": \"^4.0.0\",\n    \"js-yaml\": \"^5.4.1\",\n    \"png2icons\": \"^2.0.1\",\n    \"typescript\": \"^5.3.0\",\n    \"vite\": \"^5.0.0\",\n    \"vitest\": \"^1.0.0\"\n  },\n  \"dependencies\": {\n    \"@anthropic-ai/sdk\": \"^0.122.0\",\n    \"@modelcontextprotocol/sdk\": \"^1.30.0\",\n    \"commander\": \"^14.0.3\",\n    \"electron-log\": \"^5.4.4\",\n    \"electron-store\": \"^11.0.2\",\n    \"electron-updater\": \"^6.7.3\",\n    \"json5\": \"^2.2.3\",\n    \"keytar\": \"^7.9.0\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\",\n    \"sharp\": \"^0.35.4\",\n    \"whisper-node\": \"^1.1.1\",\n    \"zod\": \"^4.4.3\"\n  },\n  \"build\": {\n    \"extends\": null\n  }\n}\n\nEncoding: utf-8\nSha: 073d0998ff7a201e2bb6ddb1ad30b6c8e9f405cb\nDisplay url: https://github.com/hashfunction/MarkuprPlus/blob/main/package.json\nDisplay title: package.json",
+          "providerItemId": "exec-0fa9121a-9a74-4e98-a4f3-e43be21fc770",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-27T11:12:34.760Z",
+          "type": "mcpToolCall"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-event-18",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_07ad1e1104dcf8cc016b30f2a5985087d29deac3e78ec17363",
+          "sequence": 18,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-27T11:12:37.005Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "codex",
+          "content": "I reviewed [MarkuprPlus](https://github.com/hashfunction/MarkuprPlus), linked from J_84, and compared its features with md².\n\nIts most interesting idea is **turning visual feedback directly into actionable work for coding agents.** That fits our card-based workflow very well.\n\n## Features worth adopting\n\n| Feature | How it could work in md² | Priority | Effort |\n|---|---|---|---|\n| Screenshot capture | Capture a window, region or entire screen directly into a card | High | Low |\n| Screenshot annotation | Draw circles, arrows, highlights and text before attaching | High | Medium |\n| Short video recording | Record a bug reproduction directly from a card | High | Medium |\n| Global keyboard shortcut | Capture a bug while working in another application | High | Medium |\n| Voice narration | Explain a bug while recording and transcribe it locally | High | Medium |\n| Automatic keyframes | Extract relevant screenshots from recordings for agents | High | Medium |\n| Multiple findings per recording | Turn individual annotations into separate bug cards | High | High |\n| Live annotation | Draw over a running application while continuing to interact with it | Medium | High |\n| Recording import | Convert existing recordings into documented bug reports | Medium | Medium |\n| Agent-controlled capture | Allow agents to capture screenshots during verification | Medium | High |\n\n## What I would build first\n\n### 1. Capture and annotate\n\nAdd a capture button to the new-card dialog and Markdown editor.\n\n- Select a window, screen or region.\n- Annotate the screenshot.\n- Insert it directly into the card.\n- Support a global shortcut to open a new bug card with the screenshot attached.\n\nWe already have Markdown image insertion, attachment management and draft cleanup, so much of the surrounding infrastructure exists.\n\n### 2. Record a bug\n\nAllow users to record a short reproduction with optional microphone narration.\n\nWhen recording stops, generate a card containing:\n\n- Suggested bug title.\n- Description.\n- Steps to reproduce.\n- Annotated screenshots with timestamps.\n- Link to the original recording.\n\nOur existing agents could generate the structured description from the transcript and screenshots.\n\n### 3. Visual review sessions\n\nThis is probably the most valuable differentiating feature.\n\nImagine testing a newly implemented feature and discovering five issues. You start recording, explain each problem and circle it as you go.\n\nAfter recording, md² presents a review dialog containing five proposed bug cards. You can edit, merge, discard or create them, link them to the original feature and start an agent action on each.\n\nMarkuprPlus already demonstrates the underlying [one-finding-per-annotation workflow](https://github.com/hashfunction/MarkuprPlus#the-loop).\n\n## Technical considerations\n\nBoth applications use Electron, which makes the implementation particularly relevant.\n\nI would also adopt these design decisions:\n\n- **Local transcription** using Whisper for privacy.\n- **Window-specific recording** to avoid capturing unrelated applications.\n- **Markdown and PNG as primary agent inputs** so agents can understand findings without processing video.\n- **Optional video retention** to prevent large recordings from unnecessarily inflating Git repositories.\n\nThe repository advertises an MIT license, making it worth investigating individual modules for reuse.\n\n## What I would skip\n\nTheir standalone CLI, MCP server, GitHub Action, report-provider configuration and separate session management largely overlap with responsibilities md² already handles through actions, agents and cards.\n\n**My recommendation:** Start with screenshot capture and annotation, then add recording and finally visual review sessions. The last feature could make md² particularly useful for reviewing agent-generated implementations.\n\nThis was a repository and codebase comparison. I haven't run MarkuprPlus or verified individual modules for direct reuse. No files were changed.\n\n",
+          "id": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2b733-1386-7fc2-8790-8acfc0e7de75",
+          "role": "assistant",
+          "sequence": 19,
+          "timestamp": "2026-12-27T12:35:13.990Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-4b478503-71a5-4a3b-a755-2aecaaa3a291",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2b733-0fd1-7a51-a7e4-235962a0d71c",
+          "createdAt": "2026-12-27T11:11:47.898Z",
+          "lastUsedAt": "2026-12-27T11:13:00.494Z",
+          "synchronizedThroughMessageId": "agent-turn-8422fad3-0e15-4c04-88bc-5151090ee3ae-turn-1-assistant-2"
+        }
+      ],
+      "startedAt": "2026-12-27T11:11:46.333Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Identify the reference repository and current app features",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Compare features and prioritize useful additions",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-27T11:12:37.811Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 604,
+          "toolMs": 3805
+        },
+        "elapsedMs": 74161,
+        "runningStartedAt": null
+      },
+      "title": "+",
+      "usage": {
+        "cachedInputTokens": 240921,
+        "inputTokens": 26030,
+        "outputTokens": 1648,
+        "reasoningTokens": 15,
+        "totalTokens": 268614
+      },
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "4971d84a-a76b-4dd7-83c3-5fba921e1f3a",
+    "kind": "card"
+  },
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-27T12:35:14.000Z",
+      "conversationIds": [
+        "agent-4b478503-71a5-4a3b-a755-2aecaaa3a291"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-3b4a49d0-e5d0-4fba-8ac7-cebad9c87f06",
+      "origin": {
+        "cardInternalId": "4971d84a-a76b-4dd7-83c3-5fba921e1f3a",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-4b478503-71a5-4a3b-a755-2aecaaa3a291",
+      "startedAt": "2026-12-27T11:11:46.331Z",
+      "status": "cancelled"
+    }
+  ],
+  "version": 5
+}

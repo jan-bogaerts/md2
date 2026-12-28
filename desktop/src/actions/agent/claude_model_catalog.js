@@ -1,3 +1,5 @@
+const { redactSecrets } = require('./agent_secret_redaction');
+
 function claudeModel(model) {
     if (!model || typeof model !== 'object') throw new Error('Claude returned a malformed model catalog');
 
@@ -24,4 +26,24 @@ const CLAUDE_CATALOG_ARGUMENTS = [
     '--tools', '', '--settings', '{"disableAllHooks":true}',
 ];
 
-module.exports = { CLAUDE_CATALOG_ARGUMENTS, readClaudeModelCatalog };
+/** Claude control-request framing of the catalog process; responses settle the pending request with their ID. */
+const claudeCatalogProtocol = {
+    formatRequest: (identifier, method, params) => (
+        { type: 'control_request', request_id: String(identifier), request: { subtype: method, ...params } }
+    ),
+    settleResponse(message, pending, secretValues) {
+        if (message.type !== 'control_response') return;
+        const response = message.response;
+        if (!response || typeof response.request_id !== 'string') throw new Error('Malformed Claude catalog response');
+        const completion = pending.get(Number(response.request_id));
+        if (!completion) return;
+        pending.delete(Number(response.request_id));
+        if (response.subtype === 'error') {
+            completion.reject(new Error(redactSecrets(response.error ?? 'Claude model discovery failed', secretValues)));
+        }
+        else if (response.subtype === 'success' && response.response) completion.resolve(response.response);
+        else completion.reject(new Error('Claude model discovery response is missing its result'));
+    },
+};
+
+module.exports = { CLAUDE_CATALOG_ARGUMENTS, claudeCatalogProtocol, readClaudeModelCatalog };

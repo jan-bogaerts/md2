@@ -1,4 +1,4 @@
-const { ACCOUNT_DIRECTORY_VARIABLES, createAgentEnvironment } = require('./agent_environment');
+const { createAgentEnvironment } = require('./agent_environment');
 
 /**
  * Creates the process environment for one agent account. A directory account overrides only its own
@@ -8,4 +8,4 @@ function createAgentAccountEnvironment(environment, account) {
     return createAgentEnvironment(environment, account.agent, false, account);
 }
 
-module.exports = { ACCOUNT_DIRECTORY_VARIABLES, createAgentAccountEnvironment };
+module.exports = { createAgentAccountEnvironment };

@@ -24,6 +24,7 @@ import {
     type DesktopConfigValues,
 } from './config_entries'
 import { register } from '../service_injector'
+import { dialogService } from '../dialog_service'
 
 export {
     CONFIG_ENTRIES,
@@ -356,6 +357,13 @@ function replaceAccountValues(values: ConfigValues, accounts: AgentAccount[]) {
     return mergeValue(nextValues, 'desktop.agentSelection', selection)
 }
 
+/** The desktop skips invalid saved accounts while loading; the user learns which ones instead of losing them silently. */
+function reportAgentAccountWarnings(desktopConfig: Partial<DesktopConfigValues> | null | undefined) {
+    const warnings = desktopConfig?.agentAccountWarnings ?? []
+    if (warnings.length === 0) return
+    dialogService.warning(`Some saved agent accounts were skipped:\n${warnings.join('\n')}`)
+}
+
 function replaceDesktopValues(values: ConfigValues, desktopConfig: Partial<DesktopConfigValues> | null) {
     const defaults = createDefaultValues()
     let nextValues = values
@@ -415,6 +423,7 @@ export class ConfigService extends EventTarget {
         this.initialized = true
         this.values = nextValues
         this.dispatchChanged()
+        reportAgentAccountWarnings(desktopConfig)
     }
 
     getEntries(): ConfigEntry[] {
@@ -527,6 +536,7 @@ export class ConfigService extends EventTarget {
         if (this.draftValues) this.draftValues = replaceDesktopValues(this.draftValues, desktopConfig)
         this.desktopAvailable = true
         this.dispatchChanged()
+        reportAgentAccountWarnings(desktopConfig)
     }
 
     /** Applies accounts already persisted by the desktop account service to the canonical values and the open draft. */

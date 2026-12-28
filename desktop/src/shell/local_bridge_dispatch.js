@@ -132,6 +132,7 @@ function createLocalBridgeDispatch(dependencies) {
         agentRunnerService,
         agentUsagePollService,
         claudeRuntimeService,
+        antigravityRuntimeService,
         codexRuntimeService,
         desktopConfigStore,
         diffService,
@@ -147,6 +148,7 @@ function createLocalBridgeDispatch(dependencies) {
         saveDesktopConfig,
         showItemInFolder,
         uncommittedProjectWrites,
+        updateAntigravityCli,
         updateCodexCli,
         usageMetricsService,
         worktreeService,
@@ -340,6 +342,7 @@ function createLocalBridgeDispatch(dependencies) {
         listAgentConversationReferences: (project, projectFolder) => (
             localGitService.listAgentConversationReferences(project, projectFolder)
         ),
+        listClaudeMemoryFiles: (project) => localGitService.listClaudeMemoryFiles(project),
         listRepositoryFiles: (project) => localGitService.listRepositoryFiles(project),
         listTopLevelFolders: (project) => localGitService.listTopLevelFolders(project),
         loadActionFiles: (project, actionsFolder) => localGitService.loadActionFiles(project, actionsFolder),
@@ -362,6 +365,7 @@ function createLocalBridgeDispatch(dependencies) {
         loadDesktopConfig: () => readDesktopConfig(desktopConfigStore),
         loadAgentModelCatalog: (request) => loadAgentModelCatalog(dependencies, request),
         onAgentModelCatalogChanged,
+        loadClaudeMemoryFile: (project, name) => localGitService.loadClaudeMemoryFile(project, name),
         loadFile: (project, path) => localGitService.loadFile(project, path),
         loadTextFile: (project, path) => localGitService.loadTextFile(project, path),
         loadProjectAsset: (project, path) => localGitService.loadProjectAsset(project, path),
@@ -570,7 +574,17 @@ function createLocalBridgeDispatch(dependencies) {
             },
             (error) => callback({ error: watchErrorMessage(error) }),
         ),
-        writeFiles: (request) => localGitService.writeFiles(request, currentLocalProject),
+        watchClaudeMemory: (project, callback) => localGitService.watchClaudeMemory(
+            project,
+            callback,
+            (error) => callback({ error: watchErrorMessage(error) }),
+        ),
+        writeFiles: async (request) => {
+            const project = currentLocalProject;
+            if (request.files.length || request.moves?.length) await localGitService.writeFiles(request, project);
+            const claudeMemoryFiles = request?.claudeMemoryFiles ?? [];
+            if (claudeMemoryFiles.length > 0) await localGitService.writeClaudeMemoryFiles(project, claudeMemoryFiles);
+        },
     };
 
     async function finalizeIntegrationRepository(project, worktreeBranch, metadata, activeConflict, conflictRequest = null) {
@@ -917,6 +931,15 @@ function createLocalBridgeDispatch(dependencies) {
             return claudeRuntimeService.subscribe(callback);
         },
     };
+    const antigravityRuntimeBridge = {
+        updateAntigravityCli: async () => { await updateAntigravityCli(); },
+        getAntigravityRateLimits: (accountId) => antigravityRuntimeService?.getSnapshot(accountId) ?? null,
+        onAntigravityRateLimits: (callback) => {
+            if (!antigravityRuntimeService) throw new Error('Antigravity runtime service is not available');
+
+            return antigravityRuntimeService.subscribe(callback);
+        },
+    };
 
     const agentAccountBridge = {
         addAgentAccount: (agent) => changeAgentAccounts(dependencies, (service) => service.addAccount(agent)),
@@ -930,7 +953,7 @@ function createLocalBridgeDispatch(dependencies) {
         ),
     };
 
-    const methods = { ...dataBridge, ...actionBridge, ...claudeRuntimeBridge, ...codexRuntimeBridge };
+    const methods = { ...dataBridge, ...actionBridge, ...claudeRuntimeBridge, ...antigravityRuntimeBridge, ...codexRuntimeBridge };
     // Account operations open desktop dialogs and login windows, so only the local renderer may call them.
     const localMethods = { ...methods, ...agentAccountBridge };
 
@@ -938,6 +961,7 @@ function createLocalBridgeDispatch(dependencies) {
         actionBridge,
         agentAccountBridge,
         claudeRuntimeBridge,
+        antigravityRuntimeBridge,
         codexRuntimeBridge,
         dataBridge,
         invoke: (method, params = []) => invokeMethod(methods, method, params),

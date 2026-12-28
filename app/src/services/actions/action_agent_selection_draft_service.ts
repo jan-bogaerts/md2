@@ -4,6 +4,7 @@ import { THINKING_LEVELS, type ThinkingLevel } from '../../data/agent_profiles'
 import {
     resolveAgentSelectionState,
     resolveAgentSettings,
+    selectAgent,
     type AgentSelectionState,
 } from '../../data/agent_selection'
 import { register } from '../service_injector'
@@ -43,7 +44,7 @@ export class ActionAgentSelectionDraftService {
             : {}
         const selection = resolveAgentSelectionState({
             activeAgent,
-            permissionMode: definition.permissionMode ?? desktopSelection.permissionMode,
+            permissionMode: definition.permissionMode ?? selectAgent(desktopSelection, activeAgent, profiles).permissionMode,
             settingsByAgent: { ...desktopSelection.settingsByAgent, ...definitionSettings },
         }, profiles, [desktopSelection])
         this.selections.set(sourcePath, selection)

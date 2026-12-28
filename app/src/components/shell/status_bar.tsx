@@ -7,6 +7,7 @@ import { CardCountSummary } from './project_card_count_summary'
 import { ProjectSyncStatus } from './project_sync_status'
 import { CodexRateLimitStatus } from './codex_rate_limit_status'
 import { ClaudeRateLimitStatus } from './claude_rate_limit_status'
+import { AntigravityRateLimitStatus } from './antigravity_rate_limit_status'
 import { PinnedConversationsIndicator } from './pinned_conversations_indicator'
 import { ActiveSchedulesIndicator } from './active_schedules_indicator'
 
@@ -34,6 +35,7 @@ export function StatusBar() {
             <Box sx={{ flex: 1 }} />
             <ProjectAgentUsageSummary />
             <ClaudeRateLimitStatus />
+            <AntigravityRateLimitStatus />
             <CodexRateLimitStatus />
             <RemoteControlStatusIndicator />
             <KeyboardStatus />

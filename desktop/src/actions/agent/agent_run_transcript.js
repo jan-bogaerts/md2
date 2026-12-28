@@ -38,7 +38,7 @@ function assistantMessageId(run) {
     return run.streaming ? `${run.id}-turn-${run.turnIndex}-assistant` : `${run.id}-assistant`;
 }
 
-function startAssistantItem(run, itemId, timestamp) {
+function startAssistantItem(run, itemId, timestamp, providerTurnId) {
     if (run.assistantItems.has(itemId)) throw new Error(`Duplicate assistant item ${itemId}`);
     run.assistantItemIndex += 1;
     const item = {
@@ -56,7 +56,7 @@ function startAssistantItem(run, itemId, timestamp) {
         timestamp,
         run.agent,
         item.sequence,
-        run.providerTurnId,
+        providerTurnId,
     ));
 
     return item;

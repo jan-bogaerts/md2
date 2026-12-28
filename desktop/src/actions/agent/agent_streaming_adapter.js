@@ -1,8 +1,7 @@
 const { sumAgentTokenUsage, validateAgentTokenUsage } = require('../../../../shared/agent_usage_math.mjs');
 const { appendBoundedAgentResult } = require('../../../../shared/agent_conversations.mjs');
-const { ClaudeStreamingAdapter } = require('./agent_claude_streaming_adapter');
 const { diagnosticEvent, normalizeCodexEvent, systemEvent } = require('./agent_codex_event');
-const { isMissingSession } = require('./agent_provider_protocol');
+const { isMissingSessionFailure } = require('./agent_provider_errors');
 const { CODEX_TASK_TRACKING_INSTRUCTIONS } = require('./agent_task_tracking');
 
 const CODEX_CLIENT_NAME = 'md2';
@@ -427,7 +426,7 @@ class CodexStreamingAdapter {
             }
             if (purpose === 'threadResume') {
                 const missingSession = isCodexMissingThreadError(message.error, this.providerConversationId)
-                    || isMissingSession('codex', { error: message.error, type: 'error' }, false);
+                    || isMissingSessionFailure({ error: message.error, type: 'error' }, true, false);
                 await this.onEvent({ content, missingSession, type: 'sessionFailed' });
                 return;
             }
@@ -995,34 +994,4 @@ class CodexStreamingAdapter {
     }
 }
 
-function createAgentStreamingAdapter(
-    agent,
-    writeLine,
-    onEvent,
-    rootPath,
-    providerConversationId = null,
-    onRuntimeEvent = async () => undefined,
-    executionSettings = {},
-    claudeUsageTracker = null,
-    taskTrackingEnabled = false,
-    initialTaskList = null,
-) {
-    if (agent === 'claude') {
-        return new ClaudeStreamingAdapter(writeLine, onEvent, rootPath, providerConversationId, claudeUsageTracker, initialTaskList);
-    }
-    if (agent === 'codex') {
-        return new CodexStreamingAdapter(
-            writeLine,
-            onEvent,
-            rootPath,
-            providerConversationId,
-            onRuntimeEvent,
-            executionSettings,
-            taskTrackingEnabled,
-        );
-    }
-
-    throw new Error(`Agent profile does not support streaming: ${agent}`);
-}
-
-module.exports = { createAgentStreamingAdapter };
+module.exports = { CodexStreamingAdapter };

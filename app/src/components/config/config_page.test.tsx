@@ -17,6 +17,8 @@ import { agentCapabilitiesService } from '../../services/agents/agent_capabiliti
 import { projectAccessService } from '../../services/project/project_access_service'
 import type { ProjectReference, StorageService, WorktreeRecord } from '../../data/data_types'
 import { createDeferred } from '../../services/test_support/data_service_test_support'
+import { SentryApiError } from '../../services/sentry/sentry_api_client'
+import { sentryConnectionService } from '../../services/sentry/sentry_connection_service'
 
 const useAppThemeMock = vi.hoisted(() => vi.fn())
 const worktreeProject: ProjectReference = { branch: 'main', id: 'project', rootPath: 'C:\\primary' }
@@ -28,6 +30,8 @@ const worktreeRecord: WorktreeRecord = {
 function agentSelection(activeAgent: string, model = '', thinkingLevel: 'none' | 'low' | 'medium' | 'high' | 'max' = 'none') {
     return { activeAgent, permissionMode: 'ask-for-approval' as const, settingsByAgent: { [activeAgent]: { model, thinkingLevel } } }
 }
+
+const SENTRY_SETTINGS = { apiToken: 'token', cardState: 'to fix', cardType: 'bug' as const, organization: 'acme', projects: ['frontend'] }
 
 vi.mock('../../theme/use_app_theme', () => ({ useAppTheme: useAppThemeMock }))
 
@@ -1094,5 +1098,87 @@ describe('ConfigPage', () => {
 
         expect(window.md2Config).toBeUndefined()
         saveProjectConfig.mockRestore()
+    })
+
+    describe('Sentry settings', () => {
+        const sentryProject: ProjectReference = { branch: 'main', id: 'sentry-project' }
+        const validateProject = vi.fn(async () => undefined)
+
+        beforeEach(async () => {
+            mockMatchMedia(false)
+            configService.init()
+            configService.loadProjectConfig(null)
+            sentryConnectionService.init({ apiClient: { validateProject }, storage: window.localStorage })
+            sentryConnectionService.setProject(sentryProject)
+            sentryConnectionService.updateDraft(SENTRY_SETTINGS)
+            await sentryConnectionService.saveDraft()
+            validateProject.mockClear()
+        })
+
+        afterEach(() => {
+            vi.restoreAllMocks()
+            validateProject.mockReset()
+            sentryConnectionService.setProject(null)
+        })
+
+        it('validates and saves a replacement token with the config', async () => {
+            const reportSuccess = vi.spyOn(dialogService, 'success')
+            renderConfigPage('#sentry')
+            act(() => sentryConnectionService.updateDraft({ apiToken: 'replacement' }))
+
+            fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+            await waitFor(() => expect(reportSuccess).toHaveBeenCalledWith('Config saved'))
+            expect(validateProject).toHaveBeenCalledWith(expect.objectContaining({ apiToken: 'replacement' }))
+            expect(sentryConnectionService.getSnapshot()).toMatchObject({ importAvailable: true, settings: { apiToken: 'replacement' } })
+        })
+
+        it('reports invalid Sentry settings, keeps the config open and blocks imports', async () => {
+            validateProject.mockRejectedValue(new SentryApiError('Unauthorized', 401))
+            const reportSuccess = vi.spyOn(dialogService, 'success')
+            const displayError = vi.spyOn(dialogService, 'displayError')
+            const saveProjectConfig = vi.spyOn(configService, 'saveProjectConfig').mockResolvedValue()
+            renderConfigPage('#sentry')
+            act(() => sentryConnectionService.updateDraft({ apiToken: 'replacement' }))
+
+            fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+            await waitFor(() => expect(displayError).toHaveBeenCalledWith(
+                'Project "frontend": Sentry rejected the API token. Update the token in Config > Sentry and save.',
+                expect.objectContaining({ title: 'Sentry settings not saved' }),
+            ))
+            expect(reportSuccess).not.toHaveBeenCalled()
+            expect(saveProjectConfig).not.toHaveBeenCalled()
+            expect(screen.getByRole('dialog', { name: 'Config' })).toBeInTheDocument()
+            expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+            expect(sentryConnectionService.getSnapshot()).toMatchObject({ importAvailable: false, settings: { apiToken: 'token' } })
+        })
+
+        it('discards a failed Sentry draft on cancel and restores imports', async () => {
+            validateProject.mockRejectedValue(new Error('Project not found'))
+            vi.spyOn(dialogService, 'displayError')
+            renderConfigPage('#sentry')
+            act(() => sentryConnectionService.updateDraft({ apiToken: 'replacement' }))
+            fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+            await waitFor(() => expect(sentryConnectionService.getSnapshot().importAvailable).toBe(false))
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+            expect(sentryConnectionService.getDraft().apiToken).toBe('token')
+            expect(sentryConnectionService.getSnapshot().importAvailable).toBe(true)
+        })
+
+        it('saves unrelated settings without validating unchanged or unconfigured Sentry settings', async () => {
+            sentryConnectionService.setProject({ branch: 'main', id: 'unconfigured' })
+            const reportSuccess = vi.spyOn(dialogService, 'success')
+            vi.spyOn(configService, 'saveProjectConfig').mockResolvedValue()
+            renderConfigPage('')
+
+            fireEvent.click(screen.getByRole('switch', { name: 'Delete integrated card branch' }))
+            fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+            await waitFor(() => expect(reportSuccess).toHaveBeenCalledWith('Config saved'))
+            expect(validateProject).not.toHaveBeenCalled()
+        })
     })
 })

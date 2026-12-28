@@ -22,7 +22,7 @@ import { dialogService } from '../../services/dialog_service'
 import {
     findAgentProfile,
     mergeAgentProfiles,
-    PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     supportsThinkingLevel,
     THINKING_LEVELS,
     validateAgentSelection,
@@ -31,6 +31,7 @@ import {
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
     type AgentProfile,
+    supportsSpeedMode,
 } from '../../data/agent_profiles'
 import {
     projectAgentSelection,
@@ -248,12 +249,12 @@ export function ConfigValueEditor(props: ConfigValueEditorProps) {
                         })}
                     </TextField>
                     <TextField disabled={disabled} fullWidth label="Permission mode" name="permissionMode" onChange={handleDesktopSelectionChange} select size="small" value={selection.permissionMode}>
-                        {PERMISSION_MODE_OPTIONS.map(({ label, value: permissionMode }) => (
+                        {permissionModeOptions(selection.activeAgent).map(({ label, value: permissionMode }) => (
                             <MenuItem key={permissionMode} value={permissionMode}>{label}</MenuItem>
                         ))}
                     </TextField>
                 </Stack>
-                {selection.activeAgent === 'codex' ? (
+                {supportsSpeedMode({ name: selection.activeAgent }) ? (
                     <TextField disabled={disabled} label="Speed" name="speedMode" onChange={handleDesktopSelectionChange}
                         select size="small" sx={{ mt: 1, minWidth: 180 }} value={activeSettings.speedMode ?? 'default'}>
                         {SPEED_MODE_OPTIONS.map(({ label, value }) => (

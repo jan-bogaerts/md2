@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createAgentStreamingAdapter } = require('./agent_streaming_adapter_factory');
 const { AgentRunnerService } = require('./agent_runner_service');
 const { createRun } = require('./agent_run_state');
 

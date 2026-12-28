@@ -8,6 +8,8 @@ import { ActionAgentCapabilityFields } from './action_agent_capability_fields'
 import { agentCatalogFixture } from '../../../test/agent_catalog_fixture';
 import type { AgentModelCatalog } from '../../../data/agent_model_catalog';
 import { DEFAULT_AGENT_ACCOUNTS } from '../../../data/agent_accounts';
+import { BUILTIN_AGENT_PROFILES } from '../../../data/agent_profiles';
+import { registerAgentProviderCapabilities, unregisterAgentProviderCapabilities } from '../../../data/agent_provider_capabilities';
 
 const definition: RawActionDefinition = {
     agent: 'codex',
@@ -135,6 +137,25 @@ describe('ActionAgentCapabilityFields', () => {
         }))
     })
 
+    it('clears the permission mode when switching to an agent without permission modes', async () => {
+        const customProfile = { command: ['custom-cli'], defaultThinkingLevel: 'none' as const, models: ['custom-model'], name: 'custom' }
+        configService.set('desktop.agentProfiles', [...BUILTIN_AGENT_PROFILES, customProfile])
+        const getAgentAvailability = vi.fn(async () => ({
+            claude: { available: true, error: null },
+            codex: { available: true, error: null },
+            custom: { available: true, error: null },
+        }))
+        const service = new AgentCapabilitiesService(provider({ getAgentAvailability }))
+        const onChange = vi.fn()
+        renderFields(service, { ...definition, permissionMode: 'full-access' }, onChange)
+
+        await waitFor(() => expect(screen.queryByText('Checking agent availability…')).not.toBeInTheDocument())
+        fireEvent.mouseDown(screen.getByLabelText('Agent'))
+        fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'custom' }))
+
+        expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ agent: 'custom', permissionMode: undefined }))
+    })
+
     it('shows owned accounts, explains removed-account fallback, and writes selected account', async () => {
         const workAccount = {
             agent: 'codex', configDirectory: 'C:/accounts/work',
@@ -152,5 +173,25 @@ describe('ActionAgentCapabilityFields', () => {
             .toHaveAttribute('aria-disabled', 'true')
         fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'Work' }))
         expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ accountId: workAccount.id }))
+    })
+
+    it('hides or disables controls a limited test provider does not support', () => {
+        registerAgentProviderCapabilities({ id: 'test-agent', label: 'Test agent' })
+        try {
+            const testProfile = { command: ['test-agent-cli'], defaultThinkingLevel: 'none' as const, models: ['test-model'], name: 'test-agent' }
+            configService.set('desktop.agentProfiles', [...BUILTIN_AGENT_PROFILES, testProfile])
+            const service = new AgentCapabilitiesService(provider())
+            renderFields(service, { ...definition, agent: 'test-agent', model: 'test-model', thinkingLevel: 'none' })
+
+            expect(screen.queryByLabelText('Account')).not.toBeInTheDocument()
+            expect(screen.queryByLabelText('Speed')).not.toBeInTheDocument()
+            expect(screen.getByLabelText('Permission mode')).toHaveAttribute('aria-disabled', 'true')
+            fireEvent.mouseDown(screen.getByLabelText('Thinking level'))
+            const enabledOptions = within(screen.getByRole('listbox')).getAllByRole('option')
+                .filter((option) => option.getAttribute('aria-disabled') !== 'true')
+            expect(enabledOptions.map((option) => option.textContent)).toEqual(['none'])
+        } finally {
+            unregisterAgentProviderCapabilities('test-agent')
+        }
     })
 })

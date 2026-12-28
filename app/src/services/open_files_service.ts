@@ -9,7 +9,7 @@ import {
     AGENT_INSTRUCTION_FILES_CHANGED_EVENT,
     agentInstructionFileEvent,
 } from './agent_instructions/agent_instructions_service'
-import type { AgentInstructionFile } from './agent_instructions/agent_instruction_file'
+import { agentInstructionDocumentKey, type AgentInstructionFile } from './agent_instructions/agent_instruction_file'
 import type {
     CardOpenDocument,
     OpenDocument,
@@ -66,12 +66,12 @@ function isCardDraft(draft: OpenDocumentDraft): draft is CardBodyDraft {
     return 'content' in draft
 }
 
-/** Cards are identified by their stable internal ID; regular markdown files have none and use their path. */
+/** Cards are identified by their stable internal ID; instructions by their source-aware document key. */
 function documentIdentity(object: OpenDocumentObject) {
     if (isCard(object)) return object.header.internalId ?? object.path
     if (isAction(object)) return object.id
 
-    return object.path
+    return agentInstructionDocumentKey(object)
 }
 
 function projectKey(project: ProjectReference | null) {
@@ -86,7 +86,7 @@ function snapshotObjects(snapshot: ProjectSnapshot | null, actions: ActionDefini
 
 function objectPath(object: OpenDocumentObject) {
     if (isCard(object)) return object.path
-    if (isInstruction(object)) return object.path
+    if (isInstruction(object)) return agentInstructionDocumentKey(object)
     return object.sourcePath
 }
 
@@ -115,7 +115,7 @@ export class OpenFilesService extends EventTarget {
     private agentInstructionsService: OpenFilesDependencies['agentInstructionsService'] | null = null
     private readonly boardDocuments = new Set<ManagedDocument>()
     private dataService: OpenFilesDependencies['dataService'] | null = null
-    private readonly instructionEventPaths = new Set<string>()
+    private readonly instructionEventKeys = new Set<string>()
     private readonly jsonDocuments = new Map<string, JsonDataDocument>()
     private readonly popupJsonDocuments = new Set<JsonDataDocument>()
     private readonly registeredDocuments = new Map<string, ManagedDocument>()
@@ -343,25 +343,25 @@ export class OpenFilesService extends EventTarget {
             AGENT_INSTRUCTION_FILES_CHANGED_EVENT,
             this.handleInstructionFilesChanged,
         )
-        for (const path of this.instructionEventPaths) {
-            this.agentInstructionsService.removeEventListener(agentInstructionFileEvent(path), this.handleInstructionChanged)
+        for (const key of this.instructionEventKeys) {
+            this.agentInstructionsService.removeEventListener(agentInstructionFileEvent(key), this.handleInstructionChanged)
         }
-        this.instructionEventPaths.clear()
+        this.instructionEventKeys.clear()
     }
 
     private syncInstructionListeners() {
         if (!this.agentInstructionsService) return
 
-        const nextPaths = new Set(this.agentInstructionsService.getSnapshot().files.map(({ path }) => path))
-        for (const path of this.instructionEventPaths) {
-            if (nextPaths.has(path)) continue
-            this.agentInstructionsService.removeEventListener(agentInstructionFileEvent(path), this.handleInstructionChanged)
-            this.instructionEventPaths.delete(path)
+        const nextKeys = new Set(this.agentInstructionsService.getSnapshot().files.map(agentInstructionDocumentKey))
+        for (const key of this.instructionEventKeys) {
+            if (nextKeys.has(key)) continue
+            this.agentInstructionsService.removeEventListener(agentInstructionFileEvent(key), this.handleInstructionChanged)
+            this.instructionEventKeys.delete(key)
         }
-        for (const path of nextPaths) {
-            if (this.instructionEventPaths.has(path)) continue
-            this.agentInstructionsService.addEventListener(agentInstructionFileEvent(path), this.handleInstructionChanged)
-            this.instructionEventPaths.add(path)
+        for (const key of nextKeys) {
+            if (this.instructionEventKeys.has(key)) continue
+            this.agentInstructionsService.addEventListener(agentInstructionFileEvent(key), this.handleInstructionChanged)
+            this.instructionEventKeys.add(key)
         }
     }
 

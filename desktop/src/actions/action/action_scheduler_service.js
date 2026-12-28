@@ -2,6 +2,7 @@ const { normalizeFolderPath } = require('../../../../shared/project_config_defau
 const { parseSequenceAgentSelection } = require('../../../../shared/action_schedules.mjs');
 const { CUSTOM_PROMPT_ACTION_ID } = require('../../../../shared/action_definitions.mjs');
 const { initialAgentAccountId, resolveAgentAccount, resolveAgentAccounts } = require('../../../../shared/agent_accounts.mjs');
+const { agentProvidersWith } = require('../agent/providers/agent_provider_registry');
 const {
     activeSchedules,
     appendActionSchedule,
@@ -148,8 +149,9 @@ class ActionSchedulerService {
         this.runningScheduleIds = new Set();
         this.timers = new Map();
         this.accountUsageUnsubscribers = [];
-        this.subscribeToAccountUsage('claude', dependencies?.claudeRuntimeService);
-        this.subscribeToAccountUsage('codex', dependencies?.codexRuntimeService);
+        for (const { id, usage } of agentProvidersWith('accountUsage')) {
+            this.subscribeToAccountUsage(id, dependencies?.[usage.runtimeServiceName]);
+        }
         this.actionRunUnsubscriber = this.subscribeToActionRuns();
     }
 

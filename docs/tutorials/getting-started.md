@@ -6,7 +6,7 @@ From a fresh install to an open project you understand. About fifteen minutes.
 
 Run the Windows installer, `MD2-Setup-<version>-x64.exe`. On macOS or Linux, run from source instead.
 
-Install the tools md² starts for you: Git, and at least one agent CLI (`codex` or `claude`), signed in and on your PATH. Without an agent CLI md² still works as a Markdown board; agent actions are disabled.
+Install Git. To run agent actions, choose a CLI (`codex`, `claude`, or `agy` for Antigravity), add it to your PATH and sign in. You can skip the CLI if you only want a Markdown board.
 
 Reference: [Install](../getting-started/install.md).
 

@@ -9,6 +9,7 @@ import { fileLabel } from '../../data/file_tree'
 import { getCardIdPrefix } from '../../data/card_identifiers'
 import type { CardTypeConfig, Card } from '../../data/data_types'
 import { markdownParsingService } from '../../services/data/markdown_parsing_service'
+import { agentInstructionDocumentKey, agentInstructionLabel } from '../../services/agent_instructions/agent_instruction_file'
 import { openFilesService, type OpenDocument } from '../../services/open_files_service'
 import { dialogService } from '../../services/dialog_service'
 import { telemetryService } from '../../services/telemetry/telemetry_service'
@@ -66,15 +67,16 @@ function tabData(cardTypes: CardTypeConfig[], actionsFolder: string, document: O
     }
     if (document.kind === 'instruction') {
         const instruction = document.getObject()
+        const label = agentInstructionLabel(instruction)
 
         return {
             color: null,
             document,
             id: null,
-            key: `instruction:${instruction.path}`,
+            key: `instruction:${agentInstructionDocumentKey(instruction)}`,
             kind: 'markdown',
-            label: instruction.path,
-            title: instruction.path,
+            label,
+            title: label,
         }
     }
     const card = document.getObject()

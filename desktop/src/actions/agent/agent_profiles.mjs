@@ -1,6 +1,8 @@
 import * as agentProfiles from '../../../../shared/agent_profiles.mjs';
+import agentCommands from './agent_commands.js';
 import {
     resolveAgentSelectionState,
+    selectAgent,
     resolveAgentSettings,
 } from '../../../../shared/agent_selection.mjs';
 import { resolveAgentAccount, resolveAgentAccounts } from '../../../../shared/agent_accounts.mjs';
@@ -15,9 +17,6 @@ export const {
     PERMISSION_MODES,
     PERMISSION_MODE_OPTIONS,
     buildAgentCommand,
-    buildAgentExecutionCommand,
-    buildAgentStreamingCommand,
-    buildResumeAgentCommand,
     defaultModelForProfile,
     defaultThinkingLevelForProfile,
     findAgentProfile,
@@ -26,12 +25,19 @@ export const {
     normalizeAgentProfiles,
     supportsPermissionMode,
     supportsThinkingLevel,
-    supportsAgentStreaming,
+    supportsSpeedMode,
     validateAgentProfiles,
     validateAgentSelection,
     validatePermissionMode,
     validateThinkingLevel,
 } = agentProfiles;
+
+export const {
+    buildAgentExecutionCommand,
+    buildAgentStreamingCommand,
+    buildResumeAgentCommand,
+    supportsAgentStreaming,
+} = agentCommands;
 
 export function resolveAgentConfiguration(config, selection = {}) {
     const profiles = config.agentProfiles ?? [];
@@ -47,7 +53,7 @@ export function resolveAgentConfiguration(config, selection = {}) {
     const permissionMode = selection.permissionMode !== undefined
         ? selection.permissionMode
         : supportsPermissionMode(profile)
-            ? configuredSelection.permissionMode
+            ? selectAgent(configuredSelection, agent, profiles).permissionMode
             : undefined;
     validateAgentSelection(profiles, {
         agent,

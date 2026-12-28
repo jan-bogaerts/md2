@@ -11,7 +11,7 @@ const { CodexRuntimeService } = require('./codex_runtime_service');
 const { attachRunProtocol, createRun, createRunResult } = require('./agent_run_state');
 const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
-const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createAgentStreamingAdapter } = require('./agent_streaming_adapter_factory');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
 const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 
@@ -278,7 +278,7 @@ describe('Claude authentication failure', () => {
         service.handleProviderEvent(run.id, providerFailure(CLAUDE_AUTHENTICATION_FAILURE));
         await service.handleClose(run.id, 1);
 
-        expect(consoleError).toHaveBeenCalledWith('[agent:claude-auth-status]', run.id, statusError);
+        expect(consoleError).toHaveBeenCalledWith('[agent:auth-status]', run.id, statusError);
         expect(run.conversation.entries[1]).toMatchObject({ content: CLAUDE_AUTHENTICATION_FAILURE, type: 'error' });
         consoleError.mockRestore();
     });
@@ -317,7 +317,7 @@ describe('attachRunProtocol', () => {
 
         attachRunProtocol(run, { providerConversationId: 'session-2', rootPath: 'C:/repo' });
 
-        expect(run.claudeUsageTracker.usageBaseline).toEqual(accountBaseline);
+        expect(run.usageTracker.usageBaseline).toEqual(accountBaseline);
     });
 });
 
@@ -523,8 +523,8 @@ describe('AgentRunnerService published run status', () => {
         run.providerConversationId = 'session-1';
         run.conversation.id = 'conversation-1';
         run.conversation.entries = [{ content: 'Done', id: 'assistant-1', kind: 'message', role: 'assistant', timestamp: 'now' }];
-        run.claudeUsageTracker = new ClaudeUsageTracker();
-        const usage = run.claudeUsageTracker.read({
+        run.usageTracker = new ClaudeUsageTracker();
+        const usage = run.usageTracker.read({
             modelUsage: { main: { cacheCreationInputTokens: 0, cacheReadInputTokens: 0, inputTokens: 300, outputTokens: 50 } },
             session_id: 'session-1', total_cost_usd: 0.10, type: 'result', uuid: 'result-1',
         });
@@ -1162,7 +1162,7 @@ describe('AgentRunnerService state handling', () => {
             updateRequired: true,
         }));
         const codexRuntimeService = { publishUpdateRequired: vi.fn() };
-        const service = new AgentRunnerService({ codexRuntimeService, diagnoseCodexCacheError });
+        const service = new AgentRunnerService({ codexRuntimeService, diagnoseStderrLine: diagnoseCodexCacheError });
         const run = {
             agent: 'codex',
             child: {},
@@ -1204,7 +1204,7 @@ describe('AgentRunnerService state handling', () => {
             updateRequired: false,
         }));
         const codexRuntimeService = { publishUpdateRequired: vi.fn() };
-        const service = new AgentRunnerService({ codexRuntimeService, diagnoseCodexCacheError });
+        const service = new AgentRunnerService({ codexRuntimeService, diagnoseStderrLine: diagnoseCodexCacheError });
         const run = {
             agent: 'codex',
             codexCacheErrorReported: false,
@@ -2542,8 +2542,8 @@ describe('AgentRunnerService state handling', () => {
         const payload = { rateLimits: { limitId: 'codex' } };
         const run = { accountId: WORK_ACCOUNT_ID, agent: 'codex' };
 
-        await service.handleCodexRuntimeEvent(run, { kind: 'update', observedAt: 10, payload });
-        await service.handleCodexRuntimeEvent(run, { kind: 'unavailable', observedAt: 11 });
+        await service.handleRuntimeEvent(run, { kind: 'update', observedAt: 10, payload });
+        await service.handleRuntimeEvent(run, { kind: 'unavailable', observedAt: 11 });
 
         expect(codexRuntimeService.publishRateLimits).toHaveBeenCalledWith(WORK_ACCOUNT_ID, payload, 10, true);
         expect(codexRuntimeService.publishUnavailable).toHaveBeenCalledWith(WORK_ACCOUNT_ID, 11);
@@ -2557,7 +2557,7 @@ describe('AgentRunnerService state handling', () => {
         const service = new AgentRunnerService({ codexRuntimeService });
         codexRuntimeService.publishUnavailable(WORK_ACCOUNT_ID, 5);
 
-        await service.handleCodexRuntimeEvent({ accountId: null, agent: 'codex' }, { kind: 'unavailable', observedAt: 10 });
+        await service.handleRuntimeEvent({ accountId: null, agent: 'codex' }, { kind: 'unavailable', observedAt: 10 });
 
         expect(codexRuntimeService.getSnapshot('codex-initial')).toMatchObject({ available: false, observedAt: 10 });
         expect(codexRuntimeService.getSnapshot(WORK_ACCOUNT_ID)).toMatchObject({ observedAt: 5 });
@@ -2586,12 +2586,12 @@ describe('AgentRunnerService state handling', () => {
             },
         };
 
-        await service.handleCodexRuntimeEvent(run, {
+        await service.handleRuntimeEvent(run, {
             kind: 'snapshot',
             observedAt: 10,
             payload: { rateLimitsByLimitId: { codex: supportedBucket, spark: sparkBucket } },
         });
-        await service.handleCodexRuntimeEvent(run, {
+        await service.handleRuntimeEvent(run, {
             kind: 'update',
             observedAt: 11,
             payload: { rateLimits: { limitId: 'spark', primary: { usedPercent: 80 } } },
@@ -2753,7 +2753,7 @@ describe('AgentRunnerService Claude turn-end fallback', () => {
         const run = acknowledgedTurnRun(service, 'claude');
         const writes = [];
         run.providerConversationId = RESUMED_SESSION_ID;
-        run.claudeUsageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);
+        run.usageTracker = new ClaudeUsageTracker(RESUMED_SESSION_ID);
         run.streamingAdapter = createAgentStreamingAdapter(
             'claude',
             (message) => writes.push(message),
@@ -2762,7 +2762,7 @@ describe('AgentRunnerService Claude turn-end fallback', () => {
             RESUMED_SESSION_ID,
             vi.fn(),
             {},
-            run.claudeUsageTracker,
+            run.usageTracker,
         );
 
         return { persistConversationCheckpoint, run, service, usageMetricsService, writes };

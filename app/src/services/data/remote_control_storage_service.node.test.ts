@@ -14,6 +14,7 @@ const PROJECT = { branch: 'main', id: 'local', rootPath: 'C:/repo' };
 const OPERATION_REQUEST = { project: PROJECT, worktree: 1, worktreeBranch: 'feature' };
 const MERGE_SESSION_REQUEST = { sessionId: 'session-1' };
 const MERGE_PATH_REQUEST = { path: 'src/file.ts', sessionId: 'session-1' };
+const STATS_PATHS = ['design/activity/card__1.json', 'design/activity/card__2.json'];
 
 interface ForwardingCase {
     call: (service: RemoteControlStorageService) => Promise<unknown>;
@@ -38,6 +39,12 @@ const forwardingCases: ForwardingCase[] = [
     { call: (service) => service.loadTextFile(PROJECT, 'design/a.json'), method: 'loadTextFile', params: [PROJECT, 'design/a.json'] },
     { call: (service) => service.loadProjectAsset(PROJECT, 'design/i.png'), method: 'loadProjectAsset', params: [PROJECT, 'design/i.png'] },
     { call: (service) => service.loadImageFile('C:/images/photo.png'), method: 'loadImageFile', params: ['C:/images/photo.png'] },
+    {
+        call: (service) => service.calculateActivityStats(PROJECT, STATS_PATHS, 'stats-1'),
+        method: 'calculateActivityStats',
+        params: [PROJECT, STATS_PATHS, 'stats-1'],
+    },
+    { call: (service) => service.cancelActivityStatsCalculation('stats-1'), method: 'cancelActivityStatsCalculation', params: ['stats-1'] },
     { call: (service) => service.listRepositoryFiles(PROJECT), method: 'listRepositoryFiles', params: [PROJECT] },
     { call: (service) => service.listTopLevelFolders(PROJECT), method: 'listTopLevelFolders', params: [PROJECT] },
     { call: (service) => service.loadActionFiles(PROJECT, 'actions'), method: 'loadActionFiles', params: [PROJECT, 'actions'] },
@@ -95,6 +102,13 @@ const forwardingCases: ForwardingCase[] = [
         method: 'markMergeConflictResolved',
         params: [MERGE_PATH_REQUEST],
     },
+    { call: (service) => service.listClaudeMemoryFiles(PROJECT), method: 'listClaudeMemoryFiles', params: [PROJECT] },
+    { call: (service) => service.loadClaudeMemoryFile(PROJECT, 'MEMORY.md'), method: 'loadClaudeMemoryFile', params: [PROJECT, 'MEMORY.md'] },
+    {
+        call: (service) => service.writeFiles({ branch: 'main', claudeMemoryFiles: [{ content: '# M', expectedContent: '# Memory', name: 'MEMORY.md' }], files: [] }),
+        method: 'writeFiles',
+        params: [{ branch: 'main', claudeMemoryFiles: [{ content: '# M', expectedContent: '# Memory', name: 'MEMORY.md' }], files: [] }],
+    },
     {
         call: (service) => service.writeFiles({ branch: 'main', files: [{ content: '# New', path: 'design/F-1.md' }] }),
         method: 'writeFiles',
@@ -146,6 +160,19 @@ describe('RemoteControlStorageService', () => {
         await respond(socket, null);
         await result;
         expect(service.hasPendingPush(PROJECT)).toBe(false);
+    });
+
+    it('returns the activity stats result calculated by the host', async () => {
+        installWebSocket();
+        const service = createService();
+        const calculation = service.calculateActivityStats(PROJECT, STATS_PATHS, 'stats-1');
+        const socket = lastSocket();
+        socket.open();
+        await flushPromises();
+        const calculationResult = { failures: [], stats: { cards: 2 } };
+        await respond(socket, calculationResult);
+
+        await expect(calculation).resolves.toEqual(calculationResult);
     });
 
     it('passes through empty integrations without marking a push pending', async () => {
@@ -286,6 +313,31 @@ describe('RemoteControlStorageService', () => {
 
         expect(onChange).toHaveBeenCalledWith({ changeKind: 'changed', path: 'design/F-1.md' });
         expect(socket.request(-1)).toMatchObject({ method: 'unsubscribe', params: ['watch-1'] });
+    });
+
+    it('watches Claude memory through its own server subscription', async () => {
+        installWebSocket();
+        const service = createService();
+        const onChange = vi.fn();
+        const stop = service.watchClaudeMemory(PROJECT, onChange, vi.fn(), vi.fn());
+        const socket = lastSocket();
+        socket.open();
+        await flushPromises();
+        expect(socket.request(0)).toMatchObject({ method: 'watchClaudeMemory', params: [PROJECT] });
+        await respond(socket, { subscriptionId: 'memory-1' });
+        socket.receive({
+            event: 'watchProject',
+            payload: { event: { changeKind: 'changed', path: 'MEMORY.md' }, requestId: 'other', subscriptionId: 'memory-1' },
+        });
+        socket.receive({
+            event: 'watchClaudeMemory',
+            payload: { event: { changeKind: 'removed', name: 'MEMORY.md' }, requestId: 'other', subscriptionId: 'memory-1' },
+        });
+        stop();
+
+        expect(onChange).toHaveBeenCalledOnce();
+        expect(onChange).toHaveBeenCalledWith({ changeKind: 'removed', name: 'MEMORY.md' });
+        expect(socket.request(-1)).toMatchObject({ method: 'unsubscribe', params: ['memory-1'] });
     });
 
     it('shares one client between storage and its adapters', async () => {

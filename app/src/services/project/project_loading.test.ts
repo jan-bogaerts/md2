@@ -12,6 +12,7 @@ import { GLOBAL_PROGRESS_EVENT, globalProgressService, type GlobalProgress } fro
 import { conversation, createDataService, createDeferred, createStorage, files, storageFiles, waitForWorkerTurn } from '../test_support/data_service_test_support'
 import { markdownParsingService } from '../data/markdown_parsing_service'
 import { RemoteControlStorageService } from '../data/remote_control_storage_service'
+import { RemoteControlConnectionError } from '../data/remote_control_connection_error'
 import { openFilesService } from '../open_files_service'
 import { useCardColumnCards } from '../../components/card_view/use_card_column_cards'
 import { useCardBody, useCardMetadata, useCardTitle } from '../../components/card_view/use_project_card'
@@ -21,6 +22,26 @@ import { createAgentTokenUsageSummary, serializeAgentTokenUsageSummary } from '.
 import type { ElectronDataBridge } from '../../data/electron_data_bridge'
 import { LocalGitStorageService } from '../data/local_git_storage_service'
 import { projectAgentTokenUsageService } from '../agents/project_agent_token_usage_service'
+
+function createInterruptedLoad() {
+    configService.init()
+    const disconnected = new RemoteControlConnectionError('Remote-control connection closed')
+    const loadProject = vi.fn<StorageService['loadProject']>(async () => ({ files: storageFiles, workingFolder: 'design' }))
+    const listRepositoryFiles = vi.fn(async () => [...storageFiles.map(({ path }) => path), 'app/example.ts'])
+    loadProject.mockRejectedValueOnce(disconnected)
+    listRepositoryFiles.mockResolvedValueOnce(['agent_token_usage.json']).mockRejectedValueOnce(disconnected)
+    const watchProject = vi.fn<NonNullable<StorageService['watchProject']>>(() => () => undefined)
+    const service = createDataService()
+    const storage = createStorage({
+        listRepositoryFiles,
+        loadProject,
+        loadProjectRoot: async () => ({ files: [files[0]], workingFolder: 'design' }),
+        watchProject,
+    })
+    service.init({ storage })
+
+    return { service, loadProject, listRepositoryFiles, watchProject }
+}
 
 function loadedTextPaths(mock: unknown) {
     const calls = (mock as { mock: { calls: unknown[][] } }).mock.calls
@@ -1095,6 +1116,7 @@ describe('ProjectLoading', () => {
 
             expect(snapshot.activeCards.map(({ path }) => path)).toEqual(['design/F-1-root.md'])
             expect(warnings.messages).toContain(`Some project files could not be loaded and were skipped: ${invalidFile.path}`)
+            await vi.waitFor(() => expect(service.isFullProjectLoaded()).toBe(true))
         } finally {
             parseCard.mockRestore()
             warnings.stop()
@@ -1217,6 +1239,80 @@ describe('ProjectLoading', () => {
         expect(persisted?.content).toContain('status: ready')
         expect(persisted?.content).toContain('  - design/activity/card__root-card.json')
         expect(persisted?.content).not.toContain('#conversation=')
+    })
+
+    it('finishes interrupted reads from the restored watch without reporting the disconnect or replacing local edits', async () => {
+        const { service, loadProject, listRepositoryFiles, watchProject } = createInterruptedLoad()
+        const captureError = vi.spyOn(telemetryService, 'captureError').mockImplementation(() => undefined)
+        const errors = recordDialogMessages('error')
+        const warnings = recordDialogMessages('warning')
+        try {
+            const snapshot = await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+            await waitForWorkerTurn()
+            expect(service.isFullProjectLoaded()).toBe(false)
+            const card = snapshot.activeCards[0]
+            await service.cards.moveCard(card.path, 'ready', 0)
+            listRepositoryFiles.mockClear()
+            watchProject.mock.calls[0][2]()
+            await vi.waitFor(() => expect(service.isFullProjectLoaded()).toBe(true))
+
+            const recovered = service.getState().snapshot
+            expect(recovered?.activeCards[0]).toBe(card)
+            expect(card.header.status).toBe('ready')
+            expect(recovered?.backgroundCards.map(({ path }) => path)).toEqual([files[1].path])
+            expect(recovered?.repositoryFiles).toContain('app/example.ts')
+            expect(loadProject).toHaveBeenCalledTimes(2)
+            expect(listRepositoryFiles).toHaveBeenCalledTimes(1)
+            expect(errors.messages).toEqual([])
+            expect(warnings.messages).toEqual([])
+            expect(captureError).not.toHaveBeenCalled()
+        } finally {
+            errors.stop()
+            warnings.stop()
+            captureError.mockRestore()
+            await service.cards.flushPendingCommits()
+        }
+    })
+
+    it.each(['project', 'other'])('discards pending watch results after opening %s again', async (id) => {
+        const { service, loadProject, watchProject } = createInterruptedLoad()
+        const recovery = createDeferred<StorageProjectFiles>()
+        loadProject.mockImplementationOnce(async () => recovery.promise)
+        loadProject.mockResolvedValueOnce({ files: [], workingFolder: 'design' })
+        await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+        await waitForWorkerTurn()
+        watchProject.mock.calls[0][2]()
+        await vi.waitFor(() => expect(loadProject).toHaveBeenCalledTimes(2))
+        await service.projectLoading.openProject({ branch: 'main', id })
+        await vi.waitFor(() => expect(service.isFullProjectLoaded()).toBe(true))
+        recovery.resolve({ files: storageFiles, workingFolder: 'design' })
+        await waitForWorkerTurn()
+        expect(service.getState().snapshot?.backgroundCards).toEqual([])
+    })
+
+    it('reports failed recovery once and leaves subsequent watch restores independent', async () => {
+        const { service, loadProject, watchProject } = createInterruptedLoad()
+        const failure = new Error('Recovery read failed')
+        loadProject.mockRejectedValueOnce(failure)
+        const captureError = vi.spyOn(telemetryService, 'captureError').mockImplementation(() => undefined)
+        const warnings = recordDialogMessages('warning')
+        try {
+            await service.projectLoading.openProject({ branch: 'main', id: 'project' })
+            await waitForWorkerTurn()
+            const restore = watchProject.mock.calls[0][2]
+            restore()
+            await vi.waitFor(() => expect(captureError).toHaveBeenCalledWith(failure))
+            expect(warnings.messages[0]).toContain(failure.message)
+            expect(captureError).toHaveBeenCalledTimes(1)
+            loadProject.mockResolvedValueOnce({ files: [files[0]], workingFolder: 'design' })
+            restore()
+            await waitForWorkerTurn()
+            expect(service.isFullProjectLoaded()).toBe(false)
+            expect(service.getState().snapshot?.activeCards).toHaveLength(1)
+        } finally {
+            warnings.stop()
+            captureError.mockRestore()
+        }
     })
 
     it('reports background project load failures while keeping the root snapshot available', async () => {

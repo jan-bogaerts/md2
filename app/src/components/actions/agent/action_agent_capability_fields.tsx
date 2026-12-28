@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { useEffect } from 'react'
 import {
     PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     findAgentProfile,
     mergeAgentProfiles,
     supportsPermissionMode,
@@ -12,6 +13,7 @@ import {
     supportsThinkingLevel,
     THINKING_LEVELS,
     validateSpeedMode,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles'
 import {
     projectAgentSelection,
@@ -85,7 +87,8 @@ export function ActionAgentCapabilityFields(props: ActionAgentCapabilityFieldsPr
         onChange({
             ...definition, agent: projected.agent, model: projected.model, thinkingLevel: projected.thinkingLevel,
             accountId: supportsAgentAccounts(projected.agent) ? projected.accountId : undefined,
-            speedMode: projected.agent === 'codex' ? projected.speedMode : undefined,
+            permissionMode: definition.permissionMode && projected.permissionMode ? projected.permissionMode : undefined,
+            speedMode: supportsSpeedMode({ name: projected.agent }) ? projected.speedMode : undefined,
         });
     }
 
@@ -245,12 +248,12 @@ export function ActionAgentCapabilityFields(props: ActionAgentCapabilityFieldsPr
                     value={definition.permissionMode ?? ''}
                 >
                     <MenuItem value="">Application default</MenuItem>
-                    {PERMISSION_MODE_OPTIONS.map(({ label, value }) => (
+                    {permissionModeOptions(definition.agent).map(({ label, value }) => (
                         <MenuItem key={value} value={value}>{label}</MenuItem>
                     ))}
                 </ActionEditorField>
             </Stack>
-            {definition.agent === 'codex' ? (
+            {!!definition.agent && supportsSpeedMode({ name: definition.agent }) ? (
                 <ActionEditorField
                     error={!!errors.speedMode}
                     fieldId="action-speed-mode"

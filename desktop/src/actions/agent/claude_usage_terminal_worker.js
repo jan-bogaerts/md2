@@ -10,9 +10,9 @@ const { runTerminalUsagePoll } = require('./claude_usage_terminal');
  */
 async function pollUsage(request) {
     try {
-        const { payload, reason, reportScreen = '', screenExcerpt } = await runTerminalUsagePoll(request);
+        const result = await runTerminalUsagePoll(request);
 
-        return { payload, reason, reportScreen, screenExcerpt, unavailable: false };
+        return { ...result, unavailable: false };
     } catch (error) {
         // Claude could not be started or ended in failure, which is the parent's cue to mark it
         // unavailable. The reason and screen travel with it so the parent can say which it was.

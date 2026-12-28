@@ -1,7 +1,7 @@
 const { JsonLineBuffer } = require('./agent_event_utils');
-const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
-const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createAgentStreamingAdapter } = require('./agent_streaming_adapter_factory');
+const { findAgentProvider } = require('./providers/agent_provider_registry');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');
 const { createPhaseTracker } = require('./agent_conversation_phases');
 const { findProviderSession } = require('./agent_conversation');
@@ -75,10 +75,10 @@ function createRun({
         child,
         changedPaths: new Set(),
         closed,
-        claudeUsageTracker: null,
+        usageTracker: null,
         conversation,
-        codexCacheErrorReported: false,
-        claudeAuthenticationFailureEntryIndex: null,
+        stderrDiagnosticReported: false,
+        authenticationFailureEntryIndex: null,
         currentAssistantEntryIndex: null,
         currentAssistantMessageId: null,
         environment,
@@ -135,9 +135,9 @@ function createRun({
  * batch runs get the one-shot protocol parser.
  */
 function attachRunProtocol(run, {
-    onCodexRuntimeEvent,
     onMalformedOutput,
     onProviderEvent,
+    onRuntimeEvent,
     onStreamingEvent,
     onStreamingEventError,
     onStreamingLine,
@@ -148,9 +148,7 @@ function attachRunProtocol(run, {
     const providerSession = findProviderSession(run.conversation.providerSessions, run.agent, run.accountId);
     const usageBaseline = providerSession && providerSession.conversationId === providerConversationId
         ? providerSession.usageBaseline : undefined;
-    run.claudeUsageTracker = run.agent === 'claude'
-        ? new ClaudeUsageTracker(providerConversationId, usageBaseline)
-        : null;
+    run.usageTracker = findAgentProvider(run.agent)?.conversation.createUsageTracker?.(providerConversationId, usageBaseline) ?? null;
     run.streamingEventPublisher = run.streaming
         ? new AgentStreamingEventPublisher(onStreamingEvent, { onDeferredError: onStreamingEventError })
         : null;
@@ -161,9 +159,9 @@ function attachRunProtocol(run, {
             (event) => run.streamingEventPublisher.publish(event),
             rootPath,
             providerConversationId,
-            onCodexRuntimeEvent,
+            onRuntimeEvent,
             run.request.executionSettings,
-            run.claudeUsageTracker,
+            run.usageTracker,
             run.request.agentTaskTrackingEnabled === true,
             run.conversation.taskList,
         )
@@ -176,7 +174,7 @@ function attachRunProtocol(run, {
             onProviderEvent,
             onMalformedOutput,
             rootPath,
-            run.claudeUsageTracker,
+            run.usageTracker,
             run.conversation.taskList,
         );
 

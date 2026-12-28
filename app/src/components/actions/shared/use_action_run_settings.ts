@@ -16,6 +16,7 @@ import {
     projectAgentSelection,
     resolveAgentSelectionState,
     resolveAgentSettings,
+    selectAgent,
     type AgentSelectionState,
 } from '../../../data/agent_selection'
 import { hasActionRunBackend } from '../../../data/electron_action_bridge'
@@ -55,11 +56,12 @@ export function useActionRunSettings(action: ActionDefinition, store: ActionRunS
     const savedSettings = snapshot.settings
     const baseSelection = desktopSelection as AgentSelectionState
     const defaultAgent = action.agent ?? baseSelection.activeAgent
+    const defaultPermission = action.permissionMode ?? selectAgent(baseSelection, defaultAgent, agentProfiles).permissionMode;
     const rememberedDefinitionSettings = resolveAgentSettings(defaultAgent, agentProfiles, [baseSelection]);
     const definitionSource: AgentSelectionState | null = action.agent || action.accountId || action.speedMode !== undefined
         ? {
             activeAgent: defaultAgent,
-            permissionMode: action.permissionMode ?? baseSelection.permissionMode,
+            permissionMode: defaultPermission,
             settingsByAgent: {
                 [defaultAgent]: {
                     ...rememberedDefinitionSettings,
@@ -73,7 +75,7 @@ export function useActionRunSettings(action: ActionDefinition, store: ActionRunS
         : null
     const unresolvedSelection: AgentSelectionState = savedSettings ?? {
         activeAgent: defaultAgent,
-        permissionMode: action.permissionMode ?? baseSelection.permissionMode,
+        permissionMode: defaultPermission,
         settingsByAgent: {},
     }
     const resolutionSources = [definitionSource, baseSelection].filter((source): source is AgentSelectionState => !!source)

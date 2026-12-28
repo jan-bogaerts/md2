@@ -4,6 +4,7 @@ import { createActivityFile, parseActivityValue } from '../../../../shared/card_
 
 const require = createRequire(import.meta.url);
 const { ActionRun } = require('./action_run');
+const { AntigravityBatchDecoder } = require('../agent/providers/antigravity_batch_decoder');
 const { ActionPromptQueueClosedError } = require('./action_prompt_queue_closed_error');
 const { ActionWorktreeRunService } = require('./action_worktree_run_service');
 
@@ -2583,6 +2584,29 @@ describe('ActionRun', () => {
             conversationId: 'conversation', permissionMode: 'ask-for-approval', reference: 'run.json',
             runId: 'run-1', status: 'completed', thinkingLevel: 'high', type: 'action',
         }));
+    });
+
+    it.runIf(process.platform === 'win32')('completes an Antigravity edit with only the repository-relative card path', async () => {
+        const file = 'design/feature_descriptions/B_439_about_and_diagram_order.md';
+        const decoder = new AntigravityBatchDecoder(project);
+        const tool_info = { parameters: { TargetFile: '/C:/repo/' + file } };
+        const step_update = { conversation_id: 'conversation', step_index: 1, step_type: 'tool', state: 'DONE', tool_info };
+        const { providerEvents } = decoder.decode({ event: 'step_update', step_update });
+        const agentExecutor = {
+            execute: vi.fn(async () => ({
+                agent: 'antigravity', changedPaths: providerEvents[0].paths, conversation: { id: 'conversation' },
+                conversationId: 'conversation', exitCode: 0, stderr: '', stdout: '',
+            })),
+        };
+        const commitTrackedPaths = vi.fn(async () => 'abcdef3');
+        const commit = 'abcdef3456789012345678901234567890123456';
+        const resolveCommitMetadata = vi.fn(async () => ({ commit, committedAt: '2026-07-15T10:00:00+00:00', filePaths: [file] }));
+        const rootAction = action('complete', { agent: 'antigravity', model: 'gemini', prompt: 'edit', trackFileChanges: true, type: 'agent' });
+        const localGitService = { commitTrackedPaths, resolveCommitMetadata };
+        const { run } = createRun(rootAction, { context: { ...context, file }, agentExecutor, localGitService });
+
+        await expect(run.completion).resolves.toMatchObject({ status: 'completed', changedPaths: [file] });
+        expect(commitTrackedPaths).toHaveBeenCalledWith(project.rootPath, [file], 'complete', run.controller.signal);
     });
 
     it('commits successful tracked agent paths before writing explicit history metadata', async () => {

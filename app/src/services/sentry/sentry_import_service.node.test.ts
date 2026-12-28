@@ -28,9 +28,10 @@ const event: SentryIssueEvent = {
 
 class FakeConnectionService extends EventTarget {
     snapshot: SentryConnectionSnapshot = {
-        errorMessage: null,
-        isAuthenticated: true,
-        isConnecting: false,
+        accessError: null,
+        draftError: null,
+        importAvailable: true,
+        isValidating: false,
         projectId: project.id,
         settings: {
             ...createDefaultSentryProjectSettings(),
@@ -169,7 +170,7 @@ describe('SentryImportService', () => {
         expect(setup.apiClient.listUnresolvedIssues).toHaveBeenCalledOnce()
     })
 
-    it('stops scheduling for read-only, closed, disconnected, and incomplete projects', async () => {
+    it('stops scheduling for read-only, closed, and import-unavailable projects', async () => {
         const setup = createService()
         setup.service.start()
         await vi.waitFor(() => expect(setup.apiClient.listUnresolvedIssues).toHaveBeenCalledOnce())
@@ -179,14 +180,21 @@ describe('SentryImportService', () => {
 
         setup.projectAccessService.setReadOnly(false)
         setup.dataService.changeProject(null, null)
-        setup.connectionService.snapshot.isAuthenticated = false
+        setup.connectionService.snapshot.importAvailable = false
         setup.connectionService.dispatchEvent(new Event('changed'))
         setup.dataService.changeProject(project)
-        setup.connectionService.snapshot.isAuthenticated = true
-        setup.connectionService.snapshot.settings.cardState = ''
-        setup.connectionService.dispatchEvent(new Event('changed'))
 
         expect(setup.setInterval).toHaveBeenCalledTimes(2)
+    })
+
+    it('rejects manual import while imports are unavailable', async () => {
+        const setup = createService()
+        setup.connectionService.snapshot.importAvailable = false
+        setup.service.start()
+
+        await setup.service.importNow()
+
+        expect(setup.apiClient.listUnresolvedIssues).not.toHaveBeenCalled()
     })
 
     it('keeps background failures in service state without notifications', async () => {

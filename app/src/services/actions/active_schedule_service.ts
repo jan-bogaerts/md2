@@ -3,16 +3,8 @@ import { getElectronActionBridge, type ElectronActionBridge } from '../../data/e
 import { resolveProjectConfigPaths, type ProjectReference, type ProjectWatchEvent } from '../../data/data_types'
 import { normalizePath } from '../../../../shared/path_utils.mjs'
 import { actionService, ACTIONS_CHANGED_EVENT, type ActionService } from './action_service'
-import {
-    claudeRateLimitService,
-    claudeRateLimitsChangedEvent,
-    type ClaudeRateLimitService,
-} from '../agents/claude_rate_limit_service'
-import {
-    codexRateLimitService,
-    codexRateLimitsChangedEvent,
-    type CodexRateLimitService,
-} from '../agents/codex_rate_limit_service'
+import { accountUsageKey, type AccountUsageProvider } from '../agents/account_usage_provider'
+import { ACCOUNT_USAGE_PROVIDERS, findAccountUsageProvider } from '../agents/account_usage_providers'
 import {
     DEFAULT_AGENT_ACCOUNTS,
     initialAgentAccountId,
@@ -44,8 +36,8 @@ export interface SequenceCardWorktree {
 
 interface ActiveScheduleServiceDependencies {
     actionService: ActionService
-    claudeRateLimitService: ClaudeRateLimitService
-    codexRateLimitService: CodexRateLimitService
+    /** Usage interfaces of the providers whose account resets can trigger schedules. */
+    accountUsageProviders: readonly AccountUsageProvider[]
     dataService: DataService
     getActionsFolder(): string
     getBridge(): ElectronActionBridge | null
@@ -56,9 +48,7 @@ interface ActiveScheduleServiceDependencies {
     selectionEvents: EventTarget
 }
 
-type RateLimitAgent = 'claude' | 'codex'
-
-interface RateLimitAccount { accountId: string; agent: RateLimitAgent }
+interface RateLimitAccount { accountId: string; agent: string; provider: AccountUsageProvider }
 
 type ScheduledPrompt = { content: string; id: string };
 const EMPTY_PROMPTS: readonly ScheduledPrompt[] = [];
@@ -82,9 +72,8 @@ function projectKey(project: ProjectReference | null) {
 
 function defaultDependencies(): ActiveScheduleServiceDependencies {
     return {
+        accountUsageProviders: ACCOUNT_USAGE_PROVIDERS,
         actionService,
-        claudeRateLimitService,
-        codexRateLimitService,
         dataService,
         getActionsFolder: () => resolveProjectConfigPaths(configService.getProjectConfig()).actionsFolder,
         getBridge: getElectronActionBridge,
@@ -312,29 +301,25 @@ export class ActiveScheduleService extends EventTarget {
         for (const schedule of this.schedules) {
             if (schedule.trigger.type !== 'account-reset') continue
             const { agent } = schedule.trigger
-            if (agent !== 'claude' && agent !== 'codex') continue
+            const provider = findAccountUsageProvider(agent, this.dependencies.accountUsageProviders)
+            if (!provider) continue
             const accountId = this.resolveRateLimitAccountId(agent, schedule.trigger.accountId)
-            next.set(`${agent}\u0000${accountId}`, { accountId, agent })
+            next.set(accountUsageKey(agent, accountId), { accountId, agent, provider })
         }
         const unchanged = next.size === this.rateLimitAccounts.size
             && [...next.keys()].every((key) => this.rateLimitAccounts.has(key))
         if (unchanged) return false
         this.unbindRateLimitAccounts()
-        const { claudeRateLimitService: claudeLimits, codexRateLimitService: codexLimits } = this.dependencies
         this.rateLimitAccounts = next
-        for (const { accountId, agent } of next.values()) {
-            const service = agent === 'claude' ? claudeLimits : codexLimits
-            const eventName = agent === 'claude'
-                ? claudeRateLimitsChangedEvent(accountId)
-                : codexRateLimitsChangedEvent(accountId)
-            service.addEventListener(eventName, this.handleProjectionSourceChanged)
-            service.requestSnapshot(accountId)
+        for (const { accountId, provider } of next.values()) {
+            provider.source.addEventListener(provider.changedEvent(accountId), this.handleProjectionSourceChanged)
+            provider.source.requestSnapshot(accountId)
         }
 
         return true
     }
 
-    private resolveRateLimitAccountId(agent: RateLimitAgent, accountId: string | undefined) {
+    private resolveRateLimitAccountId(agent: string, accountId: string | undefined) {
         if (accountId === undefined) return initialAgentAccountId(agent)
         const accounts = this.dependencies.getAgentAccounts?.() ?? DEFAULT_AGENT_ACCOUNTS
         const defaultAccountId = this.dependencies.getDefaultAccountId?.(agent) ?? initialAgentAccountId(agent)
@@ -343,13 +328,8 @@ export class ActiveScheduleService extends EventTarget {
     }
 
     private unbindRateLimitAccounts() {
-        const { claudeRateLimitService: claudeLimits, codexRateLimitService: codexLimits } = this.dependencies
-        for (const { accountId, agent } of this.rateLimitAccounts.values()) {
-            const service = agent === 'claude' ? claudeLimits : codexLimits
-            const eventName = agent === 'claude'
-                ? claudeRateLimitsChangedEvent(accountId)
-                : codexRateLimitsChangedEvent(accountId)
-            service.removeEventListener(eventName, this.handleProjectionSourceChanged)
+        for (const { accountId, provider } of this.rateLimitAccounts.values()) {
+            provider.source.removeEventListener(provider.changedEvent(accountId), this.handleProjectionSourceChanged)
         }
         this.rateLimitAccounts = new Map()
     }
@@ -432,18 +412,16 @@ export class ActiveScheduleService extends EventTarget {
     private publishProjection(overrides: Partial<Pick<ActiveScheduleSnapshot, 'error' | 'loading'>> = {}) {
         const { snapshot } = this.dependencies.dataService.getState()
         const cards = [...(snapshot?.activeCards ?? []), ...(snapshot?.backgroundCards ?? [])]
-        const claudeSnapshots = new Map<string, ReturnType<ClaudeRateLimitService['getState']>['snapshot']>()
-        const codexSnapshots = new Map<string, ReturnType<CodexRateLimitService['getState']>['snapshot']>()
-        for (const { accountId, agent } of this.rateLimitAccounts.values()) {
-            if (agent === 'claude') claudeSnapshots.set(accountId, this.dependencies.claudeRateLimitService.getState(accountId).snapshot)
-            else codexSnapshots.set(accountId, this.dependencies.codexRateLimitService.getState(accountId).snapshot)
+        const accountUsageSnapshots = new Map<string, unknown>()
+        for (const [key, { accountId, provider }] of this.rateLimitAccounts) {
+            accountUsageSnapshots.set(key, provider.source.getState(accountId).snapshot)
         }
         const items = projectActiveSchedules(this.schedules, {
             actions: this.dependencies.actionService.getActions(),
             agentAccounts: this.dependencies.getAgentAccounts?.() ?? DEFAULT_AGENT_ACCOUNTS,
+            accountUsageProviders: this.dependencies.accountUsageProviders,
+            accountUsageSnapshots,
             cards,
-            claudeSnapshots,
-            codexSnapshots,
             defaultAccountId: (agent) => this.dependencies.getDefaultAccountId?.(agent) ?? initialAgentAccountId(agent),
         })
         const scheduleIds = new Set(this.schedules.map(({ id }) => id))

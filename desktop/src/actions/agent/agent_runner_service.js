@@ -21,16 +21,11 @@ const {
 const { initialAgentAccountId, supportsAgentAccounts } = require('./agent_accounts.mjs');
 const { AgentExecutableResolver } = require('./agent_executable_availability');
 const { createAgentEnvironment } = require('./agent_environment');
-const { publishCodexRuntimeEvent } = require('./agent_runtime_usage');
-const { diagnoseCodexCacheError, isCodexCacheError } = require('./agent_codex_cache_diagnostic');
 const { logAgentEvent } = require('./agent_file_logger');
 const { recordProviderEvent } = require('./agent_provider_event');
-const {
-    AgentProviderForkProcess,
-    buildClaudeForkCommand,
-    forkClaudeProviderSession,
-    forkCodexProviderSession,
-} = require('./agent_provider_fork');
+const { AgentProviderForkProcess } = require('./agent_provider_fork');
+const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
+const { findAgentProvider, requireAgentProviderCapability } = require('./providers/agent_provider_registry');
 const agentInteractions = require('./agent_run_interactions');
 const {
     attachRunProtocol,
@@ -59,8 +54,6 @@ const { terminateProcessTree } = require('../process_tree');
 const { assertGitRoot, ensureInsideRoot, requireRootPath } = require('../../git/git_commands');
 
 const AGENT_FINISH_GRACE_MS = 5_000;
-const CLAUDE_AUTHENTICATION_FAILURE = 'Failed to authenticate: OAuth session expired and could not be refreshed';
-const CLAUDE_AUTHENTICATION_REQUIRED_MESSAGE = 'Claude sign-in expired. Log in again, then rerun the action.';
 const TERMINAL_PERSIST_ATTEMPTS = 3;
 
 function logDeferredStreamingEventError(run, error) {
@@ -74,23 +67,32 @@ function usageAccountId(agent, accountId) {
     return accountId ?? initialAgentAccountId(agent);
 }
 
-function isClaudeAuthenticationFailure(run, errorText) {
-    return run.agent === 'claude' && errorText.trim() === CLAUDE_AUTHENTICATION_FAILURE;
+/** The provider's description of an expired sign-in; null when the provider reports none. */
+function authenticationFailure(agent) {
+    return findAgentProvider(agent)?.conversation.authenticationFailure ?? null;
 }
 
-function rememberClaudeAuthenticationFailure(run, errorText, entryIndex) {
-    if (isClaudeAuthenticationFailure(run, errorText)) run.claudeAuthenticationFailureEntryIndex = entryIndex;
+function isAuthenticationFailure(run, errorText) {
+    const failure = authenticationFailure(run.agent);
+
+    return !!failure && errorText.trim() === failure.failureText;
 }
 
-function authenticationRequiredEntry(entry, accountId) {
+function rememberAuthenticationFailure(run, errorText, entryIndex) {
+    if (isAuthenticationFailure(run, errorText)) run.authenticationFailureEntryIndex = entryIndex;
+}
+
+function authenticationRequiredEntry(run, entry, accountId) {
+    const { label, message } = authenticationFailure(run.agent);
+
     return {
         accountId,
-        agent: 'claude',
-        content: CLAUDE_AUTHENTICATION_REQUIRED_MESSAGE,
+        agent: run.agent,
+        content: message,
         errorKind: 'authenticationRequired',
         id: entry.id,
         kind: 'event',
-        label: 'Claude sign-in required',
+        label,
         output: entry.content,
         providerItemId: `authentication-required:${entry.id}`,
         ...(Number.isSafeInteger(entry.sequence) ? { sequence: entry.sequence } : {}),
@@ -108,6 +110,7 @@ function recordTaskList(run, taskList) {
 class AgentRunnerService {
     constructor(dependencies = {}) {
         this.claudeRuntimeService = dependencies.claudeRuntimeService ?? null;
+        this.antigravityRuntimeService = dependencies.antigravityRuntimeService ?? null;
         this.codexRuntimeService = dependencies.codexRuntimeService ?? null;
         this.agentAccountService = dependencies.agentAccountService ?? null;
         this.usageMetricsService = dependencies.usageMetricsService ?? null;
@@ -128,7 +131,7 @@ class AgentRunnerService {
         this.setTimeout = dependencies.setTimeout ?? setTimeout;
         this.terminateProcessTree = dependencies.terminateProcessTree ?? terminateProcessTree;
         this.usagePollService = dependencies.usagePollService ?? null;
-        this.diagnoseCodexCacheError = dependencies.diagnoseCodexCacheError ?? diagnoseCodexCacheError;
+        this.diagnoseStderrLine = dependencies.diagnoseStderrLine;
         this.now = dependencies.now ?? Date.now;
         this.handleFinishTimeout = this.handleFinishTimeout.bind(this);
         this.processes = new Map();
@@ -145,34 +148,23 @@ class AgentRunnerService {
         const rootPath = requireRootPath(project);
         await assertGitRoot(rootPath);
         const agent = requireString(request.agent, 'agent');
-        if (agent !== 'codex' && agent !== 'claude') throw new Error(`Provider session fork is unsupported for ${agent}`);
+        if (!agentSupports(agent, 'fork')) throw new Error(`Provider session fork is unsupported for ${agent}`);
+        const provider = findAgentProvider(agent);
         const command = requireCommand(request.command);
         const account = await this.requireAvailableAccount(request.account, agent);
         const environment = createAgentEnvironment(this.environment, agent, false, account);
         const executable = await this.executableResolver.find(command[0], { cwd: rootPath, env: environment });
         if (!executable) throw new Error(`Executable not found for ${agent}: ${command[0]}`);
         const sourceConversationId = requireString(request.sourceConversationId, 'source provider session id');
-        const processCommand = agent === 'claude'
-            ? buildClaudeForkCommand(command, request.nativeFork ? sourceConversationId : null)
-            : command;
-        const forkProcess = new AgentProviderForkProcess(agent, {
+        const forkRequest = { ...request, rootPath, nativeFork: request.nativeFork === true, sourceConversationId };
+        const processCommand = provider.sessions.buildForkCommand(command, forkRequest);
+        const forkProcess = new AgentProviderForkProcess(agent, provider.sessions.forkProtocol, {
             spawn: this.spawn,
             terminateProcessTree: this.terminateProcessTree,
         });
         forkProcess.start(executable, processCommand.slice(1), { cwd: rootPath, env: environment });
         try {
-            if (agent === 'codex') {
-                const providerTurnId = requireString(request.providerTurnId, 'provider turn id');
-
-                return await forkCodexProviderSession(forkProcess, sourceConversationId, providerTurnId);
-            }
-            const contextInput = request.nativeFork ? '' : requireString(request.contextInput, 'provider fork context');
-
-            return await forkClaudeProviderSession(
-                forkProcess,
-                request.nativeFork ? sourceConversationId : null,
-                contextInput,
-            );
+            return await provider.sessions.forkSession(forkProcess, forkRequest);
         } finally {
             await forkProcess.close();
         }
@@ -211,6 +203,7 @@ class AgentRunnerService {
         const prompt = compactOnly ? null : requireString(request?.prompt, 'prompt');
         const agent = requireString(request?.agent ?? 'generic', 'agent');
         const streaming = request.streaming === true;
+        if (streaming) requireAgentProviderCapability(agent, 'streaming');
         requireProjectFolder(request?.projectFolder);
         if (cardPath) ensureInsideRoot(rootPath, path.join(rootPath, cardPath));
         const account = await this.requireAvailableAccount(request.account, agent);
@@ -239,7 +232,9 @@ class AgentRunnerService {
         const environment = createAgentEnvironment(this.environment, agent, request.agentTaskTrackingEnabled === true, account);
         const executable = await this.executableResolver.find(configuredExecutable, { cwd: rootPath, env: environment });
         if (!executable) throw new Error(`Executable not found for ${agent}: ${configuredExecutable}`);
-        const argumentsList = streaming ? configuredArguments : [...configuredArguments, prompt];
+        const initialPrompt = request.contextInput ? `${request.contextInput}\n\n[User]\n\n${prompt}` : prompt;
+        const batchInput = streaming ? undefined : findAgentProvider(agent)?.execution.batchInput?.(initialPrompt);
+        const argumentsList = streaming || batchInput !== undefined ? configuredArguments : [...configuredArguments, prompt];
         this.requestUsagePoll({ accountId: account?.id ?? null, agent, environment, executable, rootPath });
         const child = this.spawn(executable, argumentsList, {
             cwd: rootPath,
@@ -276,7 +271,7 @@ class AgentRunnerService {
             streaming,
         });
         attachRunProtocol(run, {
-            onCodexRuntimeEvent: (event) => this.handleCodexRuntimeEvent(run, event),
+            onRuntimeEvent: (event) => this.handleRuntimeEvent(run, event),
             onMalformedOutput: (line) => this.handleMalformedOutput(id, line),
             onProviderEvent: (event) => this.handleProviderEvent(id, event),
             onStreamingEvent: (event) => this.handleStreamingEvent(id, event),
@@ -296,9 +291,6 @@ class AgentRunnerService {
             void this.handleClose(id, exitCode ?? 1).finally(run.resolveClosed);
         });
         if (streaming) {
-            const initialPrompt = typeof request.contextInput === 'string' && request.contextInput.length > 0
-                ? `${request.contextInput}\n\n[User]\n\n${prompt}`
-                : prompt;
             try {
                 if (compactOnly) await run.streamingAdapter.startSession();
                 else await run.streamingAdapter.start(initialPrompt);
@@ -306,7 +298,8 @@ class AgentRunnerService {
                 console.error('[agent:start-session]', run.id, redactSecrets(String(error), run.secretValues));
             }
         } else {
-            if (typeof request.contextInput === 'string' && request.contextInput.length > 0) child.stdin.write(request.contextInput);
+            const input = batchInput ?? request.contextInput;
+            if (typeof input === 'string' && input.length > 0) child.stdin.write(input);
             child.stdin.end();
         }
         const userMessage = lastMessageEntry(conversation);
@@ -324,6 +317,7 @@ class AgentRunnerService {
 
     async requireAvailableAccount(account, agent) {
         if (!account) return null;
+        requireAgentProviderCapability(agent, 'accounts');
         if (account.agent !== agent) throw new Error(`Agent account ${account.id} belongs to ${account.agent}, not ${agent}`);
         if (account.kind === 'initial') return account;
         if (account.kind !== 'directory') throw new Error(`Invalid agent account kind: ${String(account.kind)}`);
@@ -485,21 +479,40 @@ class AgentRunnerService {
     }
 
     ensureTermination(run) {
+        if (!run.termination && run.cancelled && run.streamingAdapter?.cancel) {
+            void run.streamingAdapter.cancel();
+            run.pendingApprovals.clear();
+            run.pendingQuestionRequestId = null;
+            run.pendingQuestions = [];
+            run.waitingForQuestion = false;
+        }
         run.termination ??= this.terminateProcessTree(run.child);
 
         return run.termination;
     }
 
-    /** Codex reports account usage inside its own protocol; it belongs to the account the run uses. */
-    handleCodexRuntimeEvent(run, event) {
-        const runtimeServices = { codexRuntimeService: this.codexRuntimeService, usageMetricsService: this.usageMetricsService };
-
-        return publishCodexRuntimeEvent(runtimeServices, usageAccountId(run.agent, run.accountId), event, true);
+    /** Runtime services by the dependency name a provider's usage interface selects. */
+    runtimeServices() {
+        return {
+            claudeRuntimeService: this.claudeRuntimeService,
+            antigravityRuntimeService: this.antigravityRuntimeService,
+            codexRuntimeService: this.codexRuntimeService,
+            usageMetricsService: this.usageMetricsService,
+        };
     }
 
-    /** Refreshes the usage of the run's account for agents that report it out of band; Codex reports it inside its own protocol. */
+    /** A provider reporting account usage inside its own protocol; it belongs to the account the run uses. */
+    handleRuntimeEvent(run, event) {
+        if (!agentSupports(run.agent, 'accountUsage')) return undefined;
+        const { usage } = findAgentProvider(run.agent);
+
+        return usage.publishRuntimeEvent(this.runtimeServices(), usageAccountId(run.agent, run.accountId), event, true);
+    }
+
+    /** Refreshes the usage of the run's account for providers that report it out of band rather than inside their protocol. */
     requestUsagePoll(run) {
-        if (run.agent !== 'claude' || !this.usagePollService) return;
+        if (!this.usagePollService || !agentSupports(run.agent, 'accountUsage')) return;
+        if (findAgentProvider(run.agent).usage.pollMode !== 'repeating') return;
         const pollRequest = { cwd: run.rootPath, env: run.environment, executable: run.executable };
         this.usagePollService.requestRunPoll(run.agent, usageAccountId(run.agent, run.accountId), pollRequest);
     }
@@ -545,18 +558,18 @@ class AgentRunnerService {
             const line = stripAnsi(parts[index]);
             const delimiter = parts[index + 1] ?? '';
             if (line.length === 0 && delimiter.length === 0) continue;
-            if (run.agent !== 'codex' || !isCodexCacheError(line)) {
+            const stderrDiagnostic = findAgentProvider(run.agent)?.conversation.stderrDiagnostic;
+            if (!stderrDiagnostic?.matches(line)) {
                 this.recordOutput(run.id, 'stderr', `${line}${delimiter}`);
                 continue;
             }
-            if (run.codexCacheErrorReported) continue;
-            run.codexCacheErrorReported = true;
+            if (run.stderrDiagnosticReported) continue;
+            run.stderrDiagnosticReported = true;
             const diagnostic = run.stderrHandling.then(async () => {
-                const result = await this.diagnoseCodexCacheError(line, run.executable, run.environment);
-                this.recordOutput(run.id, 'stderr', `${result.message}\n`);
-                if (result.updateRequired) {
-                    this.codexRuntimeService?.publishUpdateRequired(result.runningVersion, result.cacheVersion);
-                }
+                const message = await stderrDiagnostic.diagnose(
+                    line, run.executable, run.environment, this.runtimeServices(), this.diagnoseStderrLine,
+                );
+                this.recordOutput(run.id, 'stderr', `${message}\n`);
             });
             run.stderrHandling = diagnostic.catch(() => {
                 this.recordOutput(run.id, 'stderr', `${line}${delimiter}`);
@@ -572,6 +585,10 @@ class AgentRunnerService {
         try {
             message = JSON.parse(line);
         } catch {
+            if (run.streamingAdapter.malformedMessage) {
+                this.failStreamingRun(run, new Error(run.streamingAdapter.malformedMessage));
+                return;
+            }
             this.handleMalformedOutput(runId, line);
             return;
         }
@@ -677,33 +694,33 @@ class AgentRunnerService {
                 timestamp,
                 nextRunSequence(run),
             ));
-            rememberClaudeAuthenticationFailure(run, providerEvent.errorText, entryIndex);
+            rememberAuthenticationFailure(run, providerEvent.errorText, entryIndex);
             emitRunEvent(run, { content: providerEvent.errorText, type: 'error' });
         }
     }
 
-    async handleClaudeAuthenticationFailure(run, errorText) {
-        if (!isClaudeAuthenticationFailure(run, errorText)) return false;
+    async handleAuthenticationFailure(run, errorText) {
+        if (!isAuthenticationFailure(run, errorText)) return false;
         this.failStreamingRun(run, new Error(errorText));
-        await this.confirmClaudeAuthenticationFailure(run);
+        await this.confirmAuthenticationFailure(run);
 
         return true;
     }
 
-    async confirmClaudeAuthenticationFailure(run) {
-        const entryIndex = run.claudeAuthenticationFailureEntryIndex;
+    async confirmAuthenticationFailure(run) {
+        const entryIndex = run.authenticationFailureEntryIndex;
         if (!Number.isSafeInteger(entryIndex) || !this.agentAccountService) return;
         const accountId = usageAccountId(run.agent, run.accountId);
         try {
             const status = await this.agentAccountService.loadStatus(accountId);
             if (status !== 'loginRequired') return;
         } catch (error) {
-            console.error('[agent:claude-auth-status]', run.id, error);
+            console.error('[agent:auth-status]', run.id, error);
             return;
         }
         const entry = run.conversation.entries[entryIndex];
         if (!entry || entry.kind !== 'event' || entry.type !== 'error') return;
-        const authenticationEntry = authenticationRequiredEntry(entry, accountId);
+        const authenticationEntry = authenticationRequiredEntry(run, entry, accountId);
         run.conversation.entries[entryIndex] = authenticationEntry;
         emitRunEvent(run, { entryIndex, event: authenticationEntry, type: 'agentEvent' });
     }
@@ -769,7 +786,7 @@ class AgentRunnerService {
         const message = redactSecrets(error.message, run.secretValues);
         const timestamp = new Date().toISOString();
         run.streamingFailure = new Error(message);
-        if (run.agent === 'claude') run.streamingAdapter?.dispose();
+        run.streamingAdapter?.dispose?.();
         run.streamingEventPublisher?.dispose();
         this.settleCompact(run, message);
         transitionConversationStatus(run.conversation, 'failed', timestamp, run.phases);
@@ -786,7 +803,7 @@ class AgentRunnerService {
             timestamp,
             nextRunSequence(run),
         ));
-        rememberClaudeAuthenticationFailure(run, message, entryIndex);
+        rememberAuthenticationFailure(run, message, entryIndex);
         emitRunEvent(run, { content: message, type: 'error' });
         emitRunEvent(run, { state: 'failed', type: 'state' });
         try {
@@ -805,11 +822,12 @@ class AgentRunnerService {
 
         try {
             if (run.termination) await run.termination;
-            run.parser?.finish();
+            const batchFailure = run.parser?.finish();
+            if (batchFailure && !run.cancelled) this.recordOutput(runId, 'stderr', batchFailure);
             run.protocolLines?.finish();
             await run.protocolHandling;
             if (run.streaming) {
-                if (run.agent === 'claude') run.streamingAdapter?.dispose();
+                run.streamingAdapter?.dispose?.();
                 if (run.finishing && !run.cancelled && !run.streamingFailure && !run.suspended) {
                     await run.streamingEventPublisher?.flush();
                 }
@@ -825,11 +843,12 @@ class AgentRunnerService {
             }
             this.settleCompact(run, run.streamingFailure?.message ?? 'Compaction cancelled before provider confirmation');
             const succeeded = (exitCode === 0 || (run.finishing && run.finishForced))
+                && !batchFailure
                 && !run.missingSession
                 && !run.cancelled
                 && !run.streamingFailure
                 && (!run.streaming || run.finishing);
-            if (!succeeded) await this.confirmClaudeAuthenticationFailure(run);
+            if (!succeeded) await this.confirmAuthenticationFailure(run);
             completeAssistantOutput(run, completedAt);
             if (succeeded) {
                 const synchronizedMessage = lastMessageEntry(run.conversation);

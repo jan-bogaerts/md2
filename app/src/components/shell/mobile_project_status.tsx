@@ -5,6 +5,7 @@ import { RunningAgentsIndicator } from './running_agents_indicator'
 import { ProjectAgentUsageSummary } from './project_agent_usage_summary'
 import { CodexRateLimitStatus } from './codex_rate_limit_status'
 import { ClaudeRateLimitStatus } from './claude_rate_limit_status'
+import { AntigravityRateLimitStatus } from './antigravity_rate_limit_status'
 import { RemoteControlStatusIndicator } from './remote_control_status_indicator'
 import { KeyboardStatus } from './keyboard_status'
 
@@ -20,6 +21,7 @@ export function MobileProjectStatus() {
             <RunningAgentsIndicator mobile />
             <ProjectAgentUsageSummary mobile />
             <ClaudeRateLimitStatus mobile />
+            <AntigravityRateLimitStatus mobile />
             <CodexRateLimitStatus mobile />
             <RemoteControlStatusIndicator mobile />
             <KeyboardStatus mobile />

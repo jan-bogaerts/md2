@@ -13,6 +13,7 @@ function completeWrite(_message, callback) {
 
 function accountingHarness(mode, conversation = null, providerConversationId = null) {
     const onEvent = vi.fn();
+    const onMalformedOutput = vi.fn();
     const writeLine = vi.fn(completeWrite);
     const run = {
         accountId: 'claude-initial',
@@ -23,8 +24,8 @@ function accountingHarness(mode, conversation = null, providerConversationId = n
         streaming: mode === 'streaming',
     };
     attachRunProtocol(run, {
-        onCodexRuntimeEvent: vi.fn(),
-        onMalformedOutput: vi.fn(),
+        onRuntimeEvent: vi.fn(),
+        onMalformedOutput,
         onProviderEvent: onEvent,
         onStreamingEvent: onEvent,
         onStreamingLine: vi.fn(),
@@ -32,7 +33,7 @@ function accountingHarness(mode, conversation = null, providerConversationId = n
         rootPath: '/repo',
     });
 
-    return { instance: run.streamingAdapter ?? run.parser, mode, onEvent, run, writeLine };
+    return { instance: run.streamingAdapter ?? run.parser, mode, onEvent, onMalformedOutput, run, writeLine };
 }
 
 async function deliver(harness, message) {
@@ -70,17 +71,20 @@ function reportedUsages(harness) {
 }
 
 /**
- * One-shot runs surface an invalid usage reading as a thrown error. A streaming run logs it and still
- * completes the turn without usage, so an accounting failure cannot leave the turn running.
+ * One-shot runs report an invalid usage reading as malformed output instead of throwing out of the
+ * stdout handler. A streaming run logs it and still completes the turn without usage, so an
+ * accounting failure cannot leave the turn running.
  */
 async function expectRejectedUsage(harness, result) {
-    if (harness.mode === 'one-shot') {
-        await expect(deliver(harness, result)).rejects.toThrow('Invalid provider token usage');
-        return;
-    }
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
+        const reportedCount = reportedUsages(harness).length;
         await deliver(harness, result);
+        if (harness.mode === 'one-shot') {
+            expect(harness.onMalformedOutput).toHaveBeenCalledWith(JSON.stringify(result));
+            expect(reportedUsages(harness)).toHaveLength(reportedCount);
+            return;
+        }
 
         expect(consoleError).toHaveBeenCalledWith('[agent:claude-usage]', expect.objectContaining({error: expect.stringContaining('Invalid provider token usage')}));
         expect(harness.onEvent.mock.calls.at(-1)[0]).toMatchObject({ error: null, type: 'turnCompleted', usage: null });
@@ -193,7 +197,7 @@ describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution
             reasoningTokens: 0,
             totalTokens: 12,
         });
-        expect(harness.run.claudeUsageTracker.conversationId).toBe('session-2');
+        expect(harness.run.usageTracker.conversationId).toBe('session-2');
     });
 
     it('does not reset the parent baseline when a child result has its own session id', async () => {
@@ -260,7 +264,7 @@ describe.each(['one-shot', 'streaming'])('Claude accounting through %s execution
 
         await expectRejectedUsage(harness, resultMessage(10, 2, 0.04, 'regressed'));
 
-        expect(harness.run.claudeUsageTracker.usageBaseline.costUsd).toBe(0.10);
+        expect(harness.run.usageTracker.usageBaseline.costUsd).toBe(0.10);
     });
 });
 

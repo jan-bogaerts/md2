@@ -8,6 +8,7 @@ import type {
     WriteFilesRequest,
 } from '../../data/data_types';
 import { normalizePath } from '../../../../shared/path_utils.mjs';
+import { claudeMemoryDocumentKey } from '../agent_instructions/agent_instruction_file';
 import {
     type ExpectedPersistenceOutcome,
     ExpectedPersistenceOutcomes,
@@ -33,6 +34,17 @@ function commitOutcomes(request: WriteFilesRequest): ExpectedPersistenceOutcome[
             path,
         })),
     ];
+}
+
+/** Memory outcomes are keyed by memory document key, separate from same-name repository paths. */
+function writeOutcomes(request: WriteFilesRequest): ExpectedPersistenceOutcome[] {
+    const memoryOutcomes = (request.claudeMemoryFiles ?? []).map(({ content, name }) => ({
+        content,
+        kind: 'present' as const,
+        path: claudeMemoryDocumentKey(name),
+    }));
+
+    return [...commitOutcomes(request), ...memoryOutcomes];
 }
 
 function moveOutcomes(request: MoveFilesRequest): ExpectedPersistenceOutcome[] {
@@ -89,7 +101,7 @@ class ExpectedPersistenceStorage {
     }
 
     writeFiles(writeFiles: NonNullable<StorageService['writeFiles']>, request: WriteFilesRequest) {
-        return this.track(request.branch, commitOutcomes(request), () => writeFiles(request));
+        return this.track(request.branch, writeOutcomes(request), () => writeFiles(request));
     }
 
     deleteFile(request: DeleteFileRequest) {

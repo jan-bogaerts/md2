@@ -1,8 +1,13 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AGENT_ACCOUNTS } from '../actions/agent/agent_accounts.mjs';
+import { BUILTIN_AGENT_PROFILES } from '../actions/agent/agent_profiles.mjs';
 
 const require = createRequire(import.meta.url);
+const {
+    registerAgentProviderCapabilities,
+    unregisterAgentProviderCapabilities,
+} = require('../../../shared/agent_provider_capabilities.mjs');
 const {
     DEFAULT_AGENT_TASK_TRACKING_ENABLED,
     DEFAULT_CODEX_SEARCH_ENABLED,
@@ -115,6 +120,35 @@ describe('readDesktopConfig', () => {
         expect(store.get(DESKTOP_CONFIG_STORE_KEY)).toBe(stored);
     });
 
+    it('skips invalid saved accounts with warnings and keeps the valid ones', () => {
+        const workAccount = {agent: 'codex', configDirectory: 'C:/accounts/work', id: '11111111-1111-4111-8111-111111111111', kind: 'directory', name: 'Work'};
+        const invalidAccount = { agent: 'codex', kind: 'directory' };
+        const store = createFakeStore({ [DESKTOP_CONFIG_STORE_KEY]: { agentAccounts: [workAccount, invalidAccount, workAccount] } });
+
+        const config = readDesktopConfig(store, {});
+
+        expect(config.agentAccounts).toEqual([workAccount, ...DEFAULT_AGENT_ACCOUNTS]);
+        expect(config.agentAccountWarnings).toHaveLength(2);
+        expect(config.agentAccountWarnings.every((warning) => warning.startsWith('Skipped agent account: '))).toBe(true);
+    });
+
+    it('adds the initial account of a newly supported account provider', () => {
+        registerAgentProviderCapabilities({ accounts: true, id: 'test-agent', label: 'Test agent' });
+        try {
+            const store = createFakeStore({ [DESKTOP_CONFIG_STORE_KEY]: { agentAccounts: DEFAULT_AGENT_ACCOUNTS } });
+
+            const config = readDesktopConfig(store, {});
+
+            expect(config.agentAccounts).toEqual([
+                ...DEFAULT_AGENT_ACCOUNTS,
+                expect.objectContaining({ agent: 'test-agent', kind: 'initial' }),
+            ]);
+            expect(config.agentAccountWarnings).toBeUndefined();
+        } finally {
+            unregisterAgentProviderCapabilities('test-agent');
+        }
+    });
+
     it('migrates the legacy flat selection without losing active values', () => {
         const store = createFakeStore({
             [DESKTOP_CONFIG_STORE_KEY]: {
@@ -171,6 +205,7 @@ describe('readDesktopConfig', () => {
             agentProfiles: [
                 { command: ['custom-agent'], defaultThinkingLevel: 'none', models: [], name: 'custom' },
                 { command: ['other-agent'], defaultThinkingLevel: 'none', models: ['other-model'], name: 'other' },
+                ...BUILTIN_AGENT_PROFILES,
             ],
         });
     });
@@ -182,6 +217,7 @@ describe('readDesktopConfig', () => {
             agentProfiles: [
                 expect.objectContaining({ command: ['codex'], name: 'codex' }),
                 expect.objectContaining({ command: ['claude'], name: 'claude' }),
+                expect.objectContaining({ command: ['agy'], name: 'antigravity' }),
             ],
         });
     });
@@ -289,7 +325,7 @@ describe('saveDesktopConfig legacy profiles', () => {
             defaultThinkingLevel: 'none',
             models: ['remote-model'],
             name: 'remote',
-        }]);
+        }, ...BUILTIN_AGENT_PROFILES]);
     });
 });
 
@@ -304,7 +340,10 @@ describe('saveDesktopConfig', () => {
     const validConfig = {
         agentSelection: selection('custom', 'custom-model', 'high', 'full-access'),
         agentAccounts: DEFAULT_AGENT_ACCOUNTS,
-        agentProfiles: [{ command: ['custom-agent'], defaultThinkingLevel: 'none', monthlySubscriptionCostUsd: 100, models: ['custom-model'], name: 'custom' }],
+        agentProfiles: [
+            { command: ['custom-agent'], defaultThinkingLevel: 'none', monthlySubscriptionCostUsd: 100, models: ['custom-model'], name: 'custom' },
+            ...BUILTIN_AGENT_PROFILES,
+        ],
         agentTaskTrackingEnabled: false,
         codexSearchEnabled: false,
         diffViewType: 'unified',

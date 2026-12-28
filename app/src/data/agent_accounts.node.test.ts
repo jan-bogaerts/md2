@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     DEFAULT_AGENT_ACCOUNTS,
+    normalizeAgentAccounts,
     resolveAgentAccount,
     resolveAgentAccounts,
     validateAgentAccounts,
@@ -36,7 +37,7 @@ describe('agent accounts', () => {
 
     it('normalizes directory accounts and keeps their ID when name or directory change', () => {
         const accounts = validateAgentAccounts([...DEFAULT_AGENT_ACCOUNTS, workAccount], 'test')
-        expect(accounts[2]).toEqual({ ...workAccount, configDirectory: 'C:/Users/me/.codex-work' })
+        expect(accounts.find(({ id }) => id === WORK_ACCOUNT_ID)).toEqual({ ...workAccount, configDirectory: 'C:/Users/me/.codex-work' })
 
         const changed = { ...workAccount, name: 'Renamed', configDirectory: 'D:\\codex' }
         const changedAccounts = validateAgentAccounts([...DEFAULT_AGENT_ACCOUNTS, changed], 'test')
@@ -72,7 +73,17 @@ describe('agent accounts', () => {
     it('treats POSIX directories differing in case as distinct', () => {
         const upperCase = { ...workAccount, configDirectory: '/home/me/.Codex-private' }
 
-        expect(validateAgentAccounts([...DEFAULT_AGENT_ACCOUNTS, upperCase, privateAccount], 'test')).toHaveLength(4)
+        expect(validateAgentAccounts([...DEFAULT_AGENT_ACCOUNTS, upperCase, privateAccount], 'test')).toHaveLength(DEFAULT_AGENT_ACCOUNTS.length + 2)
+    })
+
+    it('gives a restored initial account a free name that passes strict validation', () => {
+        const defaultNamedAccount: AgentAccount = { ...workAccount, name: 'Default' }
+        const claudeInitial = DEFAULT_AGENT_ACCOUNTS.filter(({ agent }) => agent === 'claude')
+
+        const { accounts } = normalizeAgentAccounts([...claudeInitial, defaultNamedAccount], 'test')
+
+        expect(accounts.find(({ id }) => id === 'codex-initial')).toMatchObject({ name: 'Default 2' })
+        expect(validateAgentAccounts(accounts, 'test')).toEqual(accounts)
     })
 
     it('falls back for removed accounts while rejecting cross-agent and custom-profile selections', () => {

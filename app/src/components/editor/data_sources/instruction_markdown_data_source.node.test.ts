@@ -5,16 +5,24 @@ import { ManagedOpenDocument } from '../../../services/managed_open_document'
 import type { InstructionOpenDocument } from '../../../services/open_files_service'
 import { projectAccessService } from '../../../services/project/project_access_service'
 import { createStorage } from '../../../services/test_support/data_service_test_support'
+import { agentInstructionDocumentKey, type AgentInstructionSource } from '../../../services/agent_instructions/agent_instruction_file'
 import { InstructionMarkdownDataSource } from './instruction_markdown_data_source'
 
 const PROJECT: ProjectReference = { branch: 'main', id: 'project' }
 
-async function createSetup(path = 'AGENTS.md') {
-    const file = { content: '# Initial', path }
-    await agentInstructionsService.load(PROJECT, [file.path], createStorage({loadTextFile: vi.fn(async () => file)}))
-    const document = new ManagedOpenDocument('instruction', file.path, file, { content: file.content }) as unknown as InstructionOpenDocument
+async function createSetup(path = 'AGENTS.md', source: AgentInstructionSource = 'repository') {
+    const file = { content: '# Initial', path, source }
+    const storage = createStorage({
+        listClaudeMemoryFiles: vi.fn(async () => source === 'claudeMemory' ? [path] : []),
+        loadClaudeMemoryFile: vi.fn(async (_project: ProjectReference, name: string) => ({ content: file.content, name })),
+        loadTextFile: vi.fn(async () => ({ content: file.content, path })),
+    })
+    await agentInstructionsService.load(PROJECT, source === 'repository' ? [path] : [], storage)
+    const loadedFile = agentInstructionsService.getFile(agentInstructionDocumentKey(file))
+    if (!loadedFile) throw new Error('Test instruction was not loaded')
+    const document = new ManagedOpenDocument('instruction', agentInstructionDocumentKey(file), loadedFile, { content: file.content }) as unknown as InstructionOpenDocument
     const owner = Object.assign(new EventTarget(), {getSnapshot: () => ({ activeDocument: document, documents: [document] })})
-    const persistence = { scheduleFileCommit: vi.fn() }
+    const persistence = { scheduleAgentInstructionCommit: vi.fn() }
     const dataSource = new InstructionMarkdownDataSource()
     dataSource.init(persistence, owner)
 
@@ -34,7 +42,7 @@ describe('InstructionMarkdownDataSource', () => {
         const { dataSource, document, persistence, target } = await createSetup()
         let contentSeenByDocumentSubscriber = ''
         document.addEventListener('changed', () => {
-            contentSeenByDocumentSubscriber = agentInstructionsService.getFile(document.path)?.content ?? ''
+            contentSeenByDocumentSubscriber = agentInstructionsService.getFile(agentInstructionDocumentKey(document.getObject()))?.content ?? ''
         })
 
         dataSource.edit('list-instruction', target, '# Local')
@@ -42,13 +50,12 @@ describe('InstructionMarkdownDataSource', () => {
         expect(contentSeenByDocumentSubscriber).toBe('# Local')
         expect(document.dirty).toBe(true)
         expect(dataSource.commit('list-instruction', target, '# Local')).toBe(true)
-        expect(persistence.scheduleFileCommit).toHaveBeenCalledWith(
-            { content: '# Local', path: 'AGENTS.md' },
-            'Update AGENTS.md',
+        expect(persistence.scheduleAgentInstructionCommit).toHaveBeenCalledWith(
+            { content: '# Local', path: 'AGENTS.md', source: 'repository' },
             expect.objectContaining({ document }),
         )
 
-        const saveReference = persistence.scheduleFileCommit.mock.calls[0]?.[2]
+        const saveReference = persistence.scheduleAgentInstructionCommit.mock.calls[0]?.[1]
         saveReference?.acknowledge()
         expect(document.dirty).toBe(false)
     })
@@ -59,7 +66,7 @@ describe('InstructionMarkdownDataSource', () => {
 
         expect(dataSource.commit('list-instruction', target, '# Blocked')).toBe(false)
         expect(agentInstructionsService.getFile('AGENTS.md')?.content).toBe('# Initial')
-        expect(persistence.scheduleFileCommit).not.toHaveBeenCalled()
+        expect(persistence.scheduleAgentInstructionCommit).not.toHaveBeenCalled()
     })
 
     it('saves txt instructions as text at their original path', async () => {
@@ -68,9 +75,21 @@ describe('InstructionMarkdownDataSource', () => {
         dataSource.edit('list-instruction', target, 'Plain UTF-8 guidance')
         expect(dataSource.commit('list-instruction', target, 'Plain UTF-8 guidance')).toBe(true)
 
-        expect(persistence.scheduleFileCommit).toHaveBeenCalledWith(
-            { content: 'Plain UTF-8 guidance', path: 'README.txt' },
-            'Update README.txt',
+        expect(persistence.scheduleAgentInstructionCommit).toHaveBeenCalledWith(
+            { content: 'Plain UTF-8 guidance', path: 'README.txt', source: 'repository' },
+            expect.any(Object),
+        )
+    })
+
+    it('updates and schedules Claude memory by its memory document key', async () => {
+        const { dataSource, persistence, target } = await createSetup('CLAUDE.md', 'claudeMemory')
+
+        expect(dataSource.commit('list-instruction', target, '# Memory')).toBe(true)
+
+        expect(agentInstructionsService.getFile('claude-memory:CLAUDE.md')?.content).toBe('# Memory')
+        expect(agentInstructionsService.getFile('CLAUDE.md')).toBeNull()
+        expect(persistence.scheduleAgentInstructionCommit).toHaveBeenCalledWith(
+            { content: '# Memory', path: 'CLAUDE.md', source: 'claudeMemory' },
             expect.any(Object),
         )
     })

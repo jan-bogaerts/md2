@@ -6,6 +6,7 @@ const {
 } = require('./agent_conversation');
 const { recordProviderEvent } = require('./agent_provider_event');
 const { emitRunEvent, hasPendingInteraction } = require('./agent_run_state');
+const { findAgentProvider } = require('./providers/agent_provider_registry');
 const {
     appendAssistantOutput,
     completeAssistantOutput,
@@ -49,7 +50,8 @@ async function handleTurnStarted(service, run, event, timestamp) {
     run.currentAssistantMessageId = null;
     run.liveTurnUsage = null;
     run.turnStarted = true;
-    run.providerTurnId = run.agent === 'codex' ? requireString(event.turnId, 'provider turn id') : null;
+    run.providerTurnId = findAgentProvider(run.agent)?.conversation.capturesTurnIds
+        ? requireString(event.turnId, 'provider turn id') : null;
     if (run.activeCompact) return;
 
     requireString(run.providerConversationId, 'provider session id');
@@ -96,13 +98,13 @@ async function handleContextUsage(service, run, event) {
 }
 
 function handleAssistantStarted(service, run, event, timestamp) {
-    const item = startAssistantItem(run, requireString(event.itemId, 'assistant item id'), timestamp);
+    const item = startAssistantItem(run, requireString(event.itemId, 'assistant item id'), timestamp, event.providerTurnId ?? run.providerTurnId);
     emitRunEvent(run, {content: '', entryIndex: item.entryIndex, messageId: item.messageId, sequence: item.sequence, type: 'output'});
 }
 
 function handleAssistant(service, run, event, timestamp) {
     const safeContent = redactSecrets(event.content, run.secretValues);
-    const itemId = run.agent === 'codex'
+    const itemId = findAgentProvider(run.agent)?.conversation.requiresAssistantItemIds
         ? requireString(event.itemId, 'assistant item id')
         : event.itemId;
     const { entryIndex, message, segment } = appendAssistantOutput(run, safeContent, timestamp, itemId);
@@ -229,7 +231,7 @@ async function handleTurnCompleted(service, run, event, timestamp) {
         run.pendingQuestions = [];
         run.pendingApprovals.clear();
     }
-    if (event.error && await service.handleClaudeAuthenticationFailure(run, event.error)) return;
+    if (event.error && await service.handleAuthenticationFailure(run, event.error)) return;
     run.missingSession = run.missingSession || event.missingSession;
     if (event.missingSession) run.finishing = true;
     const confirmedCompaction = !!run.activeCompact && event.compaction?.confirmed === true && !event.error;

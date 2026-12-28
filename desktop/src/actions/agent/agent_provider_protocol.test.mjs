@@ -306,11 +306,13 @@ describe('agent provider protocol', () => {
         });
     });
 
-    it('rejects malformed terminal usage fields', () => {
-        const { events, instance } = parser('codex');
+    it('reports malformed terminal usage fields as malformed output', () => {
+        const { events, instance, malformed } = parser('codex');
+        const line = '{"type":"turn.completed","usage":{"input_tokens":"bad","output_tokens":null}}';
 
-        expect(() => instance.push('{"type":"turn.completed","usage":{"input_tokens":"bad","output_tokens":null}}\n'))
-            .toThrow('Invalid provider token usage inputTokens');
+        instance.push(`${line}\n`);
+
+        expect(malformed).toHaveBeenCalledWith(line);
         expect(events).toEqual([]);
     });
 
@@ -323,16 +325,26 @@ describe('agent provider protocol', () => {
         expect(events[0].usage).toBeNull();
     });
 
-    it('rejects overlapping or inconsistent Codex totals', () => {
-        const overlapping = parser('codex');
-        const inconsistent = parser('codex');
+    it('reports overlapping or inconsistent Codex totals as malformed output', () => {
+        const { events, instance, malformed } = parser('codex');
+        const overlapping = '{"type":"turn.completed","usage":{"input_tokens":4,"cached_input_tokens":5,"output_tokens":3,"reasoning_output_tokens":1}}';
+        const inconsistent = '{"type":"turn.completed","usage":{"input_tokens":4,"cached_input_tokens":1,"output_tokens":3,"reasoning_output_tokens":1,"total_tokens":99}}';
 
-        expect(() => overlapping.instance.push(
-            '{"type":"turn.completed","usage":{"input_tokens":4,"cached_input_tokens":5,"output_tokens":3,"reasoning_output_tokens":1}}\n',
-        )).toThrow('Invalid provider token usage inputTokens');
-        expect(() => inconsistent.instance.push(
-            '{"type":"turn.completed","usage":{"input_tokens":4,"cached_input_tokens":1,"output_tokens":3,"reasoning_output_tokens":1,"total_tokens":99}}\n',
-        )).toThrow('Inconsistent provider token usage total');
+        instance.push(`${overlapping}\n${inconsistent}\n`);
+
+        expect(malformed.mock.calls).toEqual([[overlapping], [inconsistent]]);
+        expect(events).toEqual([]);
+    });
+
+    it('reports a Codex todo list with a null item as malformed output and keeps parsing', () => {
+        const { events, instance, malformed } = parser('codex');
+        const line = '{"type":"item.completed","item":{"id":"todo-1","type":"todo_list","items":[null]}}';
+
+        instance.push(`${line}\n{"type":"turn.started"}\n`);
+        instance.finish();
+
+        expect(malformed).toHaveBeenCalledWith(line);
+        expect(events).toHaveLength(1);
     });
 
     it('extracts normalized root-confined Claude file tool paths', () => {

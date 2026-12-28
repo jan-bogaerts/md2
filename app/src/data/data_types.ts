@@ -288,8 +288,14 @@ export interface CommitRequest {
 
 export type CommitResult = MarkdownFile[]
 
-/** Files and moves to write to the working tree without a commit. */
-export type WriteFilesRequest = Omit<CommitRequest, 'message'>
+/** A direct Markdown file in the host's Claude Code memory folder, identified only by its file name. */
+export interface ClaudeMemoryFile {
+    content: string
+    name: string
+}
+
+/** Files and moves to write to the working tree, plus Claude memory updates, without a commit. */
+export type WriteFilesRequest = Omit<CommitRequest, 'message'> & { claudeMemoryFiles?: (ClaudeMemoryFile & { expectedContent: string })[] }
 
 export interface MoveFile {
     content: string
@@ -326,6 +332,13 @@ export interface ProjectWatchEvent {
 }
 
 export type ProjectWatchNotification = ProjectWatchEvent | { error: string }
+
+export interface ClaudeMemoryWatchEvent {
+    changeKind: ProjectWatchChangeKind
+    name: string
+}
+
+export type ClaudeMemoryWatchNotification = ClaudeMemoryWatchEvent | { error: string }
 
 /** A background agent/action currently running against a card or file. */
 export interface RunningAgent {
@@ -532,6 +545,8 @@ export interface StorageService {
     /** Present only where the project folder can be kept local (desktop local Git storage). */
     hasTrackedProjectFolderFiles?(project: ProjectReference, projectFolder: string): Promise<boolean>
     listBranches(project: ProjectReference): Promise<BranchReference[]>
+    /** Lists Claude memory file names on the desktop host; absent where memory is unsupported. */
+    listClaudeMemoryFiles?(project: ProjectReference): Promise<string[]>
     listAgentConversationReferences?(project: ProjectReference, projectFolder: string): Promise<string[]>
     listRepositories(): Promise<RepositoryReference[]>
     loadActionFiles(project: ProjectReference, actionsFolder: string): Promise<ActionFile[]>
@@ -547,6 +562,7 @@ export interface StorageService {
     /** Loads JSON from an absolute path on the storage host. */
     loadLocalJsonFile?(filePath: string): Promise<MarkdownFile>
     loadTextFile?(project: ProjectReference, path: string): Promise<MarkdownFile>
+    loadClaudeMemoryFile?(project: ProjectReference, name: string): Promise<ClaudeMemoryFile>
     loadProject(project: ProjectReference, workingFolder: string, excludedRootFolder?: string): Promise<StorageProjectFiles>
     loadFile?(project: ProjectReference, path: string): Promise<MarkdownFile>
     loadProjectRoot(project: ProjectReference, workingFolder: string): Promise<StorageProjectFiles>
@@ -584,6 +600,12 @@ export interface StorageService {
     selectWorktreeFolder?(): Promise<string | null>
     removeWorktree?(project: ProjectReference, folderPath: string, mode: WorktreeRemovalMode): Promise<void>
     stopAgent?(project: ProjectReference, runId: string): Promise<void>
+    watchClaudeMemory?(
+        project: ProjectReference,
+        onChange: (event: ClaudeMemoryWatchEvent) => void,
+        onRestored: () => void,
+        onError: (error: Error) => void,
+    ): () => void
     watchProject?(
         project: ProjectReference,
         onChange: (event: ProjectWatchEvent) => void,

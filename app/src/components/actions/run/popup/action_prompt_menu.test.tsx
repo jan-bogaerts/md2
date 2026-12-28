@@ -389,6 +389,17 @@ describe('ActionPromptMenu', () => {
         expect(dialogService.error).toHaveBeenCalledWith(expect.objectContaining({ message: 'There is nothing to compact' }), expect.any(Object));
     });
 
+    it('disables Compact when the conversation provider does not support compaction', async () => {
+        const user = userEvent.setup();
+        const { conversationStore } = renderMenu();
+        const [session] = conversation().providerSessions;
+        act(() => conversationStore.updateConversation({ ...conversation(), providerSessions: [{ ...session, agent: 'custom' }] }));
+
+        await user.click(screen.getByRole('button', { name: 'Prompt menu' }));
+
+        expect(screen.getByRole('menuitem', { name: 'Compact' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
     it('displays missing historical provider session without reporting an application error', async () => {
         const displayError = vi.spyOn(dialogService, 'displayError').mockReturnValue({critical: false, id: 2, message: 'Missing provider session for compact', severity: 'error', title: 'Error'});
         const user = userEvent.setup();

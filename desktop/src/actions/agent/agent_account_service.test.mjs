@@ -79,6 +79,14 @@ function createService(options = {}) {
 }
 
 describe('AgentAccountService account records', () => {
+    it('checks Antigravity status after login without exposing a directory picker', async () => {
+        const { service, spawn, selectFolder } = createService({ exitCodes: [0, 1] });
+        await expect(service.login('antigravity-initial')).resolves.toBe(AGENT_ACCOUNT_STATUS.loginRequired);
+        expect(spawn.mock.calls.map(([, args]) => args)).toEqual([['login'], ['login', '--status']]);
+        await expect(service.addAccount('antigravity')).rejects.toThrow('does not support account directories');
+        expect(selectFolder).not.toHaveBeenCalled();
+    });
+
     it('creates a directory account from one selected folder with a UUID and the folder name', async () => {
         const { fileSystem, service } = createService({ selectedFolder: 'C:\\accounts\\personal' });
 
@@ -93,7 +101,7 @@ describe('AgentAccountService account records', () => {
         const { service } = createService();
 
         await expect(service.addAccount('codex')).resolves.toBeNull();
-        expect(service.listAccounts()).toHaveLength(3);
+        expect(service.listAccounts()).toHaveLength(DEFAULT_AGENT_ACCOUNTS.length + 1);
     });
 
     it('rejects a folder that another account already uses, whatever its casing', async () => {
@@ -146,7 +154,7 @@ describe('AgentAccountService account records', () => {
         service.removeAccount(ACCOUNT_ID);
 
         const config = readDesktopConfig(serviceStore, {});
-        expect(config.agentAccounts.map(({ id }) => id)).toEqual(['codex-initial', 'claude-initial']);
+        expect(config.agentAccounts.map(({ id }) => id)).toEqual(['codex-initial', 'claude-initial', 'antigravity-initial']);
         expect(config.agentSelection.settingsByAgent.codex).not.toHaveProperty('accountId');
         expect(fileSystem.mkdir).not.toHaveBeenCalled();
     });

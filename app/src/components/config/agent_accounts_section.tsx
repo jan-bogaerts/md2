@@ -2,6 +2,7 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import Add from 'mdi-material-ui/Plus';
 import { agentAccountService } from '../../services/agents/agent_account_service';
 import { useAgentAccounts } from '../hooks/use_agent_accounts';
+import { agentSupports } from '../../data/agent_provider_capabilities';
 import { AgentAccountRow } from './agent_account_row';
 
 interface AgentAccountsSectionProps {
@@ -27,9 +28,13 @@ export function AgentAccountsSection(props: AgentAccountsSectionProps) {
                     {label}
                 </Typography>
                 <Box sx={{ flex: 1 }} />
-                <Button disabled={disabled} onClick={handleAddClick} size="small" startIcon={<Add />} variant="outlined">
-                    Add account
-                </Button>
+                {agentSupports(agent, 'initialAccountOnly') ? (
+                    <Typography sx={{ color: 'custom.text4' }} variant="caption">CLI supports one account</Typography>
+                ) : (
+                    <Button disabled={disabled} onClick={handleAddClick} size="small" startIcon={<Add />} variant="outlined">
+                        Add account
+                    </Button>
+                )}
             </Box>
             {accounts.map(({ id }) => <AgentAccountRow accountId={id} agent={agent} disabled={disabled} key={id} />)}
         </Stack>

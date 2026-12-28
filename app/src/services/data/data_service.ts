@@ -30,6 +30,8 @@ import { primaryChangesService } from '../project/primary_changes_service'
 import { dialogService } from '../dialog_service'
 import type { CardParseError } from './markdown_parsing_service'
 import type { OpenDocumentSaveReference } from '../open_files_service'
+import { agentInstructionsService } from '../agent_instructions/agent_instructions_service'
+import { claudeMemoryLabel, type AgentInstructionFile } from '../agent_instructions/agent_instruction_file'
 import { CARD_CHANGED_EVENT, CARD_FIELDS, cardCollectionFieldChangedEvent, cardFieldChangedEvent, type CardField } from './card_events'
 import { projectAgentTokenUsageService } from '../agents/project_agent_token_usage_service'
 import { withExpectedPersistenceOutcomes } from '../project/expected_persistence_storage'
@@ -394,6 +396,25 @@ export class DataService extends EventTarget {
         if (!currentProject) throw new Error('Cannot save a file before a project is open')
 
         commitBatcher.schedule(currentProject.branch, [{ ...file, kind: 'file' as const, saveReference }], message)
+    }
+
+    /**
+     * Queues an agent instruction for the shared batch. Repository files keep the generic file flow;
+     * Claude memory gets its own change kind, which the batch writes locally and never commits.
+     */
+    scheduleAgentInstructionCommit(file: AgentInstructionFile, saveReference?: OpenDocumentSaveReference) {
+        if (file.source === 'repository') {
+            const repositoryFile = { content: file.content, path: file.path }
+            this.scheduleFileCommit(repositoryFile, `Update ${file.path}`, saveReference)
+            return
+        }
+
+        const { commitBatcher } = this.requireDependencies()
+        const currentProject = this.projectState.project
+        if (!currentProject) throw new Error('Cannot save Claude memory before a project is open')
+        const baseline = agentInstructionsService.memoryBaseline(file.path)
+        const change = { baseline, content: file.content, kind: 'claudeMemory' as const, name: file.path, saveReference }
+        commitBatcher.schedule(currentProject.branch, [change], `Update ${claudeMemoryLabel(file.path)}`)
     }
 
     /** Queues a desktop-written repository path; the batch commits its on-disk content at flush time. */

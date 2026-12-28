@@ -41,6 +41,21 @@ describe('withExpectedPersistenceOutcomes', () => {
         expect(outcomes.classify({ content: 'written', kind: 'present', path: 'design/written.md' })).toBe('matched');
     });
 
+    it('registers Claude memory writes under memory keys apart from same-name repository files', async () => {
+        const writeFiles = vi.fn(async () => undefined);
+        const storage = createStorage({ watchProject: vi.fn(), writeFiles });
+        const { outcomes, trackedStorage } = createTrackedStorage(storage);
+
+        await trackedStorage.writeFiles?.({
+            branch: 'main',
+            claudeMemoryFiles: [{ content: 'memory', expectedContent: '# Memory', name: 'CLAUDE.md' }],
+            files: [{ content: 'repository', path: 'CLAUDE.md' }],
+        });
+
+        expect(outcomes.getExpected('claude-memory:CLAUDE.md')).toEqual({ content: 'memory', kind: 'present', path: 'claude-memory:CLAUDE.md' });
+        expect(outcomes.getExpected('CLAUDE.md')).toEqual({ content: 'repository', kind: 'present', path: 'CLAUDE.md' });
+    });
+
     it('registers write-only files and moves the same way as a commit', async () => {
         const write = createDeferred<void>();
         const writeFiles = vi.fn(() => write.promise);

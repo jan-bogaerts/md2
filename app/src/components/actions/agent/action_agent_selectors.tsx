@@ -14,6 +14,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type { ActionDefinition } from '../../../data/action_types'
 import {
     PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     THINKING_LEVELS,
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
@@ -21,6 +22,7 @@ import {
     validateThinkingLevel,
     type PermissionMode,
     type ThinkingLevel,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles'
 import {
     selectAgent,
@@ -276,7 +278,7 @@ export function ActionAgentSelectors(props: ActionAgentSelectorsProps) {
                     <ListItemText>Thinking level</ListItemText>
                     <ChevronRight fontSize="small" />
                 </MenuItem>
-                {settings.agent === 'codex' ? (
+                {supportsSpeedMode({ name: settings.agent }) ? (
                     <MenuItem aria-haspopup="menu" data-submenu="speedMode" onClick={handleOpenSubmenu} onKeyDown={handleSubmenuKeyDown}>
                         <ListItemText primary="Speed" />
                         <ChevronRight fontSize="small" />
@@ -412,7 +414,7 @@ export function ActionAgentSelectors(props: ActionAgentSelectorsProps) {
                 open={!!securityMenuAnchor}
                 slotProps={{ list: { 'aria-label': 'Security settings' } }}
             >
-                {PERMISSION_MODE_OPTIONS.map(({ description, label, value }) => (
+                {permissionModeOptions(settings.agent).map(({ description, label, value }) => (
                     <MenuItem
                         data-permission-mode={value}
                         key={value}

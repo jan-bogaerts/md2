@@ -2,7 +2,7 @@ import { ACTION_SCHEDULES_FILE } from '../../data/action_schedule_types'
 import { deriveStatesFromCards, mergeStatesWithDefaults } from '../../data/card_ordering'
 import type { CardSeparator } from '../../data/card_identifiers'
 import type { CommitChange } from '../../data/commit_batcher'
-import { isMissingWorkingFolderError, resolveProjectConfigPaths, type AgentConversation, type MarkdownFile, type MoveFile, type ProjectAsset, type ProjectConfig, type ProjectReference, type ProjectSnapshot, type ProjectWatchEvent, type StorageService } from '../../data/data_types'
+import { isMissingWorkingFolderError, resolveProjectConfigPaths, type AgentConversation, type ClaudeMemoryWatchEvent, type MarkdownFile, type MoveFile, type ProjectAsset, type ProjectConfig, type ProjectReference, type ProjectSnapshot, type ProjectWatchEvent, type StorageService } from '../../data/data_types'
 import { actionService, type ActionReloadChange } from '../actions/action_service'
 import { configService } from '../config/config_service'
 import {
@@ -15,6 +15,7 @@ import {
 } from '../data/data_service_context'
 import { isExternalCardImportCandidate, planExternalCardImports } from '../data/external_card_import_service'
 import { markdownParsingService } from '../data/markdown_parsing_service'
+import { isRemoteControlConnectionError } from '../data/remote_control_connection_error'
 import { telemetryService } from '../telemetry/telemetry_service'
 import { createRandomProjectBackgroundShade } from '../../theme/project_background_shade'
 import { worktreeService } from './worktree_service'
@@ -35,8 +36,16 @@ import {
     type ExpectedPersistenceOutcome,
     ExpectedPersistenceOutcomes,
     type ObservedPersistenceOutcome,
+    type PersistenceOutcomeClassification,
 } from './expected_persistence_outcomes'
 import { agentInstructionsService } from '../agent_instructions/agent_instructions_service'
+import {
+    agentInstructionDocumentKey,
+    claudeMemoryDocumentKey,
+    claudeMemoryLabel,
+    claudeMemoryName,
+    isClaudeMemoryDocumentKey,
+} from '../agent_instructions/agent_instruction_file'
 import { cardStatusResolutionService } from './card_status_resolution_service'
 import { loadActivityConversations } from '../agents/agent_conversation_service'
 import { activityFilePath, projectActivityFileName } from '../../../../shared/activity_paths.mjs'
@@ -110,6 +119,24 @@ function isProjectMarkdownPath(path: string, projectFolder: string) {
     return normalizedPath.startsWith(`${normalizedProjectFolder}/`) && normalizedPath.toLowerCase().endsWith(MARKDOWN_EXTENSION)
 }
 
+/** Repository instruction paths only; Claude memory never joins repository classification or the file index. */
+function knownRepositoryInstructionPaths() {
+    return agentInstructionsService.getSnapshot().files
+        .filter(({ source }) => source === 'repository')
+        .map(({ path }) => path)
+}
+
+/** Whether an unsaved instruction editor holds the document with this key. */
+function hasDirtyInstructionDocument(key: string) {
+    const normalizedKey = normalizePath(key).toLowerCase()
+
+    return openFilesService.getRegisteredDocuments().some((document) => (
+        document.kind === 'instruction'
+        && document.dirty
+        && normalizePath(agentInstructionDocumentKey(document.getObject())).toLowerCase() === normalizedKey
+    ))
+}
+
 function reportMarkdownWatchConflict(path: string) {
     dialogService.displayError(`External change ignored for ${path} because the file has unsaved local edits.`)
 }
@@ -181,6 +208,7 @@ export interface ProjectLoadingDeps {
 
 export class ProjectLoading {
     private backgroundProjectLoad: Promise<void> | null = null
+    private pendingBackgroundLoad: { projectLoadToken: number, initialFiles: MarkdownFile[] } | null = null
     private readonly dependencies: ProjectLoadingDeps
     private readonly prepareAgentConversationLoading: (projectLoadToken: number) => void
     private actionReloadChangesByPath: Map<string, ActionReloadChange> = new Map()
@@ -194,6 +222,7 @@ export class ProjectLoading {
     private repositoryFileUpdateTimeout: number | null = null
     private repositoryRecoveryInProgress = false
     private repositoryRecoveryRevision = 0
+    private claudeMemoryWatchCleanup: (() => void) | null = null
     private watchCleanup: (() => void) | null = null
 
     constructor(
@@ -204,8 +233,14 @@ export class ProjectLoading {
         this.prepareAgentConversationLoading = prepareAgentConversationLoading
     }
 
+    private beginProjectLoad() {
+        this.pendingBackgroundLoad = null
+        return this.dependencies.beginProjectLoad()
+    }
+
     reset() {
         this.stopProjectWatch()
+        this.stopClaudeMemoryWatch()
         this.clearActionReloadTimeout()
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
@@ -214,7 +249,7 @@ export class ProjectLoading {
         this.markdownReloadEventsByPath = new Map()
         this.pendingDetectedCardImportsBySourcePath.clear()
         cardStatusResolutionService.clear()
-        this.dependencies.beginProjectLoad()
+        this.beginProjectLoad()
         projectAgentTokenUsageService.clear()
         projectStatsService.clear()
         diagramEditSessionService.clear()
@@ -225,6 +260,7 @@ export class ProjectLoading {
     /** Rebind repository watching after storage transport replacement without reloading project data. */
     restartProjectWatch() {
         this.startProjectWatch()
+        if (this.claudeMemoryWatchCleanup) this.startClaudeMemoryWatch()
     }
 
     async createProject(project: ProjectReference) {
@@ -253,10 +289,11 @@ export class ProjectLoading {
         const { storage } = this.dependencies.requireDependencies()
         this.clearRepositoryFileUpdates()
         await this.dependencies.flushPendingChanges()
+        this.stopClaudeMemoryWatch()
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
         this.clearMergeConflictVerifyTimeout()
-        const projectLoadToken = this.dependencies.beginProjectLoad()
+        const projectLoadToken = this.beginProjectLoad()
         this.dependencies.resetAgentConversations()
         this.actionReloadChangesByPath.clear()
         this.markdownReloadEventsByPath = new Map()
@@ -453,13 +490,14 @@ export class ProjectLoading {
         if (!currentProject) throw new Error('Cannot reload project snapshot before a project is open')
 
         this.clearRepositoryFileUpdates()
-        const projectLoadToken = this.dependencies.beginProjectLoad()
+        const projectLoadToken = this.beginProjectLoad()
         this.prepareAgentConversationLoading(projectLoadToken)
         void this.hydrateProjectConversations()
         const projectFiles = await storage.loadProject(currentProject, config.projectFolder)
         const repositoryFiles = await storage.listRepositoryFiles(currentProject)
         await agentInstructionsService.load(currentProject, repositoryFiles, storage)
         if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return this.dependencies.snapshot()
+        this.startClaudeMemoryWatch()
         const cardFiles = excludeAgentInstructionFiles(projectFiles.files, repositoryFiles)
         const cardRepositoryFiles = excludeAgentInstructionPaths(repositoryFiles)
         this.dependencies.replaceProjectFiles(cardFiles, config.workingFolder, cardRepositoryFiles)
@@ -492,11 +530,12 @@ export class ProjectLoading {
 
     private clearFailedProjectLoad() {
         this.stopProjectWatch()
+        this.stopClaudeMemoryWatch()
         this.clearActionReloadTimeout()
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
         this.clearMergeConflictVerifyTimeout()
-        this.dependencies.beginProjectLoad()
+        this.beginProjectLoad()
         this.dependencies.resetAgentConversations()
         projectAgentTokenUsageService.clear()
         projectStatsService.clear()
@@ -656,45 +695,55 @@ export class ProjectLoading {
         projectLoadToken: number,
     ) {
         const { storage } = this.dependencies.requireDependencies()
+        const initialFiles = this.dependencies.files()
         const [projectFilesResult, repositoryFilesResult] = await Promise.allSettled([
             storage.loadProject(project, projectFolder, workingFolder),
             storage.listRepositoryFiles(project),
         ])
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
 
-        let nextFiles = this.dependencies.files()
-        let loadedFiles: MarkdownFile[] | null = null
-        let projectFilesLoaded = false
-        if (projectFilesResult.status === 'fulfilled') {
-            const classificationPaths = repositoryFilesResult.status === 'fulfilled'
-                ? repositoryFilesResult.value
-                : projectFilesResult.value.files.map(({ path }) => path)
-            const projectCardFiles = excludeAgentInstructionFiles(projectFilesResult.value.files, classificationPaths)
-            loadedFiles = mergeFiles(projectCardFiles, this.dependencies.files())
-            projectFilesLoaded = true
-        } else {
+        const filesInterrupted = projectFilesResult.status === 'rejected' && isRemoteControlConnectionError(projectFilesResult.reason)
+        const indexInterrupted = repositoryFilesResult.status === 'rejected' && isRemoteControlConnectionError(repositoryFilesResult.reason)
+        if (projectFilesResult.status === 'rejected' && !filesInterrupted) {
             reportWorkspaceError(backgroundProjectLoadFailureMessage(projectFilesResult.reason))
             telemetryService.captureError(projectFilesResult.reason)
         }
-
-        const currentRepositoryFiles = this.dependencies.snapshot()?.repositoryFiles ?? []
-        const repositoryFiles = repositoryFilesResult.status === 'fulfilled'
-            ? repositoryFilesResult.value
-            : currentRepositoryFiles
-        if (repositoryFilesResult.status === 'rejected') {
+        if (repositoryFilesResult.status === 'rejected' && !indexInterrupted) {
             reportOptionalProjectLoadFailure('Repository file index', repositoryFilesResult.reason)
         }
-        if (!projectFilesLoaded && repositoryFilesResult.status === 'rejected') return
+        if (filesInterrupted || (indexInterrupted && projectFilesResult.status === 'fulfilled')) {
+            this.pendingBackgroundLoad = { projectLoadToken, initialFiles }
+            return
+        }
+        const files = projectFilesResult.status === 'fulfilled' ? projectFilesResult.value.files : null
+        const repositoryFiles = repositoryFilesResult.status === 'fulfilled' ? repositoryFilesResult.value : null
+        if (!files && !repositoryFiles) return
+
+        await this.finishBackgroundLoad(project, projectLoadToken, workingFolder, files, repositoryFiles)
+    }
+
+    private async finishBackgroundLoad(
+        project: ProjectReference,
+        projectLoadToken: number,
+        workingFolder: string,
+        files: MarkdownFile[] | null,
+        listedFiles: string[] | null,
+    ) {
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
 
+        const { storage } = this.dependencies.requireDependencies()
+        const repositoryFiles = listedFiles ?? this.dependencies.snapshot()?.repositoryFiles ?? []
         await agentInstructionsService.load(project, repositoryFiles, storage)
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
+        this.startClaudeMemoryWatch()
+        let nextFiles = this.dependencies.files()
+        let projectFilesLoaded = !!files
         let imports: PendingDetectedCardImport[] = []
-        if (loadedFiles) {
+        if (files) {
             try {
-                const listedRepositoryFiles = repositoryFilesResult.status === 'fulfilled'
-                    ? new Set(repositoryFilesResult.value.map(normalizePath))
-                    : null
+                const classificationPaths = listedFiles ?? files.map(({ path }) => path)
+                const loadedFiles = mergeFiles(excludeAgentInstructionFiles(files, classificationPaths), nextFiles)
+                const listedRepositoryFiles = listedFiles ? new Set(listedFiles.map(normalizePath)) : null
                 const importPlan = this.planDetectedCardImports(loadedFiles, workingFolder, listedRepositoryFiles)
                 const importedPaths = new Set(importPlan.files.map((file) => file.path))
                 const removedImportedPaths = loadedFiles
@@ -713,12 +762,16 @@ export class ProjectLoading {
         this.dependencies.mergeBackgroundProjectFiles(nextFiles, workingFolder, cardRepositoryFiles)
         this.queueDetectedCardImports([], imports, project)
         await this.ensureCardInternalIds()
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         await this.dependencies.migrateAgentLogReferences()
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         try {
             await this.populateLegacyProjectPinPaths(project, repositoryFiles, projectLoadToken)
         } catch (error) {
+            if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
             reportOptionalProjectLoadFailure('Pinned conversation locations', error)
         }
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         if (projectFilesLoaded) this.dependencies.markFullProjectLoaded()
         this.dependencies.dispatchChanged()
     }
@@ -811,15 +864,27 @@ export class ProjectLoading {
             }
             this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
 
+            const pending = this.pendingBackgroundLoad
+            if (pending?.projectLoadToken === projectLoadToken) {
+                this.pendingBackgroundLoad = null
+                await this.finishBackgroundLoad(
+                    currentProject, projectLoadToken, config.workingFolder, projectFiles.files, listedRepositoryFiles,
+                )
+                if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)
+                    || recoveryRevision !== this.repositoryRecoveryRevision) return
+            }
+
             const currentFiles = this.dependencies.files().filter((file) => isProjectMarkdownPath(file.path, config.projectFolder))
             const currentFilesByPath = new Map(currentFiles.map((file) => [file.path, file]))
+            // A local edit during the outage must not look like a change on disk.
+            const initialContent = new Map(pending?.initialFiles.map(({ path, content }) => [path, content]))
             const loadedPaths = new Set<string>()
             for (const file of projectFiles.files) {
                 if (!isProjectMarkdownPath(file.path, config.projectFolder)) continue
 
                 loadedPaths.add(file.path)
                 const currentFile = currentFilesByPath.get(file.path)
-                if (currentFile?.content === file.content) continue
+                if (currentFile?.content === file.content || initialContent.get(file.path) === file.content) continue
 
                 this.handleProjectWatchEvent({
                     changeKind: currentFile ? 'changed' : 'added',
@@ -830,6 +895,9 @@ export class ProjectLoading {
                 if (!loadedPaths.has(file.path)) this.handleProjectWatchEvent({ changeKind: 'removed', path: file.path })
             }
         } catch (error) {
+            if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)
+                || recoveryRevision !== this.repositoryRecoveryRevision) return
+            this.pendingBackgroundLoad = null
             this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
             reportOptionalProjectLoadFailure('Project resynchronization', error)
         }
@@ -865,7 +933,7 @@ export class ProjectLoading {
         }
         const { config } = this.dependencies.requireDependencies()
         const repositoryFiles = this.dependencies.snapshot()?.repositoryFiles ?? []
-        const knownInstructionPaths = agentInstructionsService.getSnapshot().files.map(({ path }) => path)
+        const knownInstructionPaths = knownRepositoryInstructionPaths()
         const normalizedEventPath = normalizePath(event.path).toLowerCase()
         if (findAgentInstructionPaths([...repositoryFiles, ...knownInstructionPaths])
             .some((path) => normalizePath(path).toLowerCase() === normalizedEventPath)) return
@@ -902,7 +970,7 @@ export class ProjectLoading {
 
         const outcomes = this.pendingRepositoryFileOutcomes
         this.pendingRepositoryFileOutcomes = new Map()
-        const knownInstructionPaths = agentInstructionsService.getSnapshot().files.map(({ path }) => path)
+        const knownInstructionPaths = knownRepositoryInstructionPaths()
         const repositoryFilesByPath = new Map(
             [...(this.dependencies.snapshot()?.repositoryFiles ?? []), ...knownInstructionPaths]
                 .map((path) => [normalizePath(path), normalizePath(path)]),
@@ -956,10 +1024,7 @@ export class ProjectLoading {
         const currentProject = this.dependencies.project()
         if (!currentProject) return
         const projectLoadToken = this.dependencies.projectToken()
-        const dirtyOpenDocument = openFilesService.getRegisteredDocuments().some((document) => (
-            document.kind === 'instruction' && normalizePath(document.path) === normalizePath(event.path) && document.dirty
-        ))
-        if (commitBatcher.hasPendingFile(event.path) || dirtyOpenDocument) {
+        if (commitBatcher.hasPendingFile(event.path) || hasDirtyInstructionDocument(event.path)) {
             reportMarkdownWatchConflict(event.path)
             return
         }
@@ -994,14 +1059,23 @@ export class ProjectLoading {
         const observedOutcome = await this.observePersistenceOutcome(latestExpectedOutcome, currentProject)
         if (!observedOutcome || !this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return
 
-        const classification = outcomes.classify(observedOutcome)
-        if (classification === 'matched') {
-            this.publishObservedRepositoryChange(observedOutcome)
+        this.applyObservedClassification(outcomes.classify(observedOutcome), observedOutcome)
+    }
+
+    /** Matched outcomes are local echoes; mismatches take the external-change path of their source. */
+    private applyObservedClassification(classification: PersistenceOutcomeClassification, observedOutcome: ObservedPersistenceOutcome) {
+        const isClaudeMemory = isClaudeMemoryDocumentKey(observedOutcome.path)
+        if (classification === 'matched' && !isClaudeMemory) this.publishObservedRepositoryChange(observedOutcome)
+        if (classification !== 'mismatched') return
+        if (!isClaudeMemory) {
+            this.handleExternalProjectWatchEvent(this.watchEventFromObserved(observedOutcome))
             return
         }
-        if (classification === 'mismatched') {
-            this.handleExternalProjectWatchEvent(this.watchEventFromObserved(observedOutcome))
-        }
+
+        const name = claudeMemoryName(observedOutcome.path)
+        const knownChangeKind = agentInstructionsService.hasFile(observedOutcome.path) ? 'changed' : 'added'
+        const changeKind = observedOutcome.kind === 'absent' ? 'removed' : knownChangeKind
+        void this.reloadClaudeMemoryFromWatch({ changeKind, name })
     }
 
     async verifyExpectedPersistenceOutcomes() {
@@ -1020,11 +1094,7 @@ export class ProjectLoading {
             const observedOutcome = await this.observePersistenceOutcome(latestExpectedOutcome, currentProject)
             if (!observedOutcome || !this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) continue
 
-            const classification = outcomes.classify(observedOutcome)
-            if (classification === 'matched') this.publishObservedRepositoryChange(observedOutcome)
-            if (classification === 'mismatched') {
-                this.handleExternalProjectWatchEvent(this.watchEventFromObserved(observedOutcome))
-            }
+            this.applyObservedClassification(outcomes.classify(observedOutcome), observedOutcome)
         }
     }
 
@@ -1036,6 +1106,12 @@ export class ProjectLoading {
         const normalizedPath = normalizePath(expectedOutcome.path)
 
         try {
+            if (isClaudeMemoryDocumentKey(normalizedPath)) {
+                if (!storage.loadClaudeMemoryFile) return null
+                const file = await storage.loadClaudeMemoryFile(currentProject, claudeMemoryName(normalizedPath))
+
+                return { content: file.content, kind: 'present', path: normalizedPath }
+            }
             if (expectedOutcome.kind === 'absent') {
                 if (!storage.loadTextFile) return null
                 await storage.loadTextFile(currentProject, normalizedPath)
@@ -1089,6 +1165,104 @@ export class ProjectLoading {
         const event = this.watchEventFromObserved(observedOutcome)
         this.scheduleRepositoryFileUpdate(event)
         this.dependencies.dispatchRepositoryChanged(event)
+    }
+
+    private startClaudeMemoryWatch() {
+        this.stopClaudeMemoryWatch()
+        const currentProject = this.dependencies.project()
+        const storage = this.dependencies.storage()
+        if (!currentProject || !storage?.watchClaudeMemory) return
+
+        try {
+            this.claudeMemoryWatchCleanup = storage.watchClaudeMemory(
+                currentProject,
+                (event) => this.handleClaudeMemoryWatchEvent(event),
+                () => void this.resynchronizeClaudeMemory(),
+                (error) => reportOptionalProjectLoadFailure('Claude memory watching', error),
+            )
+        } catch (error) {
+            reportOptionalProjectLoadFailure('Claude memory watching', error)
+        }
+    }
+
+    private stopClaudeMemoryWatch() {
+        if (!this.claudeMemoryWatchCleanup) return
+
+        this.claudeMemoryWatchCleanup()
+        this.claudeMemoryWatchCleanup = null
+    }
+
+    private handleClaudeMemoryWatchEvent(event: ClaudeMemoryWatchEvent) {
+        const expectedOutcome = this.dependencies.expectedPersistenceOutcomes().getExpected(claudeMemoryDocumentKey(event.name))
+        if (expectedOutcome) {
+            void this.classifyExpectedWatchEvent(expectedOutcome)
+            return
+        }
+
+        void this.reloadClaudeMemoryFromWatch(event)
+    }
+
+    /** Applies an external memory change unless it would discard unsaved edits. */
+    private async reloadClaudeMemoryFromWatch(event: ClaudeMemoryWatchEvent) {
+        const { commitBatcher, storage } = this.dependencies.requireDependencies()
+        const currentProject = this.dependencies.project()
+        if (!currentProject || !storage.loadClaudeMemoryFile) return
+        const projectLoadToken = this.dependencies.projectToken()
+        const key = claudeMemoryDocumentKey(event.name)
+        let content: string | undefined
+        if (event.changeKind !== 'removed') {
+            try {
+                const loaded = await storage.loadClaudeMemoryFile(currentProject, event.name)
+                content = loaded.content
+            } catch (error) {
+                if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return
+                if (!isMissingFileError(error)) {
+                    reportOptionalProjectLoadFailure(`Agent instruction ${claudeMemoryLabel(event.name)}`, error)
+                    return
+                }
+            }
+        }
+        if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return
+
+        const file = agentInstructionsService.getFile(key)
+        if (file && (commitBatcher.hasPendingFile(key) || hasDirtyInstructionDocument(key))) {
+            const baseline = agentInstructionsService.memoryBaseline(event.name)
+            if (content !== baseline.content) reportMarkdownWatchConflict(claudeMemoryLabel(event.name))
+            return
+        }
+        if (content === undefined) agentInstructionsService.remove(key)
+        else if (file) {
+            agentInstructionsService.memoryBaseline(event.name).content = content
+            agentInstructionsService.updateContent(key, content)
+        } else agentInstructionsService.add({ content, path: event.name, source: 'claudeMemory' })
+    }
+
+    /** Catches memory changes missed while a remote watch was disconnected. */
+    private async resynchronizeClaudeMemory() {
+        const { storage } = this.dependencies.requireDependencies()
+        const currentProject = this.dependencies.project()
+        if (!currentProject || !storage.listClaudeMemoryFiles || !storage.loadClaudeMemoryFile) return
+        const projectLoadToken = this.dependencies.projectToken()
+        const loadClaudeMemoryFile = storage.loadClaudeMemoryFile.bind(storage)
+
+        try {
+            const names = await storage.listClaudeMemoryFiles(currentProject)
+            const loadedFiles = await Promise.all(names.map((name) => loadClaudeMemoryFile(currentProject, name)))
+            if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return
+
+            const listedNames = new Set(names.map((name) => name.toLowerCase()))
+            for (const file of agentInstructionsService.getClaudeMemoryFiles()) {
+                if (!listedNames.has(file.path.toLowerCase())) this.handleClaudeMemoryWatchEvent({ changeKind: 'removed', name: file.path })
+            }
+            for (const { content, name } of loadedFiles) {
+                const currentFile = agentInstructionsService.getFile(claudeMemoryDocumentKey(name))
+                if (currentFile?.content === content) continue
+                this.handleClaudeMemoryWatchEvent({ changeKind: currentFile ? 'changed' : 'added', name })
+            }
+        } catch (error) {
+            if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)) return
+            reportOptionalProjectLoadFailure('Claude memory resynchronization', error)
+        }
     }
 
     private async reloadProjectConfigFromWatch() {

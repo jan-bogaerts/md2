@@ -6,7 +6,7 @@ const {
     claudeBashEditItemId,
     recordClaudeAssistantUsage,
 } = require('./agent_claude_events');
-const { isMissingSession } = require('./agent_provider_protocol');
+const { isClaudeMissingSession } = require('./providers/claude_batch_decoder');
 const { ClaudeUsageTracker } = require('./claude_usage_tracker');
 const { ClaudeTaskListDecoder, isClaudeTaskToolName } = require('./claude_task_list_decoder');
 
@@ -765,7 +765,7 @@ class ClaudeStreamingAdapter {
             : null;
         const missingSession = !this.turnStarted && (
             isClaudeMissingSessionResult(event, this.providerConversationId)
-            || isMissingSession('claude', event, this.turnStarted)
+            || isClaudeMissingSession(event, this.turnStarted)
         );
         await this.resetTurnState();
         const usage = this.readResultUsage(event);

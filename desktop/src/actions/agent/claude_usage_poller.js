@@ -164,6 +164,9 @@ class ClaudeUsagePoller {
         this.lastPollStartedAt = startedAt;
         const attempt = await this.pollProcess(request, startedAt);
         if (this.stopped) return;
+        if (attempt.reportScreen) {
+            this.reportParseFailure({ attempt: 'stdout', reportScreen: attempt.reportScreen, unreadableResets: attempt.unreadableResets });
+        }
         if (attempt.payload) {
             await onRuntimeEvent({ kind: 'snapshot', observedAt, payload: attempt.payload });
             return;
@@ -173,8 +176,10 @@ class ClaudeUsagePoller {
             return;
         }
         const fallback = await this.pollTerminal(request, observedAt);
+        if (fallback.reportScreen) {
+            this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen, unreadableResets: fallback.unreadableResets });
+        }
         if (!fallback.payload) {
-            if (fallback.reportScreen) this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen });
             this.reportFailure(request, startedAt, {
                 attempt: 'pty',
                 error: fallback.error,
@@ -206,8 +211,12 @@ class ClaudeUsagePoller {
                 timeoutMs: this.processTimeoutMs,
             });
             // A usage report that arrived is worth keeping even when the exit itself failed or timed out.
-            const payload = parseClaudeUsageOutput(stdout, observedAt);
-            if (payload || this.stopped) return { payload, unavailable: false };
+            const { payload, unreadableResets } = parseClaudeUsageOutput(stdout, observedAt);
+            if (payload || this.stopped) {
+                const reportScreen = unreadableResets.length > 0 ? stdout : '';
+
+                return { payload, reportScreen, unavailable: false, unreadableResets };
+            }
             const screenExcerpt = usageScreenExcerpt(stdout);
             if (isCompleteClaudeUsageReport(stdout)) {
                 this.reportParseFailure({ attempt: 'stdout', reportScreen: stdout });

@@ -23,7 +23,7 @@ describe('attachRunProtocol', () => {
             streaming: true,
         };
         attachRunProtocol(run, {
-            onCodexRuntimeEvent: vi.fn(),
+            onRuntimeEvent: vi.fn(),
             onMalformedOutput: vi.fn(),
             onProviderEvent: vi.fn(),
             onStreamingEvent: vi.fn(),

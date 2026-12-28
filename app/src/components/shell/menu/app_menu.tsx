@@ -31,7 +31,6 @@ import { diagramSaveService } from '../../../services/diagrams/diagram_save_serv
 import type { EmptyDiagramChoice } from '../../../services/diagrams/empty_diagram_factory'
 import { diagramViewService } from '../../../services/diagrams/diagram_view_service'
 import { sentryImportService } from '../../../services/sentry/sentry_import_service'
-import { isSentryConfigurationComplete } from '../../../services/sentry/sentry_types'
 import type { UseGithubAuthResult } from '../../../auth/use_github_auth'
 import { useProjectReference } from '../../hooks/use_project_reference'
 import { useProjectOpenPhase } from '../../hooks/use_project_open_phase'
@@ -119,17 +118,14 @@ export function AppMenu(props: AppMenuProps) {
     const readOnly = useProjectReadOnly()
     const sentryConnection = useSentryConnection()
     const sentryImport = useSentryImport()
-    const canShowSentryImport = !!project
-        && sentryConnection.isAuthenticated
-        && isSentryConfigurationComplete(sentryConnection.settings)
     const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);
     const showDiagramTab = viewMode === 'cards' || viewMode === 'diagrams';
     const availableMenuTabs = [
         { label: 'Home', value: 'home' },
         { label: 'Run', value: 'agents' },
-        { label: 'About', value: 'about' },
         ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),
         ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),
+        { label: 'About', value: 'about' },
     ]
     const isCurrentTabOutOfView = !availableMenuTabs.some(tab => tab.value === currentTab);
     const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab
@@ -432,9 +428,9 @@ export function AppMenu(props: AppMenuProps) {
                         >
                             <CheckCircleOutline fontSize="small" />
                         </MenuIconButton>
-                        {canShowSentryImport ? (
+                        {project ? (
                             <MenuIconButton
-                                disabled={readOnly || sentryImport.isPolling}
+                                disabled={readOnly || sentryImport.isPolling || !sentryConnection.importAvailable}
                                 label="Import Sentry issues"
                                 onClick={handleImportSentryIssues}
                                 tooltip={sentryImport.isPolling ? 'Checking Sentry...' : 'Import Sentry issues'}

@@ -8,10 +8,11 @@ If you *are* on the desktop and the agent selectors are disabled, md² did not f
 
 ## "Unknown agent profile" or an empty model list
 
-md² checks for `codex` and `claude` on the PATH when it starts.
+At startup, md² checks your PATH for `codex`, `claude` and `agy` (Antigravity).
 
-- Confirm the CLI runs from a plain terminal (`codex --version`, `claude --version`).
-- Restart md² after installing one; the check happens at startup.
+- Check your chosen CLI in a terminal with `codex --version`, `claude --version` or `agy --version`.
+- Restart md² after installing a CLI or changing your PATH.
+- For Antigravity, run `agy login --status`. If you need to sign in again, run `agy login`. Check the available models with `agy models`, then select **Refresh models** in md².
 - For a custom profile, check `desktop.agentProfiles`: `name`, `command`, and a non-empty `models` list are required, and an action's `model` must be one of that profile's models.
 
 ## GitHub says 401 / unauthorized
@@ -78,7 +79,7 @@ Stats uses saved activity plus the optional timestamped history in `<projectFold
 - If duration results report omitted conversations, those conversations do not have a saved measured timer. md² does not substitute wall-clock time because it would include time spent waiting for input.
 - If performance results report excluded samples, read the reason counts above the chart. Running or waiting conversations and conversations with incomplete or ambiguous attribution are intentionally excluded.
 - If estimated cost is unavailable, add **Monthly subscription cost (USD)** to the matching agent profile and select a period with usable positive account-usage observations.
-- If project token activity and account usage differ, remember that account observations can include other projects and direct Claude or Codex CLI sessions.
+- If project token activity and account usage differ, remember that account observations can include other projects and Codex, Claude or Antigravity sessions started outside md².
 - Malformed account-usage observations can be skipped with a warning. Invalid required activity or token history can make Stats unavailable rather than display misleading partial totals. The source files remain unchanged for inspection.
 
 See [Stats](guide/stats.md) and [How usage and cost are calculated](concepts/usage-and-cost.md) for the complete definitions.

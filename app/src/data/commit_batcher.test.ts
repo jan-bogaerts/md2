@@ -890,4 +890,137 @@ describe('CommitBatcher', () => {
             'action actions/review-code.json (Rename action)',
         ])
     })
+
+    describe('Claude memory', () => {
+        it('writes memory locally in a mixed batch while repository changes keep their commit and push', async () => {
+            const commit = vi.fn<CommitCallback>(async () => undefined)
+            const push = vi.fn<PushCallback>(async () => undefined)
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
+            const batcher = createBatcher(commit, push, 30000, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'repository', kind: 'file', path: 'CLAUDE.md' }], 'Update CLAUDE.md')
+            batcher.schedule('main', [{ content: 'memory', baseline: { content: 'old' }, kind: 'claudeMemory', name: 'CLAUDE.md', saveReference }], 'Update claude memory/CLAUDE.md')
+
+            await batcher.flush()
+
+            expect(writeFiles).toHaveBeenCalledWith({ branch: 'main', claudeMemoryFiles: [{ content: 'memory', expectedContent: 'old', name: 'CLAUDE.md' }], files: [] })
+            expect(commit).toHaveBeenCalledWith({ branch: 'main', files: [{ content: 'repository', path: 'CLAUDE.md' }], message: 'Update CLAUDE.md' })
+            expect(push).toHaveBeenCalledOnce()
+            expect(acknowledge).toHaveBeenCalledOnce()
+            expect(batcher.hasPending()).toBe(false)
+        })
+
+        it('does not retry saved memory when Git fails', async () => {
+            const commit = vi.fn<CommitCallback>().mockRejectedValueOnce(new Error('Git failed')).mockResolvedValue(undefined)
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
+            const batcher = createBatcher(commit, undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'repo', kind: 'file', path: 'CLAUDE.md' }], 'Repository')
+            const memory = { baseline: { content: 'old' }, content: 'new', kind: 'claudeMemory' as const, name: 'CLAUDE.md', saveReference }
+            batcher.schedule('main', [memory], 'Memory')
+
+            await expect(batcher.flush()).rejects.toThrow('Git failed')
+            expect(acknowledge).toHaveBeenCalledOnce()
+            await batcher.flush()
+            expect(commit).toHaveBeenCalledTimes(2)
+            expect(writeFiles).toHaveBeenCalledOnce()
+        })
+
+        it('finishes the Git commit and push even when memory fails', async () => {
+            const commit = vi.fn<CommitCallback>(async () => undefined)
+            const push = vi.fn<PushCallback>(async () => undefined)
+            const writeFiles = vi.fn<WriteCallback>().mockRejectedValue(new Error('Memory failed'))
+            const batcher = createBatcher(commit, push, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'repo', kind: 'file', path: 'CLAUDE.md' }], 'Repository')
+            batcher.schedule('main', [{ baseline: { content: 'old' }, content: 'new', kind: 'claudeMemory', name: 'CLAUDE.md' }], 'Memory')
+
+            await expect(batcher.flush()).rejects.toThrow('Memory failed')
+            expect(commit).toHaveBeenCalledOnce()
+            expect(push).toHaveBeenCalledOnce()
+            expect(batcher.hasPendingFile('CLAUDE.md')).toBe(false)
+            expect(batcher.hasPendingFile('claude-memory:CLAUDE.md')).toBe(true)
+        })
+
+        it('never commits or pushes a memory-only batch, even outside local-only project folders', async () => {
+            const commit = vi.fn<CommitCallback>(async () => undefined)
+            const push = vi.fn<PushCallback>(async () => undefined)
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const batcher = createBatcher(commit, push, 30000, undefined, writeFiles, () => false)
+            batcher.schedule('main', [{ content: 'memory', baseline: { content: 'old' }, kind: 'claudeMemory', name: 'MEMORY.md' }], 'Update memory')
+
+            await batcher.flush()
+
+            expect(writeFiles).toHaveBeenCalledOnce()
+            expect(commit).not.toHaveBeenCalled()
+            expect(push).not.toHaveBeenCalled()
+        })
+
+        it('keys memory apart from a same-name repository file', () => {
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined))
+            batcher.schedule('main', [{ content: 'memory', baseline: { content: 'old' }, kind: 'claudeMemory', name: 'CLAUDE.md' }], 'Update memory')
+
+            expect(batcher.hasPendingFile('CLAUDE.md')).toBe(false)
+            expect(batcher.hasPendingFile('claude-memory:CLAUDE.md')).toBe(true)
+        })
+
+        it('keeps a failed memory write pending and unacknowledged for retry', async () => {
+            const writeFiles = vi.fn<WriteCallback>(async () => { throw new Error('write failed') })
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'memory', baseline: { content: 'old' }, kind: 'claudeMemory', name: 'MEMORY.md', saveReference }], 'Update memory')
+
+            await expect(batcher.flush()).rejects.toThrow('write failed')
+
+            expect(acknowledge).not.toHaveBeenCalled()
+            expect(batcher.hasPendingFile('claude-memory:MEMORY.md')).toBe(true)
+        })
+
+        it('completes written memory during preparation without leaving a commit-only path', async () => {
+            const writeFiles = vi.fn<WriteCallback>(async () => undefined)
+            const acknowledge = vi.fn()
+            const saveReference = { acknowledge, document: {} } as never
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            batcher.schedule('main', [{ content: 'memory', baseline: { content: 'old' }, kind: 'claudeMemory', name: 'MEMORY.md', saveReference }], 'Update memory')
+            batcher.schedule('main', [{ content: 'repository', kind: 'file', path: 'AGENTS.md' }], 'Update AGENTS.md')
+
+            await batcher.writePending()
+
+            expect(writeFiles).toHaveBeenCalledWith({
+                branch: 'main',
+                claudeMemoryFiles: [{ content: 'memory', expectedContent: 'old', name: 'MEMORY.md' }],
+                files: [],
+            })
+            expect(writeFiles).toHaveBeenCalledWith({
+                branch: 'main',
+                files: [{ content: 'repository', path: 'AGENTS.md' }],
+            })
+            expect(acknowledge).toHaveBeenCalledOnce()
+            expect(batcher.describePendingChanges()).toEqual(['path AGENTS.md (Update AGENTS.md)'])
+        })
+
+        it('keeps a newer memory edit scheduled during a preparation write', async () => {
+            const pendingWrite = createDeferred<void>()
+            const writeFiles = vi.fn<WriteCallback>(async () => pendingWrite.promise)
+            const olderAcknowledge = vi.fn()
+            const olderReference = { acknowledge: olderAcknowledge, document: {} } as never
+            const batcher = createBatcher(vi.fn<CommitCallback>(async () => undefined), undefined, undefined, undefined, writeFiles)
+            const baseline = { content: 'old' }
+            batcher.schedule('main', [{ baseline, content: 'one', kind: 'claudeMemory', name: 'MEMORY.md', saveReference: olderReference }], 'Update memory')
+            const write = batcher.writePending()
+            await vi.waitFor(() => expect(writeFiles).toHaveBeenCalledOnce())
+
+            batcher.schedule('main', [{ baseline, content: 'two', kind: 'claudeMemory', name: 'MEMORY.md' }], 'Update memory')
+            pendingWrite.resolve()
+            await write
+
+            expect(olderAcknowledge).not.toHaveBeenCalled()
+            expect(batcher.describePendingChanges()).toEqual(['claudeMemory claude-memory:MEMORY.md (Update memory)'])
+            await batcher.flush()
+            const claudeMemoryFiles = [{ content: 'two', expectedContent: 'one', name: 'MEMORY.md' }]
+            expect(writeFiles).toHaveBeenLastCalledWith(expect.objectContaining({ claudeMemoryFiles }))
+        })
+    })
 })

@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import {
     findAgentProfile,
     mergeAgentProfiles,
-    PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     supportsPermissionMode,
     supportsThinkingLevel,
     THINKING_LEVELS,
@@ -14,6 +14,7 @@ import {
     validateThinkingLevel,
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles';
 import {
     projectAgentSelection,
@@ -199,7 +200,7 @@ export function ActionDefaultsDialog({ onClose }: { onClose: () => void }) {
                             return <MenuItem disabled={!available} key={level} value={level}>{label}</MenuItem>;
                         })}
                     </ActionDefaultSelect>
-                    {selectedAgent === 'codex' ? (
+                    {supportsSpeedMode({ name: selectedAgent }) ? (
                         <ActionDefaultSelect disabled={!desktopAvailable} label="Default speed"
                             onChange={handleSpeedModeChange} value={selectedSpeedMode}>
                             {SPEED_MODE_OPTIONS.map(({ label, value }) => (
@@ -214,7 +215,9 @@ export function ActionDefaultsDialog({ onClose }: { onClose: () => void }) {
                             onChange={handlePermissionModeChange}
                             value={selectedPermissionMode}
                         >
-                            {PERMISSION_MODE_OPTIONS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                            {permissionModeOptions(selectedProfile.name).map(({ label, value }) => (
+                                <MenuItem key={value} value={value}>{label}</MenuItem>
+                            ))}
                         </ActionDefaultSelect>
                     ) : <TextField disabled size="small" value="Permissions unsupported" />}
                 </Stack>

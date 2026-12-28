@@ -20,10 +20,57 @@ function buildClaudeForkCommand(command, sourceConversationId) {
         : command;
 }
 
+function settleCodexForkResponse(forkProcess, message) {
+    const completion = forkProcess.pendingRequests.get(message.id);
+    if (!completion) return;
+    forkProcess.pendingRequests.delete(message.id);
+    if (message.error) completion.reject(new Error(message.error.message ?? 'Codex provider fork failed'));
+    else if (Object.hasOwn(message, 'result')) completion.resolve(message.result);
+    else completion.reject(new Error('Codex provider fork response is missing its result'));
+}
+
+function settleClaudeForkMessage(forkProcess, message) {
+    const { initialized, result, session } = forkProcess.signals;
+    if (message.type === 'system' && message.subtype === 'init' && typeof message.session_id === 'string') {
+        session.resolve(message.session_id);
+    }
+    if (message.type === 'control_response'
+        && message.response?.request_id === CLAUDE_FORK_INITIALIZE_REQUEST_ID) {
+        if (message.response.subtype === 'success') initialized.resolve();
+        else initialized.reject(new Error(message.response.error ?? 'Claude provider fork initialization failed'));
+    }
+    if (message.type !== 'result') return;
+    if (message.is_error === true) {
+        const details = Array.isArray(message.errors) ? message.errors.join('\n') : 'Claude provider fork failed';
+        result.reject(new Error(details));
+        return;
+    }
+    result.resolve();
+}
+
+/** Codex forks through JSON-RPC requests on its app-server protocol. */
+const codexForkProtocol = {
+    createSignals: () => ({}),
+    handleMessage: settleCodexForkResponse,
+    supportsRequests: true,
+};
+
+/** Claude reports the forked session through stream events: the init frame, the initialize response and the result. */
+const claudeForkProtocol = {
+    createSignals: () => ({
+        initialized: Promise.withResolvers(),
+        result: Promise.withResolvers(),
+        session: Promise.withResolvers(),
+    }),
+    handleMessage: settleClaudeForkMessage,
+    supportsRequests: false,
+};
+
 /** Owns one bounded provider process used only to create a distinct provider session. */
 class AgentProviderForkProcess {
-    constructor(agent, dependencies = {}) {
+    constructor(agent, protocol, dependencies = {}) {
         this.agent = agent;
+        this.protocol = protocol;
         this.spawn = dependencies.spawn ?? crossSpawn;
         this.terminateProcessTree = dependencies.terminateProcessTree ?? terminateProcessTree;
         this.timeoutMs = dependencies.timeoutMs ?? FORK_TIMEOUT_MS;
@@ -36,9 +83,7 @@ class AgentProviderForkProcess {
         this.outputBytes = 0;
         this.requestSequence = 0;
         this.pendingRequests = new Map();
-        this.claudeSession = agent === 'claude' ? Promise.withResolvers() : null;
-        this.claudeResult = agent === 'claude' ? Promise.withResolvers() : null;
-        this.claudeInitialized = agent === 'claude' ? Promise.withResolvers() : null;
+        this.signals = protocol.createSignals();
         this.timer = null;
         this.handleOutput = this.handleOutput.bind(this);
         this.handleError = this.handleError.bind(this);
@@ -62,13 +107,13 @@ class AgentProviderForkProcess {
     }
 
     async request(method, params) {
-        if (this.agent !== 'codex') throw new Error('Only Codex supports provider fork requests');
+        if (!this.protocol.supportsRequests) throw new Error(`${this.agent} provider fork does not support requests`);
         if (this.failure) throw this.failure;
         this.requestSequence += 1;
         const id = this.requestSequence;
         const completion = Promise.withResolvers();
         this.pendingRequests.set(id, completion);
-        this.write({ id, method, params });
+        this.write(this.protocol.formatRequest?.(id, method, params) ?? { id, method, params });
 
         return completion.promise;
     }
@@ -76,20 +121,6 @@ class AgentProviderForkProcess {
     write(message) {
         if (!this.child || this.closed) throw new Error('Provider fork process is closed');
         this.child.stdin.write(`${JSON.stringify(message)}\n`);
-    }
-
-    async waitForClaudeSession(waitForResult) {
-        if (this.agent !== 'claude') throw new Error('Only Claude emits forked session events');
-        if (waitForResult) {
-            void this.claudeInitialized.promise.catch(() => undefined);
-            const [sessionId] = await Promise.all([this.claudeSession.promise, this.claudeResult.promise]);
-
-            return sessionId;
-        }
-        void this.claudeResult.promise.catch(() => undefined);
-        const [sessionId] = await Promise.all([this.claudeSession.promise, this.claudeInitialized.promise]);
-
-        return sessionId;
     }
 
     countOutput(chunk) {
@@ -122,30 +153,7 @@ class AgentProviderForkProcess {
         if (!message || typeof message !== 'object' || Array.isArray(message)) {
             throw new Error(`Malformed ${this.agent} provider fork response`);
         }
-        if (this.agent === 'codex') {
-            const completion = this.pendingRequests.get(message.id);
-            if (!completion) return;
-            this.pendingRequests.delete(message.id);
-            if (message.error) completion.reject(new Error(message.error.message ?? 'Codex provider fork failed'));
-            else if (Object.hasOwn(message, 'result')) completion.resolve(message.result);
-            else completion.reject(new Error('Codex provider fork response is missing its result'));
-            return;
-        }
-        if (message.type === 'system' && message.subtype === 'init' && typeof message.session_id === 'string') {
-            this.claudeSession.resolve(message.session_id);
-        }
-        if (message.type === 'control_response'
-            && message.response?.request_id === CLAUDE_FORK_INITIALIZE_REQUEST_ID) {
-            if (message.response.subtype === 'success') this.claudeInitialized.resolve();
-            else this.claudeInitialized.reject(new Error(message.response.error ?? 'Claude provider fork initialization failed'));
-        }
-        if (message.type !== 'result') return;
-        if (message.is_error === true) {
-            const details = Array.isArray(message.errors) ? message.errors.join('\n') : 'Claude provider fork failed';
-            this.claudeResult.reject(new Error(details));
-            return;
-        }
-        this.claudeResult.resolve();
+        this.protocol.handleMessage(this, message);
     }
 
     fail(error) {
@@ -153,9 +161,7 @@ class AgentProviderForkProcess {
         this.failure = error;
         for (const completion of this.pendingRequests.values()) completion.reject(error);
         this.pendingRequests.clear();
-        this.claudeSession?.reject(error);
-        this.claudeResult?.reject(error);
-        this.claudeInitialized?.reject(error);
+        for (const signal of Object.values(this.signals)) signal.reject(error);
     }
 
     handleError(error) {
@@ -190,6 +196,17 @@ async function forkCodexProviderSession(process, sourceConversationId, providerT
     return conversationId;
 }
 
+/** A native fork completes once initialized; a context import completes with its result frame. */
+async function waitForClaudeSession(forkProcess, waitForResult) {
+    const { initialized, result, session } = forkProcess.signals;
+    const completion = waitForResult ? result : initialized;
+    const ignored = waitForResult ? initialized : result;
+    void ignored.promise.catch(() => undefined);
+    const [sessionId] = await Promise.all([session.promise, completion.promise]);
+
+    return sessionId;
+}
+
 async function forkClaudeProviderSession(process, sourceConversationId, contextInput) {
     if (sourceConversationId) {
         process.write({
@@ -198,16 +215,18 @@ async function forkClaudeProviderSession(process, sourceConversationId, contextI
             type: 'control_request',
         });
 
-        return process.waitForClaudeSession(false);
+        return waitForClaudeSession(process, false);
     }
     process.write(claudeUserMessage(claudeContextImportPrompt(contextInput)));
 
-    return process.waitForClaudeSession(true);
+    return waitForClaudeSession(process, true);
 }
 
 module.exports = {
     AgentProviderForkProcess,
     buildClaudeForkCommand,
+    claudeForkProtocol,
+    codexForkProtocol,
     forkClaudeProviderSession,
     forkCodexProviderSession,
 };

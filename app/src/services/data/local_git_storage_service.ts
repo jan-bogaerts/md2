@@ -2,6 +2,8 @@ import type { ActionFile } from '../../data/action_types'
 import type { AnySchedule } from '../../data/action_schedule_types'
 import type {
     BranchReference,
+    ClaudeMemoryWatchEvent,
+    ClaudeMemoryWatchNotification,
     CommitPrimaryChangesRequest,
     CommitWorktreeRequest,
     CommitResult,
@@ -125,6 +127,20 @@ export class LocalGitStorageService implements StorageService {
         if (!bridge.loadTextFile) throw new Error('Electron local Git bridge cannot load text files')
 
         return bridge.loadTextFile(project, path)
+    }
+
+    async listClaudeMemoryFiles(project: ProjectReference): Promise<string[]> {
+        const bridge = this.requireBridge()
+        if (!bridge.listClaudeMemoryFiles) throw new Error('Electron local Git bridge cannot list Claude memory')
+
+        return bridge.listClaudeMemoryFiles(project)
+    }
+
+    async loadClaudeMemoryFile(project: ProjectReference, name: string) {
+        const bridge = this.requireBridge()
+        if (!bridge.loadClaudeMemoryFile) throw new Error('Electron local Git bridge cannot load Claude memory')
+
+        return bridge.loadClaudeMemoryFile(project, name)
     }
 
     async loadProjectRoot(project: ProjectReference, workingFolder: string): Promise<StorageProjectFiles> {
@@ -447,6 +463,26 @@ export class LocalGitStorageService implements StorageService {
         }
 
         return this.requireBridge().watchProject(project, handleNotification)
+    }
+
+    watchClaudeMemory(
+        project: ProjectReference,
+        onChange: (event: ClaudeMemoryWatchEvent) => void,
+        _onRestored: () => void,
+        onError: (error: Error) => void,
+    ) {
+        const bridge = this.requireBridge()
+        if (!bridge.watchClaudeMemory) throw new Error('Electron local Git bridge cannot watch Claude memory')
+        const handleNotification = (notification: ClaudeMemoryWatchNotification) => {
+            if ('error' in notification) {
+                onError(new Error(notification.error))
+                return
+            }
+
+            onChange(notification)
+        }
+
+        return bridge.watchClaudeMemory(project, handleNotification)
     }
 
     async writeFiles(request: WriteFilesRequest): Promise<void> {

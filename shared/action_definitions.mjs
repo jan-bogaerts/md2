@@ -1,4 +1,4 @@
-import { validateAgentSelection, validateThinkingLevel, validateSpeedMode } from './agent_profiles.mjs'
+import { supportsSpeedMode, validateAgentSelection, validateThinkingLevel, validateSpeedMode } from './agent_profiles.mjs'
 import { resolveAgentAccount } from './agent_accounts.mjs'
 
 function normalizeActionId(value) {
@@ -339,8 +339,8 @@ function validateAgentFields(raw, dependencies, source) {
         } catch (error) {
             throw fail(error.message, error.code, source, 'speedMode');
         }
-        if (raw.type !== 'agent' || (raw.speedMode !== 'default' && raw.agent !== 'codex')) {
-            throw fail('Explicit speed settings require a Codex agent action', 'unsupported-speed-mode', source, 'speedMode');
+        if (raw.type !== 'agent' || (raw.speedMode !== 'default' && !supportsSpeedMode({ name: raw.agent }))) {
+            throw fail('Explicit speed settings require an agent whose provider supports speed settings', 'unsupported-speed-mode', source, 'speedMode');
         }
     }
     if (raw.model !== undefined && raw.agent === undefined) throw fail(`Action model requires agent in ${source}`, 'agent-required', source, 'model')

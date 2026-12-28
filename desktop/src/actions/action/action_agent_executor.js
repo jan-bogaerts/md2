@@ -2,6 +2,9 @@ const { findProviderSession, providerSessionAccountId } = require('../agent/agen
 const { resolveAgentExecution } = require('../agent/agent_execution');
 const { buildResumeAgentCommand, buildAgentStreamingCommand, resolveAgentConfiguration } = require('../agent/agent_profiles.mjs');
 const { normalizeConversationContext } = require('../agent/agent_transcript');
+const { agentPermissionModes, agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
+const { requireSessionAgentAccount, resolveAgentAccounts } = require('../agent/agent_accounts.mjs');
+const { requireAgentProviderCapability } = require('../agent/providers/agent_provider_registry');
 const { appendCurrentCardReferences } = require('./action_card_references');
 const { resolveAgentPrompt, resolvePopupPrompt } = require('./action_text');
 
@@ -24,13 +27,20 @@ function latestProviderSession(sessions, agent) {
         .reduce((latest, candidate) => (!latest || candidate.lastUsedAt > latest.lastUsedAt ? candidate : latest), null);
 }
 
+/** A captured session is reused only when the agent can resume it; otherwise continuation replays the conversation context. */
+function resumableProviderSession(sourceConversation, resolvedAgent) {
+    if (!sourceConversation) return null;
+    const canResume = agentSupports(resolvedAgent.agent, 'resume') || !!resolvedAgent.profile.resumeCommand;
+    if (!canResume) return null;
+
+    return findProviderSession(sourceConversation.providerSessions, resolvedAgent.agent, resolvedAgent.accountId);
+}
+
+/** Continuation resumes the captured provider session; the provider decides whether resuming changes the command. */
 function executionCommand(resolvedAgent, providerSession, streaming) {
     if (!providerSession) return resolvedAgent.command;
-    if (!streaming || resolvedAgent.agent === 'claude') {
-        return buildResumeAgentCommand(resolvedAgent.profile, providerSession.conversationId, resolvedAgent.command);
-    }
 
-    return resolvedAgent.command;
+    return buildResumeAgentCommand(resolvedAgent.profile, providerSession.conversationId, resolvedAgent.command, streaming);
 }
 
 class ActionAgentExecutor {
@@ -43,7 +53,9 @@ class ActionAgentExecutor {
     async execute(input) {
         if (input.compactOnly) return this.executeCompact(input);
         const config = this.agentConfigProvider();
-        const permissionMode = input.runInput.permissionMode ?? input.action.permissionMode;
+        const runAgentModes = input.runInput.agent ? agentPermissionModes(input.runInput.agent) : [];
+        const unsupportedActionPermission = runAgentModes.length > 0 && !runAgentModes.includes(input.action.permissionMode);
+        const permissionMode = input.runInput.permissionMode ?? (unsupportedActionPermission ? undefined : input.action.permissionMode);
         const thinkingLevel = input.runInput.thinkingLevel ?? input.action.thinkingLevel;
         const speedMode = input.runInput.speedMode ?? input.action.speedMode;
         const streaming = input.action.streaming;
@@ -71,9 +83,7 @@ class ActionAgentExecutor {
             throw new Error(`Agent conversation belongs to ${sourceConversation.cardInternalId}, not ${expectedCardInternalId}`);
         }
 
-        const providerSession = sourceConversation
-            ? findProviderSession(sourceConversation.providerSessions, resolvedAgent.agent, resolvedAgent.accountId)
-            : null;
+        const providerSession = resumableProviderSession(sourceConversation, resolvedAgent);
         const hasPromptOverride = Object.hasOwn(input.runInput, 'prompt');
         const basePrompt = hasPromptOverride
             ? input.action.output?.kind === 'diagram' && !input.runInput.diagramPath
@@ -189,8 +199,10 @@ class ActionAgentExecutor {
             || conversation.actionId !== input.action.id) throw new Error('Compact conversation identity or ownership changed');
         const providerSession = latestProviderSession(conversation.providerSessions, input.runInput.agent);
         if (!providerSession?.conversationId) throw new Error('Missing provider session for compact');
+        requireAgentProviderCapability(providerSession.agent, 'compaction');
         const config = this.agentConfigProvider();
         const accountId = providerSessionAccountId(providerSession);
+        if (accountId) requireSessionAgentAccount(resolveAgentAccounts(config.agentAccounts, 'desktop config'), providerSession.agent, accountId);
         const resolvedAgent = resolveAgentConfiguration(config, { ...(accountId ? { accountId } : {}), agent: providerSession.agent });
         const agentTaskTrackingEnabled = config.agentTaskTrackingEnabled ?? false;
         const command = buildAgentStreamingCommand(

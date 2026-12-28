@@ -23,6 +23,7 @@ import { projectPersistenceService } from '../../../services/project/project_per
 import { projectSessionService, type ProjectOpenResolution } from '../../../services/project/project_session_service'
 import { projectOpenFlowService } from '../../../services/project/project_open_flow_service'
 import { openFilesService } from '../../../services/open_files_service'
+import { SentryApiError } from '../../../services/sentry/sentry_api_client'
 import { sentryConnectionService } from '../../../services/sentry/sentry_connection_service'
 import { sentryImportService } from '../../../services/sentry/sentry_import_service'
 import { createDefaultSentryProjectSettings } from '../../../services/sentry/sentry_types'
@@ -192,10 +193,11 @@ function completeSentrySettings() {
     }
 }
 
-async function connectSentry() {
+async function saveSentrySettings() {
     sentryConnectionService.setProject(LOCAL_PROJECT)
     await act(async () => {
-        await sentryConnectionService.connect(completeSentrySettings())
+        sentryConnectionService.updateDraft(completeSentrySettings())
+        await sentryConnectionService.saveDraft()
     })
 }
 
@@ -247,7 +249,7 @@ describe('AppMenu', () => {
     it('renders the requested top-level menu tabs and home sections', () => {
         renderMenu()
 
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Diagram', 'About']);
         expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeInTheDocument();
         expect(screen.queryByRole('tab', { name: 'Edit' })).not.toBeInTheDocument()
         expect(screen.queryByRole('tab', { name: 'Format' })).not.toBeInTheDocument()
@@ -652,14 +654,14 @@ describe('AppMenu', () => {
         expect(screen.getByRole('button', { name: 'Metadata' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Adjust New font size' })).toBeDisabled();
         act(() => workspaceViewService.setViewMode('diagrams'));
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Diagram', 'About']);
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')
 
         act(() => workspaceViewService.setViewMode('cards'))
         expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');
 
         await act(async () => { workspaceViewService.setViewMode('text'); });
-        expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About']);
         expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     })
 
@@ -707,7 +709,7 @@ describe('AppMenu', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Stats view' }))
         expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Stats']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'Stats', 'About']);
         fireEvent.click(screen.getByRole('tab', { name: 'Stats' }))
 
         expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('aria-selected', 'true')
@@ -968,33 +970,46 @@ describe('AppMenu', () => {
         expect(pushButton).toBeDisabled()
     })
 
-    it('hides the Sentry import button until the project has a complete authenticated connection', async () => {
+    it('shows a disabled Sentry import button until valid settings are saved', async () => {
         await activateLocalProject(createBridge())
         renderMenu()
         fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
-        expect(screen.queryByRole('button', { name: 'Import Sentry issues' })).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Import Sentry issues' })).toBeDisabled()
 
-        await connectSentry()
+        await saveSentrySettings()
 
-        expect(await screen.findByRole('button', { name: 'Import Sentry issues' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Import Sentry issues' })).toBeEnabled()
     })
 
-    it('keeps the Sentry import button hidden while settings are incomplete', async () => {
+    it('keeps the Sentry import button visible but disabled after a failed settings save', async () => {
         await activateLocalProject(createBridge())
-        await connectSentry()
-        act(() => {
-            sentryConnectionService.saveSettings({ ...completeSentrySettings(), cardType: '' })
+        renderMenu()
+        fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
+        await saveSentrySettings()
+
+        await act(async () => {
+            sentryConnectionService.updateDraft({ cardType: '' })
+            await expect(sentryConnectionService.saveDraft()).rejects.toThrow('card type is required')
         })
 
+        expect(screen.getByRole('button', { name: 'Import Sentry issues' })).toBeDisabled()
+    })
+
+    it('keeps the Sentry import button visible but disabled after Sentry rejects access', async () => {
+        vi.spyOn(dialogService, 'displayError').mockReturnValue(undefined as never)
+        await activateLocalProject(createBridge())
+        await saveSentrySettings()
         renderMenu()
         fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
 
-        expect(screen.queryByRole('button', { name: 'Import Sentry issues' })).not.toBeInTheDocument()
+        act(() => sentryConnectionService.handleApiError(new SentryApiError('Unauthorized', 401)))
+
+        expect(screen.getByRole('button', { name: 'Import Sentry issues' })).toBeDisabled()
     })
 
     it('disables the Sentry import button while an import runs', async () => {
         await activateLocalProject(createBridge())
-        await connectSentry()
+        await saveSentrySettings()
         vi.spyOn(sentryImportService, 'getSnapshot').mockReturnValue({
             confirmation: null,
             isPolling: true,
@@ -1014,7 +1029,7 @@ describe('AppMenu', () => {
 
     it('disables the Sentry import button for a read-only project', async () => {
         await activateLocalProject(createBridge())
-        await connectSentry()
+        await saveSentrySettings()
         renderMenu()
         fireEvent.click(screen.getByRole('tab', { name: 'Run' }))
         expect(screen.getByRole('button', { name: 'Import Sentry issues' })).toBeEnabled()
@@ -1026,7 +1041,7 @@ describe('AppMenu', () => {
 
     it('runs one manual Sentry import per click from the Run menu', async () => {
         await activateLocalProject(createBridge())
-        await connectSentry()
+        await saveSentrySettings()
         const importNow = vi.spyOn(sentryImportService, 'importNow').mockResolvedValue(0)
 
         renderMenu()

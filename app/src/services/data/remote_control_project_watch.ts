@@ -1,4 +1,4 @@
-import type { ProjectReference, ProjectWatchEvent, ProjectWatchNotification } from '../../data/data_types';
+import type { ProjectReference, ProjectWatchEvent } from '../../data/data_types';
 import {
     SOCKET_CLOSED_EVENT,
     SOCKET_OPENED_EVENT,
@@ -8,16 +8,25 @@ import {
 import type { RemoteControlSubscriptionPayload } from './remote_control_callback_subscription';
 import { reportSubscriptionFailure } from './remote_control_subscription_failure';
 
-const WATCH_PROJECT_METHOD = 'watchProject';
-const WATCH_PROJECT_EVENT = 'watchProject';
+/** Server subscription method and push event name of one watch kind. */
+export interface RemoteControlWatchSubscription {
+    eventName: string;
+    method: string;
+}
 
-interface WatchProjectPayload extends RemoteControlSubscriptionPayload {
-    event: ProjectWatchNotification;
+export const PROJECT_WATCH_SUBSCRIPTION: RemoteControlWatchSubscription = { eventName: 'watchProject', method: 'watchProject' };
+export const CLAUDE_MEMORY_WATCH_SUBSCRIPTION: RemoteControlWatchSubscription = {
+    eventName: 'watchClaudeMemory',
+    method: 'watchClaudeMemory',
+};
+
+interface WatchPayload<TEvent> extends RemoteControlSubscriptionPayload {
+    event: TEvent | { error: string };
 }
 
 /** Local callbacks for one project watch. */
-export interface RemoteControlProjectWatchCallbacks {
-    onChange: (event: ProjectWatchEvent) => void;
+export interface RemoteControlProjectWatchCallbacks<TEvent = ProjectWatchEvent> {
+    onChange: (event: TEvent) => void;
     onError: (error: Error) => void;
     onRestored: () => void;
 }
@@ -26,23 +35,30 @@ export interface RemoteControlProjectWatchCallbacks {
  * Watches one project through one server subscription.
  * Restores the subscription after reconnect and calls `onRestored` once the replacement is established.
  */
-export class RemoteControlProjectWatch {
+export class RemoteControlProjectWatch<TEvent extends object = ProjectWatchEvent> {
     private active = true;
-    private readonly callbacks: RemoteControlProjectWatchCallbacks;
+    private readonly callbacks: RemoteControlProjectWatchCallbacks<TEvent>;
     private readonly client: RemoteControlClient;
     private readonly project: ProjectReference;
     private requestId: string | null = null;
     private serverSubscriptionId: string | null = null;
+    private readonly subscription: RemoteControlWatchSubscription;
 
-    constructor(client: RemoteControlClient, project: ProjectReference, callbacks: RemoteControlProjectWatchCallbacks) {
+    constructor(
+        client: RemoteControlClient,
+        project: ProjectReference,
+        callbacks: RemoteControlProjectWatchCallbacks<TEvent>,
+        subscription: RemoteControlWatchSubscription = PROJECT_WATCH_SUBSCRIPTION,
+    ) {
         this.client = client;
         this.project = project;
         this.callbacks = callbacks;
+        this.subscription = subscription;
     }
 
     /** Starts watching; a failed initial setup is reported through `onError`. */
     start() {
-        this.client.addEventListener(WATCH_PROJECT_EVENT, this.handleEvent);
+        this.client.addEventListener(this.subscription.eventName, this.handleEvent);
         this.client.addEventListener(SOCKET_OPENED_EVENT, this.handleSocketOpened);
         this.client.addEventListener(SOCKET_CLOSED_EVENT, this.handleSocketClosed);
         void this.startInitialSubscription();
@@ -53,7 +69,7 @@ export class RemoteControlProjectWatch {
         if (!this.active) return;
 
         this.active = false;
-        this.client.removeEventListener(WATCH_PROJECT_EVENT, this.handleEvent);
+        this.client.removeEventListener(this.subscription.eventName, this.handleEvent);
         this.client.removeEventListener(SOCKET_OPENED_EVENT, this.handleSocketOpened);
         this.client.removeEventListener(SOCKET_CLOSED_EVENT, this.handleSocketClosed);
         this.requestId = null;
@@ -76,7 +92,7 @@ export class RemoteControlProjectWatch {
         try {
             await this.subscribe(true);
         } catch (error) {
-            reportSubscriptionFailure(WATCH_PROJECT_METHOD, error);
+            reportSubscriptionFailure(this.subscription.method, error);
         }
     }
 
@@ -86,7 +102,7 @@ export class RemoteControlProjectWatch {
         const id = this.client.createRequestId();
         this.requestId = id;
         try {
-            const result = await this.client.sendRequest<RemoteControlSubscriptionResult>(id, WATCH_PROJECT_METHOD, [this.project]);
+            const result = await this.client.sendRequest<RemoteControlSubscriptionResult>(id, this.subscription.method, [this.project]);
             if (!this.active) {
                 this.client.unsubscribeBestEffort(result.subscriptionId);
                 return;
@@ -100,7 +116,7 @@ export class RemoteControlProjectWatch {
     }
 
     private readonly handleEvent = (event: Event) => {
-        const payload = (event as CustomEvent<WatchProjectPayload>).detail;
+        const payload = (event as CustomEvent<WatchPayload<TEvent>>).detail;
         const matchesSubscription = !!this.serverSubscriptionId && payload.subscriptionId === this.serverSubscriptionId;
         const matchesRequest = !!this.requestId && payload.requestId === this.requestId;
         if (!matchesSubscription && !matchesRequest) return;

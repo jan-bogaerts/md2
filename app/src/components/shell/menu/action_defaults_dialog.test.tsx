@@ -14,6 +14,7 @@ const WORK = '11111111-1111-4111-8111-111111111111';
 const codex = mergeAgentProfiles([])[0];
 const desktopConfig = {
     agentAccounts: [
+        { agent: 'antigravity', id: 'antigravity-initial', kind: 'initial' as const, name: 'Default' },
         { agent: 'codex', id: 'codex-initial', kind: 'initial' as const, name: 'Default' },
         { agent: 'claude', id: 'claude-initial', kind: 'initial' as const, name: 'Default' },
         { agent: 'codex', configDirectory: 'C:/accounts/work', id: WORK, kind: 'directory' as const, name: 'Work' },

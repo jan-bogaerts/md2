@@ -1,9 +1,11 @@
 import type { ProjectReference } from '../../data/data_types'
+import { dialogService } from '../dialog_service'
 import { register } from '../service_injector'
 import { applicationStorage } from '../storage/application_storage'
 import { SentryApiClient, SentryApiError, sentryApiClient } from './sentry_api_client'
 import {
     createDefaultSentryProjectSettings,
+    isSentryConfigurationComplete,
     normalizeSentryBaseUrl,
     sentryProjectsError,
     sentryProjectsKey,
@@ -11,11 +13,13 @@ import {
 } from './sentry_types'
 
 export const SENTRY_CONNECTION_STORAGE_KEY = 'md2.sentry.connections'
+export const SENTRY_DRAFT_CHANGED_EVENT = 'draft-changed'
 
 export interface SentryConnectionSnapshot {
-    errorMessage: string | null
-    isAuthenticated: boolean
-    isConnecting: boolean
+    accessError: string | null
+    draftError: string | null
+    importAvailable: boolean
+    isValidating: boolean
     projectId: string | null
     settings: SentryProjectSettings
 }
@@ -27,11 +31,20 @@ export interface SentryConnectionServiceDependencies {
 
 type StoredConnections = Record<string, SentryProjectSettings>
 
+const SENTRY_UNAUTHORIZED_MESSAGE = 'Sentry rejected the API token. Update the token in Config > Sentry and save.';
+const SENTRY_FORBIDDEN_MESSAGE = 'Sentry denied access. Confirm token has event:read access to configured organization and project.'
+const SENTRY_ACCESS_ERROR_TITLE = 'Sentry import unavailable';
+
 function errorMessage(error: unknown) {
+    if (error instanceof SentryApiError && error.status === 401) return SENTRY_UNAUTHORIZED_MESSAGE;
+    if (error instanceof SentryApiError && error.status === 403) return SENTRY_FORBIDDEN_MESSAGE;
+
     return error instanceof Error ? error.message : 'Unexpected Sentry connection error'
 }
 
-const SENTRY_FORBIDDEN_MESSAGE = 'Sentry denied access. Confirm token has event:read access to configured organization and project.'
+function isAccessError(error: unknown) {
+    return error instanceof SentryApiError && (error.status === 401 || error.status === 403);
+}
 
 function readConnections(storage: Pick<Storage, 'getItem' | 'setItem'>): StoredConnections {
     const stored = storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)
@@ -63,15 +76,19 @@ function normalizedSettings(settings: SentryProjectSettings): SentryProjectSetti
     const projects = settings.projects.map((slug) => slug.trim());
     const projectsError = sentryProjectsError(projects);
     const environment = settings.environment.trim()
+    const cardState = settings.cardState.trim();
     if (!apiToken) throw new Error('Sentry API token is required')
     if (!organization) throw new Error('Sentry organization is required')
     if (projectsError) throw new Error(projectsError);
     if (!environment) throw new Error('Sentry environment is required')
+    if (!settings.cardType) throw new Error('Sentry target card type is required');
+    if (!cardState) throw new Error('Sentry target card state is required');
 
     return {
         ...settings,
         apiBaseUrl: normalizeSentryBaseUrl(settings.apiBaseUrl),
         apiToken,
+        cardState,
         environment,
         organization,
         projects,
@@ -84,13 +101,34 @@ function selectionChanged(current: SentryProjectSettings, next: SentryProjectSet
         || sentryProjectsKey(current.projects) !== sentryProjectsKey(next.projects);
 }
 
+/** True when a draft differs from saved settings in any field edited through the config form. */
+function editableFieldsChanged(saved: SentryProjectSettings, draft: SentryProjectSettings) {
+    return saved.apiBaseUrl !== draft.apiBaseUrl
+        || saved.apiToken !== draft.apiToken
+        || saved.organization !== draft.organization
+        || JSON.stringify(saved.projects) !== JSON.stringify(draft.projects)
+        || saved.environment !== draft.environment
+        || saved.cardType !== draft.cardType
+        || saved.cardState !== draft.cardState;
+}
+
+/** Imports run only for complete settings without a pending access or draft validation error. */
+function computeImportAvailable(snapshot: SentryConnectionSnapshot) {
+    return !!snapshot.projectId
+        && !snapshot.accessError
+        && !snapshot.draftError
+        && isSentryConfigurationComplete(snapshot.settings);
+}
+
 export class SentryConnectionService extends EventTarget {
     private apiClient: Pick<SentryApiClient, 'validateProject'> | null = null
+    private draft: SentryProjectSettings = createDefaultSentryProjectSettings()
     private projectId: string | null = null
     private snapshot: SentryConnectionSnapshot = {
-        errorMessage: null,
-        isAuthenticated: false,
-        isConnecting: false,
+        accessError: null,
+        draftError: null,
+        importAvailable: false,
+        isValidating: false,
         projectId: null,
         settings: createDefaultSentryProjectSettings(),
     }
@@ -111,98 +149,78 @@ export class SentryConnectionService extends EventTarget {
         return this.snapshot
     }
 
+    getDraft() {
+        return this.draft;
+    }
+
     setProject(project: ProjectReference | null) {
         const projectId = project?.id ?? null
         if (projectId === this.projectId && this.snapshot.projectId === projectId) return
 
         this.projectId = projectId
         const settings = projectId ? this.readProjectSettings(projectId) : createDefaultSentryProjectSettings()
-        this.setSnapshot({
-            errorMessage: null,
-            isAuthenticated: settings.apiToken.length > 0,
-            isConnecting: false,
-            projectId,
-            settings,
-        })
+        this.setDraft(settings);
+        this.setSnapshot({ accessError: null, draftError: null, isValidating: false, projectId, settings })
     }
 
-    async connect(settings: SentryProjectSettings) {
+    updateDraft(changes: Partial<SentryProjectSettings>) {
+        this.setDraft({ ...this.draft, ...changes });
+    }
+
+    hasDraftChanges() {
+        return editableFieldsChanged(this.snapshot.settings, this.draft);
+    }
+
+    /** Drops unsaved edits and the failed-save block so imports return to their saved state. */
+    discardDraft() {
+        this.setDraft(this.snapshot.settings);
+        if (this.snapshot.draftError) this.setSnapshot({ draftError: null });
+    }
+
+    /** Validates the draft against Sentry and saves it. Throws with a user-facing message when validation fails. */
+    async saveDraft() {
         const projectId = this.requireProjectId()
         const apiClient = this.requireApiClient()
+        const draft = this.draft;
         let validatingSlug = '';
+        this.setSnapshot({ isValidating: true });
         try {
-            const nextSettings = normalizedSettings(settings);
-            this.setSnapshot({ errorMessage: null, isConnecting: true });
+            const nextSettings = normalizedSettings(draft);
             for (const slug of nextSettings.projects) {
                 validatingSlug = slug;
                 const request = { ...nextSettings, projects: [slug] };
                 await apiClient.validateProject(request);
                 if (projectId !== this.projectId) return;
             }
-            validatingSlug = '';
-            const current = this.readProjectSettings(projectId);
+            const current = this.snapshot.settings;
+            nextSettings.automaticImport = current.automaticImport;
             nextSettings.firstImportConfirmed = !selectionChanged(current, nextSettings) && current.firstImportConfirmed;
             this.writeProjectSettings(projectId, nextSettings)
-            this.setSnapshot({
-                errorMessage: null,
-                isAuthenticated: true,
-                isConnecting: false,
-                settings: nextSettings,
-            })
+            this.setDraft(nextSettings);
+            this.setSnapshot({ accessError: null, draftError: null, isValidating: false, settings: nextSettings })
         } catch (error) {
             if (projectId !== this.projectId) return
             const prefix = validatingSlug ? `Project "${validatingSlug}": ` : '';
-            if (error instanceof SentryApiError && error.status === 401) {
-                this.handleUnauthorized(prefix);
-                return;
-            }
-            const message = error instanceof SentryApiError && error.status === 403
-                ? SENTRY_FORBIDDEN_MESSAGE
-                : errorMessage(error);
-            this.setSnapshot({
-                errorMessage: prefix + message,
-                isConnecting: false,
-                settings: validatingSlug && !this.snapshot.isAuthenticated ? normalizedSettings(settings) : this.snapshot.settings,
-            });
+            const message = prefix + errorMessage(error);
+            this.setSnapshot({ draftError: message, isValidating: false });
+            throw new Error(message);
         }
     }
 
+    /** Saves settings that need no Sentry validation, such as the automatic import switch or first import confirmation. */
     saveSettings(settings: SentryProjectSettings) {
         const projectId = this.requireProjectId()
-        const current = this.snapshot.settings
-        const nextSettings = normalizedSettings(settings);
-        if (!this.snapshot.isAuthenticated || selectionChanged(current, nextSettings)) return this.connect(nextSettings);
-        this.writeProjectSettings(projectId, nextSettings)
-        this.setSnapshot({ settings: nextSettings })
-    }
-
-    disconnect() {
-        const projectId = this.requireProjectId()
-        const settings = { ...this.snapshot.settings, apiToken: '', automaticImport: false }
         this.writeProjectSettings(projectId, settings)
-        this.setSnapshot({ errorMessage: null, isAuthenticated: false, isConnecting: false, settings })
+        this.setDraft({ ...this.draft, automaticImport: settings.automaticImport, firstImportConfirmed: settings.firstImportConfirmed });
+        this.setSnapshot({ settings })
     }
 
-    handleUnauthorized(prefix = '') {
-        const projectId = this.requireProjectId()
-        const settings = { ...this.readProjectSettings(projectId), apiToken: '', automaticImport: false };
-        this.writeProjectSettings(projectId, settings);
-        this.setSnapshot({
-            errorMessage: prefix + 'Sentry authorization expired. Connect again.',
-            isAuthenticated: false,
-            isConnecting: false,
-            settings,
-        })
-    }
-
+    /** Blocks imports after Sentry rejects the saved token or access, until a validated save succeeds. */
     handleApiError(error: unknown) {
-        if (error instanceof SentryApiError && error.status === 401) this.handleUnauthorized()
-        if (error instanceof SentryApiError && error.status === 403) {
-            const projectId = this.requireProjectId()
-            const settings = { ...this.snapshot.settings, automaticImport: false }
-            this.writeProjectSettings(projectId, settings)
-            this.setSnapshot({ errorMessage: SENTRY_FORBIDDEN_MESSAGE, isAuthenticated: false, isConnecting: false, settings })
-        }
+        if (!isAccessError(error)) return;
+        const message = errorMessage(error);
+        this.setSnapshot({ accessError: message });
+        dialogService.displayError(message, { title: SENTRY_ACCESS_ERROR_TITLE });
     }
 
     private readProjectSettings(projectId: string) {
@@ -236,8 +254,14 @@ export class SentryConnectionService extends EventTarget {
         return this.projectId
     }
 
+    private setDraft(draft: SentryProjectSettings) {
+        this.draft = draft;
+        this.dispatchEvent(new Event(SENTRY_DRAFT_CHANGED_EVENT));
+    }
+
     private setSnapshot(snapshot: Partial<SentryConnectionSnapshot>) {
-        this.snapshot = { ...this.snapshot, ...snapshot }
+        const merged = { ...this.snapshot, ...snapshot };
+        this.snapshot = { ...merged, importAvailable: computeImportAvailable(merged) };
         this.dispatchEvent(new CustomEvent<SentryConnectionSnapshot>('changed', { detail: this.snapshot }))
     }
 }
