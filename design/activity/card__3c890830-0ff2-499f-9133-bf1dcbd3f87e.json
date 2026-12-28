@@ -364,6 +364,179 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "3c890830-0ff2-499f-9133-bf1dcbd3f87e",
+      "cardPath": "design/feature_descriptions/F_508_antigravity_account_usage_popup_styling.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 24823
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_508_antigravity_account_usage_popup_styling.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_508_antigravity_account_usage_popup_styling.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-5faf7407-8bda-4e86-afad-ac5a41072573",
+          "kind": "message",
+          "providerTurnId": "01a2bd34-2378-78b3-8598-7fedd0d9af26",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T15:10:40.005Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `$caveman` for brief updates. First, review F_508 and related code. No edits before plan approval.\n\n",
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bd34-2378-78b3-8598-7fedd0d9af26",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-28T15:10:45.400Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_508_antigravity_account_usage_popup_styling.md'\"",
+          "content": "---\nauthor: \nid: F_508\ninternalId: 3c890830-0ff2-499f-9133-bf1dcbd3f87e\ntitle: antigravity account usage popup styling\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__3c890830-0ff2-499f-9133-bf1dcbd3f87e.json\npolicy:\nbranch: f_508_antigravity_account_usage_popup_styling\nworktree: 1\n---\nWe need to fix the styling and layout of the antigravity's popup for showing the account usage. it does not look ok at the moment. See:\n\n![pasted image](pasted-image-b9e81f3b-19e2-44ed-b6f1-352d97566aca.png)\n\nlook at how the one for claude is styled:&#x20;\n\n![pasted image](pasted-image-ff2dfd8c-79ea-4458-8cec-2b7191be6c56.png)\n\nmuch better. apply similar styling. note: we use orange and red when thresholds have been crossed.\n\n## Current state\n\nThe desktop popover and mobile dialog share `AntigravityRateLimitDetails`. Its unpadded stack puts each quota window (one model group's limit for a period) on one long line. The status button reflects the highest usage, but the popup has no bars to show which limit triggered the warning.\n\n## Implementation details\n\n* Follow `ClaudeRateLimitDetails` for layout. Use a 360 px desktop width capped to the available space, theme padding (`p: 2`), a bold `Antigravity usage` heading and dividers between sections. Keep the heading ID and the `Updated` footer showing receipt time.\n* Give each window its own section. Let `group / name / id` wrap above a secondary caption with usage and reset time. Keep existing reset logic and the 30-second clock.\n* When `usedPercent` is present, round only the caption. Pass the raw percentage to `AccountUsageProgressBar` below it. Include Antigravity, group, limit name and period in the bar's accessible name.\n\n## Acceptance criteria\n\n* On desktop and mobile, long labels wrap and many windows scroll vertically without clipping or horizontal scrolling. Check both themes against the Claude reference.\n* Each bar reflects its own usage. Below 80% stays neutral, 80% to below 100% is orange, and 100% is red. Zero shows an empty bar. A remaining count alone shows text without a bar.\n* Missing or elapsed reset times show `Reset unavailable` while data is current. When data becomes stale or unavailable, `Quota unavailable` replaces all rows and bars. The update time stays visible.\n\n## Affected files\n\n* `app/src/components/shell/antigravity_rate_limit_details.tsx` contains the shared popup content.\n* `app/src/components/shell/antigravity_rate_limit_status.test.tsx` covers both surfaces. Extend it to check named bars and values across multiple windows, remaining counts and unavailable data.\n\r\n",
+          "durationMs": 71,
+          "exitCode": 0,
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -Raw 'C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\F_508_antigravity_account_usage_popup_styling.md'\"",
+          "providerItemId": "exec-30c49356-abd8-4287-b126-150291429971",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:47.854Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/antigravity_rate_limit_details.tsx,app/src/components/shell/claude_rate_limit_details.tsx,app/src/components/shell/account_usage_progress_bar.tsx'",
+          "content": "import { Stack, Typography } from '@mui/material';\r\nimport type { AntigravityRateLimitSnapshot } from '../../data/electron_antigravity_runtime_bridge';\r\n\r\ninterface AntigravityRateLimitDetailsProps {\r\n    snapshot: AntigravityRateLimitSnapshot\r\n    stale: boolean\r\n    currentTime: number\r\n    receivedAt: number\r\n}\r\n\r\nexport function AntigravityRateLimitDetails({ snapshot, stale, currentTime, receivedAt }: AntigravityRateLimitDetailsProps) {\r\n    return (\r\n        <Stack spacing={1}>\r\n            <Typography id=\"antigravity-rate-limit-title\" variant=\"subtitle2\">Antigravity usage</Typography>\r\n            {stale || !snapshot.available ? <Typography>Quota unavailable</Typography> : snapshot.windows.map((window) => {\r\n                const { group, name, id, remaining, resetsAt, usedPercent } = window;\r\n                const allowance = usedPercent === null ? `${remaining} remaining` : `${Math.round(usedPercent)}% used`;\r\n                const reset = resetsAt && resetsAt > currentTime ? new Date(resetsAt).toLocaleString() : 'unavailable';\r\n\r\n                return (\r\n                    <Typography key={`${window.limitId}/${id}`} variant=\"body2\">\r\n                        {group} / {name} / {id} &middot; {allowance} &middot; Reset {reset}\r\n                    </Typography>\r\n                );\r\n            })}\r\n            <Typography color=\"text.secondary\" variant=\"caption\">Updated {new Date(receivedAt).toLocaleTimeString()}</Typography>\r\n        </Stack>\r\n    );\r\n}\r\nimport { Box, Divider, Link, Stack, Typography } from '@mui/material'\r\nimport type {\r\n    ClaudeRateLimitSnapshot,\r\n    ClaudeRateLimitWindow,\r\n    ClaudeRateLimitWindowId,\r\n} from '../../data/electron_claude_runtime_bridge'\r\nimport { AccountUsageProgressBar } from './account_usage_progress_bar'\r\n\r\nconst POPOVER_WIDTH = 360\r\nconst WINDOW_LABELS: Record<ClaudeRateLimitWindowId, string> = { five_hour: 'Session', weekly: 'Weekly' }\r\n\r\nfunction formatReset(resetTime: number | null, observedAt: number, receivedAt: number, currentTime: number) {\r\n    if (resetTime === null) return 'Reset unknown'\r\n    const localResetTime = receivedAt + resetTime - observedAt\r\n    const remainingMilliseconds = Math.max(0, localResetTime - currentTime)\r\n    const remainingMinutes = Math.ceil(remainingMilliseconds / 60_000)\r\n    const localTime = new Date(localResetTime).toLocaleString([], {\r\n        day: 'numeric',\r\n        hour: '2-digit',\r\n        minute: '2-digit',\r\n        month: 'short',\r\n    })\r\n\r\n    return `Resets ${localTime} (${remainingMinutes} min)`\r\n}\r\n\r\nfunction windowDetail(window: ClaudeRateLimitWindow, observedAt: number, receivedAt: number, currentTime: number) {\r\n    return `${WINDOW_LABELS[window.id]}: ${Math.round(window.usedPercent)}% used Â· ${formatReset(window.resetsAt, observedAt, receivedAt, currentTime)}`\r\n}\r\n\r\ninterface ClaudeRateLimitDetailsProps {\r\n    currentTime: number\r\n    reached: boolean\r\n    receivedAt: number\r\n    snapshot: ClaudeRateLimitSnapshot\r\n}\r\n\r\n/** Claude-specific limit details shared by desktop popover and mobile dialog. */\r\nexport function ClaudeRateLimitDetails(props: ClaudeRateLimitDetailsProps) {\r\n    const { currentTime, reached, receivedAt, snapshot } = props\r\n\r\n    return (\r\n        <Box sx={{ maxHeight: 'calc(100vh - 16px)', maxWidth: 'calc(100vw - 16px)', overflow: 'auto', width: POPOVER_WIDTH }}>\r\n            <Box sx={{ p: 2 }}>\r\n                <Typography id=\"claude-rate-limit-title\" component=\"h2\" sx={{ color: 'text.primary', fontWeight: 700 }} variant=\"subtitle2\">\r\n                    Claude account limits\r\n                </Typography>\r\n                {reached ? <Typography color=\"error.main\" role=\"status\" variant=\"caption\">Claude limit reached</Typography> : null}\r\n            </Box>\r\n            <Divider />\r\n            <Stack divider={<Divider flexItem />}>\r\n                {snapshot.windows.map((window) => {\r\n                    const windowLabel = WINDOW_LABELS[window.id]\r\n\r\n                    return (\r\n                        <Stack key={window.id} spacing={1} sx={{ p: 2 }}>\r\n                            <Typography color=\"text.secondary\" variant=\"caption\">\r\n                                {windowDetail(window, snapshot.observedAt, receivedAt, currentTime)}\r\n                            </Typography>\r\n                            <AccountUsageProgressBar\r\n                                accessibleName={`Claude ${windowLabel} usage`}\r\n                                usedPercent={window.usedPercent}\r\n                            />\r\n                        </Stack>\r\n                    )\r\n                })}\r\n            </Stack>\r\n            <Divider />\r\n            <Box sx={{ p: 2 }}>\r\n                <Link href=\"https://claude.ai/settings/usage\" rel=\"noreferrer\" target=\"_blank\" variant=\"body2\">\r\n                    Manage limits in Claude\r\n                </Link>\r\n            </Box>\r\n        </Box>\r\n    )\r\n}\r\nimport { LinearProgress } from '@mui/material'\r\n\r\nconst WARNING_PERCENT = 80\r\nconst REACHED_PERCENT = 100\r\n\r\nfunction progressTone(usedPercent: number) {\r\n    if (usedPercent >= REACHED_PERCENT) return 'error.main'\r\n    if (usedPercent >= WARNING_PERCENT) return 'warning.main'\r\n\r\n    return 'text.secondary'\r\n}\r\n\r\ninterface AccountUsageProgressBarProps {\r\n    accessibleName: string\r\n    usedPercent: number\r\n}\r\n\r\n/** Shows one account-limit window's usage without changing its reported percentage. */\r\nexport function AccountUsageProgressBar({ accessibleName, usedPercent }: AccountUsageProgressBarProps) {\r\n    return (\r\n        <LinearProgress\r\n            aria-label={accessibleName}\r\n            sx={{\r\n                '& .MuiLinearProgress-bar': { bgcolor: progressTone(usedPercent) },\r\n                bgcolor: 'custom.track',\r\n                borderRadius: 1,\r\n                height: (theme) => theme.spacing(0.5),\r\n                width: '100%',\r\n            }}\r\n            value={usedPercent}\r\n            variant=\"determinate\"\r\n        />\r\n    )\r\n}\r\n",
+          "durationMs": 50,
+          "exitCode": 0,
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/antigravity_rate_limit_details.tsx,app/src/components/shell/claude_rate_limit_details.tsx,app/src/components/shell/account_usage_progress_bar.tsx'",
+          "providerItemId": "exec-710e75a0-f10b-485b-8f2e-32da66b278ae",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:52.182Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/antigravity_rate_limit_status*.tsx'",
+          "content": "import { act, cleanup, render, screen } from '@testing-library/react';\r\nimport userEvent from '@testing-library/user-event';\r\nimport { afterEach, describe, expect, it, vi } from 'vitest';\r\nimport {\r\n    setAntigravityRuntimeBridgeOverride,\r\n    type AntigravityRateLimitSnapshot,\r\n    type ElectronAntigravityRuntimeBridge,\r\n} from '../../data/electron_antigravity_runtime_bridge';\r\nimport { antigravityRateLimitService } from '../../services/agents/antigravity_rate_limit_service';\r\nimport { createAntigravityAccountUsageProvider } from '../../services/agents/antigravity_account_usage_provider';\r\nimport { AntigravityRateLimitStatus } from './antigravity_rate_limit_status';\r\n\r\nconst account = { agent: 'antigravity', id: 'antigravity-initial', kind: 'initial' as const, name: 'Default' };\r\n\r\nfunction snapshot(): AntigravityRateLimitSnapshot {\r\n    const observedAt = Date.now();\r\n    const window = {\r\n        group: 'Gemini', name: 'Session', limitId: 'gemini-5h', id: '5h',\r\n        remaining: null, usedPercent: 85, resetsAt: observedAt + 60_000,\r\n    };\r\n\r\n    return { accountId: account.id, available: true, observedAt, windows: [window] };\r\n}\r\n\r\nfunction bridge() {\r\n    const value: ElectronAntigravityRuntimeBridge = {\r\n        getAntigravityRateLimits: vi.fn(async () => snapshot()),\r\n        onAntigravityRateLimits: vi.fn(() => vi.fn()),\r\n        onConnectionChanged: vi.fn(() => vi.fn()),\r\n        updateAntigravityCli: vi.fn(),\r\n    };\r\n    setAntigravityRuntimeBridgeOverride(value);\r\n\r\n    return value;\r\n}\r\n\r\ndescribe('Antigravity account usage', () => {\r\n    afterEach(() => {\r\n        cleanup();\r\n        antigravityRateLimitService.stop();\r\n        setAntigravityRuntimeBridgeOverride(null);\r\n    });\r\n\r\n    it.each([true, false])('opens the current group and limit details on mobile=%s', async (mobile) => {\r\n        bridge();\r\n        antigravityRateLimitService.start();\r\n        const user = userEvent.setup();\r\n        render(<AntigravityRateLimitStatus mobile={mobile} />);\r\n        const button = await screen.findByRole('button', { name: /Antigravity usage 85% used, near limit/u });\r\n        await user.click(button);\r\n        expect(await screen.findByText(/Gemini \\/ Session \\/ 5h/u)).toBeInTheDocument();\r\n    });\r\n\r\n    it('ignores a delayed response across reconnect and offers only current reset times', async () => {\r\n        const value = bridge();\r\n        let resolveSnapshot!: (value: AntigravityRateLimitSnapshot) => void;\r\n        const delayed = new Promise<AntigravityRateLimitSnapshot>((resolve) => {\r\n            resolveSnapshot = resolve;\r\n        });\r\n        vi.mocked(value.getAntigravityRateLimits).mockReturnValueOnce(delayed);\r\n        const service = antigravityRateLimitService;\r\n        service.requestSnapshot(account.id);\r\n        service.start();\r\n        const connected = vi.mocked(value.onConnectionChanged!).mock.calls[0][0];\r\n        connected(false);\r\n        connected(true);\r\n        await act(async () => {\r\n            resolveSnapshot({ ...snapshot(), observedAt: Date.now() + 500, available: false, windows: [] });\r\n            await delayed;\r\n        });\r\n        const provider = createAntigravityAccountUsageProvider(service);\r\n        const state = service.getState(account.id);\r\n        expect(provider.trackerOptions(account, state)).toMatchObject([{ limitId: 'gemini-5h', windowId: '5h', usedPercent: 85 }]);\r\n        connected(false);\r\n        expect(provider.trackerOptions(account, service.getState(account.id))).toEqual([]);\r\n    });\r\n});\r\nimport SpeedOutlined from '@mui/icons-material/SpeedOutlined'\r\nimport { Button } from '@mui/material'\r\nimport { useEffect, useState, type MouseEvent } from 'react'\r\nimport { useAntigravityRateLimits } from '../hooks/use_antigravity_rate_limits'\r\nimport { useSelectedAgentAccountId } from '../hooks/use_selected_agent_account_id'\r\nimport { AntigravityRateLimitDetails } from './antigravity_rate_limit_details'\r\nimport { antigravityRateLimitPresentation } from './antigravity_rate_limit_status_data'\r\nimport { MobileStatusRow } from './mobile_status_row'\r\nimport { StatusDetailsSurface } from './status_details_surface'\r\n\r\nconst RESET_CLOCK_UPDATE_INTERVAL_MS = 30_000\r\n\r\ninterface AntigravityRateLimitStatusProps {\r\n    mobile?: boolean\r\n}\r\n\r\n/** Account-wide Antigravity rate-limit status. Own subscription stays at this leaf boundary. */\r\nexport function AntigravityRateLimitStatus({ mobile = false }: AntigravityRateLimitStatusProps) {\r\n    const rateLimitState = useAntigravityRateLimits(useSelectedAgentAccountId('antigravity'))\r\n    const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null)\r\n    const [currentTime, setCurrentTime] = useState(Date.now)\r\n\r\n    useEffect(() => {\r\n        const interval = setInterval(() => setCurrentTime(Date.now()), RESET_CLOCK_UPDATE_INTERVAL_MS)\r\n\r\n        return () => clearInterval(interval)\r\n    }, [])\r\n\r\n    const presentation = antigravityRateLimitPresentation(rateLimitState)\r\n    if (!presentation) return null\r\n    const { accessibleState, highestUsedPercent, nearLimit, reached, receivedAt, snapshot } = presentation\r\n    const statusColor = reached ? 'error.main' : nearLimit ? 'warning.main' : 'text.secondary'\r\n    const summary = highestUsedPercent === null ? 'unavailable' : `${Math.round(highestUsedPercent)}% used`\r\n    const openDetails = (event: MouseEvent<HTMLElement>) => {\r\n        setAnchorElement(event.currentTarget)\r\n    }\r\n    const closeDetails = () => {\r\n        setAnchorElement(null)\r\n    }\r\n    const accessibleName = `Antigravity usage ${summary}${accessibleState}`\r\n\r\n    return (\r\n        <>\r\n            {mobile ? (\r\n                <MobileStatusRow\r\n                    accessibleName={accessibleName}\r\n                    icon={<SpeedOutlined sx={{ fontSize: 18 }} />}\r\n                    label=\"Antigravity usage\"\r\n                    onClick={openDetails}\r\n                    tone={statusColor}\r\n                    value={summary}\r\n                />\r\n            ) : (\r\n                <Button\r\n                    aria-label={accessibleName}\r\n                    onClick={openDetails}\r\n                    size=\"small\"\r\n                    startIcon={<SpeedOutlined sx={{ fontSize: 14 }} />}\r\n                    sx={{ color: statusColor, fontSize: 'inherit', minWidth: 0, p: 0.5, whiteSpace: 'nowrap' }}\r\n                >\r\n                    Antigravity {summary}\r\n                </Button>\r\n            )}\r\n            <StatusDetailsSurface anchorElement={anchorElement} labelId=\"antigravity-rate-limit-title\" mobile={mobile} onClose={closeDetails}>\r\n                <AntigravityRateLimitDetails\r\n                    currentTime={currentTime}\r\n                    stale={rateLimitState.stale}\r\n                    receivedAt={receivedAt}\r\n                    snapshot={snapshot}\r\n                />\r\n            </StatusDetailsSurface>\r\n        </>\r\n    )\r\n}\r\n",
+          "durationMs": 59,
+          "exitCode": 0,
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/antigravity_rate_limit_status*.tsx'",
+          "providerItemId": "exec-05fb67bd-0456-4635-a40e-7c06e908bce7",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:55.589Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/status_details_surface.tsx,app/src/components/shell/antigravity_rate_limit_status_data.ts'",
+          "content": "import { Dialog, Popover } from '@mui/material'\r\nimport type { ReactNode } from 'react'\r\n\r\ninterface StatusDetailsSurfaceProps {\r\n    anchorElement: HTMLElement | null\r\n    children: ReactNode\r\n    labelId: string\r\n    mobile: boolean\r\n    onClose: () => void\r\n}\r\n\r\n/** Uses existing desktop popover placement and a viewport-safe dialog on mobile. */\r\nexport function StatusDetailsSurface(props: StatusDetailsSurfaceProps) {\r\n    const { anchorElement, children, labelId, mobile, onClose } = props\r\n\r\n    if (mobile) {\r\n        return (\r\n            <Dialog\r\n                aria-labelledby={labelId}\r\n                fullWidth\r\n                maxWidth=\"xs\"\r\n                onClose={onClose}\r\n                open={!!anchorElement}\r\n                slotProps={{ paper: { sx: { m: 1, maxHeight: 'calc(100vh - 16px)', width: 'calc(100% - 16px)' } } }}\r\n            >\r\n                {children}\r\n            </Dialog>\r\n        )\r\n    }\r\n\r\n    return (\r\n        <Popover\r\n            anchorEl={anchorElement}\r\n            anchorOrigin={{ horizontal: 'right', vertical: 'top' }}\r\n            onClose={onClose}\r\n            open={!!anchorElement}\r\n            transformOrigin={{ horizontal: 'right', vertical: 'bottom' }}\r\n        >\r\n            {children}\r\n        </Popover>\r\n    )\r\n}\r\nimport type { AntigravityRateLimitState } from '../../services/agents/antigravity_rate_limit_service'\r\n\r\nconst ANTIGRAVITY_RATE_LIMIT_WARNING_PERCENT = 80\r\n\r\n/** Derives Antigravity usage visibility and attention state for both status surfaces. */\r\nexport function antigravityRateLimitPresentation(state: AntigravityRateLimitState) {\r\n    const { receivedAt, snapshot, stale } = state\r\n    if (!snapshot || receivedAt === null) return null\r\n    const percentages = snapshot.windows.map(({ usedPercent }) => usedPercent).filter((value) => value !== null)\r\n    const highestUsedPercent = !stale && percentages.length ? Math.max(...percentages) : null\r\n    const reached = highestUsedPercent !== null && highestUsedPercent >= 100\r\n    const nearLimit = highestUsedPercent !== null && !reached && highestUsedPercent >= ANTIGRAVITY_RATE_LIMIT_WARNING_PERCENT\r\n\r\n    return {\r\n        accessibleState: reached ? ', limit reached' : nearLimit ? ', near limit' : '',\r\n        highestUsedPercent,\r\n        nearLimit,\r\n        reached,\r\n        receivedAt,\r\n        snapshot,\r\n    }\r\n}\r\n",
+          "durationMs": 60,
+          "exitCode": 0,
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/status_details_surface.tsx,app/src/components/shell/antigravity_rate_limit_status_data.ts'",
+          "providerItemId": "exec-589ba3e6-54d4-4659-a6f1-1cf940697b58",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:11:00.122Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*(popover|dialog|theme token))'\"' design/STYLE_GUIDE.md design/architecture/architectural_decisions.md\"",
+          "content": "design/STYLE_GUIDE.md:5:# App Style Guide — Kanban / MD² (React + MUI)\ndesign/STYLE_GUIDE.md:15:## 1. How to consume the theme\ndesign/STYLE_GUIDE.md:25:## 2. Role → theme slot\ndesign/STYLE_GUIDE.md:34:| Card, dialog, popup, input surface | `background.paper` |\ndesign/STYLE_GUIDE.md:55:## 3. Layout\ndesign/STYLE_GUIDE.md:60:- **Panels (sidebar, editor card, dialogs):** column flex with stacked bands (header / [toolbar] / body / footer). The **body scrolls** (`overflow-y: auto; minHeight: 0`); header and footer are `flexShrink: 0` and never scroll away.\ndesign/STYLE_GUIDE.md:66:## 4. Spacing, margin & size conventions\ndesign/STYLE_GUIDE.md:68:- **4/8px grid, via `theme.spacing`.** page padding `2.5`; between columns `2`; inside columns / between related controls `1`; dialog body gap `2–2.25`; field label→control gap `~0.9` (7px).\ndesign/STYLE_GUIDE.md:71:- **Fixed widths (px):** column 296, sidebar 280, search 260, standard dialog 480, wide/editor dialog 760.\ndesign/STYLE_GUIDE.md:72:- **Radius family (px):** buttons/icon-buttons 8 (small 6–7), inputs 9, cards 10, columns/panels 12, dialogs/popups 14, chips/pills 99, color swatches 3. `borderRadius: 1` covers the 8 case; use explicit `'9px'` etc. for the others.\ndesign/STYLE_GUIDE.md:76:## 5. Borders & elevation\ndesign/STYLE_GUIDE.md:78:- **Rest = border, not shadow.** Resting surfaces: `border: '1px solid'`, `borderColor: 'divider'`. Inputs use `custom.borderStrong`. **Shadow only when floating or lifted** (hover, drag, dialogs/popovers).\ndesign/STYLE_GUIDE.md:80:- **Elevation ladder (only where floating):** card hover `0 4px 12px rgba(16,24,40,0.12)`; dragging MUI `elevation 8` + `rotate(2deg)`; contained button `0 1px 2px rgba(16,24,40,0.15)`; dialog/popup `0 24px 60px rgba(16,24,40,0.28)`; scrim `rgba(16,24,40,0.45)` + `backdropFilter: blur(2px)`.\ndesign/STYLE_GUIDE.md:86:## 6. Typography usage\ndesign/STYLE_GUIDE.md:98:## 7. Interaction states\ndesign/STYLE_GUIDE.md:113:## 8. Component conventions (MUI primitives)\ndesign/STYLE_GUIDE.md:124:- **Dialog / popup:** `Dialog`/`Popover` with `PaperProps` → `background.paper`, 1px `divider`, radius 14, big shadow; scrim via `slotProps.backdrop` (blur + tint). Bands separated by hairlines; footer on a `background.default` bar with top hairline; actions right-aligned (outlined Cancel + contained CTA). `autoFocus` first field; submit on `Enter` (`⌘/Ctrl+Enter` in a textarea); close on `Esc`/backdrop — except that a dialog holding unsaved multi-field input may refuse `backdropClick` (return early from `onClose(event, reason)`) so a stray click on the scrim cannot discard typed values; `Esc` and the Cancel button must still close it, and Cancel stays visible and enabled, including while loading.\ndesign/STYLE_GUIDE.md:129:## 9. Definition of done for a new component\ndesign/STYLE_GUIDE.md:138:Component-specific detail lives in `GUIDANCE.md` (theme definition + board/list/dialog), `CARD_POPUP_GUIDE.md`, `RUN_DIALOG_GUIDE.md`, and `SIDEBAR_ACTIONS_GUIDE.md`.\ndesign/architecture/architectural_decisions.md:1:# Architectural decisions\ndesign/architecture/architectural_decisions.md:5:## File naming\ndesign/architecture/architectural_decisions.md:11:## Services and state\ndesign/architecture/architectural_decisions.md:20:## Card state\ndesign/architecture/architectural_decisions.md:29:## Events and React integration\n",
+          "durationMs": 22,
+          "exitCode": 0,
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*(popover|dialog|theme token))'\"' design/STYLE_GUIDE.md design/architecture/architectural_decisions.md\"",
+          "providerItemId": "exec-fe83b112-2ee0-4bdb-9a8d-6290e452cff3",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:11:00.601Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "agent": "codex",
+          "content": "## Change plan — F_508\n\n**Block 1 — Popup styling**\n- Match Claude layout with 360 px responsive width, padding, bold heading and dividers.\n- Wrap long labels. Scroll quota sections vertically.\n- Reuse `AccountUsageProgressBar` with raw percentages and accessible names. Existing component handles orange and red thresholds.\n- Preserve reset logic, 30-second clock, unavailable state and update time.\n\n**Block 2 — Tests**\n- Extend `antigravity_rate_limit_status.test.tsx` for desktop and mobile.\n- Cover multiple windows, percentage values, zero usage, remaining counts, expired resets and stale/unavailable data.\n\n**Block 3 — Verification**\n- Run related tests and lint only.\n- Check both themes, narrow screens, long labels and scrolling against Claude reference.\n\n**Block 4 — Feature status**\n- After verification, set `status: ready` in original F_508 file under `md2`, outside worker directory.\n\nFour tasks created. No edits made.\n\n**Approve all four blocks?**\n\n",
+          "id": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bd34-2378-78b3-8598-7fedd0d9af26",
+          "role": "assistant",
+          "sequence": 8,
+          "timestamp": "2026-12-28T15:11:10.650Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-e0ac5d4c-e9eb-46ee-b818-c41f7da9a370",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bd34-22de-7ba3-bc9d-dac8f4e0e6fc",
+          "createdAt": "2026-12-28T15:10:40.780Z",
+          "lastUsedAt": "2026-12-28T15:11:10.650Z",
+          "synchronizedThroughMessageId": "agent-turn-eaf3ef36-f155-4964-8819-f7d2fc5735dd-turn-1-assistant-2"
+        }
+      ],
+      "startedAt": "2026-12-28T15:10:40.005Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Restyle shared Antigravity details and reuse per-window usage bars",
+            "status": "pending"
+          },
+          {
+            "id": "1",
+            "subject": "Extend desktop and mobile status tests",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Run related tests and lint, verify both themes and viewport sizes",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Set original F_508 status to ready after verification",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-12-28T15:11:04.006Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 465
+        },
+        "elapsedMs": 30645,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 108630,
+        "inputTokens": 24623,
+        "outputTokens": 602,
+        "reasoningTokens": 0,
+        "totalTokens": 133855
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {

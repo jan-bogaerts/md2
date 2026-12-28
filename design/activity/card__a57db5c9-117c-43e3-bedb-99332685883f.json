@@ -5,7 +5,11 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "a57db5c9-117c-43e3-bedb-99332685883f",
       "cardPath": "design/feature_descriptions/J_85_multi_account_usage_antigravity.md",
-      "completedAt": null,
+      "completedAt": "2026-12-28T15:11:30.944Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 25435
+      },
       "entries": [
         {
           "content": "read design/feature_descriptions/J_85_multi_account_usage_antigravity.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
@@ -15,6 +19,296 @@
           "role": "user",
           "sequence": 1,
           "timestamp": "2026-12-28T15:09:46.453Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll read the feature description and trace the account usage flow to see where the behavior comes from.\n\n",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bd33-5378-72e1-ab3f-629557d78d80",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-28T15:09:50.976Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/J_85_multi_account_usage_antigravity.md'",
+          "content": "---\r\nauthor: \r\nid: J_85\r\ninternalId: a57db5c9-117c-43e3-bedb-99332685883f\r\ntitle: multi account usage antigravity\r\nstatus: design\r\nowner: \r\naffects:\r\nagents:\r\n  - design/activity/card__a57db5c9-117c-43e3-bedb-99332685883f.json\r\npolicy:\r\n---\r\n\r\nit seems our app config for antigravity does not allow for multiple accounts but only 1 default (there is no add account button for the antigravity section on the 'desktop' tab of the config dialog). Is this because antigravity cli does not allow this or we don't support it?\r\n",
+          "durationMs": 55,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content design/feature_descriptions/J_85_multi_account_usage_antigravity.md'",
+          "providerItemId": "exec-42242b8b-84be-4326-b870-59417a41bbca",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:09:52.859Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -il antigravity app/src desktop -g \"!*.test.*\" -g \"!*.lock\" -g \"!*.json\" | Select-Object -First 65'",
+          "content": "desktop\\main.js\r\ndesktop\\src\\shell\\preload.js\r\ndesktop\\src\\shell\\local_bridge_dispatch.js\r\napp/src\\data\\electron_antigravity_runtime_bridge.ts\r\ndesktop\\src\\integrations\\remote_control_service.js\r\ndesktop\\src\\actions\\agent\\agent_runner_service.js\r\napp/src\\data\\project_storage_activation.ts\r\ndesktop\\src\\actions\\agent\\agent_antigravity_streaming_adapter.js\r\ndesktop\\src\\actions\\agent\\providers\\antigravity_batch_decoder.js\r\ndesktop\\src\\actions\\agent\\providers\\antigravity_agent_provider.js\r\ndesktop\\src\\actions\\agent\\antigravity_usage_tracker.js\r\ndesktop\\src\\actions\\agent\\providers\\antigravity_account_usage.js\r\ndesktop\\src\\actions\\agent\\antigravity_usage_poller.js\r\ndesktop\\src\\actions\\agent\\antigravity_cli_update.js\r\ndesktop\\src\\actions\\agent\\providers\\agent_provider_registry.js\r\ndesktop\\src\\actions\\agent\\antigravity_runtime_service.js\r\ndesktop\\src\\actions\\agent\\antigravity_acp.js\r\ndesktop\\src\\actions\\agent\\agent_usage_poll_service.js\r\ndesktop\\src\\actions\\agent\\antigravity_fork.js\r\ndesktop\\src\\actions\\agent\\antigravity_events.js\r\napp/src\\services\\application_startup_service.ts\r\napp/src\\services\\agents\\antigravity_rate_limit_service.ts\r\napp/src\\services\\agents\\antigravity_cli_update.ts\r\napp/src\\services\\agents\\antigravity_account_usage_provider.ts\r\napp/src\\components\\hooks\\use_antigravity_rate_limits.ts\r\napp/src\\services\\agents\\agent_capabilities_service.ts\r\napp/src\\services\\agents\\account_usage_providers.ts\r\napp/src\\components\\shell\\status_bar.tsx\r\napp/src\\components\\shell\\antigravity_rate_limit_status_data.ts\r\napp/src\\components\\shell\\antigravity_rate_limit_status.tsx\r\napp/src\\components\\shell\\antigravity_rate_limit_details.tsx\r\napp/src\\services\\data\\remote_control_storage_service.ts\r\napp/src\\components\\shell\\mobile_project_status.tsx\r\napp/src\\services\\data\\remote_connection_service.ts\r\napp/src\\services\\data\\remote_control_antigravity_runtime_bridge.ts\r\napp/src\\components\\shell\\menu\\mobile_menu_button.tsx\r\n",
+          "durationMs": 113,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -il antigravity app/src desktop -g \"!*.test.*\" -g \"!*.lock\" -g \"!*.json\" | Select-Object -First 65'",
+          "providerItemId": "exec-74cf77f9-3f4c-4bf9-a64b-73d6a1f33ad3",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:09:58.164Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/providers/antigravity_agent_provider.js'",
+          "content": "const { AntigravityBatchDecoder } = require('./antigravity_batch_decoder');\r\nconst { AntigravityStreamingAdapter } = require('../agent_antigravity_streaming_adapter');\r\nconst { AntigravityUsageTracker } = require('../antigravity_usage_tracker');\r\nconst { formatRequest, readCatalog, settleResponse } = require('../antigravity_acp');\r\nconst { forkProtocol, forkRequest, forkSession } = require('../antigravity_fork');\r\nconst { antigravityUsage } = require('./antigravity_account_usage');\r\n\r\nconst SIGN_IN_PATTERN = /not signed in|unauthenticated|sign-in expired|login expired|run agy login/iu;\r\nconst EFFORT_SUFFIX_PATTERN = /-(?:low|medium|high|xhigh)$/u;\r\n\r\n/** An explicit effort replaces the effort encoded in a model variant ID, in batch and ACP sessions alike. */\r\nfunction providerModel(model, thinkingLevel) {\r\n    return thinkingLevel === 'none' ? model : model.replace(EFFORT_SUFFIX_PATTERN, '');\r\n}\r\n\r\nfunction buildBatchCommand(command, { model, thinkingLevel }) {\r\n    const modelId = providerModel(model, thinkingLevel);\r\n    const modelArguments = modelId && modelId !== 'default' ? ['--model', modelId] : [];\r\n    const effortArguments = thinkingLevel !== 'none' ? ['--effort', thinkingLevel] : [];\r\n\r\n    return [...command, ...modelArguments, ...effortArguments, '--input-format', 'stream-json', '--output-format', 'stream-json'];\r\n}\r\n\r\nconst antigravityAgentProvider = {\r\n    id: 'antigravity',\r\n    accounts: {\r\n        buildLoginArguments: () => ['login'],\r\n        buildStatusArguments: () => ['login', '--status'],\r\n        directoryVariable: null,\r\n    },\r\n    execution: {\r\n        batchInput: (content) => `${JSON.stringify({ event: 'user', message: { content } })}\\n`,\r\n        buildBatchCommand,\r\n        buildStreamingCommand: ([executable, ...args]) => [executable, 'acp', ...args],\r\n        buildThinkingArguments: (command) => command,\r\n        buildTaskTrackingArguments: () => [],\r\n        permissionArguments: (mode) => mode === 'full-access' ? ['--dangerously-skip-permissions'] : [],\r\n        providerModel,\r\n    },\r\n    conversation: {\r\n        createBatchDecoder: (options) => new AntigravityBatchDecoder(options),\r\n        createStreamingAdapter: (options) => new AntigravityStreamingAdapter(options),\r\n        createUsageTracker: (id, baseline) => new AntigravityUsageTracker(id, baseline),\r\n        stderrDiagnostic: {\r\n            matches: (line) => SIGN_IN_PATTERN.test(line),\r\n            diagnose: () => 'Antigravity sign-in required. Run agy login.',\r\n        },\r\n    },\r\n    models: { catalogArguments: ['acp'], catalogProtocol: { formatRequest, settleResponse }, readCatalog },\r\n    sessions: {\r\n        buildResumeCommand: (command, id, streaming) => streaming ? command : [...command, '--conversation', id],\r\n        buildForkCommand: (command) => command,\r\n        forkProtocol,\r\n        forkRequest,\r\n        forkSession,\r\n    },\r\n    usage: antigravityUsage,\r\n};\r\n\r\nmodule.exports = { antigravityAgentProvider };\r\n",
+          "durationMs": 83,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/providers/antigravity_agent_provider.js'",
+          "providerItemId": "exec-3b4711c7-7cfd-4d0a-b8c6-8b987586a41b",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:03.173Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Add account|supportsMultipleAccounts|supportsAccounts|multipleAccounts\" app/src desktop/src shared'",
+          "content": "app/src\\components\\config\\agent_accounts_editor.grouped.test.tsx:103:        await user.click(within(codex).getByRole('button', { name: 'Add account' }));\napp/src\\components\\config\\agent_accounts_editor.grouped.test.tsx:117:        await user.click(within(codex).getByRole('button', { name: 'Add account' }));\napp/src\\components\\config\\agent_accounts_section.tsx:32:                    Add account\n",
+          "durationMs": 97,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"Add account|supportsMultipleAccounts|supportsAccounts|multipleAccounts\" app/src desktop/src shared'",
+          "providerItemId": "exec-666f7232-11df-4d86-9042-2d1aeb440617",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:03.174Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/providers/antigravity_account_usage.js'",
+          "content": "const { AntigravityUsagePoller } = require('../antigravity_usage_poller');\r\n\r\nconst FIVE_HOURS_MINUTES = 300;\r\nconst WEEK_MINUTES = 10_080;\r\n\r\nfunction currentWindows(snapshot) {\r\n    if (!snapshot?.available || !snapshot.accountId || !Array.isArray(snapshot.windows)) return [];\r\n\r\n    return snapshot.windows.filter(({ resetsAt }) => Number.isFinite(resetsAt) && resetsAt > snapshot.observedAt);\r\n}\r\n\r\nfunction metricWindows(snapshot) {\r\n    return currentWindows(snapshot).flatMap(({ limitId, id, resetsAt, usedPercent }) => {\r\n        if (usedPercent === null) return [];\r\n        const windowDurationMinutes = /week|7.day/iu.test(id) ? WEEK_MINUTES : /5.hour|5h/iu.test(id) ? FIVE_HOURS_MINUTES : null;\r\n        if (!windowDurationMinutes) {\r\n            console.warn('Antigravity quota window has no known duration and is not recorded in project history', id);\r\n            return [];\r\n        }\r\n\r\n        return [{ limitId, windowId: id, resetsAt, usedPercent, windowDurationMinutes }];\r\n    });\r\n}\r\n\r\nfunction resetObservations(snapshot) {\r\n    return currentWindows(snapshot).map(({ limitId, id, resetsAt }) => ({accountId: snapshot.accountId, agent: 'antigravity', limitId, windowId: id, resetsAt}));\r\n}\r\n\r\nasync function publishRuntimeEvent(services, accountId, event, recordUsage) {\r\n    const runtime = services.antigravityRuntimeService;\r\n    if (!runtime?.publish(accountId, event) || !recordUsage) return;\r\n    const snapshot = runtime.getSnapshot(accountId);\r\n    if (metricWindows(snapshot).length > 0) await services.usageMetricsService?.recordAccountUsage('antigravity', snapshot);\r\n}\r\n\r\nconst antigravityUsage = {\r\n    createUsagePoller: (options) => new AntigravityUsagePoller(options),\r\n    metricWindows, pollMode: 'repeating', publishRuntimeEvent, resetObservations, runtimeServiceName: 'antigravityRuntimeService',\r\n};\r\n\r\nmodule.exports = { antigravityUsage };\r\n",
+          "durationMs": 180,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content desktop/src/actions/agent/providers/antigravity_account_usage.js'",
+          "providerItemId": "exec-fccaf2fb-07a5-4cd4-b115-81008b6c88b7",
+          "sequence": 7,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:03.327Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Command agy'",
+          "content": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nApplication     agy.exe                                            0.0.0.0    C:\\Users\\janbo\\AppData\\Local\\agy\\bin\\a...\r\n\r\n\r\n",
+          "durationMs": 139,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Command agy'",
+          "providerItemId": "exec-c743e88c-e28c-483c-8bbd-15cdb9ce583b",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:03.189Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "site:antigravity.google/docs agy CLI multiple accounts profile AGY_HOME config directory login",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-9",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"search\",\"query\":\"site:antigravity.google/docs agy CLI multiple accounts profile AGY_HOME config directory login\",\"queries\":null}",
+          "providerItemId": "exec-7dccc131-d3ce-4194-b52f-becfa9b972df",
+          "sequence": 9,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:09.008Z",
+          "type": "webSearch"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"directoryVariable|defaultOnly|default-only\" shared app/src desktop/src -g \"!*.test.*\"'",
+          "content": "desktop/src\\actions\\agent\\providers\\codex_agent_provider.js:107:        directoryVariable: 'CODEX_HOME',\ndesktop/src\\actions\\agent\\providers\\claude_agent_provider.js:91:        directoryVariable: 'CLAUDE_CONFIG_DIR',\ndesktop/src\\actions\\agent\\providers\\antigravity_agent_provider.js:29:        directoryVariable: null,\ndesktop/src\\actions\\agent\\providers\\agent_provider_registry.js:23:    accounts: ['accounts.buildLoginArguments', 'accounts.buildStatusArguments', 'accounts.directoryVariable'],\ndesktop/src\\actions\\agent\\agent_environment.js:50:    return findAgentProvider(agent)?.accounts.directoryVariable ?? null;\ndesktop/src\\actions\\agent\\agent_account_service.js:114:        if (!accountProvider({ agent }).directoryVariable) throw new Error(`Agent does not support account directories: ${agent}`);\n",
+          "durationMs": 117,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"directoryVariable|defaultOnly|default-only\" shared app/src desktop/src -g \"!*.test.*\"'",
+          "providerItemId": "exec-8f61ca8c-7c35-4458-872c-c004efa31e5a",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:12.023Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy login --help'",
+          "content": "Usage: agy.exe login [flags]\n\nSign in to your account\n\nFlags:\n  -h            Show help\n  --help        Show help\n  --no-browser  Print the sign-in URL and paste the authorization code instead of opening a browser\n  --status      Check current authentication status and exit (0 if signed in, 1 otherwise)\n",
+          "durationMs": 233,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy login --help'",
+          "providerItemId": "exec-8ac54412-aca9-464f-8459-86d74829a766",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:12.268Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy --version'",
+          "content": "1.6.4\n",
+          "durationMs": 215,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy --version'",
+          "providerItemId": "exec-3c40bc1e-2f39-41e3-adfd-6562392e2a4b",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:12.173Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/config/agent_accounts_section.tsx'",
+          "content": "import { Box, Button, Stack, Typography } from '@mui/material';\r\nimport Add from 'mdi-material-ui/Plus';\r\nimport { agentAccountService } from '../../services/agents/agent_account_service';\r\nimport { useAgentAccounts } from '../hooks/use_agent_accounts';\r\nimport { agentSupports } from '../../data/agent_provider_capabilities';\r\nimport { AgentAccountRow } from './agent_account_row';\r\n\r\ninterface AgentAccountsSectionProps {\r\n    agent: string\r\n    disabled: boolean\r\n    label: string\r\n}\r\n\r\n/** Accounts of one provider in configuration order, with the action that adds a directory account. */\r\nexport function AgentAccountsSection(props: AgentAccountsSectionProps) {\r\n    const { agent, disabled, label } = props;\r\n    const accounts = useAgentAccounts(agent);\r\n    const headingId = `${agent}-agent-accounts-heading`;\r\n\r\n    const handleAddClick = () => {\r\n        void agentAccountService.addAccount(agent);\r\n    };\r\n\r\n    return (\r\n        <Stack aria-labelledby={headingId} component=\"section\" spacing={1}>\r\n            <Box sx={{ alignItems: 'center', display: 'flex', gap: 1 }}>\r\n                <Typography id={headingId} sx={{ color: 'custom.colHead', fontWeight: 700 }} variant=\"overline\">\r\n                    {label}\r\n                </Typography>\r\n                <Box sx={{ flex: 1 }} />\r\n                {!agentSupports(agent, 'initialAccountOnly') && <Button disabled={disabled} onClick={handleAddClick} size=\"small\" startIcon={<Add />} variant=\"outlined\">\r\n                    Add account\r\n                </Button>}\r\n            </Box>\r\n            {accounts.map(({ id }) => <AgentAccountRow accountId={id} agent={agent} disabled={disabled} key={id} />)}\r\n        </Stack>\r\n    );\r\n}\r\n",
+          "durationMs": 208,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/config/agent_accounts_section.tsx'",
+          "providerItemId": "exec-69ec1ce1-d361-4650-8cf3-bb7cbb45207b",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:12.123Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy --help'",
+          "content": "Usage of agy.exe:\n  --add-dir                       Add a directory to the workspace (repeatable) (default [])\n  --agent                         Agent for the current CLI session\n  -c                              Short alias for --continue\n  --continue                      Continue the most recent conversation\n  --conversation                  Resume a previous conversation by ID\n  --dangerously-skip-permissions  Auto-approve all tool permission requests without prompting\n  --disable-slash-commands        Disable slash command and skill expansion in print mode\n  --effort                        Reasoning effort for the current CLI session (none|low|medium|high|xhigh|max)\n  --hub                           Serve the Web UI on a local port instead of the terminal UI\n  --hub-port                      Port for the web UI in --hub mode; 0 uses 4400 (default 0)\n  -i                              Short alias for --prompt-interactive\n  --input-format                  Input format for print mode (text, stream-json). stream-json reads one NDJSON message per line from stdin and runs a turn for each; it requires --output-format stream-json (default text)\n  --json-schema                   Optional JSON schema string or path to a schema file to enforce structured output (for stream-json, only applicable to the final result)\n  --log-file                      Override CLI log file path\n  --mode                          Set the agent execution mode for this session (accept-edits, auto, plan)\n  --model                         Model for the current CLI session\n  --new-project                   Create a new project for this session\n  --no-server                     Run with an embedded language server instead of attaching to or starting a shared server\n  --output-format                 Output format for print mode (text, json, stream-json) (default text)\n  -p                              Short alias for --print\n  --print                         Run a single prompt non-interactively and print the response\n  --print-timeout                 Optional time limit for print mode; 0 waits until the turn completes (default 0s)\n  --project                       Project ID or project name for the current CLI session\n  --prompt                        Alias for --print\n  --prompt-interactive            Run an initial prompt interactively and continue the session\n  -r                              Short alias for --conversation\n  --remote-agent                  Run this session's conversations using remote agents; --project then names a remote project by ID or name, otherwise they open in this machine's default remote project\n  --remote-control                Create a remote connection for the CLI session on start up\n  --resume                        Alias for --conversation\n  --sandbox                       Run in a sandbox with terminal restrictions enabled\n  --server                        Attach to a running shared CLI server (fail if none is running)\n  --settings                      Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path\n\nAvailable subcommands:\n  acp             Start the Agent Client Protocol (ACP) stdio server\n  agent           List available agents\n  agents          List available agents\n  agentview       Open the CLI on the Agent View: every conversation, what waits on you\n  changelog       Show changelog and release notes\n  conversations   Manage saved conversations (list, clean, compact)\n  help            Show help for subcommands\n  install         Configure environment paths and shell settings\n  login           Sign in to your account\n  logout          Sign out and clear saved credentials\n  mcp             Manage MCP servers (add, remove, list, enable, disable)\n  mic-serve       Serve this machine's microphone to a CLI on another host\n  models          List available models\n  plugin          Manage plugins (install, uninstall, list, enable, disable)\n  plugins         Alias for plugin\n  remote-control  Connect this machine to web/mobile Remote Control (start, status, stop)\n  server          Manage the shared local CLI server (start, status, stop, restart, run)\n  update          Update CLI\n  usage           Show account quota usage\n",
+          "durationMs": 428,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-14",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy --help'",
+          "providerItemId": "exec-97e6bffd-f55b-441a-8362-9dae6a4099ed",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:12.268Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy usage --help'",
+          "content": "Usage: agy.exe usage [flags]\n\nShow account quota usage\n\nFlags:\n  -h               Show help\n  --help           Show help\n  --json           Shorthand for --output-format json\n  --output-format  Output format (text, json, stream-json)\n",
+          "durationMs": 237,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-15",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy usage --help'",
+          "providerItemId": "exec-f64456ed-eef8-43f9-9606-e247ef51e9ec",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:20.357Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy acp --help'",
+          "content": "Usage: agy.exe acp [flags]\n\nStart the Agent Client Protocol (ACP) stdio server\n\nFlags:\n  --add-dir                         Add a directory to the workspace (repeatable) (default [])\n  --agent                           Agent for the ACP session\n  --app-data-dir                    Path where application data is stored (default antigravity-cli)\n  --app_data_dir                    Path where application data is stored (default antigravity-cli)\n  --cli_dir_name                    Subdirectory under app_data_dir for CLI settings and logs\n  --cli_log_file                    Override ACP log file path\n  --cloud_code_endpoint             CCPA API URL (default https://daily-cloudcode-pa.googleapis.com)\n  --dangerously-skip-permissions    Auto-approve all tool permission requests\n  --disable-telemetry               If true, disable telemetry\n  --disable_telemetry               If true, disable telemetry\n  --gemini-dir                      Path where Gemini files are stored (default .gemini)\n  --gemini_dir                      Path where Gemini files are stored (default .gemini)\n  -h                                Show help\n  --help                            Show help\n  --ide-mcp-port                    Port for host IDE tools MCP server (requires 'nc' in $PATH) (default 0)\n  --ide_mcp_port                    Port for host IDE tools MCP server (requires 'nc' in $PATH) (default 0)\n  --include-default-customizations  Include default customizations (default true)\n  --is_google3_workspace            Whether running in Google environment\n  --is_google_internal              Deprecated: use is_google3_workspace\n  --log-file                        Override ACP log file path\n  --login                           Log in with Google interactively, then exit (ACP terminal auth)\n  --override_user_agent_name        Override user agent name for HTTP requests\n  --process-per-session             Serve each session from an isolated worker process\n  --sandbox                         Run in a sandbox with terminal restrictions enabled\n  --stdio                           Use stdio JSON-RPC transport (default)\n  --use_stubby_auth                 Use LOAS auth\n  --worker                          Serve a single session for an ACP front process (internal)\n",
+          "durationMs": 221,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'agy acp --help'",
+          "providerItemId": "exec-efa2ffb9-c5ec-4ff3-a62a-ef9861f49847",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:20.357Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"initialAccountOnly|AGY_HOME|ANTIGRAVITY_CLI_HOME|AGY_CONFIG|ANTIGRAVITY_HOME\" shared design app/src desktop/src -g \"!*.jsonl\" -g \"!*.test.*\" -g \"!**/activity/**\" | Select-Object -First 30'",
+          "content": "shared\\agent_provider_capabilities.mjs:49:        initialAccountOnly: true,\r\nshared\\agent_provider_capabilities.mjs:68:    'initialAccountOnly',\r\nshared\\agent_provider_capabilities.d.mts:9:    | 'initialAccountOnly'\r\nshared\\agent_provider_capabilities.d.mts:24:    readonly initialAccountOnly: boolean;\r\nshared\\agent_accounts.mjs:81:    if (agentSupports(agent, 'initialAccountOnly')) throw new Error(`Agent does not support account directories: ${agent}`);\r\napp/src\\components\\config\\agent_accounts_section.tsx:31:                {!agentSupports(agent, 'initialAccountOnly') && <Button disabled={disabled} onClick={handleAddClick} size=\"small\" startIcon={<Add />} variant=\"outlined\">\r\n",
+          "durationMs": 224,
+          "exitCode": 0,
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"initialAccountOnly|AGY_HOME|ANTIGRAVITY_CLI_HOME|AGY_CONFIG|ANTIGRAVITY_HOME\" shared design app/src desktop/src -g \"!*.jsonl\" -g \"!*.test.*\" -g \"!**/activity/**\" | Select-Object -First 30'",
+          "providerItemId": "exec-78412423-55f0-4cf9-9c10-b211d0380eba",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:20.400Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "Antigravity CLI agy multiple account AGY CLI environment variable GEMINI_CLI_HOME antigravity-cli profile",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-18",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"search\",\"query\":\"Antigravity CLI agy multiple account AGY CLI environment variable GEMINI_CLI_HOME antigravity-cli profile\",\"queries\":null}",
+          "providerItemId": "exec-518a12dc-5839-4591-9e3c-3ecc42984720",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:25.200Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "site:antigravity.google/docs/cli \"account\" \"switch\" login multiple accounts envar",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-19",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"search\",\"query\":\"site:antigravity.google/docs/cli \\\"account\\\" \\\"switch\\\" login multiple accounts envar\",\"queries\":null}",
+          "providerItemId": "exec-08e9daa4-ba32-4abb-b486-bb3a5863f3b9",
+          "sequence": 19,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:30.640Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "'logout' in https://antigravity.google/docs/install/?tab=cli",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-20",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"findInPage\",\"url\":\"https://antigravity.google/docs/install/?tab=cli\",\"pattern\":\"logout\"}",
+          "providerItemId": "exec-af99d565-2d4c-46ff-bc93-e6879841c2fb",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:35.420Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "'logout' in https://antigravity.google/docs/install/?tab=cli",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-event-21",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"findInPage\",\"url\":\"https://antigravity.google/docs/install/?tab=cli\",\"pattern\":\"logout\"}",
+          "providerItemId": "exec-8cea2008-89ec-4174-9284-486265abbf6f",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:10:40.192Z",
+          "type": "webSearch"
+        },
+        {
+          "agent": "codex",
+          "content": "**Both the app and the CLI impose this limitation.**\n\n- MD2 explicitly sets `initialAccountOnly: true` for Antigravity, hiding the Add account button and rejecting additional accounts.\n- The installed Antigravity CLI (1.6.4) has no documented account selector or configuration directory override for authentication. It stores credentials in Windows Credential Manager. [Google’s documentation](https://antigravity.google/docs/install/?tab=cli) recommends logging out before switching accounts.\n- ACP supports `--app-data-dir`, but this does not establish credential isolation across login, execution and usage reporting.\n\n**Proposed solution:** Keep the single-account restriction and add a **Switch account** action that performs logout and login. For simultaneous multi-account support, wait for native CLI profile isolation or investigate whether ACP directory overrides can reliably isolate credentials.\n\n",
+          "id": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bd33-5378-72e1-ab3f-629557d78d80",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-12-28T15:11:30.944Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -25,17 +319,43 @@
           "agent": "codex",
           "conversationId": "01a2bd33-514c-7392-9d19-2a44db806c1a",
           "createdAt": "2026-12-28T15:09:47.557Z",
-          "lastUsedAt": "2026-12-28T15:09:47.557Z",
-          "synchronizedThroughMessageId": "submission-0c369609-c3b6-4afc-a136-10f17b77cda9"
+          "lastUsedAt": "2026-12-28T15:11:30.944Z",
+          "synchronizedThroughMessageId": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-turn-1-assistant-2"
         }
       ],
       "startedAt": "2026-12-28T15:09:46.453Z",
-      "status": "running",
+      "status": "completed",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Trace the desktop settings and Antigravity launch behavior.",
+            "status": "completed"
+          },
+          {
+            "id": "1",
+            "subject": "Check CLI account support and recommend a solution.",
+            "status": "completed"
+          }
+        ],
+        "updatedAt": "2026-12-28T15:10:43.525Z"
+      },
       "timer": {
-        "elapsedMs": 0,
-        "runningStartedAt": "2026-12-28T15:09:46.453Z"
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 9746
+        },
+        "elapsedMs": 63385,
+        "runningStartedAt": null
       },
       "title": "investigate",
+      "usage": {
+        "cachedInputTokens": 261155,
+        "inputTokens": 25298,
+        "outputTokens": 1112,
+        "reasoningTokens": 0,
+        "totalTokens": 287565
+      },
       "usageSchemaVersion": 1,
       "viewed": true
     }
@@ -44,6 +364,34 @@
     "cardInternalId": "a57db5c9-117c-43e3-bedb-99332685883f",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T15:11:30.949Z",
+      "conversationIds": [
+        "agent-276dc169-a02a-4af6-bd4b-e88162e14319"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-2ee06d32-8f25-4e39-a40f-1c38e540c2d5",
+      "origin": {
+        "cardInternalId": "a57db5c9-117c-43e3-bedb-99332685883f",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "rootConversationId": "agent-276dc169-a02a-4af6-bd4b-e88162e14319",
+      "startedAt": "2026-12-28T15:09:46.452Z",
+      "status": "completed"
+    }
+  ],
   "version": 5
 }

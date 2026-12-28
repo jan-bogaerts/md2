@@ -17340,3 +17340,5 @@ recorded_at,record_type,provider,limit_id,window_id,window_duration_minutes,rese
 2026-12-28T15:05:31.772Z,account_usage,antigravity,Gemini Models:gemini-weekly,weekly,10080,2027-01-04T13:40:27.000Z,,,,,,15.86959958076477,,antigravity-initial
 2026-12-28T15:05:31.767Z,account_usage,claude,default,weekly,10080,2027-01-03T17:00:00.000Z,,,,,,4,4,claude-initial
 2026-12-28T15:06:02.658Z,token_usage,codex,,,,,36890,309446,1446,18,347800,,,codex-initial
+2026-12-28T15:10:49.838Z,token_usage,codex,,,,,25298,261155,1112,0,287565,,,codex-initial
+2026-12-28T15:11:10.650Z,token_usage,codex,,,,,24623,108630,602,0,133855,,,codex-initial
