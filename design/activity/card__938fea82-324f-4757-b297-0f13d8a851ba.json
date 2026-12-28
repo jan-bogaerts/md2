@@ -1,0 +1,49 @@
+{
+  "actionSettings": {},
+  "conversations": [
+    {
+      "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "cardInternalId": "938fea82-324f-4757-b297-0f13d8a851ba",
+      "cardPath": "design/feature_descriptions/B_437_error_background_project_data_failed_to_load_se.md",
+      "completedAt": null,
+      "entries": [
+        {
+          "content": "read design/feature_descriptions/B_437_error_background_project_data_failed_to_load_se.md. investigate what is happening, report your findings. Propose solution. Be short and to the point, full sentences.",
+          "id": "submission-21edcfe8-9529-46ae-bd9f-ba64fd6efa3d",
+          "kind": "message",
+          "providerTurnId": "01a2bcb5-d598-72c1-915a-863aa9f6b531",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T12:52:42.582Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-ffe5d1ec-8d14-4176-892a-a9cf5ea991cc",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bcb5-d4e4-7cd2-a887-aa26a0f32913",
+          "createdAt": "2026-12-28T12:52:43.308Z",
+          "lastUsedAt": "2026-12-28T12:52:43.308Z",
+          "synchronizedThroughMessageId": "submission-21edcfe8-9529-46ae-bd9f-ba64fd6efa3d"
+        }
+      ],
+      "startedAt": "2026-12-28T12:52:42.582Z",
+      "status": "running",
+      "timer": {
+        "elapsedMs": 0,
+        "runningStartedAt": "2026-12-28T12:52:42.582Z"
+      },
+      "title": "investigate",
+      "usageSchemaVersion": 1,
+      "viewed": true
+    }
+  ],
+  "origin": {
+    "cardInternalId": "938fea82-324f-4757-b297-0f13d8a851ba",
+    "kind": "card"
+  },
+  "records": [],
+  "version": 5
+}

@@ -3,10 +3,11 @@ author:
 id: B_437
 internalId: 938fea82-324f-4757-b297-0f13d8a851ba
 title: Error: Background project data failed to load - se
-status: new
+status: design
 owner: 
 affects:
 agents:
+  - design/activity/card__938fea82-324f-4757-b297-0f13d8a851ba.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 170793521
