@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json
 policy:
-branch: f_506_define_provider_interfaces_for_agent_clis
-worktree: 1
 changedFiles:
   - app/src/components/actions/agent/action_agent_capability_fields.grouped.test.tsx
   - app/src/components/actions/agent/action_agent_capability_fields.tsx
