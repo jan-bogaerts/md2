@@ -9212,14 +9212,14 @@
         "agent-5a190cb8-563c-4ab6-8a8d-476a8c6281ff"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-adb20923-b69c-4b9d-a03b-bc87e49114de",
       "origin": {
@@ -9228,9 +9228,74 @@
       },
       "rootActionId": "md2.custom-prompt",
       "rootActionLabel": "+",
-      "rootConversationId": "agent-5a190cb8-563c-4ab6-8a8d-476a8c6281ff",
       "startedAt": "2026-12-28T09:57:02.939Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-5a190cb8-563c-4ab6-8a8d-476a8c6281ff"
+    },
+    {
+      "commits": [
+        {
+          "commit": "580c99c6ac65c2e2dcf3d3ef1508254dffa93c8a",
+          "committedAt": "2026-12-28T12:06:40+01:00",
+          "deletions": 171,
+          "filePaths": [
+            "app/src/components/editor/data_sources/instruction_markdown_data_source.node.test.ts",
+            "app/src/components/editor/data_sources/instruction_markdown_data_source.ts",
+            "app/src/components/hooks/use_active_document.ts",
+            "app/src/components/text_view/agent_instruction_file_tree.test.tsx",
+            "app/src/components/text_view/file_tree_node_row.tsx",
+            "app/src/components/text_view/file_tree_view.tsx",
+            "app/src/components/text_view/instruction_editor.test.tsx",
+            "app/src/components/text_view/tab_bar.tsx",
+            "app/src/data/commit_batcher.test.ts",
+            "app/src/data/commit_batcher.ts",
+            "app/src/data/data_types.ts",
+            "app/src/data/electron_data_bridge.ts",
+            "app/src/data/file_tree.node.test.ts",
+            "app/src/data/file_tree.ts",
+            "app/src/services/agent_instructions/agent_instruction_file.ts",
+            "app/src/services/agent_instructions/agent_instructions_service.node.test.ts",
+            "app/src/services/agent_instructions/agent_instructions_service.ts",
+            "app/src/services/data/data_service.ts",
+            "app/src/services/data/local_git_storage_service.node.test.ts",
+            "app/src/services/data/local_git_storage_service.ts",
+            "app/src/services/data/remote_control_project_watch.node.test.ts",
+            "app/src/services/data/remote_control_project_watch.ts",
+            "app/src/services/data/remote_control_storage_service.node.test.ts",
+            "app/src/services/data/remote_control_storage_service.ts",
+            "app/src/services/open_files_service.node.test.ts",
+            "app/src/services/open_files_service.ts",
+            "app/src/services/project/agent_instruction_project_loading.test.ts",
+            "app/src/services/project/expected_persistence_storage.service.test.ts",
+            "app/src/services/project/expected_persistence_storage.ts",
+            "app/src/services/project/project_loading.test.ts",
+            "app/src/services/project/project_loading.ts",
+            "app/src/services/project/project_persistence_service.node.test.ts",
+            "app/src/services/project/project_persistence_service.ts",
+            "design/feature_descriptions/F_503_add_support_for_memory_md.md",
+            "desktop/main.js",
+            "desktop/src/git/local_git_service.js",
+            "desktop/src/integrations/remote_control_service.js",
+            "desktop/src/integrations/remote_control_service.test.mjs",
+            "desktop/src/project/claude_memory_files.js",
+            "desktop/src/project/claude_memory_files.test.mjs",
+            "desktop/src/project/project_files.js",
+            "desktop/src/shell/local_bridge_dispatch.js",
+            "desktop/src/shell/local_bridge_dispatch.test.mjs",
+            "desktop/src/shell/preload.js"
+          ],
+          "filesChanged": 44,
+          "insertions": 2001,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-28T12:06:40+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "b1016392-ad47-4655-8940-128ae0b4b4df",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

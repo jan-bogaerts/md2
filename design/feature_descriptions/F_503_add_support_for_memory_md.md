@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__b1016392-ad47-4655-8940-128ae0b4b4df.json
 policy:
-branch: f_503_add_support_for_memory_md
-worktree: 2
 after: 544f8690-8d72-45e6-a5ab-1ab53b99fc80
 changedFiles:
   - app/src/components/editor/data_sources/instruction_markdown_data_source.node.test.ts
