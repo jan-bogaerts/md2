@@ -3,7 +3,7 @@ author:
 id: B_437
 internalId: 938fea82-324f-4757-b297-0f13d8a851ba
 title: Error: Background project data failed to load - se
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -14,6 +14,9 @@ sentryIssueId: 170793521
 sentryOrganization: elastetic
 branch: b_437_error_background_project_data_failed_to_load_se
 worktree: 2
+changedFiles:
+  - app/src/services/project/project_loading.test.ts
+  - app/src/services/project/project_loading.ts
 ---
 
 ## Sentry issue
