@@ -7536,10 +7536,10 @@
       "actionId": "md2.custom-prompt",
       "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
       "cardPath": "design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md",
-      "completedAt": null,
+      "completedAt": "2026-12-28T10:59:57.573Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 189667
+        "usedTokens": 190177
       },
       "entries": [
         {
@@ -10512,6 +10512,38 @@
           "role": "assistant",
           "sequence": 238,
           "timestamp": "2026-12-28T10:24:44.168Z"
+        },
+        {
+          "content": "> Split, my call: splitting had no account picker to fall back on. Instead of failing, it now skips that one provider session and logs a warning. Continuing the split\n\nI am confused. you did something different then for the rest? why?&#x20;",
+          "id": "submission-2d8af551-cafd-4845-9917-19b650e20d30",
+          "kind": "message",
+          "role": "user",
+          "sequence": 239,
+          "timestamp": "2026-12-28T10:48:10.453Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-8801d99f-b2c5-4c8d-92ea-a7dfa30d635d-event-240",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiTzVUiv4DMaLgXRsUudp:thinking:0",
+          "sequence": 240,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T10:48:13.758Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "It's actually the same rule you gave for continuing a conversation. Compaction is the odd one out.\n\nThe rule you gave: if the session's account is gone, the user picks another account, and the conversation carries on from its replayed context.\n\n- **Continue:** this already works that way. The new account has no session, so MD2 replays the conversation context. No error.\n- **Compact:** compaction only makes sense for the existing provider session, and that session can't be reached without its account. Picking another account doesn't help, because the new account has nothing to compact. So it has to fail, and the message tells the user to pick another account and keep going.\n- **Split:** a split copies each provider session the conversation has, for example one Codex and one Claude session. If one of those sessions belongs to a removed account, I don't copy it. The split conversation then has no session for that account. When the user continues the split conversation with any account, MD2 replays the context, just like a normal continue.\n\nI didn't make split fail because that would block the whole split, including the sessions whose accounts still exist. The split dialog has no account picker, so \"select another account\" wouldn't help there.\n\nIf you'd rather split fail with the same message as compaction, that's a one-line change. Should I make that change?",
+          "id": "agent-turn-8801d99f-b2c5-4c8d-92ea-a7dfa30d635d-turn-3-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 241,
+          "timestamp": "2026-12-28T10:59:57.573Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -10522,39 +10554,39 @@
           "agent": "claude",
           "conversationId": "cf149994-c711-43ff-b536-c555862c09f0",
           "createdAt": "2026-12-28T09:55:23.794Z",
-          "lastUsedAt": "2026-12-28T10:24:44.168Z",
-          "synchronizedThroughMessageId": "agent-turn-8801d99f-b2c5-4c8d-92ea-a7dfa30d635d-turn-2-assistant-32",
+          "lastUsedAt": "2026-12-28T10:59:57.573Z",
+          "synchronizedThroughMessageId": "agent-turn-8801d99f-b2c5-4c8d-92ea-a7dfa30d635d-turn-3-assistant-1",
           "usageBaseline": {
-            "costUsd": 5.027248,
-            "resultId": "72d3bb2c-48e6-47be-aca4-598b907700ca",
+            "costUsd": 5.0855862,
+            "resultId": "849cac68-9e0d-4f72-b85b-3ed0dab37fd0",
             "tokens": {
-              "cachedInputTokens": 13292233,
-              "inputTokens": 205,
-              "outputTokens": 51431,
+              "cachedInputTokens": 13481963,
+              "inputTokens": 209,
+              "outputTokens": 51990,
               "reasoningTokens": 0,
-              "totalTokens": 13343869
+              "totalTokens": 13534162
             }
           }
         }
       ],
       "startedAt": "2026-12-28T09:55:21.214Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "timer": {
         "breakdown": {
-          "reasoningMs": 138660,
+          "reasoningMs": 140435,
           "toolMs": 993965
         },
-        "elapsedMs": 1348577,
+        "elapsedMs": 1355982,
         "runningStartedAt": null
       },
       "title": "+",
       "usage": {
-        "cachedInputTokens": 13292233,
-        "inputTokens": 205,
-        "outputTokens": 51431,
+        "cachedInputTokens": 13481963,
+        "inputTokens": 209,
+        "outputTokens": 51990,
         "reasoningTokens": 0,
-        "totalTokens": 13343869,
-        "costUsd": 5.027248
+        "totalTokens": 13534162,
+        "costUsd": 5.0855862
       },
       "usageSchemaVersion": 1,
       "viewed": true
@@ -10666,6 +10698,31 @@
       "startedAt": "2026-12-27T12:39:42.930Z",
       "status": "completed",
       "rootConversationId": "agent-e1ccd2b7-ddd1-4b1a-854c-edf8d1d99b71"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T10:59:57.603Z",
+      "conversationIds": [
+        "agent-4362a492-26d1-4b52-a1b8-41c2c9a4183b"
+      ],
+      "details": {
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "type": "agent"
+      },
+      "runId": "action-e6f584b9-7c15-4e18-b9ca-477c754988a2",
+      "origin": {
+        "cardInternalId": "544f8690-8d72-45e6-a5ab-1ab53b99fc80",
+        "kind": "card"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-4362a492-26d1-4b52-a1b8-41c2c9a4183b",
+      "startedAt": "2026-12-28T09:55:20.226Z",
+      "status": "completed"
     }
   ],
   "version": 5

@@ -22,6 +22,8 @@ changedFiles:
   - app/src/components/actions/conversation/errors/claude_authentication_required_error.tsx
   - app/src/components/actions/conversation/errors/claude_authentication_required_event.ts
   - app/src/components/actions/conversation/events/action_conversation_event_row.tsx
+  - app/src/components/actions/run/popup/action_prompt_menu.test.tsx
+  - app/src/components/actions/run/popup/action_prompt_menu.tsx
   - app/src/components/actions/run/schedule/action_schedule_options.node.test.ts
   - app/src/components/actions/run/schedule/action_schedule_options.ts
   - app/src/components/actions/run/schedule/action_schedule_popover.tsx
@@ -33,6 +35,7 @@ changedFiles:
   - app/src/components/hooks/use_account_rate_limits.ts
   - app/src/components/shell/menu/action_defaults_dialog.tsx
   - app/src/data/action_run_types.ts
+  - app/src/data/agent_accounts.node.test.ts
   - app/src/data/agent_accounts.ts
   - app/src/data/agent_profiles.node.test.ts
   - app/src/data/agent_profiles.ts
@@ -52,7 +55,9 @@ changedFiles:
   - app/src/services/config/config_service.ts
   - design/architecture/agent_provider_interfaces.md
   - desktop/src/actions/action/action_agent_executor.js
+  - desktop/src/actions/action/action_agent_executor.test.mjs
   - desktop/src/actions/action/action_runner_service.js
+  - desktop/src/actions/action/action_runner_service.test.mjs
   - desktop/src/actions/action/action_scheduler_service.js
   - desktop/src/actions/agent/agent_account_environment.js
   - desktop/src/actions/agent/agent_account_service.js
@@ -65,10 +70,12 @@ changedFiles:
   - desktop/src/actions/agent/agent_execution.js
   - desktop/src/actions/agent/agent_model_catalog_service.js
   - desktop/src/actions/agent/agent_profiles.mjs
+  - desktop/src/actions/agent/agent_profiles.test.mjs
   - desktop/src/actions/agent/agent_provider_errors.js
   - desktop/src/actions/agent/agent_provider_fork.js
   - desktop/src/actions/agent/agent_provider_fork.test.mjs
   - desktop/src/actions/agent/agent_provider_protocol.js
+  - desktop/src/actions/agent/agent_provider_protocol.test.mjs
   - desktop/src/actions/agent/agent_run_state.js
   - desktop/src/actions/agent/agent_run_state.test.mjs
   - desktop/src/actions/agent/agent_runner_service.js
