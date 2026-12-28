@@ -1663,7 +1663,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 80362
+        "usedTokens": 84298
       },
       "entries": [
         {
@@ -3054,6 +3054,174 @@
           "role": "user",
           "sequence": 98,
           "timestamp": "2026-12-28T12:49:33.109Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll check the user-facing docs for where people already look up agents and add a link there.\n\n",
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-turn-3-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bcb2-efb7-7e13-a27a-c71b386ecb4d",
+          "role": "assistant",
+          "sequence": 99,
+          "timestamp": "2026-12-28T12:49:36.114Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files | rg -i \"''^(docs?['\"\\\\\\\\/]|readme)|[\\\\\\\\/]docs?[\\\\\\\\/].*agent\\\" | Select-Object -First 90\"",
+          "content": "docs\\_config.yml\r\ndocs\\tutorials\\working-with-diagrams.md\r\ndocs\\tutorials\\working-with-cards.md\r\ndocs\\tutorials\\sequencing-and-scheduling.md\r\ndocs\\tutorials\\git-worktrees.md\r\ndocs\\tutorials\\getting-started.md\r\ndocs\\troubleshooting.md\r\ndocs\\screenshots\\sentry-setup.png\r\ndocs\\screenshots\\sentry-imported-card.png\r\ndocs\\screenshots\\Screenshot 2026-07-23 191736.jpg\r\ndocs\\screenshots\\Screenshot 2026-07-23 190055.jpg\r\ndocs\\screenshots\\Screenshot 2026-07-23 190011.jpg\r\ndocs\\screenshots\\Screenshot 2026-07-23 180206.jpg\r\ndocs\\README.md\r\ndocs\\markdown-editing-testing.md\r\ndocs\\guide\\worktrees.md\r\ndocs\\guide\\text-view.md\r\ndocs\\guide\\stats.md\r\ndocs\\guide\\sentry.md\r\ndocs\\guide\\search.md\r\ndocs\\guide\\remote-control.md\r\ndocs\\guide\\json-data-editor.md\r\ndocs\\guide\\git-and-commits.md\r\ndocs\\guide\\diagrams.md\r\ndocs\\guide\\configuration.md\r\ndocs\\guide\\board-view.md\r\ndocs\\getting-started\\your-first-card.md\r\ndocs\\getting-started\\install.md\r\ndocs\\getting-started\\first-project.md\r\nREADME.md\r\ndocs\\actions\\running-actions.md\r\ndocs\\actions\\placeholders.md\r\ndocs\\actions\\for-each.md\r\ndocs\\actions\\cookbook.md\r\ndocs\\actions\\agent-setup.md\r\ndocs\\actions\\action-definition.md\r\ndocs\\concepts\\usage-and-cost.md\r\ndocs\\concepts\\storage-modes.md\r\ndocs\\concepts\\project-layout.md\r\ndocs\\concepts\\cards-and-files.md\r\ndocs\\concepts\\actions-and-agents.md\r\ndocs\\contributing\\release-process.md\r\ndocs\\contributing\\development-setup.md\r\ndocs\\contributing\\architecture.md\r\n",
+          "durationMs": 211,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-100",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg --files | rg -i \"''^(docs?['\"\\\\\\\\/]|readme)|[\\\\\\\\/]docs?[\\\\\\\\/].*agent\\\" | Select-Object -First 90\"",
+          "providerItemId": "exec-0fe3a1c5-034b-417c-b395-78893484ec12",
+          "sequence": 100,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:38.511Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/actions/agent-setup.md | Select-Object -First 55'",
+          "content": "# Agent setup\r\n\r\n{% raw %}\r\n\r\nmdÂ² does not talk to model APIs. It starts the agent CLI you already have installed and reads its structured output, so the selected account's login, config, and permissions apply.\r\n\r\n## Defaults\r\n\r\nThe **Run** tab of the application menu sets the defaults used by every agent action that does not override them:\r\n\r\n| Control | Config key |\r\n| --- | --- |\r\n| Default agent | `desktop.agentSelection.activeAgent` |\r\n| Default account | `desktop.agentSelection.settingsByAgent.<agent>.accountId` (empty = initial account) |\r\n| Default model | `desktop.agentSelection.settingsByAgent.<agent>.model` (empty = the profile's default) |\r\n| Default reasoning level | `desktop.agentSelection.settingsByAgent.<agent>.thinkingLevel` |\r\n| Default permission mode | `desktop.agentSelection.settingsByAgent.<agent>.permissionMode` when supported |\r\n| Default speed | `desktop.agentSelection.settingsByAgent.<agent>.speedMode` for Codex |\r\n\r\nThe selectors are disabled when there is no desktop backend.\r\n\r\nAn individual action can override agent, account, model, reasoning, permission, and speed. The action popup can override supported values again for one draft or run. Popup settings take precedence over the action, then desktop defaults, then profile defaults and the selected provider's **Initial** account.\r\n\r\n## Accounts\r\n\r\nOpen the configuration dialog and use **Agent accounts** to manage Codex and Claude logins. Each provider has an **Initial** account, which uses the CLI login inherited from the desktop environment. **Add account** lets you choose a separate configuration folder and complete that provider's login flow.\r\n\r\nEach account row shows its login status. You can rename an account, log in or reauthenticate, and choose a replacement folder when its configured folder is missing or unreadable. Removing an additional account removes it from mdÂ² but leaves its folder and credentials on disk. The Initial account cannot be removed or moved.\r\n\r\nAccount selectors appear only for the built-in Codex and Claude profiles. Choose a provider's default account on the **Run** tab, store an override in an action definition, or choose an account for one run, schedule, or sequence. Model discovery, live usage, provider sessions, and account-reset schedules stay isolated by account. Switching accounts in an existing mdÂ² conversation starts or resumes the provider session belonging to that agent and account.\r\n\r\n## Built-in profiles\r\n\r\n| Profile | Executable | Models |\r\n| --- | --- | --- |\r\n| `codex` | `codex` | `gpt-5.5`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |\r\n| `claude` | `claude` | `default`, `sonnet`, `fable`, `opus`, `haiku` |\r\n\r\nAt startup mdÂ² checks whether these executables are on the PATH and enables or disables them accordingly. Model catalogs are loaded separately for each account. No API key is configured in mdÂ².\r\n\r\n`desktop.codexSearchEnabled` adds `--search` to Codex runs.\r\n\r\n## Reasoning levels\r\n\r\n`none`, `low`, `medium`, `high`, `max`. `none` passes no override. `max` maps to the provider's highest level (`xhigh` for Codex). Reasoning level can only be set once an agent and model are explicitly chosen.\r\n\r\n## Custom profiles\r\n\r\n`desktop.agentProfiles` in the config dialog (section **Desktop**) holds the profile list. Built-in profiles are merged in; a profile with the same name replaces the built-in one.\r\n\r\n```json\r\n{\r\n  \"name\": \"my-agent\",\r\n  \"command\": [\"my-agent\", \"--flag\"],\r\n  \"models\": [\"fast\", \"smart\"],\r\n",
+          "durationMs": 476,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-101",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/actions/agent-setup.md | Select-Object -First 55'",
+          "providerItemId": "exec-290be7c8-3020-4def-907d-52f0e7996669",
+          "sequence": 101,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:43.466Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/contributing/architecture.md | Select-Object -First 42'",
+          "content": "# Architecture\r\n\r\n## Layers\r\n\r\n```text\r\nReact UI (app/src/components)\r\n        â”‚  services only, no direct storage or process access\r\nReact services (app/src/services)\r\n        â”‚\r\ndata service â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º storage service\r\n                              â”œâ”€â”€ local Git (via Electron bridge)\r\n                              â”œâ”€â”€ GitHub REST API\r\n                              â””â”€â”€ remote control (WebSocket to a desktop app)\r\n        â”‚\r\nElectron host (desktop/src)\r\n        â”œâ”€â”€ action runner (actions, agents, chaining, scheduling)\r\n        â”œâ”€â”€ Git and worktrees\r\n        â””â”€â”€ remote-control server\r\n```\r\n\r\n## Data layer\r\n\r\nThe **data service** offers generic operations â€” open project, read and write files, card operations, release archiving â€” split by scope (project, file, card).\r\n\r\nUnderneath, a **storage service** implements those operations for one backend: `local_git_storage_service` (desktop), `github_storage_service` (web), `remote_control_storage_service` (browser attached to a desktop app). The UI never knows which one is active; it asks the data service. Capability differences are exposed as optional storage methods, which is why worktree calls fail with \"requires Electron local mode\" rather than silently doing nothing.\r\n\r\n## Rule: the renderer never executes\r\n\r\nThe React side sends an action `id`, a context, and run-specific input. Electron reloads the persisted definition, validates it, resolves linked ids and placeholders, and runs the chain. Commands, prompts, and chain definitions never travel from renderer to host as executable data.\r\n\r\nThis holds for the remote-control bridge too: a remote client is just another renderer, so the same validation applies to whatever it sends.\r\n\r\n## Bridges\r\n\r\nTwo paths from the React app into Electron:\r\n\r\n- **preload** (`desktop/src/shell/preload.js`) â€” context-isolated IPC over named channels (`md2-local-bridge:*`, `md2-config:*`, `md2-remote-control:*`, `md2-theme:*`, `md2-lifecycle:*`).\r\n- **WebSocket** (`desktop/src/integrations/remote_control_service.js`) â€” the same request set, token-gated, plus static hosting of the built React app on the same port.\r\n\r\nBoth funnel into the same dispatch layer, so a capability added for one is available to the other.\r\n\r\n## Services and events\r\n",
+          "durationMs": 206,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-102",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/contributing/architecture.md | Select-Object -First 42'",
+          "providerItemId": "exec-8fce80f4-c5e8-4e88-a099-4f05d568d76e",
+          "sequence": 102,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:43.313Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/_config.yml'",
+          "content": "title: mdÂ² documentation\r\ndescription: Coordinate coding agents and track AI-assisted work, usage, and estimated cost by feature.\r\ntheme: jekyll-theme-primer\r\nplugins:\r\n  - jekyll-relative-links\r\n  - jekyll-readme-index\r\n  - jekyll-optional-front-matter\r\n  - jekyll-titles-from-headings\r\nrelative_links:\r\n  enabled: true\r\n  collections: false\r\nexclude:\r\n  - _site\r\n  - Gemfile\r\n  - Gemfile.lock\r\n",
+          "durationMs": 151,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-103",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/_config.yml'",
+          "providerItemId": "exec-96800277-a21b-4a69-aa92-7bc002069c85",
+          "sequence": 103,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:43.199Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"github.com/.*/(blob|tree)/|agent-setup\" docs | Select-Object -First 22'",
+          "content": "docs\\tutorials\\getting-started.md:19:Reference: [Configuration](../guide/configuration.md), [Agent setup](../actions/agent-setup.md).\r\ndocs\\guide\\stats.md:97:See also: [How usage and cost are calculated](../concepts/usage-and-cost.md), [Agent setup](../actions/agent-setup.md), [Board view](board-view.md).\r\ndocs\\README.md:66:| [Agent setup](actions/agent-setup.md) | Profiles, models, reasoning levels, conversation logs |\r\ndocs\\guide\\configuration.md:50:| `desktop.agentProfiles` | built-ins | Agent profile definitions, including optional monthly subscription cost for Stats estimates. See [Agent setup](../actions/agent-setup.md). |\r\ndocs\\guide\\configuration.md:52:Agent, account, model, and reasoning level can be set straight from the **Run** tab of the menu. See [Agent setup](../actions/agent-setup.md) for account management and override precedence.\r\ndocs\\contributing\\architecture.md:64:[`design/architecture/`](https://github.com/jan-bogaerts/md2/tree/main/design/architecture/) holds the architecture notes and the original description; [`design/releases/`](https://github.com/jan-bogaerts/md2/tree/main/design/releases/) holds the per-release card folders. They record intent and history — this page describes the code as it stands.\r\ndocs\\contributing\\release-process.md:22:In this repository the result looks like [`design/releases/0_0_3/`](https://github.com/jan-bogaerts/md2/blob/main/design/releases/0_0_3/): one Markdown file per card plus `release_notes.md`.\r\ndocs\\contributing\\release-process.md:26:`release_notes.md` in the release folder is written from the cards it contains — one user-visible line per change, not per commit. See [`design/releases/0_0_3/release_notes.md`](https://github.com/jan-bogaerts/md2/blob/main/design/releases/0_0_3/release_notes.md) for the tone.\r\ndocs\\contributing\\release-process.md:42:Details and signing configuration: [`desktop/packaging/BUILDING_WINDOWS.md`](https://github.com/jan-bogaerts/md2/blob/main/desktop/packaging/BUILDING_WINDOWS.md).\r\ndocs\\contributing\\development-setup.md:7:| [`app/`](https://github.com/jan-bogaerts/md2/tree/main/app) | React + Vite web UI. TypeScript. |\r\ndocs\\contributing\\development-setup.md:8:| [`desktop/`](https://github.com/jan-bogaerts/md2/tree/main/desktop) | Electron host: file system, Git, action runner, agents, remote control. JavaScript. |\r\ndocs\\contributing\\development-setup.md:9:| [`shared/`](https://github.com/jan-bogaerts/md2/tree/main/shared) | Logic and types used by both, as `.mjs` with `.d.mts` declarations. |\r\ndocs\\contributing\\development-setup.md:10:| [`design/`](https://github.com/jan-bogaerts/md2/tree/main/design) | md²'s own cards, architecture notes, and release folders. |\r\ndocs\\contributing\\development-setup.md:70:Builds the React app, packages the Electron shell with electron-builder, and verifies the artifacts in `release/`. Signing configuration and the pre-release checklist are in [`desktop/packaging/BUILDING_WINDOWS.md`](https://github.com/jan-bogaerts/md2/blob/main/desktop/packaging/BUILDING_WINDOWS.md).\r\ndocs\\actions\\action-definition.md:125:See also: [Placeholders](placeholders.md), [Running actions](running-actions.md), [Agent setup](agent-setup.md), [Cookbook](cookbook.md).\r\ndocs\\concepts\\usage-and-cost.md:87:See also: [Use Stats](../guide/stats.md), [Agent setup](../actions/agent-setup.md).\r\ndocs\\concepts\\actions-and-agents.md:9:You need a writable project, a desktop connection and a [configured agent](../actions/agent-setup.md). If you use remote control, the connected desktop runs the action.\r\ndocs\\concepts\\actions-and-agents.md:83:Depending on the agent, you can choose an **Account**, **Model**, **Thinking level**, **Permission mode** and **Speed**. Check the permission mode before allowing edits. See [Agent setup](../actions/agent-setup.md) for account and provider details.\r\ndocs\\actions\\running-actions.md:113:See also: [Actions and agents](../concepts/actions-and-agents.md), [Cards and files](../concepts/cards-and-files.md), [For-each actions](for-each.md), [Action definition](action-definition.md), [Diagrams](../guide/diagrams.md), [Agent setup](agent-setup.md), [Worktrees](../guide/worktrees.md), [Git and commits](../guide/git-and-commits.md), [Troubleshooting](../troubleshooting.md).\r\ndocs\\getting-started\\install.md:32:Artifacts land in `release/`. Signing requires certificate configuration; see [`desktop/packaging/BUILDING_WINDOWS.md`](https://github.com/jan-bogaerts/md2/blob/main/desktop/packaging/BUILDING_WINDOWS.md).\r\n",
+          "durationMs": 413,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-104",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'rg -n \"github.com/.*/(blob|tree)/|agent-setup\" docs | Select-Object -First 22'",
+          "providerItemId": "exec-e4f069e5-5500-45e6-b914-f22149a17d6a",
+          "sequence": 104,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:43.329Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/actions/agent-setup.md -Encoding UTF8 | Select-Object -Skip 54 -First 23'",
+          "content": "  \"models\": [\"fast\", \"smart\"],\r\n  \"defaultModel\": \"smart\",\r\n  \"monthlySubscriptionCostUsd\": 100,\r\n  \"modelArgument\": \"--model\",\r\n  \"resumeCommand\": [\"my-agent\", \"resume\", \"{{sessionId}}\"]\r\n}\r\n```\r\n\r\n| Field | Required | Meaning |\r\n| --- | --- | --- |\r\n| `name` | yes | Unique profile name, shown in the selectors. |\r\n| `command` | yes | Executable and arguments, as an array. |\r\n| `models` | yes | Non-empty list of model names offered for this profile. |\r\n| `defaultModel` | no | One of `models`. Defaults to the first entry. |\r\n| `monthlySubscriptionCostUsd` | no | Monthly subscription price in USD, used for estimated-cost Stats. Must be greater than zero. |\r\n| `modelArgument` | no | Argument used to pass the model, for example `--model`. |\r\n| `resumeCommand` | no | Command used to resume a session; may contain `{{sessionId}}`. |\r\n\r\nIf `command` contains `{{model}}`, the model is substituted there instead of being appended with `modelArgument`.\r\n\r\nThe monthly subscription cost is optional. It does not affect agent execution or token/time statistics. When configured, md² combines the price with observed account-limit usage to estimate cost per agent, action, and card. These are subscription-cost estimates, not provider invoices or API token prices. See [How usage and cost are calculated](../concepts/usage-and-cost.md).\r\n\r\nInvalid profiles are dropped when configuration is read rather than blocking startup; if nothing valid remains, the built-ins are used.\r\n",
+          "durationMs": 109,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-105",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content docs/actions/agent-setup.md -Encoding UTF8 | Select-Object -Skip 54 -First 23'",
+          "providerItemId": "exec-37477f3a-6474-45db-a672-2ab7e5167ff4",
+          "sequence": 105,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:46.950Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\docs\\actions\\agent-setup.md",
+          "deletions": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-106",
+          "insertions": 2,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-9cc60d4d-4696-4d7b-b17e-05e4d9ac7bce",
+          "sequence": 106,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:52.405Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- docs/actions/agent-setup.md'",
+          "content": "",
+          "durationMs": 169,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-107",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --check -- docs/actions/agent-setup.md'",
+          "providerItemId": "exec-c25e21b3-bd78-4d05-b4a0-ace6e61cd185",
+          "sequence": 107,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:53.356Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Test-Path design/architecture/adding_an_agent_provider.md'",
+          "content": "True\r\n",
+          "durationMs": 140,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-108",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Test-Path design/architecture/adding_an_agent_provider.md'",
+          "providerItemId": "exec-99ce0ccf-da46-4487-978c-ec7e5c6e715a",
+          "sequence": 108,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:53.234Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- docs/actions/agent-setup.md'",
+          "content": " docs/actions/agent-setup.md | 2 ++\n 1 file changed, 2 insertions(+)\n",
+          "durationMs": 143,
+          "exitCode": 0,
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-event-109",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'git diff --stat -- docs/actions/agent-setup.md'",
+          "providerItemId": "exec-e287aa55-2fda-4bc0-be8c-7a4192fc185c",
+          "sequence": 109,
+          "status": "completed",
+          "timestamp": "2026-12-28T12:49:53.489Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "Added a link under **Custom profiles** in [Agent setup](docs/actions/agent-setup.md#custom-profiles), explaining when users should follow the full provider integration guide.\n\nThe link uses the repository’s GitHub URL so it works from the published documentation once merged.\n\n",
+          "id": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-turn-3-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bcb2-efb7-7e13-a27a-c71b386ecb4d",
+          "role": "assistant",
+          "sequence": 110,
+          "timestamp": "2026-12-28T12:49:57.483Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -3064,12 +3232,12 @@
           "agent": "codex",
           "conversationId": "01a2bc55-9a27-78d0-90e5-886b1db39081",
           "createdAt": "2026-12-28T11:07:37.202Z",
-          "lastUsedAt": "2026-12-28T12:49:33.165Z",
-          "synchronizedThroughMessageId": "submission-856031d0-7a6d-4fb4-9631-563ea17a9b01"
+          "lastUsedAt": "2026-12-28T12:49:57.483Z",
+          "synchronizedThroughMessageId": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-turn-3-assistant-2"
         }
       ],
       "startedAt": "2026-12-28T11:07:36.101Z",
-      "status": "running",
+      "status": "waitingForInput",
       "taskList": {
         "tasks": [
           {
@@ -3093,18 +3261,18 @@
       "timer": {
         "breakdown": {
           "reasoningMs": 3081,
-          "toolMs": 6313
+          "toolMs": 8601
         },
-        "elapsedMs": 355777,
-        "runningStartedAt": "2026-12-28T12:49:33.109Z"
+        "elapsedMs": 380151,
+        "runningStartedAt": null
       },
       "title": "+",
       "usage": {
-        "cachedInputTokens": 1405374,
-        "inputTokens": 76025,
-        "outputTokens": 13758,
+        "cachedInputTokens": 1814551,
+        "inputTokens": 80050,
+        "outputTokens": 14186,
         "reasoningTokens": 117,
-        "totalTokens": 1495274
+        "totalTokens": 1908904
       },
       "usageSchemaVersion": 1,
       "viewed": true

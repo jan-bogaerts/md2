@@ -10,7 +10,8 @@ agents:
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 ---
-
 Lets add support for google's antigravity cli like we have codex and claude.
 
 [https://antigravity.google/](https://antigravity.google/)
+
+to add new cli's: see [Add an agent CLI to MD²](design/architecture/adding_an_agent_provider.md).
