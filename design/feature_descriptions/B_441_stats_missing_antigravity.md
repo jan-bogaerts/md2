@@ -9,5 +9,4 @@ affects:
 agents:
 policy:
 ---
-
-We need to investigate the implementation of the stats. it seems some of the stat pages are missing the 'antigravity' cli while they do have claude and codex. We just used antigravity 1 time this week. Some have antigravity listed, so it is at least partly ok, others don't ex:&#x20;
+We need to investigate the implementation of the stats. it seems some of the stat pages are missing the 'antigravity' cli while they do have claude and codex. We just used antigravity 1 time this week. Some have antigravity listed, so it is at least partly ok, others don't ex: project activity or
