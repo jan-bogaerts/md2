@@ -12,6 +12,8 @@ policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 170793521
 sentryOrganization: elastetic
+branch: b_437_error_background_project_data_failed_to_load_se
+worktree: 2
 ---
 
 ## Sentry issue
