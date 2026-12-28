@@ -366,10 +366,10 @@
       "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
       "cardInternalId": "3bf2c6c1-ff57-40ad-953c-886fbdbcfc68",
       "cardPath": "design/feature_descriptions/B_439_about_and_diagram_order.md",
-      "completedAt": null,
+      "completedAt": "2026-12-28T15:22:14.734Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
-        "usedTokens": 23373
+        "usedTokens": 27012
       },
       "entries": [
         {
@@ -479,6 +479,176 @@
           "role": "user",
           "sequence": 9,
           "timestamp": "2026-12-28T15:21:07.442Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Approval received. I’ll move `About` last, verify all four views, then update B_439.\n\n",
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-turn-2-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bd3d-b473-7060-914b-e54613655f53",
+          "role": "assistant",
+          "sequence": 10,
+          "timestamp": "2026-12-28T15:21:10.999Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/menu/app_menu.tsx | Select-Object -Skip 118 -First 16'",
+          "content": "    const sentryConnection = useSentryConnection()\r\n    const sentryImport = useSentryImport()\r\n    const cardDiagramOpen = useSyncExternalStore(subscribeCardPopups, hasOpenCardDiagram);\r\n    const showDiagramTab = viewMode === 'cards' || viewMode === 'diagrams';\r\n    const availableMenuTabs = [\r\n        { label: 'Home', value: 'home' },\r\n        { label: 'Run', value: 'agents' },\r\n        { label: 'About', value: 'about' },\r\n        ...(showDiagramTab ? [DIAGRAM_MENU_TAB] : []),\r\n        ...(viewMode === 'stats' ? [STATS_MENU_TAB] : []),\r\n    ]\r\n    const isCurrentTabOutOfView = !availableMenuTabs.some(tab => tab.value === currentTab);\r\n    const visibleCurrentTab = isCurrentTabOutOfView ? 'home' : currentTab\r\n\r\n    useEffect(() => {\r\n        if (!isCurrentTabOutOfView) return\r\n",
+          "durationMs": 165,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/menu/app_menu.tsx | Select-Object -Skip 118 -First 16'",
+          "providerItemId": "exec-c701ca2c-729e-4914-a52d-b597b185b4a1",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:21:15.583Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/menu/app_menu.test.tsx | Select-Object -Skip 649 -First 22'",
+          "content": "        renderMenu()\r\n\r\n        fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))\r\n        expect(screen.getByRole('button', { name: 'Pan' })).toBeDisabled();\r\n        expect(screen.getByRole('button', { name: 'Metadata' })).toBeDisabled();\r\n        expect(screen.getByRole('button', { name: 'Adjust New font size' })).toBeDisabled();\r\n        act(() => workspaceViewService.setViewMode('diagrams'));\r\n        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Run', 'About', 'Diagram']);\r\n        expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true')\r\n\r\n        act(() => workspaceViewService.setViewMode('cards'))\r\n        expect(screen.getByRole('tab', { name: 'Diagram' })).toHaveAttribute('aria-selected', 'true');\r\n\r\n        await act(async () => { workspaceViewService.setViewMode('text'); });\r\n        expect(screen.queryByRole('tab', { name: 'Diagram' })).not.toBeInTheDocument()\r\n        expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')\r\n    })\r\n\r\n    it('binds Board Diagram tools to the open card editor and keeps the tab after exit', async () => {\r\n        const user = userEvent.setup();\r\n        const choice = EMPTY_DIAGRAM_CHOICES[0];\r\n        const record = { actionId: 'new', createdAt: '2026-01-01T00:00:00Z', id: 'one', label: choice.title, pendingImplementation: true, path: 'design/diagrams/one.json' };\r\n",
+          "durationMs": 247,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content app/src/components/shell/menu/app_menu.test.tsx | Select-Object -Skip 649 -First 22'",
+          "providerItemId": "exec-850ecb2c-eda9-44b8-bf81-df9660372005",
+          "sequence": 12,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:21:15.684Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\\\"test\\\"|\\\"lint\\\"' app/package.json\"",
+          "content": "    \"lint\": \"eslint .\",\n    \"lint-fix\": \"eslint . --fix\",\n    \"test\": \"vitest run\",\n    \"test:full\": \"vitest run\",\n    \"test:related\": \"vitest related --run\",\n    \"test:service\": \"vitest run --project service\",\n    \"test:ui\": \"vitest run --project ui\",\n    \"test:unit\": \"vitest run --project unit\",\n    \"test:watch\": \"vitest\"\n    \"@eslint/js\": \"^9.39.4\",\n    \"@testing-library/jest-dom\": \"^6.9.1\",\n    \"@testing-library/react\": \"^16.3.2\",\n    \"@testing-library/user-event\": \"^14.6.4\",\n    \"eslint\": \"^9.39.4\",\n    \"eslint-plugin-import\": \"^2.32.0\",\n    \"eslint-plugin-react\": \"^7.37.5\",\n    \"eslint-plugin-react-hooks\": \"^7.1.1\",\n    \"eslint-plugin-react-refresh\": \"^0.5.3\",\n    \"typescript-eslint\": \"^8.62.1\",\n    \"vitest\": \"^4.1.9\"\n",
+          "durationMs": 55,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\\\"test\\\"|\\\"lint\\\"' app/package.json\"",
+          "providerItemId": "exec-3bb0e854-63e6-45f6-b665-ffcb20412200",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:21:15.483Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\app\\src\\components\\shell\\menu\\app_menu.tsx",
+          "deletions": 1,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-14",
+          "insertions": 1,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-1d23f7b6-9e46-4ef3-8632-582e7fdbaf38",
+          "sequence": 14,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:21:20.075Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\app\\src\\components\\shell\\menu\\app_menu.test.tsx",
+          "deletions": 4,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-15",
+          "insertions": 4,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-f02961e6-a536-4023-b9ff-901721a713f3",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:21:29.900Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "content": "\n> app@1.1.4 lint\n> eslint .\n\n",
+          "durationMs": 33762,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-16",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run lint'",
+          "providerItemId": "exec-8a0a8b49-8dad-4789-bedd-7d79576be198",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:22:03.865Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\app"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/shell/menu/app_menu.test.tsx'",
+          "content": "\n> app@1.1.4 test\n> vitest run src/components/shell/menu/app_menu.test.tsx\n\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Using environment variables configured in \".env.sentry-build-plugin\".\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n[sentry-vite-plugin] Info: Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.\n\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2/app\n\n\n Test Files  1 passed (1)\n      Tests  44 passed (44)\n   Start at  16:21:31\n   Duration  31.33s (transform 3.38s, setup 175ms, import 11.50s, tests 18.21s, environment 1.31s)\n\n",
+          "durationMs": 32714,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-17",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'npm run test -- src/components/shell/menu/app_menu.test.tsx'",
+          "providerItemId": "exec-c79c32de-ba08-4b50-b09e-27d185b11060",
+          "sequence": 17,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:22:03.098Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2\\app"
+        },
+        {
+          "content": "item/commandExecution/terminalInteraction: unknown (exec-8a0a8b49-8dad-4789-bedd-7d79576be198)",
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-18",
+          "kind": "event",
+          "label": "Codex protocol diagnostic",
+          "providerItemId": "diagnostic:exec-8a0a8b49-8dad-4789-bedd-7d79576be198:1",
+          "sequence": 18,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:22:03.715Z",
+          "type": "diagnostic"
+        },
+        {
+          "agent": "codex",
+          "content": "All 44 AppMenu tests passed. App lint passed. I’ll mark B_439 `ready` and verify the field.\n\n",
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-turn-2-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bd3d-b473-7060-914b-e54613655f53",
+          "role": "assistant",
+          "sequence": 19,
+          "timestamp": "2026-12-28T15:22:09.246Z"
+        },
+        {
+          "content": "update: C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_439_about_and_diagram_order.md",
+          "deletions": 2,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-20",
+          "insertions": 2,
+          "kind": "event",
+          "label": "File changes",
+          "providerItemId": "exec-c163dd1e-f97d-4649-bdf9-7015d8bba977",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:22:11.559Z",
+          "type": "fileChange"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\"'^status:'\"' design/feature_descriptions/B_439_about_and_diagram_order.md\"",
+          "content": "status: ready\n",
+          "durationMs": 39,
+          "exitCode": 0,
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-event-21",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg '\"'^status:'\"' design/feature_descriptions/B_439_about_and_diagram_order.md\"",
+          "providerItemId": "exec-f90ca4ee-27c1-46da-80f6-2f00750a8886",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-28T15:22:12.039Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "agent": "codex",
+          "content": "B_439 implemented. `About` now appears last in all four views. Active-tab fallback remains unchanged.\n\n- Related tests passed — 44/44.\n- App lint passed.\n- Feature status updated to `ready`.\n\n",
+          "id": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-turn-2-assistant-3",
+          "kind": "message",
+          "providerTurnId": "01a2bd3d-b473-7060-914b-e54613655f53",
+          "role": "assistant",
+          "sequence": 22,
+          "timestamp": "2026-12-28T15:22:14.734Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -489,50 +659,50 @@
           "agent": "codex",
           "conversationId": "01a2bd3c-c953-7152-baa5-a0c847f8b209",
           "createdAt": "2026-12-28T15:20:07.684Z",
-          "lastUsedAt": "2026-12-28T15:21:07.493Z",
-          "synchronizedThroughMessageId": "submission-22ecccfd-cca3-4b91-82c9-f273b7ca30b8"
+          "lastUsedAt": "2026-12-28T15:22:14.734Z",
+          "synchronizedThroughMessageId": "agent-turn-33c59921-75d1-4719-ad95-0646b947c48c-turn-2-assistant-3"
         }
       ],
       "startedAt": "2026-12-28T15:20:07.001Z",
-      "status": "running",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
             "id": "0",
-            "subject": "Move About last in AppMenu after approval.",
-            "status": "pending"
+            "subject": "Move About last in AppMenu.",
+            "status": "completed"
           },
           {
             "id": "1",
             "subject": "Cover tab order in all four views, run app_menu.test.tsx and app lint.",
-            "status": "pending"
+            "status": "completed"
           },
           {
             "id": "2",
             "subject": "Set B_439 status to ready after verification.",
-            "status": "pending"
+            "status": "completed"
           }
         ],
-        "updatedAt": "2026-12-28T15:20:30.099Z"
+        "updatedAt": "2026-12-28T15:22:12.041Z"
       },
       "timer": {
         "breakdown": {
           "reasoningMs": 0,
-          "toolMs": 250
+          "toolMs": 35563
         },
-        "elapsedMs": 25155,
-        "runningStartedAt": "2026-12-28T15:21:07.442Z"
+        "elapsedMs": 92447,
+        "runningStartedAt": null
       },
       "title": "implement",
       "usage": {
-        "cachedInputTokens": 86960,
-        "inputTokens": 23365,
-        "outputTokens": 506,
+        "cachedInputTokens": 265642,
+        "inputTokens": 27049,
+        "outputTokens": 1497,
         "reasoningTokens": 0,
-        "totalTokens": 110831
+        "totalTokens": 294188
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -558,6 +728,33 @@
       "rootActionLabel": "complete",
       "startedAt": "2026-12-28T15:14:36.429Z",
       "status": "failed"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T15:22:14.749Z",
+      "conversationIds": [
+        "agent-a64491f9-8292-4b6a-b54c-a4d717af12a7"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-55786fd5-9e9c-4431-bdf9-f093b213494c",
+      "origin": {
+        "cardInternalId": "3bf2c6c1-ff57-40ad-953c-886fbdbcfc68",
+        "kind": "card"
+      },
+      "rootActionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "rootActionLabel": "implement",
+      "startedAt": "2026-12-28T15:20:07.000Z",
+      "status": "completed",
+      "rootConversationId": "agent-a64491f9-8292-4b6a-b54c-a4d717af12a7"
     }
   ],
   "version": 5

@@ -3,7 +3,7 @@ author:
 id: B_439
 internalId: 3bf2c6c1-ff57-40ad-953c-886fbdbcfc68
 title: about and diagram order
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,8 @@ agents:
 policy:
 changedFiles:
   - /C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_439_about_and_diagram_order.md
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
 ---
 
 We currently show the 'diagram' tab after the 'about' tab. this is not ok. the about tab should always be last.
