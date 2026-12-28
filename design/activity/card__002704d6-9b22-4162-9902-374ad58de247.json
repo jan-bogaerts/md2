@@ -2302,6 +2302,38 @@
       "startedAt": "2026-12-28T10:27:39.636Z",
       "status": "completed",
       "rootConversationId": "agent-824b3b12-0d91-4cf1-b6d7-65c3b0775a8d"
+    },
+    {
+      "commits": [
+        {
+          "commit": "5a89c4a01c70bdb7307e09d5056eff4ccce1f6a1",
+          "committedAt": "2026-12-28T14:04:20+01:00",
+          "deletions": 313,
+          "filePaths": [
+            "app/src/components/config/config_page.test.tsx",
+            "app/src/components/config/config_page.tsx",
+            "app/src/components/config/sentry_config_section.grouped.test.tsx",
+            "app/src/components/config/sentry_config_section.tsx",
+            "app/src/components/hooks/use_sentry_draft.ts",
+            "app/src/components/shell/menu/app_menu.test.tsx",
+            "app/src/components/shell/menu/app_menu.tsx",
+            "app/src/services/sentry/sentry_connection_service.node.test.ts",
+            "app/src/services/sentry/sentry_connection_service.ts",
+            "app/src/services/sentry/sentry_import_service.node.test.ts",
+            "app/src/services/sentry/sentry_import_service.ts"
+          ],
+          "filesChanged": 11,
+          "insertions": 459,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-28T14:04:20+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "002704d6-9b22-4162-9902-374ad58de247",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5

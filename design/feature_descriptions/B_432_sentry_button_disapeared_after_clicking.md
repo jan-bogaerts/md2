@@ -9,8 +9,6 @@ affects:
 agents:
   - design/activity/card__002704d6-9b22-4162-9902-374ad58de247.json
 policy:
-branch: b_432_sentry_button_disapeared_after_clicking
-worktree: 3
 changedFiles:
   - app/src/components/config/config_page.test.tsx
   - app/src/components/config/config_page.tsx
