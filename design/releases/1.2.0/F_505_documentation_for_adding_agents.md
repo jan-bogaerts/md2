@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__a3f669b4-956f-415d-b6c7-2021bf3b7060.json
+  - design/releases/1.2.0/card__a3f669b4-956f-415d-b6c7-2021bf3b7060.json
 policy:
 changedFiles:
   - design/architecture/adding_an_agent_provider.md

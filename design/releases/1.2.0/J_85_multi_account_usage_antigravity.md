@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__a57db5c9-117c-43e3-bedb-99332685883f.json
+  - design/releases/1.2.0/card__a57db5c9-117c-43e3-bedb-99332685883f.json
 policy:
 changedFiles:
   - app/src/components/config/agent_accounts_editor.grouped.test.tsx

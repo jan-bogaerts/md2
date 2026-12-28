@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__3bf2c6c1-ff57-40ad-953c-886fbdbcfc68.json
+  - design/releases/1.2.0/card__3bf2c6c1-ff57-40ad-953c-886fbdbcfc68.json
 policy:
 changedFiles:
   - /C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/B_439_about_and_diagram_order.md

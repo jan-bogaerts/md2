@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__f69d16ae-41fe-4ca1-8d3f-8d83d14bd298.json
+  - design/releases/1.2.0/card__f69d16ae-41fe-4ca1-8d3f-8d83d14bd298.json
 policy:
 changedFiles:
   - app/src/components/actions/run/trigger/card_run_button.tsx

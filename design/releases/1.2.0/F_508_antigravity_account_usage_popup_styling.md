@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__3c890830-0ff2-499f-9133-bf1dcbd3f87e.json
+  - design/releases/1.2.0/card__3c890830-0ff2-499f-9133-bf1dcbd3f87e.json
 policy:
 changedFiles:
   - app/src/components/shell/antigravity_rate_limit_details.tsx

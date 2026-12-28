@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__598217eb-a3cb-4a1f-8ac6-c991a69bb308.json
+  - design/releases/1.2.0/card__598217eb-a3cb-4a1f-8ac6-c991a69bb308.json
 policy:
 sentryBaseUrl: https://sentry.io
 sentryIssueId: 164726151

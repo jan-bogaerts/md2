@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__9373a454-e5ca-4c81-aaeb-6a6d45135a44.json
+  - design/releases/1.2.0/card__9373a454-e5ca-4c81-aaeb-6a6d45135a44.json
 policy:
 changedFiles:
   - app/b430_check.cjs

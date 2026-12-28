@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__aaff7faf-2431-480c-8024-dabf532e08dd.json
+  - design/releases/1.2.0/card__aaff7faf-2431-480c-8024-dabf532e08dd.json
 policy:
 changedFiles:
   - app/src/theme/app_theme.ts

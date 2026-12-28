@@ -7,7 +7,7 @@ status: ready
 owner:
 affects:
 agents:
-  - design/activity/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json
+  - design/releases/1.2.0/card__544f8690-8d72-45e6-a5ab-1ab53b99fc80.json
 policy:
 changedFiles:
   - app/src/components/actions/agent/action_agent_capability_fields.grouped.test.tsx

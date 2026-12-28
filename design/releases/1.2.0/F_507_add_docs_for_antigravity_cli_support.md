@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__122c4b6c-3880-4717-adf5-7b8730d19534.json
+  - design/releases/1.2.0/card__122c4b6c-3880-4717-adf5-7b8730d19534.json
 policy:
 changedFiles:
   - README.md

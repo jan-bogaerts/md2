@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__ddade00d-6fb2-4025-9cbd-dbe107606742.json
+  - design/releases/1.2.0/card__ddade00d-6fb2-4025-9cbd-dbe107606742.json
 policy:
 changedFiles:
   - app/src/services/data/remote_control_storage_service.node.test.ts

@@ -7,7 +7,7 @@ status: ready
 owner: 
 affects:
 agents:
-  - design/activity/card__116143e4-6136-4ad3-ac46-a0537a754c03.json
+  - design/releases/1.2.0/card__116143e4-6136-4ad3-ac46-a0537a754c03.json
 policy:
 changedFiles:
   - docs/concepts/actions-and-agents.md
