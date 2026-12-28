@@ -1,6 +1,6 @@
 import { MenuItem, Select, Stack, Typography } from '@mui/material';
 import type { AgentProfile, PermissionMode, SpeedMode, ThinkingLevel } from '../../../../data/agent_profiles';
-import { PERMISSION_MODE_OPTIONS, SPEED_MODE_OPTIONS, THINKING_LEVELS, supportsPermissionMode, supportsThinkingLevel } from '../../../../data/agent_profiles';
+import { PERMISSION_MODE_OPTIONS, SPEED_MODE_OPTIONS, THINKING_LEVELS, supportsPermissionMode, supportsSpeedMode, supportsThinkingLevel } from '../../../../data/agent_profiles';
 import { projectAgentSelection, type AgentSelectionState } from '../../../../data/agent_selection';
 import type { AgentModelOption } from '../../../../data/agent_model_options';
 import type { AgentAccount } from '../../../../data/agent_accounts';
@@ -77,7 +77,7 @@ export function CardSequenceAgentSelection(
                 {PERMISSION_MODE_OPTIONS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
             </Select>
         </> : null}
-        {chosen.agent === 'codex' ? <>
+        {supportsSpeedMode({ name: chosen.agent }) ? <>
             <Typography color="text.secondary" variant="caption">Speed</Typography>
             <Select inputProps={{ 'aria-label': 'Execution speed' }} onChange={handleSpeedChange} size="small" value={chosen.speedMode ?? 'default'}>
                 {SPEED_MODE_OPTIONS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}

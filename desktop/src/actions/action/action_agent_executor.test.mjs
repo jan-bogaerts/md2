@@ -161,21 +161,18 @@ describe('ActionAgentExecutor', () => {
         expect(agentRunnerService.start.mock.calls[0][1]).toMatchObject({ account: initialCodexAccount, providerConversationId: 'initial-thread' });
     });
 
-    it('compacts on the initial account when the session account was removed', async () => {
+    it('refuses to compact a session whose account was removed and asks for another account', async () => {
         const { agentRunnerService, executor, localGitService } = createExecutor({ agentConfigProvider: () => accountConfig() });
         localGitService.loadAgentConversation.mockResolvedValue(conversation({
             actionId: action.id,
             providerSessions: [{ accountId: 'removed-account', agent: 'codex', conversationId: 'removed-thread', lastUsedAt: 'now', synchronizedThroughMessageId: 'm1' }],
         }));
 
-        await executor.execute(executionInput({
+        await expect(executor.execute(executionInput({
             compactOnly: true,
             runInput: { agent: 'codex', conversationId: 'conversation-1', continueFrom: 'activity.json#conversation=conversation-1' },
-        }));
-        expect(agentRunnerService.start.mock.calls[0][1]).toMatchObject({
-            account: initialCodexAccount,
-            providerConversationId: 'removed-thread',
-        });
+        }))).rejects.toMatchObject({ code: 'missing-session-account', message: expect.stringContaining('Select another account') });
+        expect(agentRunnerService.start).not.toHaveBeenCalled();
     });
 
     it('keeps disabled Codex task tracking during compact streaming', async () => {

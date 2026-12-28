@@ -1,4 +1,5 @@
 import { supportsAgentAccounts } from './agent_accounts.mjs';
+import { agentPermissionModes, agentSupports, agentThinkingLevels } from './agent_provider_capabilities.mjs';
 
 export const MODEL_PLACEHOLDER = '{{model}}'
 export const SESSION_ID_PLACEHOLDER = '{{sessionId}}'
@@ -23,34 +24,6 @@ export const PERMISSION_MODE_OPTIONS = [
         value: 'full-access',
     },
 ]
-
-export const CODEX_MAX_THINKING_LEVEL = 'xhigh'
-
-function buildCodexOutputCommand(command, searchEnabled) {
-    return [...command, ...(searchEnabled ? ['--search'] : []), 'exec', '--json']
-}
-
-// Claude reports no patch for files edited through its Bash tool unless this setting is enabled.
-const CLAUDE_OUTPUT_SETTINGS = JSON.stringify({ bashEditDiffEnabled: true })
-
-function buildClaudeOutputCommand(command) {
-    return [...command, '--print', '--verbose', '--output-format', 'stream-json', '--settings', CLAUDE_OUTPUT_SETTINGS]
-}
-
-function buildClaudeStreamingCommand(command) {
-    return [
-        ...buildClaudeOutputCommand(command),
-        '--include-partial-messages',
-        '--input-format',
-        'stream-json',
-        '--permission-prompt-tool',
-        'stdio',
-    ]
-}
-
-function buildCodexStreamingCommand(command) {
-    return [...command, 'app-server', '--stdio']
-}
 
 export const BUILTIN_AGENT_PROFILES = [
     {
@@ -152,7 +125,8 @@ export function migrateAgentProfiles(value) {
 }
 
 // Tolerant variant for reading persisted config: invalid entries are dropped instead of
-// failing app startup, and the built-ins are used when nothing valid remains.
+// failing app startup, and built-in profiles missing from the saved list are appended, so a
+// newly added provider appears while saved overrides and their order stay intact.
 export function normalizeAgentProfiles(value) {
     if (!Array.isArray(value)) return structuredClone(BUILTIN_AGENT_PROFILES)
 
@@ -166,7 +140,9 @@ export function normalizeAgentProfiles(value) {
         }
     }
 
-    return profiles.length > 0 ? profiles : structuredClone(BUILTIN_AGENT_PROFILES)
+    const missingBuiltInProfiles = BUILTIN_AGENT_PROFILES.filter(({ name }) => !names.has(name))
+
+    return [...profiles, ...structuredClone(missingBuiltInProfiles)]
 }
 
 export function mergeAgentProfiles(profiles) {
@@ -207,7 +183,7 @@ export function validateAgentSelection(profiles, selection, source) {
     }
     if (selection.speedMode !== undefined) {
         const speedMode = validateSpeedMode(selection.speedMode, source);
-        if (speedMode !== 'default' && profile.name !== 'codex') {
+        if (speedMode !== 'default' && !supportsSpeedMode(profile)) {
             const error = new Error(`Agent profile does not support speed settings: ${profile.name}`);
             error.code = 'unsupported-speed-mode';
             throw error;
@@ -238,7 +214,28 @@ export function validateSpeedMode(value, source) {
 }
 
 export function supportsModelDiscovery(profile) {
-    return profile.name === 'codex' || profile.name === 'claude';
+    return agentSupports(profile.name, 'modelDiscovery');
+}
+
+/** Explicit speed modes other than `default` need a provider that declares speed support. */
+export function supportsSpeedMode(profile) {
+    return agentSupports(profile.name, 'speedModes');
+}
+
+export function supportsPermissionMode(profile) {
+    return agentPermissionModes(profile.name).length > 0;
+}
+
+/** `none` is always supported because it adds no provider arguments. */
+export function supportsThinkingLevel(profile, thinkingLevel) {
+    const validatedThinkingLevel = validateThinkingLevel(thinkingLevel, `agent profile ${profile.name}`)
+
+    return validatedThinkingLevel === 'none' || agentThinkingLevels(profile.name).includes(validatedThinkingLevel)
+}
+
+/** Streaming needs a provider conversation protocol; custom command profiles run as batch commands. */
+export function supportsAgentStreaming(profile) {
+    return agentSupports(profile.name, 'streaming')
 }
 
 export function validatePermissionMode(value, source) {
@@ -281,149 +278,3 @@ export function buildAgentCommand(profile, model) {
     return [...profile.command]
 }
 
-function buildCodexThinkingCommand(command, thinkingLevel) {
-    const providerLevel = thinkingLevel === 'max' ? CODEX_MAX_THINKING_LEVEL : thinkingLevel
-
-    return [...command, '-c', `model_reasoning_effort=${providerLevel}`]
-}
-
-function buildClaudeThinkingCommand(command, thinkingLevel) {
-    return [...command, '--effort', thinkingLevel]
-}
-
-const PERMISSION_MODE_ARGUMENTS = new Map([
-    ['claude', new Map([
-        ['ask-for-approval', ['--permission-mode', 'acceptEdits']],
-        ['approve-for-me', ['--permission-mode', 'auto']],
-        ['full-access', ['--permission-mode', 'bypassPermissions']],
-    ])],
-    ['codex', new Map([
-        ['ask-for-approval', ['--sandbox', 'workspace-write', '--ask-for-approval', 'on-request']],
-        ['approve-for-me', ['--sandbox', 'workspace-write', '--ask-for-approval', 'on-request', '-c', 'approvals_reviewer=auto_review']],
-        ['full-access', ['--sandbox', 'danger-full-access', '--ask-for-approval', 'never']],
-    ])],
-])
-
-export function supportsPermissionMode(profile) {
-    return PERMISSION_MODE_ARGUMENTS.has(profile.name)
-}
-
-function buildPermissionModeCommand(command, profile, permissionMode) {
-    if (permissionMode === undefined) return command
-    const validatedPermissionMode = validatePermissionMode(permissionMode, `agent profile ${profile.name}`)
-    const adapter = PERMISSION_MODE_ARGUMENTS.get(profile.name)
-    if (!adapter) throw new Error(`Agent profile does not support permission modes: ${profile.name}`)
-
-    return [...command, ...adapter.get(validatedPermissionMode)]
-}
-
-const THINKING_LEVEL_ADAPTERS = new Map([
-    ['claude', buildClaudeThinkingCommand],
-    ['codex', buildCodexThinkingCommand],
-])
-
-export function supportsThinkingLevel(profile, thinkingLevel) {
-    const validatedThinkingLevel = validateThinkingLevel(thinkingLevel, `agent profile ${profile.name}`)
-
-    return validatedThinkingLevel === 'none' || THINKING_LEVEL_ADAPTERS.has(profile.name)
-}
-
-const OUTPUT_COMMAND_ADAPTERS = new Map([
-    ['claude', buildClaudeOutputCommand],
-    ['codex', buildCodexOutputCommand],
-])
-
-const STREAMING_COMMAND_ADAPTERS = new Map([
-    ['claude', buildClaudeStreamingCommand],
-    ['codex', buildCodexStreamingCommand],
-])
-
-function buildCodexResumeCommand(command, sessionId) {
-    const outputArguments = command.slice(-2)
-    if (outputArguments[0] !== 'exec' || outputArguments[1] !== '--json') {
-        throw new Error('Codex execution command is not structured JSON output')
-    }
-
-    return [...command.slice(0, -2), 'exec', 'resume', '--json', sessionId]
-}
-
-function buildClaudeResumeCommand(command, sessionId) {
-    return [...command, '--resume', sessionId]
-}
-
-const RESUME_COMMAND_ADAPTERS = new Map([
-    ['claude', buildClaudeResumeCommand],
-    ['codex', buildCodexResumeCommand],
-])
-
-function buildSpeedCommand(command, profile, settings) {
-    const speedMode = settings.speedMode === undefined ? 'default' : validateSpeedMode(settings.speedMode, 'agent command');
-    if (speedMode === 'default') return command;
-    if (profile.name !== 'codex') throw new Error(`Speed settings are unsupported for ${profile.name}`);
-    if (typeof settings.serviceTier !== 'string' || settings.serviceTier.length === 0) {
-        throw new Error('Explicit speed mode requires a validated provider service tier');
-    }
-
-    return [
-        ...command,
-        ...(speedMode === 'fast' ? ['-c', 'features.fast_mode=true'] : []),
-        '-c', `service_tier=${JSON.stringify(settings.serviceTier)}`,
-    ];
-}
-
-function buildAgentTaskTrackingCommand(command, profile, agentTaskTrackingEnabled) {
-    if (profile.name !== 'codex') return command;
-
-    return [...command, '-c', `tools.update_plan.enabled=${agentTaskTrackingEnabled}`];
-}
-
-export function buildAgentExecutionCommand(profile, model, thinkingLevel, searchEnabled = true, permissionMode = undefined, speedSettings = {}, agentTaskTrackingEnabled = true) {
-    const validatedThinkingLevel = validateThinkingLevel(thinkingLevel, `agent profile ${profile.name}`)
-    let command = buildAgentCommand(profile, model)
-
-    if (validatedThinkingLevel !== 'none') {
-        const thinkingAdapter = THINKING_LEVEL_ADAPTERS.get(profile.name)
-        if (!thinkingAdapter) throw new Error(`Agent profile does not support thinking levels: ${profile.name}`)
-        command = thinkingAdapter(command, validatedThinkingLevel)
-    }
-    command = buildPermissionModeCommand(command, profile, permissionMode)
-    command = buildSpeedCommand(command, profile, speedSettings);
-    command = buildAgentTaskTrackingCommand(command, profile, agentTaskTrackingEnabled);
-
-    const outputAdapter = OUTPUT_COMMAND_ADAPTERS.get(profile.name)
-
-    return outputAdapter ? outputAdapter(command, searchEnabled) : command
-}
-
-export function supportsAgentStreaming(profile) {
-    return STREAMING_COMMAND_ADAPTERS.has(profile.name)
-}
-
-export function buildAgentStreamingCommand(profile, model, thinkingLevel, permissionMode = undefined, speedSettings = {}, agentTaskTrackingEnabled = true) {
-    if (!supportsAgentStreaming(profile)) throw new Error(`Agent profile does not support streaming: ${profile.name}`)
-    const validatedThinkingLevel = validateThinkingLevel(thinkingLevel, `agent profile ${profile.name}`)
-    let command = buildAgentCommand(profile, model)
-
-    if (validatedThinkingLevel !== 'none') {
-        const thinkingAdapter = THINKING_LEVEL_ADAPTERS.get(profile.name)
-        if (!thinkingAdapter) throw new Error(`Agent profile does not support thinking levels: ${profile.name}`)
-        command = thinkingAdapter(command, validatedThinkingLevel)
-    }
-    command = buildPermissionModeCommand(command, profile, permissionMode)
-    command = buildSpeedCommand(command, profile, speedSettings);
-    command = buildAgentTaskTrackingCommand(command, profile, agentTaskTrackingEnabled);
-
-    return STREAMING_COMMAND_ADAPTERS.get(profile.name)(command)
-}
-
-export function buildResumeAgentCommand(profile, sessionId, executionCommand) {
-    const resumeAdapter = RESUME_COMMAND_ADAPTERS.get(profile.name)
-    if (resumeAdapter) {
-        const command = executionCommand ?? buildAgentExecutionCommand(profile, '', 'none', false)
-
-        return resumeAdapter(command, sessionId)
-    }
-    if (!profile.resumeCommand) throw new Error(`Agent profile does not support native resume: ${profile.name}`)
-
-    return profile.resumeCommand.map((argument) => argument.replaceAll(SESSION_ID_PLACEHOLDER, sessionId))
-}

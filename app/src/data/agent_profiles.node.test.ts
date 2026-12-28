@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildResumeAgentCommand, migrateAgentProfiles, validateAgentProfiles, validateAgentSelection } from './agent_profiles'
+import { migrateAgentProfiles, validateAgentProfiles, validateAgentSelection } from './agent_profiles'
 
 describe('agent profile validation', () => {
     it('accepts unlisted models for builtin and custom agents', () => {
@@ -31,7 +31,7 @@ describe('agent profile validation', () => {
         }])
 
         expect(profile).not.toHaveProperty('sessionIdPattern')
-        expect(buildResumeAgentCommand(profile, 'session-1')).toEqual(['agent', 'resume', 'session-1'])
+        expect(profile.resumeCommand).toEqual(['agent', 'resume', '{{sessionId}}'])
     })
 
     it('allows profiles without configured model suggestions or with an unlisted default', () => {

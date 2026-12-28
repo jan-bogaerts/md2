@@ -4,8 +4,7 @@ const { validateAgentModelCatalog } = require('../../../../shared/agent_model_ca
 const { AgentExecutableResolver } = require('./agent_executable_availability');
 const { createAgentEnvironment } = require('./agent_environment');
 const { AgentCatalogProcess } = require('./agent_catalog_process');
-const { readCodexModelCatalog } = require('./codex_model_catalog');
-const { CLAUDE_CATALOG_ARGUMENTS, readClaudeModelCatalog } = require('./claude_model_catalog');
+const { requireAgentProviderCapability } = require('./providers/agent_provider_registry');
 
 /** Cache key of one catalog: an agent's model list depends on the account it is discovered with. */
 function catalogKey(agent, accountId) {
@@ -53,6 +52,7 @@ class AgentModelCatalogService extends EventTarget {
     }
 
     async discover(profile, account) {
+        const { models } = requireAgentProviderCapability(profile.name, 'modelDiscovery');
         const environment = createAgentEnvironment(this.environment, profile.name, false, account);
         const command = buildAgentCommand(profile, defaultModelForProfile(profile));
         const cwd = this.workingDirectory;
@@ -61,11 +61,8 @@ class AgentModelCatalogService extends EventTarget {
         const probe = this.createProbe(profile.name);
         this.activeProbes.add(probe);
         try {
-            const catalogArguments = profile.name === 'codex' ? ['app-server', '--stdio'] : CLAUDE_CATALOG_ARGUMENTS;
-            probe.start(executable, [...command.slice(1), ...catalogArguments], { cwd, env: environment });
-            const result = profile.name === 'codex'
-                ? await readCodexModelCatalog(probe)
-                : await readClaudeModelCatalog(probe);
+            probe.start(executable, [...command.slice(1), ...models.catalogArguments], { cwd, env: environment });
+            const result = await models.readCatalog(probe);
             const discoveredCatalog = { agent: profile.name, accountId: account?.id ?? null, models: result.models };
 
             return this.publish(discoveredCatalog);

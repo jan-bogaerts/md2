@@ -12,6 +12,8 @@ import { remoteConnectionService } from '../data/remote_connection_service';
 import { worktreeService } from '../project/worktree_service'
 import { ActiveScheduleService } from './active_schedule_service'
 import { DEFAULT_AGENT_ACCOUNTS } from '../../data/agent_accounts'
+import { createClaudeAccountUsageProvider } from '../agents/claude_account_usage_provider'
+import { createCodexAccountUsageProvider } from '../agents/codex_account_usage_provider'
 
 function schedule(): ActionSchedule {
     return {
@@ -83,8 +85,10 @@ function createHarness() {
     ) as unknown as DataService
     const service = new ActiveScheduleService({
         actionService,
-        claudeRateLimitService: claudeRateLimits,
-        codexRateLimitService: codexRateLimits,
+        accountUsageProviders: [
+            createClaudeAccountUsageProvider(claudeRateLimits),
+            createCodexAccountUsageProvider(codexRateLimits),
+        ],
         dataService: serviceData,
         getActionsFolder: () => 'design/actions',
         getBridge: () => bridge as never,

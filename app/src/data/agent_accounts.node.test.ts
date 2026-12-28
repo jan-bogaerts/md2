@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     DEFAULT_AGENT_ACCOUNTS,
+    normalizeAgentAccounts,
     resolveAgentAccount,
     resolveAgentAccounts,
     validateAgentAccounts,
@@ -73,6 +74,16 @@ describe('agent accounts', () => {
         const upperCase = { ...workAccount, configDirectory: '/home/me/.Codex-private' }
 
         expect(validateAgentAccounts([...DEFAULT_AGENT_ACCOUNTS, upperCase, privateAccount], 'test')).toHaveLength(4)
+    })
+
+    it('gives a restored initial account a free name that passes strict validation', () => {
+        const defaultNamedAccount: AgentAccount = { ...workAccount, name: 'Default' }
+        const claudeInitial = DEFAULT_AGENT_ACCOUNTS.filter(({ agent }) => agent === 'claude')
+
+        const { accounts } = normalizeAgentAccounts([...claudeInitial, defaultNamedAccount], 'test')
+
+        expect(accounts.find(({ id }) => id === 'codex-initial')).toMatchObject({ name: 'Default 2' })
+        expect(validateAgentAccounts(accounts, 'test')).toEqual(accounts)
     })
 
     it('falls back for removed accounts while rejecting cross-agent and custom-profile selections', () => {

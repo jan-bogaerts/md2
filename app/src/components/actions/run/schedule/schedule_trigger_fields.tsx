@@ -5,6 +5,7 @@ import type { ChangeEvent } from 'react'
 import type { ActionScheduleAccountTracker, ActionScheduleCardOption } from './action_schedule_options'
 import type { ActionScheduleSnapshot, ActionScheduleTriggerType } from './action_schedule_store'
 import type { AgentAccount } from '../../../../data/agent_accounts'
+import { agentProvidersSupporting } from '../../../../data/agent_provider_capabilities'
 
 export type ScheduleTriggerType = ActionScheduleTriggerType | 'now'
 export type ScheduleTriggerSnapshot = ActionScheduleSnapshot | { triggerType: 'now' }
@@ -27,7 +28,6 @@ interface ScheduleTriggerFieldsProps {
     targetStates: string[]
 }
 
-const AGENTS = [{ label: 'Claude', value: 'claude' }, { label: 'Codex', value: 'codex' }]
 
 function trackerValue(limitId: string, windowId: string) {
     return JSON.stringify([limitId, windowId])
@@ -89,7 +89,7 @@ export function ScheduleTriggerFields(props: ScheduleTriggerFieldsProps) {
                 <Stack spacing={1}>
                     <Typography color="text.secondary" variant="caption">Agent</Typography>
                     <Select inputProps={{ 'aria-label': 'Agent' }} onChange={handleAgentChange} size="small" value={snapshot.agent}>
-                        {AGENTS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                        {agentProvidersSupporting('accountUsage').map(({ id, label }) => <MenuItem key={id} value={id}>{label}</MenuItem>)}
                     </Select>
                     {snapshot.agent ? (
                         <>

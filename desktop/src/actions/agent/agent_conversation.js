@@ -194,7 +194,7 @@ function updateProviderSession(run, synchronizedThroughMessageId, completedAt) {
 
     const sessions = run.conversation.providerSessions;
     const current = findProviderSession(sessions, run.agent, run.accountId);
-    const usageBaseline = run.claudeUsageTracker?.conversationId === conversationId ? run.claudeUsageTracker.usageBaseline : null;
+    const usageBaseline = run.usageTracker?.conversationId === conversationId ? run.usageTracker.usageBaseline : null;
     const nextSession = {
         ...(run.accountId ? { accountId: run.accountId } : {}),
         agent: run.agent,

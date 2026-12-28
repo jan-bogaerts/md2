@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentConversationEvent } from '../../../../data/data_types'
 import { AppThemeProvider } from '../../../../theme/theme_provider'
 import {
-    ClaudeAuthenticationRequiredError,
-} from './claude_authentication_required_error'
-import { isClaudeAuthenticationRequiredEvent } from './claude_authentication_required_event'
+    AgentAuthenticationRequiredError,
+} from './agent_authentication_required_error'
+import { isAgentAuthenticationRequiredEvent } from './agent_authentication_required_event'
 
 const agentAccountService = vi.hoisted(() => ({ login: vi.fn(async () => undefined) }))
 
@@ -26,7 +26,7 @@ const authenticationError: AgentConversationEvent = {
     type: 'error',
 }
 
-describe('ClaudeAuthenticationRequiredError', () => {
+describe('AgentAuthenticationRequiredError', () => {
     afterEach(() => {
         cleanup()
         agentAccountService.login.mockClear()
@@ -34,12 +34,12 @@ describe('ClaudeAuthenticationRequiredError', () => {
     })
 
     it('shows recovery guidance and starts login for the affected account', async () => {
-        if (!isClaudeAuthenticationRequiredEvent(authenticationError)) throw new Error('Invalid authentication error fixture')
+        if (!isAgentAuthenticationRequiredEvent(authenticationError)) throw new Error('Invalid authentication error fixture')
         const user = userEvent.setup()
 
         render(
             <AppThemeProvider>
-                <ClaudeAuthenticationRequiredError event={authenticationError} />
+                <AgentAuthenticationRequiredError event={authenticationError} />
             </AppThemeProvider>,
         )
         await user.click(screen.getByRole('button', { name: 'Log in' }))

@@ -1,14 +1,10 @@
 const { AgentExecutableResolver } = require('./agent_executable_availability');
 const { createAgentAccountEnvironment } = require('./agent_account_environment');
-const { ClaudeUsagePoller } = require('./claude_usage_poller');
-const { CodexUsagePoller } = require('./codex_usage_poller');
 const { CodexResetCreditRedeemer } = require('./codex_reset_credit_redeemer');
 const { AgentUsagePollContext } = require('./agent_usage_poll_context');
-const { publishClaudeRuntimeEvent, publishCodexRuntimeEvent } = require('./agent_runtime_usage');
+const { agentProvidersWith, findAgentProvider } = require('./providers/agent_provider_registry');
 const { terminateProcessTree } = require('../process_tree');
 const { requireRootPath } = require('../../git/git_commands');
-
-const USAGE_POLL_AGENTS = ['claude', 'codex'];
 
 function contextKey(agent, accountId) {
     return `${agent}/${accountId}`;
@@ -43,10 +39,8 @@ class AgentUsagePollService {
         this.now = dependencies.now ?? Date.now;
         this.setTimeout = dependencies.setTimeout ?? setTimeout;
         const terminate = dependencies.terminateProcessTree ?? terminateProcessTree;
-        this.createClaudeUsagePoller = dependencies.createClaudeUsagePoller
-            ?? ((onRuntimeEvent) => new ClaudeUsagePoller({ onRuntimeEvent }));
-        this.createCodexUsagePoller = dependencies.createCodexUsagePoller
-            ?? ((onRuntimeEvent) => new CodexUsagePoller({ onRuntimeEvent, terminateProcessTree: terminate }));
+        this.terminateProcessTree = terminate;
+        this.createUsagePoller = dependencies.createUsagePoller ?? null;
         this.createCodexResetCreditRedeemer = dependencies.createCodexResetCreditRedeemer
             ?? (() => new CodexResetCreditRedeemer({ terminateProcessTree: terminate }));
         this.publishRuntimeEvent = this.publishRuntimeEvent.bind(this);
@@ -75,7 +69,7 @@ class AgentUsagePollService {
         if (!Array.isArray(accounts)) throw new Error('Usage polling requires agent accounts');
         if (this.stopped || this.cwd === null) return;
         const wanted = new Map();
-        for (const agent of USAGE_POLL_AGENTS) {
+        for (const { id: agent } of agentProvidersWith('accountUsage')) {
             const profile = profiles.find(({ name }) => name === agent);
             if (!profile) continue;
             for (const account of accounts.filter((candidate) => candidate.agent === agent)) {
@@ -108,7 +102,7 @@ class AgentUsagePollService {
         if (activeRedemption) return activeRedemption;
         const context = this.contexts.get(contextKey('codex', accountId));
         if (!context) throw new Error('Codex account is not active');
-        const launchRequest = context.codexRuntimeRequest();
+        const launchRequest = context.runtimeRequest();
         const redeemer = this.createCodexResetCreditRedeemer();
         const redemption = this.redeemCodexResetCredit(redeemer, accountId, creditId, idempotencyKey, launchRequest);
         this.activeCodexRedemptions.set(accountId, redemption);
@@ -142,7 +136,10 @@ class AgentUsagePollService {
     }
 
     createContext(profile, account) {
-        const createPoller = profile.name === 'claude' ? this.createClaudeUsagePoller : this.createCodexUsagePoller;
+        const { usage } = findAgentProvider(profile.name);
+        const createPoller = (onRuntimeEvent) => (this.createUsagePoller
+            ? this.createUsagePoller(profile.name, onRuntimeEvent)
+            : usage.createUsagePoller({ onRuntimeEvent, terminateProcessTree: this.terminateProcessTree }));
 
         return new AgentUsagePollContext({
             account,
@@ -152,6 +149,7 @@ class AgentUsagePollService {
             environment: createAgentAccountEnvironment(this.environment, account),
             executableResolver: this.executableResolver,
             now: this.now,
+            pollMode: usage.pollMode,
             profile,
             publishRuntimeEvent: this.publishRuntimeEvent,
             setTimeout: this.setTimeout,
@@ -159,9 +157,7 @@ class AgentUsagePollService {
     }
 
     publishRuntimeEvent(agent, accountId, event, recordUsage) {
-        if (agent === 'claude') return publishClaudeRuntimeEvent(this.runtimeServices, accountId, event, recordUsage);
-
-        return publishCodexRuntimeEvent(this.runtimeServices, accountId, event, recordUsage);
+        return findAgentProvider(agent).usage.publishRuntimeEvent(this.runtimeServices, accountId, event, recordUsage);
     }
 }
 

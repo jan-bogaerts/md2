@@ -12,6 +12,7 @@ import {
     supportsThinkingLevel,
     THINKING_LEVELS,
     validateSpeedMode,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles'
 import {
     projectAgentSelection,
@@ -85,7 +86,8 @@ export function ActionAgentCapabilityFields(props: ActionAgentCapabilityFieldsPr
         onChange({
             ...definition, agent: projected.agent, model: projected.model, thinkingLevel: projected.thinkingLevel,
             accountId: supportsAgentAccounts(projected.agent) ? projected.accountId : undefined,
-            speedMode: projected.agent === 'codex' ? projected.speedMode : undefined,
+            permissionMode: supportsPermissionMode({ name: projected.agent }) ? definition.permissionMode : undefined,
+            speedMode: supportsSpeedMode({ name: projected.agent }) ? projected.speedMode : undefined,
         });
     }
 
@@ -250,7 +252,7 @@ export function ActionAgentCapabilityFields(props: ActionAgentCapabilityFieldsPr
                     ))}
                 </ActionEditorField>
             </Stack>
-            {definition.agent === 'codex' ? (
+            {!!definition.agent && supportsSpeedMode({ name: definition.agent }) ? (
                 <ActionEditorField
                     error={!!errors.speedMode}
                     fieldId="action-speed-mode"

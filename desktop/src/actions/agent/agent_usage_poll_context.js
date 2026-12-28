@@ -25,8 +25,9 @@ class AgentUsagePollContext {
         this.handleObservedEvent = this.handleObservedEvent.bind(this);
         this.handleRecordedEvent = this.handleRecordedEvent.bind(this);
         this.handleTick = this.handleTick.bind(this);
-        // Claude polls repeat while work happens, so their results are recorded; the one Codex poll is an initial observation.
-        this.poller = createPoller(profile.name === 'claude' ? this.handleRecordedEvent : this.handleObservedEvent);
+        this.repeating = options.pollMode === 'repeating';
+        // Repeating polls happen while work happens, so their results are recorded; a single initial poll is only an observation.
+        this.poller = createPoller(this.repeating ? this.handleRecordedEvent : this.handleObservedEvent);
     }
 
     /** Whether this context still polls the given profile command and account configuration directory. */
@@ -48,7 +49,7 @@ class AgentUsagePollContext {
             return;
         }
         this.executable = executable;
-        if (this.profile.name !== 'claude') {
+        if (!this.repeating) {
             this.poller.requestPoll({ argumentsList: configuredArguments, cwd: this.cwd, env: this.environment, executable, observedAt });
             return;
         }
@@ -57,23 +58,23 @@ class AgentUsagePollContext {
         this.scheduleTick();
     }
 
-    /** Refreshes usage after a run of this account; Codex reports it inside its own protocol instead. */
+    /** Refreshes usage after a run of this account; a provider with a single initial poll reports it inside its protocol instead. */
     requestRunPoll({ cwd, env, executable }) {
-        if (this.stopped || this.profile.name !== 'claude') return;
+        if (this.stopped || !this.repeating) return;
         this.poller.requestPoll({ cwd, env, executable });
     }
 
-    /** Returns resolved launch settings for an account-scoped Codex runtime operation. */
-    codexRuntimeRequest() {
-        if (this.stopped || this.profile.name !== 'codex') throw new Error('Codex account runtime is not available');
-        if (!this.executable) throw new Error('Codex executable is not available for this account');
+    /** Returns resolved launch settings for an account-scoped provider runtime operation. */
+    runtimeRequest() {
+        if (this.stopped) throw new Error(`${this.profile.name} account runtime is not available`);
+        if (!this.executable) throw new Error(`${this.profile.name} executable is not available for this account`);
         const [, ...argumentsList] = this.profile.command;
 
         return { argumentsList, cwd: this.cwd, env: this.environment, executable: this.executable };
     }
 
     /**
-     * Keeps the Claude usage poll repeating, whatever the previous one returned. The poller's own
+     * Keeps a repeating usage poll repeating, whatever the previous one returned. The poller's own
      * cooldown stays the floor between poll starts, so an interval poll and a run-triggered poll
      * never put two processes of this account side by side.
      */

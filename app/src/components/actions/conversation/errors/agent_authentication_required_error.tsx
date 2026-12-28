@@ -1,13 +1,13 @@
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { agentAccountService } from '../../../../services/agents/agent_account_service'
-import type { ClaudeAuthenticationRequiredEvent } from './claude_authentication_required_event'
+import type { AgentAuthenticationRequiredEvent } from './agent_authentication_required_event'
 
-interface ClaudeAuthenticationRequiredErrorProps {
-    event: ClaudeAuthenticationRequiredEvent
+interface AgentAuthenticationRequiredErrorProps {
+    event: AgentAuthenticationRequiredEvent
 }
 
 /** Offers the existing account login flow without changing or rerunning the failed conversation. */
-export function ClaudeAuthenticationRequiredError({ event }: ClaudeAuthenticationRequiredErrorProps) {
+export function AgentAuthenticationRequiredError({ event }: AgentAuthenticationRequiredErrorProps) {
     const login = () => {
         void agentAccountService.login(event.accountId)
     }

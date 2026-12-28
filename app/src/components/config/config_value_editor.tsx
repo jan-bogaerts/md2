@@ -31,6 +31,7 @@ import {
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
     type AgentProfile,
+    supportsSpeedMode,
 } from '../../data/agent_profiles'
 import {
     projectAgentSelection,
@@ -253,7 +254,7 @@ export function ConfigValueEditor(props: ConfigValueEditorProps) {
                         ))}
                     </TextField>
                 </Stack>
-                {selection.activeAgent === 'codex' ? (
+                {supportsSpeedMode({ name: selection.activeAgent }) ? (
                     <TextField disabled={disabled} label="Speed" name="speedMode" onChange={handleDesktopSelectionChange}
                         select size="small" sx={{ mt: 1, minWidth: 180 }} value={activeSettings.speedMode ?? 'default'}>
                         {SPEED_MODE_OPTIONS.map(({ label, value }) => (

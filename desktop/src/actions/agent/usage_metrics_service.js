@@ -2,6 +2,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const { initialAgentAccountId } = require('../../../../shared/agent_accounts.mjs');
+const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
+const { findAgentProvider } = require('./providers/agent_provider_registry');
 const { ensureInsideRoot } = require('../../git/git_commands');
 const { projectKey, projectOperationCoordinator } = require('../../project/project_operation_coordinator');
 const { uncommittedProjectWrites } = require('../../project/uncommitted_project_writes');
@@ -27,16 +29,8 @@ const CSV_HEADER = CSV_COLUMNS.join(',');
 // Files written before account switching lack the trailing account column; their rows belong to the initial account.
 const LEGACY_CSV_COLUMNS = CSV_COLUMNS.slice(0, -1);
 const LEGACY_CSV_HEADER = LEGACY_CSV_COLUMNS.join(',');
-const DEFAULT_LIMIT_ID = 'default';
-const SUPPORTED_PROVIDERS = new Set(['claude', 'codex']);
-const UNIX_MILLISECONDS_THRESHOLD = 1_000_000_000_000;
 const USAGE_METRICS_FILE = 'usage_metrics.csv';
-const CLAUDE_CALCULATION_WINDOW_ID = 'weekly';
 const RESET_TIMESTAMP_TOLERANCE_MS = 60_000;
-const CLAUDE_WINDOW_DURATIONS = new Map([
-    ['five_hour', 300],
-    ['weekly', 10_080],
-]);
 
 function csvValue(value) {
     const text = value === null || value === undefined ? '' : String(value);
@@ -149,11 +143,13 @@ function validIsoTimestamp(value) {
     return isoTimestamp(Date.parse(value)) === value;
 }
 
-function resetTimestampMilliseconds(provider, resetTimestamp) {
-    if (!validTimestamp(resetTimestamp)) return null;
-    if (provider === 'codex' && resetTimestamp < UNIX_MILLISECONDS_THRESHOLD) return resetTimestamp * 1000;
+/** Token usage applies to every registered provider; account windows only to providers that declare account usage. */
+function recordsTokenUsage(provider) {
+    return findAgentProvider(provider) !== null;
+}
 
-    return resetTimestamp;
+function recordsAccountUsage(provider) {
+    return agentSupports(provider, 'accountUsage');
 }
 
 function validTokenCount(value) {
@@ -188,82 +184,36 @@ function sameAccountWindow(leftResetTimestamp, rightResetTimestamp) {
     return Math.abs(Date.parse(leftResetTimestamp) - Date.parse(rightResetTimestamp)) <= RESET_TIMESTAMP_TOLERANCE_MS;
 }
 
-function normalizeAccountWindow(provider, limitId, windowId, windowDurationMinutes, window) {
-    if (!window || typeof window !== 'object' || Array.isArray(window)) return null;
+/** Validates one provider window; providers already report reset times in milliseconds. */
+function normalizeAccountWindow({ limitId, resetsAt, usedPercent, windowDurationMinutes, windowId }) {
     if (typeof limitId !== 'string' || limitId.length === 0) return null;
     if (typeof windowId !== 'string' || windowId.length === 0) return null;
-    if (!validTimestamp(window.resetsAt)) return null;
-    if (!Number.isFinite(window.usedPercent) || window.usedPercent < 0 || window.usedPercent > 100) return null;
+    if (!validTimestamp(resetsAt)) return null;
+    if (!Number.isFinite(usedPercent) || usedPercent < 0 || usedPercent > 100) return null;
     if (!Number.isFinite(windowDurationMinutes) || windowDurationMinutes <= 0) return null;
-    const resetTime = isoTimestamp(resetTimestampMilliseconds(provider, window.resetsAt));
+    const resetTime = isoTimestamp(resetsAt);
     if (!resetTime) return null;
 
-    return {
-        limitId,
-        resetsAt: resetTime,
-        usedPercent: window.usedPercent,
-        windowDurationMinutes,
-        windowId,
-    };
+    return { limitId, resetsAt: resetTime, usedPercent, windowDurationMinutes, windowId };
 }
 
-function codexAccountWindows(snapshot) {
-    if (!Array.isArray(snapshot.buckets)) return null;
-    const windows = [];
-    for (const bucket of snapshot.buckets) {
-        if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) return null;
-        if (typeof bucket.limitId !== 'string' || bucket.limitId.length === 0) return null;
-        for (const windowId of ['primary', 'secondary']) {
-            const window = bucket[windowId];
-            if (window === null || window === undefined) continue;
-            const normalized = normalizeAccountWindow(
-                'codex',
-                bucket.limitId,
-                windowId,
-                window.windowDurationMins,
-                window,
-            );
-            if (!normalized) return null;
-            windows.push(normalized);
-        }
-    }
+/** Null when any window the provider reports is malformed: a partial measurement would distort the metrics. */
+function normalizeAccountWindows(provider, snapshot) {
+    const providerWindows = findAgentProvider(provider).usage.metricWindows(snapshot);
+    if (!providerWindows) return null;
+    const windows = providerWindows.map(normalizeAccountWindow);
 
-    return windows;
-}
-
-/**
- * Only the calculation window is recorded, so only that one is normalized: a session window Claude
- * reported without a reset time must not discard the weekly measurement that came with it.
- */
-function claudeAccountWindows(snapshot) {
-    if (!Array.isArray(snapshot.windows)) return null;
-    const windows = [];
-    for (const window of snapshot.windows) {
-        const windowDurationMinutes = CLAUDE_WINDOW_DURATIONS.get(window?.id);
-        if (!windowDurationMinutes) return null;
-        if (window.id !== CLAUDE_CALCULATION_WINDOW_ID) continue;
-        const normalized = normalizeAccountWindow(
-            'claude',
-            DEFAULT_LIMIT_ID,
-            window.id,
-            windowDurationMinutes,
-            window,
-        );
-        if (!normalized) return null;
-        windows.push(normalized);
-    }
-
-    return windows;
+    return windows.every((window) => window !== null) ? windows : null;
 }
 
 function normalizeAccountSnapshot(provider, snapshot) {
-    if (!SUPPORTED_PROVIDERS.has(provider)) return null;
+    if (!recordsAccountUsage(provider)) return null;
     if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return null;
     if (snapshot.available !== true || !validTimestamp(snapshot.observedAt)) return null;
     if (!validAccountId(snapshot.accountId)) return null;
     const recordedAt = isoTimestamp(snapshot.observedAt);
     if (!recordedAt) return null;
-    const windows = provider === 'codex' ? codexAccountWindows(snapshot) : claudeAccountWindows(snapshot);
+    const windows = normalizeAccountWindows(provider, snapshot);
     if (!windows || windows.length === 0) return null;
     const windowKeys = windows.map(({ limitId, windowId }) => accountKey(provider, snapshot.accountId, limitId, windowId));
     if (new Set(windowKeys).size !== windows.length) return null;
@@ -314,7 +264,7 @@ function recordAccountId(values) {
 
 function validRestoredAccountRecord(values) {
     if (!values) return false;
-    if (values.record_type !== 'account_usage' || !SUPPORTED_PROVIDERS.has(values.provider)) return false;
+    if (values.record_type !== 'account_usage' || !recordsAccountUsage(values.provider)) return false;
     if (!values.limit_id || !values.window_id || !validIsoTimestamp(values.recorded_at)) return false;
     if (!validIsoTimestamp(values.resets_at) || !Number.isFinite(Number(values.used_percent))) return false;
     if (!Number.isFinite(Number(values.window_duration_minutes)) || Number(values.window_duration_minutes) <= 0) return false;
@@ -409,7 +359,7 @@ class UsageMetricsService {
         const filePath = this.requireFilePath();
         const usage = normalizeTokenUsage(usageValue);
         const recordedAt = isoTimestamp(recordedAtValue);
-        if (!SUPPORTED_PROVIDERS.has(provider) || !validAccountId(accountId) || !usage || !recordedAt) return false;
+        if (!recordsTokenUsage(provider) || !validAccountId(accountId) || !usage || !recordedAt) return false;
 
         return this.runNonFatal(filePath, async () => {
             const state = await this.loadFileState(filePath);

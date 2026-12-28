@@ -5,7 +5,7 @@ import { AGENT_RESULT_MAX_LENGTH } from '../../../../shared/agent_conversations.
 const require = createRequire(import.meta.url);
 const { CLAUDE_TURN_END_GRACE_MS } = require('./agent_claude_streaming_adapter');
 const { createAgentProviderProtocolParser } = require('./agent_provider_protocol');
-const { createAgentStreamingAdapter } = require('./agent_streaming_adapter');
+const { createAgentStreamingAdapter } = require('./agent_streaming_adapter_factory');
 const { createRun } = require('./agent_run_state');
 const { AgentRunnerService } = require('./agent_runner_service');
 const { AgentStreamingEventPublisher } = require('./agent_streaming_event_publisher');

@@ -1,4 +1,5 @@
 import { initialAgentAccountId } from '../../data/agent_accounts'
+import { agentSupports, findAgentProviderCapabilities } from '../../data/agent_provider_capabilities'
 import type { ProjectReference, StorageService } from '../../data/data_types'
 import { register } from '../service_injector'
 
@@ -30,7 +31,6 @@ export interface ProjectUsageMetricsSnapshot {
 
 const USAGE_METRICS_FILE = 'usage_metrics.csv'
 const RESET_TIMESTAMP_TOLERANCE_MS = 60_000
-const SUPPORTED_PROVIDERS = new Set(['claude', 'codex'])
 const METRICS_COLUMNS = [
     'recorded_at',
     'record_type',
@@ -175,7 +175,7 @@ function parseCsvRecords(content: string) {
 }
 
 function isValidAccountUsageRecord(record: Record<string, string>) {
-    if (!SUPPORTED_PROVIDERS.has(record.provider) || !record.limit_id || !record.window_id) return false
+    if (!agentSupports(record.provider, 'accountUsage') || !record.limit_id || !record.window_id) return false
     if (!isValidIsoTimestamp(record.recorded_at) || !isValidIsoTimestamp(record.resets_at)) return false
     if (!Number.isFinite(Number(record.window_duration_minutes)) || Number(record.window_duration_minutes) <= 0) return false
     if (!Number.isFinite(Number(record.used_percent))) return false
@@ -230,7 +230,7 @@ export function parseUsageMetrics(content: string): Omit<ProjectUsageMetricsSnap
         if (!record) throw new Error(`Invalid usage metrics column count at row ${rowNumber}`)
         if (!isValidIsoTimestamp(record.recorded_at)) throw new Error(`Invalid usage metrics recorded_at at row ${rowNumber}`)
         if (record.record_type !== 'token_usage') throw new Error(`Invalid usage metrics record_type at row ${rowNumber}`)
-        if (!SUPPORTED_PROVIDERS.has(record.provider)) throw new Error(`Invalid usage metrics provider at row ${rowNumber}`)
+        if (!findAgentProviderCapabilities(record.provider)) throw new Error(`Invalid usage metrics provider at row ${rowNumber}`)
         const inputTokens = parseNonNegativeInteger(record.input_tokens, 'input_tokens', rowNumber)
         const cachedInputTokens = parseNonNegativeInteger(record.cached_input_tokens, 'cached_input_tokens', rowNumber)
         const outputTokens = parseNonNegativeInteger(record.output_tokens, 'output_tokens', rowNumber)

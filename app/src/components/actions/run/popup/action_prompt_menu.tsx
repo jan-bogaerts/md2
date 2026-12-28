@@ -6,6 +6,8 @@ import { Badge, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip 
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type MouseEvent } from 'react';
 import type { ActionContext } from '../../../../data/action_context';
 import type { ActionForEachConfig, JsonValue } from '../../../../data/action_run_types';
+import type { AgentConversation } from '../../../../data/data_types';
+import { agentSupports } from '../../../../data/agent_provider_capabilities';
 import { getElectronActionBridge } from '../../../../data/electron_action_bridge';
 import { generateUuid } from '../../../../data/uuid';
 import {
@@ -38,6 +40,16 @@ function findConversation(conversationStore: ActionConversationStore, conversati
     return conversationStore.getSnapshot().conversations.find(({ id }) => id === conversationId) ?? null;
 }
 
+/** The provider a compact request targets: the live run's provider, else the most recently used provider session. */
+function compactProvider(displayed: AgentConversation | null, liveConversationId: string | null, liveProvider: string | null) {
+    if (!displayed) return null;
+    const session = displayed.providerSessions.reduce<AgentConversation['providerSessions'][number] | null>(
+        (latest, candidate) => !latest || candidate.lastUsedAt > latest.lastUsedAt ? candidate : latest, null,
+    );
+
+    return displayed.id === liveConversationId ? liveProvider ?? session?.agent ?? null : session?.agent ?? null;
+}
+
 /** Owns prompt menu interaction, attachment picking, and captured compact targets. */
 export function ActionPromptMenu({ actionId, bindingStore, context, conversationStore, inputStore, promptDraft }: ActionPromptMenuProps) {
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -58,6 +70,8 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
     const requests = useActionCompactRequests(conversationId);
     const queuedCount = requests.filter(({ state }) => state === 'queued').length;
     const compactRunning = requests.some(({ state }) => state === 'running');
+    const provider = compactProvider(displayed, liveConversation?.id ?? null, liveProvider);
+    const compactUnsupported = !!provider && !agentSupports(provider, 'compaction');
     const openMenu = (event: MouseEvent<HTMLButtonElement>) => setAnchor(event.currentTarget);
     const closeMenu = () => setAnchor(null);
     const openFiles = () => {
@@ -138,10 +152,6 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
         closeMenu();
         try {
             if (!displayed || !displayed.entries.some(({ kind }) => kind === 'message')) throw new Error('There is nothing to compact');
-            const session = displayed.providerSessions.reduce<typeof displayed.providerSessions[number] | null>(
-                (latest, candidate) => !latest || candidate.lastUsedAt > latest.lastUsedAt ? candidate : latest, null,
-            );
-            const provider = displayed.id === liveConversation?.id ? liveProvider ?? session?.agent : session?.agent;
             if (!provider) {
                 dialogService.displayError(MISSING_PROVIDER_SESSION_FOR_COMPACT);
                 return;
@@ -182,7 +192,7 @@ export function ActionPromptMenu({ actionId, bindingStore, context, conversation
                 </IconButton>
             </Tooltip>
             <Menu anchorEl={anchor} onClose={closeMenu} open={!!anchor}>
-                <MenuItem disabled={compactRunning} onClick={compact}>
+                <MenuItem disabled={compactRunning || compactUnsupported} onClick={compact}>
                     <ListItemIcon><CompressOutlined fontSize="small" /></ListItemIcon>
                     <ListItemText primary="Compact" />
                 </MenuItem>

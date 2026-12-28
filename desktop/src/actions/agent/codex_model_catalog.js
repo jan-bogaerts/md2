@@ -1,3 +1,5 @@
+const { redactSecrets } = require('./agent_secret_redaction');
+
 const MAX_CATALOG_PAGES = 20;
 
 function codexModel(model) {
@@ -36,4 +38,19 @@ async function readCodexModelCatalog(probe) {
     return { models };
 }
 
-module.exports = { readCodexModelCatalog };
+/** Codex JSON-RPC framing of the catalog process; responses settle the pending request with their ID. */
+const codexCatalogProtocol = {
+    formatRequest: (identifier, method, params) => ({ id: identifier, method, params }),
+    settleResponse(message, pending, secretValues) {
+        const completion = pending.get(message.id);
+        if (!completion) return;
+        pending.delete(message.id);
+        if (message.error) {
+            completion.reject(new Error(redactSecrets(message.error.message ?? 'Codex model discovery failed', secretValues)));
+        }
+        else if (Object.hasOwn(message, 'result')) completion.resolve(message.result);
+        else completion.reject(new Error('Codex model discovery response is missing its result'));
+    },
+};
+
+module.exports = { codexCatalogProtocol, readCodexModelCatalog };

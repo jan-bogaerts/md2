@@ -8,7 +8,7 @@ const codexAccount = DEFAULT_AGENT_ACCOUNTS.find(({ agent }) => agent === 'codex
 
 describe('action schedule options', () => {
     it('projects exact live account windows and keeps reset-less windows visible', () => {
-        const trackers = accountTrackerOptions(
+        const claudeTrackers = accountTrackerOptions(
             claudeAccount,
             {
                 receivedAt: 1,
@@ -20,10 +20,11 @@ describe('action schedule options', () => {
                     windows: [{ id: 'five_hour', resetsAt: null, usedPercent: 20 }],
                 },
             },
+        )
+        const codexTrackers = accountTrackerOptions(
             codexAccount,
             {
                 receivedAt: 1,
-                redemption: { activeCreditId: null, outcome: null, redeeming: false },
                 stale: false,
                 snapshot: {
                     accountId: 'codex-initial',
@@ -44,7 +45,7 @@ describe('action schedule options', () => {
             },
         )
 
-        expect(trackers).toEqual([
+        expect([...claudeTrackers, ...codexTrackers]).toEqual([
             expect.objectContaining({ agent: 'claude', expectedResetAt: null, limitId: 'default', windowId: 'five_hour' }),
             expect.objectContaining({agent: 'codex', expectedResetAt: '2027-01-15T08:00:00.000Z', limitId: 'codex,pro', windowId: 'primary'}),
         ])
@@ -59,16 +60,8 @@ describe('action schedule options', () => {
 
         expect(cardScheduleOptions(cards, 'current')).toEqual([{cardInternalId: 'other', label: 'Other · design/F_2.md', registrationState: 'doing'}])
         expect(scheduleTargetStates([{ alwaysVisible: true, state: 'ready' }])).toEqual(['ready'])
-        expect(accountTrackerOptions(
-            claudeAccount,
-            { receivedAt: null, snapshot: null, stale: false },
-            codexAccount,
-            {
-                receivedAt: 1,
-                redemption: { activeCreditId: null, outcome: null, redeeming: false },
-                snapshot: null,
-                stale: true,
-            },
-        )).toEqual([])
+        expect(accountTrackerOptions(claudeAccount, { receivedAt: null, snapshot: null, stale: false })).toEqual([])
+        expect(accountTrackerOptions(codexAccount, { receivedAt: 1, snapshot: null, stale: true })).toEqual([])
+        expect(accountTrackerOptions(null, null)).toEqual([])
     })
 })

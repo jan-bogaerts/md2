@@ -28,8 +28,7 @@ function pollServiceFixture(overrides = {}) {
     };
     const service = new AgentUsagePollService({
         clearTimeout: vi.fn(),
-        createClaudeUsagePoller: createPoller('claude'),
-        createCodexUsagePoller: createPoller('codex'),
+        createUsagePoller: (agent, onRuntimeEvent) => createPoller(agent)(onRuntimeEvent),
         environment: { CLAUDE_CONFIG_DIR: '/inherited/claude', NODE_OPTIONS: '--inspect', PATH: '/bin' },
         executableResolver: { find: vi.fn(async (executable) => `/tools/${executable}.cmd`) },
         now: () => 10,

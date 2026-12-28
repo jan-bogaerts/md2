@@ -98,6 +98,8 @@ export type ConfigValues = ConfigValueTypes
 export interface DesktopConfigValues {
     agentSelection: AgentSelectionState
     agentAccounts: AgentAccount[]
+    /** Saved accounts the desktop skipped while loading; reported to the user, never saved. */
+    agentAccountWarnings?: string[]
     agentProfiles: AgentProfile[]
     agentTaskTrackingEnabled?: boolean
     codexSearchEnabled?: boolean

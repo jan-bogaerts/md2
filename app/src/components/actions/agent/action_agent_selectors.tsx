@@ -21,6 +21,7 @@ import {
     validateThinkingLevel,
     type PermissionMode,
     type ThinkingLevel,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles'
 import {
     selectAgent,
@@ -276,7 +277,7 @@ export function ActionAgentSelectors(props: ActionAgentSelectorsProps) {
                     <ListItemText>Thinking level</ListItemText>
                     <ChevronRight fontSize="small" />
                 </MenuItem>
-                {settings.agent === 'codex' ? (
+                {supportsSpeedMode({ name: settings.agent }) ? (
                     <MenuItem aria-haspopup="menu" data-submenu="speedMode" onClick={handleOpenSubmenu} onKeyDown={handleSubmenuKeyDown}>
                         <ListItemText primary="Speed" />
                         <ChevronRight fontSize="small" />

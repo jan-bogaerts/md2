@@ -3,6 +3,7 @@ import { DEFAULT_CARD_TYPES, DEFAULT_DIAGRAM_FOOTER, DEFAULT_STATES, defaultColu
 import { BUILTIN_AGENT_PROFILES, type AgentProfile } from '../../data/agent_profiles'
 import { DEFAULT_AGENT_ACCOUNTS, type AgentAccount } from '../../data/agent_accounts'
 import { CONFIG_ENTRIES, ConfigService } from './config_service'
+import { dialogService } from '../dialog_service'
 
 function agentSelection(activeAgent: string, model = '', thinkingLevel: 'none' | 'high' = 'none') {
     return { activeAgent, permissionMode: 'ask-for-approval' as const, settingsByAgent: { [activeAgent]: { model, thinkingLevel } } }
@@ -85,6 +86,17 @@ describe('ConfigService', () => {
 
         expect(service.get('desktop.agentAccounts')).toEqual(DEFAULT_AGENT_ACCOUNTS)
         expect(service.getDesktopValues().agentAccounts).toEqual(DEFAULT_AGENT_ACCOUNTS)
+    })
+
+    it('warns about saved agent accounts the desktop skipped', () => {
+        const warning = vi.spyOn(dialogService, 'warning')
+        const agentAccountWarnings = ['Skipped agent account: Invalid agent account field: desktop.agentAccounts[1].id']
+
+        service.init({ desktopConfig: { agentAccountWarnings, agentAccounts: DEFAULT_AGENT_ACCOUNTS } })
+
+        expect(warning).toHaveBeenCalledWith(`Some saved agent accounts were skipped:\n${agentAccountWarnings[0]}`)
+        expect(service.get('desktop.agentAccounts')).toEqual(DEFAULT_AGENT_ACCOUNTS)
+        warning.mockRestore()
     })
 
     it('restores the application-wide diff view from desktop config', () => {

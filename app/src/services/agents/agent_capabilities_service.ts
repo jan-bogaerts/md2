@@ -1,6 +1,7 @@
 import { supportsModelDiscovery, type AgentProfile } from '../../data/agent_profiles';
 import { validateAgentModelCatalog, type AgentModelCatalog } from '../../data/agent_model_catalog';
 import { initialAgentAccountId, supportsAgentAccounts } from '../../data/agent_accounts';
+import { agentSupports } from '../../data/agent_provider_capabilities';
 import { getElectronDataBridge, type AgentAvailability } from '../../data/electron_data_bridge';
 import { getElectronActionBridge } from '../../data/electron_action_bridge';
 import { register } from '../service_injector';
@@ -29,7 +30,6 @@ export interface AgentCapabilitiesProvider {
     onModelCatalogChanged?(callback: (catalog: AgentModelCatalog) => void): () => void;
 }
 
-const CODEX_AGENT = 'codex';
 const EMPTY_CATALOG: AgentCatalogSnapshot = { catalog: null, error: null, loading: false };
 const EMPTY_SNAPSHOT: AgentCapabilitiesSnapshot = { availability: { error: null, loading: false, values: {} } };
 
@@ -146,9 +146,9 @@ export class AgentCapabilitiesService extends EventTarget {
         return request;
     }
 
-    /** User-requested discovery; Codex asks to update its CLI first because the installed CLI defines the catalog. */
+    /** User-requested discovery; a provider whose installed CLI defines the catalog asks to update that CLI first. */
     refreshCatalog(profile: AgentProfile, accountId?: string) {
-        if (profile.name !== CODEX_AGENT) return this.loadCatalog(profile, accountId, true);
+        if (!agentSupports(profile.name, 'cliUpdateBeforeCatalogRefresh')) return this.loadCatalog(profile, accountId, true);
 
         this.codexUpdater.requestUpdateBeforeRefresh(() => this.loadCatalog(profile, accountId, true));
 

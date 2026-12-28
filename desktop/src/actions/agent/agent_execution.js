@@ -1,11 +1,14 @@
-const { buildAgentExecutionCommand, buildAgentStreamingCommand, CODEX_MAX_THINKING_LEVEL } = require('../../../../shared/agent_profiles.mjs');
+const { buildAgentExecutionCommand, buildAgentStreamingCommand } = require('./agent_commands');
 const { resolveAgentConfiguration } = require('./agent_profiles.mjs');
+const { findAgentProvider } = require('./providers/agent_provider_registry');
 
 /** Prepare launch settings without reading or refreshing the model catalog. */
 function resolveAgentExecution(config, selection, streaming) {
     const resolved = resolveAgentConfiguration(config, selection);
     const agentTaskTrackingEnabled = !!streaming && (config.agentTaskTrackingEnabled ?? false);
-    const serviceTier = resolved.speedMode === 'fast' ? 'priority' : resolved.speedMode === 'standard' ? 'default' : undefined;
+    const provider = findAgentProvider(resolved.agent);
+    const hasExplicitSpeed = resolved.speedMode !== undefined && resolved.speedMode !== 'default';
+    const serviceTier = hasExplicitSpeed ? provider?.execution.serviceTier?.(resolved.speedMode) : undefined;
     const speedSettings = { speedMode: resolved.speedMode, serviceTier };
     const command = streaming
         ? buildAgentStreamingCommand(
@@ -16,8 +19,7 @@ function resolveAgentExecution(config, selection, streaming) {
             resolved.profile, resolved.model, resolved.thinkingLevel,
             config.codexSearchEnabled ?? true, resolved.permissionMode, speedSettings, agentTaskTrackingEnabled,
         );
-    const reasoningEffort = resolved.agent === 'codex' && resolved.thinkingLevel === 'max'
-        ? CODEX_MAX_THINKING_LEVEL : resolved.thinkingLevel;
+    const reasoningEffort = provider?.execution.providerThinkingLevel?.(resolved.thinkingLevel) ?? resolved.thinkingLevel;
     const executionSettings = {
         model: resolved.model,
         ...(resolved.thinkingLevel !== 'none' ? { effort: reasoningEffort } : {}),

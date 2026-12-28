@@ -144,7 +144,7 @@ export interface AgentApproval {
     parentItemId?: string | null
     proposedExecpolicyAmendment?: string[] | null
     proposedNetworkPolicyAmendments?: AgentNetworkPolicyAmendment[] | null
-    provider?: 'claude' | 'codex'
+    provider?: string
     permissionSuggestions?: unknown[] | null
     reason?: string | null
     requestId: AgentApprovalRequestId

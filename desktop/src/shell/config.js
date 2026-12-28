@@ -18,6 +18,7 @@ const {
 } = require('../actions/agent/agent_selection.mjs');
 const {
     DEFAULT_AGENT_ACCOUNTS,
+    normalizeAgentAccounts,
     resolveAgentAccount,
     validateAgentAccounts,
 } = require('../actions/agent/agent_accounts.mjs');
@@ -189,8 +190,12 @@ function readDesktopConfig(store, env = process.env) {
     if (JSON.stringify(storedValues) !== JSON.stringify(stored)) {
         store.set(DESKTOP_CONFIG_STORE_KEY, { ...storedValues, agentSelection });
     }
+    // Saved accounts stay untouched in the store until the user saves the configuration again.
+    const { accounts: agentAccounts, warnings } = normalizeAgentAccounts(resolved.agentAccounts, 'desktop.agentAccounts');
 
-    return { ...resolved, agentProfiles, agentSelection };
+    const accountWarnings = warnings.length > 0 ? { agentAccountWarnings: warnings } : {};
+
+    return { ...resolved, agentAccounts, ...accountWarnings, agentProfiles, agentSelection };
 }
 
 function writeDesktopConfig(store, values) {

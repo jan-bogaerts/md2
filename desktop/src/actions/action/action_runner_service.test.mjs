@@ -156,6 +156,35 @@ describe('ActionRunnerService', () => {
         expect(agentRunnerService.forkProviderSession).toHaveBeenCalledWith(project, expect.objectContaining({agent: 'claude', nativeFork: true, sourceConversationId: 'claude-source'}));
     });
 
+    it('splits without the provider session of a removed account', async () => {
+        const { agentRunnerService, localGitService, runner } = createRunner();
+        const reference = 'design/activity/card__card-010.json#conversation=source';
+        const removedAccountId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+        localGitService.loadAgentConversation.mockResolvedValue({
+            entries: [{ agent: 'claude', content: 'Done', id: 'message-1', kind: 'message', role: 'assistant', timestamp: 'now' }],
+            id: 'source', path: reference,
+            providerSessions: [
+                { accountId: removedAccountId, agent: 'codex', conversationId: 'codex-source', synchronizedThroughMessageId: 'message-1' },
+                { agent: 'claude', conversationId: 'claude-source', synchronizedThroughMessageId: 'message-1' },
+            ],
+            status: 'waitingForInput',
+        });
+        agentRunnerService.forkProviderSession.mockResolvedValue('claude-split');
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+        try {
+            await runner.splitConversation(reference, 'message-1');
+        } finally {
+            warn.mockRestore();
+        }
+
+        expect(agentRunnerService.forkProviderSession).toHaveBeenCalledTimes(1);
+        expect(agentRunnerService.forkProviderSession).toHaveBeenCalledWith(project, expect.objectContaining({ agent: 'claude' }));
+        expect(localGitService.splitActivityConversation).toHaveBeenCalledWith(
+            project, reference, 'message-1', [expect.objectContaining({ agent: 'claude', conversationId: 'claude-split' })],
+        );
+    });
+
     it('does not persist split when provider fork fails', async () => {
         const { agentRunnerService, localGitService, runner } = createRunner();
         const reference = 'design/activity/card__card-010.json#conversation=source';

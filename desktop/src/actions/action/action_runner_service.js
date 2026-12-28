@@ -15,6 +15,9 @@ const { resolveAgentPrompt } = require('./action_text');
 const { validatePreparePromptRequest, validateStartRequest } = require('./action_run_request');
 const { assertReleasedCardActionAllowed } = require('../../../../shared/released_card_actions.mjs');
 const { parseConversationActivityReference } = require('../../../../shared/activity_paths.mjs');
+const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
+const { findAgentProvider } = require('../agent/providers/agent_provider_registry');
+const { findAgentAccount, resolveAgentAccounts } = require('../agent/agent_accounts.mjs');
 
 function createRunId() {
     return `action-${crypto.randomUUID()}`;
@@ -151,23 +154,25 @@ class ActionRunnerService {
         };
         const config = this.agentConfigProvider();
         const eligibleSessions = sourceConversation.providerSessions.filter((providerSession) => (
-            (providerSession.agent === 'codex' || providerSession.agent === 'claude')
+            agentSupports(providerSession.agent, 'fork')
             && synchronizedMessageIndex(sourceConversation, providerSession) >= messageIndex
         ));
+        const accounts = resolveAgentAccounts(config.agentAccounts, 'desktop config');
         const providerSessions = [];
         for (const providerSession of eligibleSessions) {
             const accountId = providerSessionAccountId(providerSession);
+            if (accountId && findAgentAccount(accounts, accountId)?.agent !== providerSession.agent) {
+                // A session cannot be forked under another account; continuing the split conversation replays its context.
+                console.warn('[agent:split-missing-account]', { accountId, agent: providerSession.agent });
+                continue;
+            }
             const resolvedAgent = resolveAgentExecution(config, {
                 ...(accountId ? { accountId } : {}),
                 agent: providerSession.agent,
             }, true);
-            const nativeFork = providerSession.agent === 'claude'
-                && providerSession.synchronizedThroughMessageId === messageId;
             const selectedMessage = sourceConversation.entries[messageIndex];
-            const providerTurnId = providerSession.agent === 'codex' ? selectedMessage.providerTurnId : null;
-            if (providerSession.agent === 'codex' && !providerTurnId) {
-                throw new Error(`Missing Codex provider turn for split message: ${messageId}`);
-            }
+            const forkSource = { messageId, providerSession, selectedMessage };
+            const { nativeFork, providerTurnId } = findAgentProvider(providerSession.agent).sessions.forkRequest(forkSource);
             const forkRequest = {
                 ...(resolvedAgent.account ? { account: resolvedAgent.account } : {}),
                 agent: providerSession.agent,
@@ -726,7 +731,7 @@ class ActionRunnerService {
         for (const field of ['requestId', 'conversationId', 'reference', 'provider', 'actionId']) {
             if (typeof request?.[field] !== 'string' || request[field].length === 0) throw new Error(`Missing compact ${field}`);
         }
-        if (!['claude', 'codex'].includes(request.provider)) throw new Error('Unsupported compact provider');
+        if (!agentSupports(request.provider, 'compaction')) throw new Error('Unsupported compact provider');
         const startRequest = validateStartRequest({ actionId: request.actionId, context: request.context, runInput: {} });
         const existingRequest = this.compactRequests.get(request.requestId);
         if (existingRequest) {

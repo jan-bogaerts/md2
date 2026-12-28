@@ -6,10 +6,9 @@ import type { ActionDefinition } from '../../../../data/action_types'
 import type { ActionPromptDraft } from '../../../../services/actions/action_prompt_draft_service'
 import { dataService } from '../../../../services/data/data_service'
 import { dialogService } from '../../../../services/dialog_service'
-import { useClaudeRateLimits } from '../../../hooks/use_claude_rate_limits'
-import { useCodexRateLimits } from '../../../hooks/use_codex_rate_limits'
+import { useAccountRateLimits } from '../../../hooks/use_account_rate_limits'
 import { useConfigValueOrFallback } from '../../../hooks/use_config_value'
-import { DEFAULT_AGENT_ACCOUNTS, initialAgentAccountId } from '../../../../data/agent_accounts'
+import { DEFAULT_AGENT_ACCOUNTS } from '../../../../data/agent_accounts'
 import { useProjectConfig } from '../../../hooks/use_project_config'
 import { defaultScheduleAction } from '../popup/action_popup_defaults'
 import type { ActionScheduleStore } from './action_schedule_store'
@@ -51,13 +50,10 @@ export function ActionSchedulePopover(
     const selectedAccount = snapshot.triggerType === 'account-reset'
         ? accounts.find(({ id }) => id === snapshot.accountId) ?? null
         : null
-    const claudeAccount = selectedAccount?.agent === 'claude' ? selectedAccount : null
-    const codexAccount = selectedAccount?.agent === 'codex' ? selectedAccount : null
-    const claudeState = useClaudeRateLimits(claudeAccount?.id ?? initialAgentAccountId('claude'))
-    const codexState = useCodexRateLimits(codexAccount?.id ?? initialAgentAccountId('codex'))
+    const selectedAccountState = useAccountRateLimits(selectedAccount)
     const projectConfig = useProjectConfig()
     const sources: ActionScheduleTriggerSources = {
-        accountTrackers: accountTrackerOptions(claudeAccount, claudeState, codexAccount, codexState),
+        accountTrackers: accountTrackerOptions(selectedAccount, selectedAccountState),
         cards: cardScheduleOptions(activeCards, context.cardInternalId),
         targetStates: scheduleTargetStates(projectConfig?.states),
     }

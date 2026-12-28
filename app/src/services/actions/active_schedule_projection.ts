@@ -1,8 +1,8 @@
 import type { ActionDefinition } from '../../data/action_types'
 import type { AnySchedule } from '../../data/action_schedule_types'
 import type { Card } from '../../data/data_types'
-import type { ClaudeRateLimitSnapshot } from '../../data/electron_claude_runtime_bridge'
-import type { CodexRateLimitSnapshot } from '../../data/electron_codex_runtime_bridge'
+import { accountUsageKey, type AccountUsageProvider } from '../agents/account_usage_provider'
+import { findAccountUsageProvider } from '../agents/account_usage_providers'
 import { initialAgentAccountId, resolveAgentAccount, type AgentAccount } from '../../data/agent_accounts'
 
 export interface ActiveScheduleReference {
@@ -31,8 +31,9 @@ export interface ActiveScheduleProjectionSources {
     actions: ActionDefinition[]
     agentAccounts: AgentAccount[]
     cards: Card[]
-    claudeSnapshots: ReadonlyMap<string, ClaudeRateLimitSnapshot | null>
-    codexSnapshots: ReadonlyMap<string, CodexRateLimitSnapshot | null>
+    accountUsageProviders: readonly AccountUsageProvider[]
+    /** Live usage snapshots keyed by `accountUsageKey`. */
+    accountUsageSnapshots: ReadonlyMap<string, unknown>
     defaultAccountId(agent: string): string
 }
 
@@ -69,23 +70,11 @@ function trackerReference(
     const accountId = account?.id ?? requestedAccountId ?? initialAgentAccountId(agent)
     const accountLabel = account?.name ?? accountId
     if (!account) return { available: false, label: `${agent} / ${accountLabel} / ${limitId} / ${windowId}` }
-    if (agent === 'claude') {
-        const claudeSnapshot = sources.claudeSnapshots.get(accountId) ?? null
-        const window = claudeSnapshot?.available && limitId === 'default'
-            ? claudeSnapshot.windows.find(({ id }) => id === windowId)
-            : null
+    const usageProvider = findAccountUsageProvider(agent, sources.accountUsageProviders)
+    if (usageProvider) {
+        const snapshot = sources.accountUsageSnapshots.get(accountUsageKey(agent, accountId)) ?? null
 
-        return { available: !!window, label: `Claude / ${accountLabel} / ${limitId} / ${windowId}` }
-    }
-    if (agent === 'codex') {
-        const codexSnapshot = sources.codexSnapshots.get(accountId) ?? null
-        const bucket = codexSnapshot?.available
-            ? codexSnapshot.buckets.find((candidate) => candidate.limitId === limitId)
-            : null
-        const window = windowId === 'primary' || windowId === 'secondary' ? bucket?.[windowId] : null
-        const limitLabel = bucket?.limitName ?? limitId
-
-        return { available: !!window, label: `Codex / ${accountLabel} / ${limitLabel} / ${windowId}` }
+        return usageProvider.describeWindow(snapshot, accountLabel, limitId, windowId)
     }
 
     return { available: false, label: `${agent} / ${accountLabel} / ${limitId} / ${windowId}` }

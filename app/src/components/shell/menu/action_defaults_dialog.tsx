@@ -14,6 +14,7 @@ import {
     validateThinkingLevel,
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
+    supportsSpeedMode,
 } from '../../../data/agent_profiles';
 import {
     projectAgentSelection,
@@ -199,7 +200,7 @@ export function ActionDefaultsDialog({ onClose }: { onClose: () => void }) {
                             return <MenuItem disabled={!available} key={level} value={level}>{label}</MenuItem>;
                         })}
                     </ActionDefaultSelect>
-                    {selectedAgent === 'codex' ? (
+                    {supportsSpeedMode({ name: selectedAgent }) ? (
                         <ActionDefaultSelect disabled={!desktopAvailable} label="Default speed"
                             onChange={handleSpeedModeChange} value={selectedSpeedMode}>
                             {SPEED_MODE_OPTIONS.map(({ label, value }) => (

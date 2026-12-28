@@ -19,10 +19,6 @@ export interface AgentSelection {
 }
 
 export type SpeedMode = 'default' | 'standard' | 'fast';
-export interface AgentSpeedSettings {
-    speedMode?: SpeedMode;
-    serviceTier?: string;
-}
 
 export type ThinkingLevel = 'none' | 'low' | 'medium' | 'high' | 'max'
 export type PermissionMode = 'ask-for-approval' | 'approve-for-me' | 'full-access'
@@ -35,11 +31,11 @@ export interface PermissionModeOption {
 export const MODEL_PLACEHOLDER: string
 export const SESSION_ID_PLACEHOLDER: string
 export const THINKING_LEVELS: ThinkingLevel[]
-export const CODEX_MAX_THINKING_LEVEL: string;
 export const SPEED_MODES: SpeedMode[];
 export const SPEED_MODE_OPTIONS: Array<{value: SpeedMode; label: string}>;
 export function validateSpeedMode(value: unknown, source: string): SpeedMode;
 export function supportsModelDiscovery(profile: Pick<AgentProfile, 'name'>): boolean;
+export function supportsSpeedMode(profile: Pick<AgentProfile, 'name'>): boolean;
 export const PERMISSION_MODES: PermissionMode[]
 export const DEFAULT_PERMISSION_MODE: PermissionMode
 export const PERMISSION_MODE_OPTIONS: PermissionModeOption[]
@@ -55,9 +51,6 @@ export function validatePermissionMode(value: unknown, source: string): Permissi
 export function defaultModelForProfile(profile: AgentProfile): string
 export function defaultThinkingLevelForProfile(profile: AgentProfile): ThinkingLevel
 export function buildAgentCommand(profile: AgentProfile, model: string): string[]
-export function buildAgentExecutionCommand(profile: AgentProfile, model: string, thinkingLevel: ThinkingLevel, searchEnabled?: boolean, permissionMode?: PermissionMode, speedSettings?: AgentSpeedSettings, agentTaskTrackingEnabled?: boolean): string[]
-export function buildAgentStreamingCommand(profile: AgentProfile, model: string, thinkingLevel: ThinkingLevel, permissionMode?: PermissionMode, speedSettings?: AgentSpeedSettings, agentTaskTrackingEnabled?: boolean): string[]
-export function supportsAgentStreaming(profile: AgentProfile): boolean
-export function supportsPermissionMode(profile: AgentProfile): boolean
+export function supportsAgentStreaming(profile: Pick<AgentProfile, 'name'>): boolean
+export function supportsPermissionMode(profile: Pick<AgentProfile, 'name'>): boolean
 export function supportsThinkingLevel(profile: Pick<AgentProfile, 'name'>, thinkingLevel: ThinkingLevel): boolean
-export function buildResumeAgentCommand(profile: AgentProfile, sessionId: string, executionCommand?: string[]): string[]

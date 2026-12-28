@@ -5,6 +5,7 @@ import {
     defaultThinkingLevelForProfile,
     findAgentProfile,
     supportsPermissionMode,
+    supportsSpeedMode,
     validatePermissionMode,
     validateThinkingLevel,
     validateSpeedMode,
@@ -94,7 +95,7 @@ export function selectSpeedMode(selection, speedMode) {
     const current = selection.settingsByAgent[selection.activeAgent];
     if (!current) throw new Error(`Missing settings for active agent: ${selection.activeAgent}`);
     const validated = validateSpeedMode(speedMode, 'agent selection');
-    if (selection.activeAgent !== 'codex' && validated !== 'default') {
+    if (validated !== 'default' && !supportsSpeedMode({ name: selection.activeAgent })) {
         throw new Error(`Speed settings are unsupported for ${selection.activeAgent}`);
     }
 
