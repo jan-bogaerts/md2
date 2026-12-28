@@ -15,6 +15,7 @@ import {
 } from '../data/data_service_context'
 import { isExternalCardImportCandidate, planExternalCardImports } from '../data/external_card_import_service'
 import { markdownParsingService } from '../data/markdown_parsing_service'
+import { isRemoteControlConnectionError } from '../data/remote_control_connection_error'
 import { telemetryService } from '../telemetry/telemetry_service'
 import { createRandomProjectBackgroundShade } from '../../theme/project_background_shade'
 import { worktreeService } from './worktree_service'
@@ -207,6 +208,7 @@ export interface ProjectLoadingDeps {
 
 export class ProjectLoading {
     private backgroundProjectLoad: Promise<void> | null = null
+    private pendingBackgroundLoad: { projectLoadToken: number, initialFiles: MarkdownFile[] } | null = null
     private readonly dependencies: ProjectLoadingDeps
     private readonly prepareAgentConversationLoading: (projectLoadToken: number) => void
     private actionReloadChangesByPath: Map<string, ActionReloadChange> = new Map()
@@ -231,6 +233,11 @@ export class ProjectLoading {
         this.prepareAgentConversationLoading = prepareAgentConversationLoading
     }
 
+    private beginProjectLoad() {
+        this.pendingBackgroundLoad = null
+        return this.dependencies.beginProjectLoad()
+    }
+
     reset() {
         this.stopProjectWatch()
         this.stopClaudeMemoryWatch()
@@ -242,7 +249,7 @@ export class ProjectLoading {
         this.markdownReloadEventsByPath = new Map()
         this.pendingDetectedCardImportsBySourcePath.clear()
         cardStatusResolutionService.clear()
-        this.dependencies.beginProjectLoad()
+        this.beginProjectLoad()
         projectAgentTokenUsageService.clear()
         projectStatsService.clear()
         diagramEditSessionService.clear()
@@ -286,7 +293,7 @@ export class ProjectLoading {
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
         this.clearMergeConflictVerifyTimeout()
-        const projectLoadToken = this.dependencies.beginProjectLoad()
+        const projectLoadToken = this.beginProjectLoad()
         this.dependencies.resetAgentConversations()
         this.actionReloadChangesByPath.clear()
         this.markdownReloadEventsByPath = new Map()
@@ -483,7 +490,7 @@ export class ProjectLoading {
         if (!currentProject) throw new Error('Cannot reload project snapshot before a project is open')
 
         this.clearRepositoryFileUpdates()
-        const projectLoadToken = this.dependencies.beginProjectLoad()
+        const projectLoadToken = this.beginProjectLoad()
         this.prepareAgentConversationLoading(projectLoadToken)
         void this.hydrateProjectConversations()
         const projectFiles = await storage.loadProject(currentProject, config.projectFolder)
@@ -528,7 +535,7 @@ export class ProjectLoading {
         this.clearMarkdownReloadTimeout()
         this.clearMarkdownRemovalTimeouts()
         this.clearMergeConflictVerifyTimeout()
-        this.dependencies.beginProjectLoad()
+        this.beginProjectLoad()
         this.dependencies.resetAgentConversations()
         projectAgentTokenUsageService.clear()
         projectStatsService.clear()
@@ -688,46 +695,55 @@ export class ProjectLoading {
         projectLoadToken: number,
     ) {
         const { storage } = this.dependencies.requireDependencies()
+        const initialFiles = this.dependencies.files()
         const [projectFilesResult, repositoryFilesResult] = await Promise.allSettled([
             storage.loadProject(project, projectFolder, workingFolder),
             storage.listRepositoryFiles(project),
         ])
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
 
-        let nextFiles = this.dependencies.files()
-        let loadedFiles: MarkdownFile[] | null = null
-        let projectFilesLoaded = false
-        if (projectFilesResult.status === 'fulfilled') {
-            const classificationPaths = repositoryFilesResult.status === 'fulfilled'
-                ? repositoryFilesResult.value
-                : projectFilesResult.value.files.map(({ path }) => path)
-            const projectCardFiles = excludeAgentInstructionFiles(projectFilesResult.value.files, classificationPaths)
-            loadedFiles = mergeFiles(projectCardFiles, this.dependencies.files())
-            projectFilesLoaded = true
-        } else {
+        const filesInterrupted = projectFilesResult.status === 'rejected' && isRemoteControlConnectionError(projectFilesResult.reason)
+        const indexInterrupted = repositoryFilesResult.status === 'rejected' && isRemoteControlConnectionError(repositoryFilesResult.reason)
+        if (projectFilesResult.status === 'rejected' && !filesInterrupted) {
             reportWorkspaceError(backgroundProjectLoadFailureMessage(projectFilesResult.reason))
             telemetryService.captureError(projectFilesResult.reason)
         }
-
-        const currentRepositoryFiles = this.dependencies.snapshot()?.repositoryFiles ?? []
-        const repositoryFiles = repositoryFilesResult.status === 'fulfilled'
-            ? repositoryFilesResult.value
-            : currentRepositoryFiles
-        if (repositoryFilesResult.status === 'rejected') {
+        if (repositoryFilesResult.status === 'rejected' && !indexInterrupted) {
             reportOptionalProjectLoadFailure('Repository file index', repositoryFilesResult.reason)
         }
-        if (!projectFilesLoaded && repositoryFilesResult.status === 'rejected') return
+        if (filesInterrupted || (indexInterrupted && projectFilesResult.status === 'fulfilled')) {
+            this.pendingBackgroundLoad = { projectLoadToken, initialFiles }
+            return
+        }
+        const files = projectFilesResult.status === 'fulfilled' ? projectFilesResult.value.files : null
+        const repositoryFiles = repositoryFilesResult.status === 'fulfilled' ? repositoryFilesResult.value : null
+        if (!files && !repositoryFiles) return
+
+        await this.finishBackgroundLoad(project, projectLoadToken, workingFolder, files, repositoryFiles)
+    }
+
+    private async finishBackgroundLoad(
+        project: ProjectReference,
+        projectLoadToken: number,
+        workingFolder: string,
+        files: MarkdownFile[] | null,
+        listedFiles: string[] | null,
+    ) {
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
 
+        const { storage } = this.dependencies.requireDependencies()
+        const repositoryFiles = listedFiles ?? this.dependencies.snapshot()?.repositoryFiles ?? []
         await agentInstructionsService.load(project, repositoryFiles, storage)
         if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         this.startClaudeMemoryWatch()
+        let nextFiles = this.dependencies.files()
+        let projectFilesLoaded = !!files
         let imports: PendingDetectedCardImport[] = []
-        if (loadedFiles) {
+        if (files) {
             try {
-                const listedRepositoryFiles = repositoryFilesResult.status === 'fulfilled'
-                    ? new Set(repositoryFilesResult.value.map(normalizePath))
-                    : null
+                const classificationPaths = listedFiles ?? files.map(({ path }) => path)
+                const loadedFiles = mergeFiles(excludeAgentInstructionFiles(files, classificationPaths), nextFiles)
+                const listedRepositoryFiles = listedFiles ? new Set(listedFiles.map(normalizePath)) : null
                 const importPlan = this.planDetectedCardImports(loadedFiles, workingFolder, listedRepositoryFiles)
                 const importedPaths = new Set(importPlan.files.map((file) => file.path))
                 const removedImportedPaths = loadedFiles
@@ -746,12 +762,16 @@ export class ProjectLoading {
         this.dependencies.mergeBackgroundProjectFiles(nextFiles, workingFolder, cardRepositoryFiles)
         this.queueDetectedCardImports([], imports, project)
         await this.ensureCardInternalIds()
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         await this.dependencies.migrateAgentLogReferences()
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         try {
             await this.populateLegacyProjectPinPaths(project, repositoryFiles, projectLoadToken)
         } catch (error) {
+            if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
             reportOptionalProjectLoadFailure('Pinned conversation locations', error)
         }
+        if (!this.shouldApplyProjectLoad(project, projectLoadToken)) return
         if (projectFilesLoaded) this.dependencies.markFullProjectLoaded()
         this.dependencies.dispatchChanged()
     }
@@ -844,15 +864,27 @@ export class ProjectLoading {
             }
             this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
 
+            const pending = this.pendingBackgroundLoad
+            if (pending?.projectLoadToken === projectLoadToken) {
+                this.pendingBackgroundLoad = null
+                await this.finishBackgroundLoad(
+                    currentProject, projectLoadToken, config.workingFolder, projectFiles.files, listedRepositoryFiles,
+                )
+                if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)
+                    || recoveryRevision !== this.repositoryRecoveryRevision) return
+            }
+
             const currentFiles = this.dependencies.files().filter((file) => isProjectMarkdownPath(file.path, config.projectFolder))
             const currentFilesByPath = new Map(currentFiles.map((file) => [file.path, file]))
+            // A local edit during the outage must not look like a change on disk.
+            const initialContent = new Map(pending?.initialFiles.map(({ path, content }) => [path, content]))
             const loadedPaths = new Set<string>()
             for (const file of projectFiles.files) {
                 if (!isProjectMarkdownPath(file.path, config.projectFolder)) continue
 
                 loadedPaths.add(file.path)
                 const currentFile = currentFilesByPath.get(file.path)
-                if (currentFile?.content === file.content) continue
+                if (currentFile?.content === file.content || initialContent.get(file.path) === file.content) continue
 
                 this.handleProjectWatchEvent({
                     changeKind: currentFile ? 'changed' : 'added',
@@ -863,6 +895,9 @@ export class ProjectLoading {
                 if (!loadedPaths.has(file.path)) this.handleProjectWatchEvent({ changeKind: 'removed', path: file.path })
             }
         } catch (error) {
+            if (!this.dependencies.isCurrentLoad(currentProject, projectLoadToken)
+                || recoveryRevision !== this.repositoryRecoveryRevision) return
+            this.pendingBackgroundLoad = null
             this.completeRepositoryRecovery(recoveryRevision, currentProject, projectLoadToken)
             reportOptionalProjectLoadFailure('Project resynchronization', error)
         }
