@@ -10,6 +10,7 @@ agents:
   - design/activity/card__eea2b1ed-96e7-4480-9c0a-0d48045878b7.json
 policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
+branch: f_504_add_support_for_antigravity_cli
 ---
 Lets add support for google's antigravity cli like we have codex and claude.
 
