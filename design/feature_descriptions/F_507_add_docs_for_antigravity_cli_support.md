@@ -19,6 +19,7 @@ changedFiles:
   - docs/guide/stats.md
   - docs/troubleshooting.md
   - docs/tutorials/getting-started.md
+after: a57db5c9-117c-43e3-bedb-99332685883f
 ---
 
 See [F_504_add_support_for_antigravity_cli.md](design/feature_descriptions/F_504_add_support_for_antigravity_cli.md) which added support for antigravity cli.

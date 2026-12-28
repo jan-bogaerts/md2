@@ -14,6 +14,7 @@ worktree: 1
 changedFiles:
   - app/src/components/shell/antigravity_rate_limit_details.tsx
   - app/src/components/shell/antigravity_rate_limit_status.test.tsx
+after: 990f26d1-4d35-4b1d-bd74-5f9f353c6197
 ---
 We need to fix the styling and layout of the antigravity's popup for showing the account usage. it does not look ok at the moment. See:
 
