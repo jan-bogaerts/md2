@@ -46,6 +46,8 @@ At startup md² checks whether these executables are on the PATH and enables or 
 
 ## Custom profiles
 
+For batch actions, you can configure a custom profile below. To add built-in support for a new CLI, including streaming conversations, model discovery and account usage, see [Add an agent CLI to MD²](https://github.com/jan-bogaerts/md2/blob/main/design/architecture/adding_an_agent_provider.md).
+
 `desktop.agentProfiles` in the config dialog (section **Desktop**) holds the profile list. Built-in profiles are merged in; a profile with the same name replaces the built-in one.
 
 ```json
