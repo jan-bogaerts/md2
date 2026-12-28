@@ -3108,6 +3108,122 @@
       },
       "usageSchemaVersion": 1,
       "viewed": false
+    },
+    {
+      "actionId": "md2.custom-prompt",
+      "cardInternalId": null,
+      "cardPath": null,
+      "completedAt": "2026-12-28T13:21:52.502Z",
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 20776
+      },
+      "entries": [
+        {
+          "content": "sentry still doesn't seem to be using the codemaps that we are supposed to upload. can you see why?",
+          "id": "submission-a35f75c6-5c25-4a8d-b90d-d7a64e21d7fc",
+          "kind": "message",
+          "providerTurnId": "01a2bcd0-1ff2-7411-9fc4-8e2731617ebc",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T13:21:24.956Z"
+        },
+        {
+          "agent": "codex",
+          "content": "I’ll trace how the app builds and uploads source maps, then check whether Sentry can match them to the files that ship. I’ll keep this read-only and skip all `.env` files.\n\n",
+          "id": "agent-turn-21149a13-34ad-4a51-974b-f8bb8bc87437-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bcd0-1ff2-7411-9fc4-8e2731617ebc",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-28T13:21:52.502Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'sentry|sourcemap' -g '\"'!*.lock'\"' -g '\"'!**/.env*'\"' -g '\"'!**/package-lock.json'\"' -g '\"'!design/**'\"' -g '\"'!**/node_modules/**'\"' -g '\"'!*.map'\"' | Select-Object -First 100\"",
+          "content": "",
+          "durationMs": 63,
+          "exitCode": 1,
+          "id": "agent-turn-21149a13-34ad-4a51-974b-f8bb8bc87437-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n -i 'sentry|sourcemap' -g '\"'!*.lock'\"' -g '\"'!**/.env*'\"' -g '\"'!**/package-lock.json'\"' -g '\"'!design/**'\"' -g '\"'!**/node_modules/**'\"' -g '\"'!*.map'\"' | Select-Object -First 100\"",
+          "providerItemId": "exec-e0707ca0-6103-4d23-9aa7-c96a7a02ea82",
+          "sequence": 3,
+          "status": "failed",
+          "timestamp": "2026-12-28T13:21:34.228Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Name'",
+          "content": ".agents\r\n.claude\r\n.codex-schema-temp\r\n.github\r\n.playwright-cli\r\n.tmp-doc-preview\r\n.vscode\r\napp\r\ndesign\r\ndesktop\r\ndocs\r\nnode_modules\r\nrelease\r\nscreenshots\r\nscripts\r\nshared\r\n.gitignore\r\nagents.md\r\nLICENSE\r\nmd2.config.json\r\npackage-lock.json\r\npackage.json\r\nREADME.md\r\n",
+          "durationMs": 43,
+          "exitCode": 0,
+          "id": "agent-turn-21149a13-34ad-4a51-974b-f8bb8bc87437-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Name'",
+          "providerItemId": "exec-d81bd4fb-f1e6-430f-802f-c69e730becf8",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:21:37.827Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git grep -inE 'sentry|sourcemap' -- '*.js' '*.ts' '*.json' '*.yml' ':\"'!**/package-lock.json'\"' ':\"'!package-lock.json'\"' | Select-Object -First 95\"",
+          "content": ".vscode/launch.json:13:            \"resolveSourceMapLocations\": [\r\n.vscode/launch.json:57:            \"resolveSourceMapLocations\": [\r\napp/package.json:26:    \"@sentry/vite-plugin\": \"^11.12.0\",\r\napp/package.json:65:    \"@sentry/electron\": \"7.15.0\",\r\napp/package.json:66:    \"@sentry/react\": \"10.62.0\",\r\napp/src/components/hooks/use_sentry_connection.ts:3:    sentryConnectionService,\r\napp/src/components/hooks/use_sentry_connection.ts:4:    type SentryConnectionService,\r\napp/src/components/hooks/use_sentry_connection.ts:5:    type SentryConnectionSnapshot,\r\napp/src/components/hooks/use_sentry_connection.ts:6:} from '../../services/sentry/sentry_connection_service'\r\napp/src/components/hooks/use_sentry_connection.ts:8:export function useSentryConnection(service: SentryConnectionService = sentryConnectionService): SentryConnectionSnapshot {\r\napp/src/components/hooks/use_sentry_draft.ts:3:    SENTRY_DRAFT_CHANGED_EVENT,\r\napp/src/components/hooks/use_sentry_draft.ts:4:    sentryConnectionService,\r\napp/src/components/hooks/use_sentry_draft.ts:5:    type SentryConnectionService,\r\napp/src/components/hooks/use_sentry_draft.ts:6:} from '../../services/sentry/sentry_connection_service';\r\napp/src/components/hooks/use_sentry_draft.ts:7:import type { SentryProjectSettings } from '../../services/sentry/sentry_types';\r\napp/src/components/hooks/use_sentry_draft.ts:9:/** Subscribes to the unsaved Sentry settings draft owned by the connection service. */\r\napp/src/components/hooks/use_sentry_draft.ts:10:export function useSentryDraft(service: SentryConnectionService = sentryConnectionService): SentryProjectSettings {\r\napp/src/components/hooks/use_sentry_draft.ts:13:            service.addEventListener(SENTRY_DRAFT_CHANGED_EVENT, onStoreChange);\r\napp/src/components/hooks/use_sentry_draft.ts:15:            return () => service.removeEventListener(SENTRY_DRAFT_CHANGED_EVENT, onStoreChange);\r\napp/src/components/hooks/use_sentry_import.ts:3:    sentryImportService,\r\napp/src/components/hooks/use_sentry_import.ts:4:    type SentryImportService,\r\napp/src/components/hooks/use_sentry_import.ts:5:    type SentryImportSnapshot,\r\napp/src/components/hooks/use_sentry_import.ts:6:} from '../../services/sentry/sentry_import_service'\r\napp/src/components/hooks/use_sentry_import.ts:8:export function useSentryImport(service: SentryImportService = sentryImportService): SentryImportSnapshot {\r\napp/src/data/data_types.ts:117:    sentryBaseUrl?: string\r\napp/src/data/data_types.ts:118:    sentryIssueId?: string\r\napp/src/data/data_types.ts:119:    sentryOrganization?: string\r\napp/src/data/electron_sentry_bridge.node.test.ts:2:import { getElectronSentryBridge } from './electron_sentry_bridge'\r\napp/src/data/electron_sentry_bridge.node.test.ts:4:describe('getElectronSentryBridge', () => {\r\napp/src/data/electron_sentry_bridge.node.test.ts:6:        delete window.md2Sentry\r\napp/src/data/electron_sentry_bridge.node.test.ts:10:        expect(getElectronSentryBridge()).toBeNull()\r\napp/src/data/electron_sentry_bridge.node.test.ts:15:        window.md2Sentry = bridge\r\napp/src/data/electron_sentry_bridge.node.test.ts:17:        expect(getElectronSentryBridge()).toBe(bridge)\r\napp/src/data/electron_sentry_bridge.ts:1:export interface ElectronSentryRequest {\r\napp/src/data/electron_sentry_bridge.ts:6:export interface ElectronSentryResponse {\r\napp/src/data/electron_sentry_bridge.ts:15:export interface ElectronSentryBridge {\r\napp/src/data/electron_sentry_bridge.ts:17:    request(request: ElectronSentryRequest): Promise<ElectronSentryResponse>\r\napp/src/data/electron_sentry_bridge.ts:22:        md2Sentry?: ElectronSentryBridge\r\napp/src/data/electron_sentry_bridge.ts:26:export function getElectronSentryBridge() {\r\napp/src/data/electron_sentry_bridge.ts:27:    return window.md2Sentry ?? null\r\napp/src/services/actions/action_draft_store.ts:225:            const previousEntry = previousDefinitions.get(actionId)\r\napp/src/services/actions/action_draft_store.ts:228:                if (!previousEntry && !draft.recreating) continue\r\napp/src/services/actions/action_draft_store.ts:260:   \n[2605 characters omitted]\nder.sentryIssueId) ?? []\r\napp/src/services/data/card_operations.test.ts:357:            sentryBaseUrl: 'https://sentry.example.com',\r\napp/src/services/data/card_operations.test.ts:358:            sentryIssueId: '100',\r\napp/src/services/data/card_operations.test.ts:359:            sentryOrganization: 'acme',\r\napp/src/services/data/card_operations.test.ts:367:    it('uses compact Sentry title for header and configured-separator filename while retaining full body title', async () => {\r\napp/src/services/data/card_operations.test.ts:376:        const [importedFile] = await service.cards.importSentryIssues({\r\napp/src/services/data/card_operations.test.ts:377:            apiBaseUrl: 'https://sentry.example.com',\r\napp/src/services/data/card_operations.test.ts:380:            issues: [sentryIssue('100', fullTitle)],\r\napp/src/services/data/card_operations.test.ts:386:        const importedCard = service.getState().snapshot?.activeCards.find(({ header }) => header.sentryIssueId === '100');\r\napp/src/services/data/card_operations.test.ts:398:            apiBaseUrl: 'https://sentry.example.com',\r\napp/src/services/data/card_operations.test.ts:401:            issues: [sentryIssue('100')],\r\napp/src/services/data/card_operations.test.ts:407:        await service.cards.importSentryIssues(request)\r\napp/src/services/data/card_operations.test.ts:408:        const secondImport = await service.cards.importSentryIssues(request)\r\napp/src/services/data/card_operations.test.ts:414:    it('uses normalized base URL and organization as part of Sentry identity scope', async () => {\r\napp/src/services/data/card_operations.test.ts:422:        await service.cards.importSentryIssues({ apiBaseUrl: 'https://one.example.com', cardState: 'to fix', cardType: 'bug', issues: [sentryIssue('100')], organization: 'acme', projectId: 'project' })\r\napp/src/services/data/card_operations.test.ts:423:        await service.cards.importSentryIssues({ apiBaseUrl: 'https://two.example.com', cardState: 'to fix', cardType: 'bug', issues: [sentryIssue('100')], organization: 'acme', projectId: 'project' })\r\napp/src/services/data/card_operations.test.ts:426:        expect(service.getState().snapshot?.activeCards.filter(({ header }) => header.sentryIssueId === '100')).toHaveLength(2)\r\napp/src/services/data/card_operations.test.ts:429:    it('fails missing Sentry card configuration before changing local state', async () => {\r\napp/src/services/data/card_operations.test.ts:438:        await expect(service.cards.importSentryIssues({\r\napp/src/services/data/card_operations.test.ts:439:            apiBaseUrl: 'https://sentry.example.com',\r\napp/src/services/data/card_operations.test.ts:442:            issues: [sentryIssue('100')],\r\napp/src/services/data/card_operations.test.ts:445:        })).rejects.toThrow('Configured Sentry card state no longer exists: missing')\r\napp/src/services/data/card_operations.test.ts:460:        await expect(service.cards.importSentryIssues({\r\napp/src/services/data/card_operations.test.ts:461:            apiBaseUrl: 'https://sentry.example.com',\r\napp/src/services/data/card_operations.test.ts:464:            issues: [sentryIssue('100'), sentryIssue('101', ' \\t\\r\\n ')],\r\napp/src/services/data/card_operations.test.ts:467:        })).rejects.toThrow('Cannot import a Sentry issue without a title')\r\napp/src/services/data/card_operations.ts:32:import { buildSentryIssueMarkdown } from '../sentry/sentry_issue_markdown'\r\napp/src/services/data/card_operations.ts:33:import { compactSentryCardTitle } from '../sentry/sentry_card_title';\r\napp/src/services/data/card_operations.ts:34:import { normalizeSentryBaseUrl, sentryIdentityKey, type SentryIssueImport } from '../sentry/sentry_types'\r\napp/src/services/data/card_operations.ts:39:export interface SentryIssueImportRequest {\r\napp/src/services/data/card_operations.ts:43:    issues: SentryIssueImport[]\r\napp/src/services/data/card_operations.ts:48:function importedSentryIdentities(cards: Card[]) {\r\napp/src/services/data/card_operations.ts:50:        const { sentryBaseUrl, sentryIssueId, sentryOrganization } = header\r\n",
+          "durationMs": 2413,
+          "exitCode": 1,
+          "id": "agent-turn-21149a13-34ad-4a51-974b-f8bb8bc87437-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git grep -inE 'sentry|sourcemap' -- '*.js' '*.ts' '*.json' '*.yml' ':\"'!**/package-lock.json'\"' ':\"'!package-lock.json'\"' | Select-Object -First 95\"",
+          "providerItemId": "exec-a49ebf4b-bb8a-451b-9fd5-5fbf54dbd6df",
+          "sequence": 5,
+          "status": "failed",
+          "timestamp": "2026-12-28T13:21:44.543Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git grep -nEi 'sourcemap|sentry_|@sentry/' -- .github scripts app/vite* desktop/src app/src/main* package.json desktop/package.json\"",
+          "content": "app/vite.config.test.ts:6:import viteConfig, { createSentryPlugins, sanitizeOptimizedDependencySourceMap } from './vite.config'\napp/vite.config.test.ts:13:vi.mock('@sentry/vite-plugin', () => ({ sentryVitePlugin: sentryPluginMocks.sentryVitePlugin }))\napp/vite.config.test.ts:16:const SENTRY_BUILD_CONFIGURATION = 'SENTRY_AUTH_TOKEN=build-secret\\nSENTRY_ORG=md2-org\\nSENTRY_PROJECT=md2-project\\n'\napp/vite.config.test.ts:21:            MD2_SENTRY_DSN: directory === import.meta.dirname ? 'browser-dsn' : 'desktop-dsn',\napp/vite.config.test.ts:22:            MD2_SENTRY_DSN_PRIVATE: 'private',\napp/vite.config.test.ts:25:        expect(loadEnv).toHaveBeenCalledWith('production', import.meta.dirname, 'MD2_SENTRY_DSN');\napp/vite.config.test.ts:28:            build: { sourcemap: 'hidden' },\napp/vite.config.test.ts:32:        expect(config.define).toEqual({ global: 'globalThis', 'import.meta.env.MD2_SENTRY_DSN': '\"browser-dsn\"' });\napp/vite.config.test.ts:38:        expect(config.define?.['import.meta.env.MD2_SENTRY_DSN']).toBe('\"\"');\napp/vite.config.test.ts:62:        await writeFile(configurationPath, SENTRY_BUILD_CONFIGURATION, 'utf8')\napp/vite.config.test.ts:76:        await writeFile(configurationPath, SENTRY_BUILD_CONFIGURATION, 'utf8')\napp/vite.config.test.ts:85:describe('sanitizeOptimizedDependencySourceMap', () => {\napp/vite.config.test.ts:92:                \"export const value = 1;\\n//# sourceMappingURL=dependency.js.map\\n\",\napp/vite.config.test.ts:93:                'export const next = 2;\\n/*# sourceMappingURL=next.js.map */',\napp/vite.config.test.ts:99:        const result = JSON.parse(sanitizeOptimizedDependencySourceMap(payload)) as { sourcesContent: unknown[] }\napp/vite.config.ts:1:import { sentryVitePlugin } from '@sentry/vite-plugin'\napp/vite.config.ts:13:const LINE_SOURCE_MAP_DIRECTIVE_PATTERN = /^\\s*\\/\\/[#@]\\s*sourceMappingURL=.*$/gmu\napp/vite.config.ts:14:const BLOCK_SOURCE_MAP_DIRECTIVE_PATTERN = /\\/\\*[#@]\\s*sourceMappingURL=.*?\\*\\//gsu\napp/vite.config.ts:23:const SENTRY_BUILD_CONFIGURATION_PATH = resolve(process.cwd(), '.env.sentry-build-plugin')\napp/vite.config.ts:27:type SourceMapWithSourcesContent = {\napp/vite.config.ts:56:function stripNestedSourceMapDirectives(source: string) {\napp/vite.config.ts:62:export function sanitizeOptimizedDependencySourceMap(payload: string) {\napp/vite.config.ts:63:    const sourceMap = JSON.parse(payload) as SourceMapWithSourcesContent\napp/vite.config.ts:64:    if (!Array.isArray(sourceMap.sourcesContent)) return payload\napp/vite.config.ts:66:    const sourcesContent = sourceMap.sourcesContent.map((source) => (typeof source === 'string' ? stripNestedSourceMapDirectives(source) : source))\napp/vite.config.ts:68:    return JSON.stringify({ ...sourceMap, sourcesContent })\napp/vite.config.ts:81:        response.end(sanitizeOptimizedDependencySourceMap(payload))\napp/vite.config.ts:87:function handleDependencySourceMapRequest(\napp/vite.config.ts:102:function dependencySourceMapNoiseFilter(): Plugin {\napp/vite.config.ts:107:            server.middlewares.use((request, response, next) => handleDependencySourceMapRequest(server, request, response, next))\napp/vite.config.ts:113:function failSourceMapUpload(error: Error): never {\napp/vite.config.ts:128:        errorHandler: failSourceMapUpload,\napp/vite.config.ts:138:    build: {sourcemap: 'hidden'},\napp/vite.config.ts:142:    plugins: [react(), dependencySourceMapNoiseFilter(), ...createSentryPlugins(SENTRY_BUILD_CONFIGURATION_PATH)],\napp/vite.config.ts:149:    worker: { plugins: () => createSentryPlugins(SENTRY_BUILD_CONFIGURATION_PATH) },\napp/vite.config.ts:212:    const { MD2_SENTRY_DSN } = loadEnv(mode, import.meta.dirname, 'MD2_SENTRY_DSN');\napp/vite.config.ts:218:            'import.meta.env.MD2_SENTRY_DSN': JSON.stringify(MD2_SENTRY_DSN ?? ''),\ndesktop/package.json:37:    \"@sentry/electron\": \"^7.15.0\",\ndesktop/src/integrations/sentry_service.test.mjs:5:const { sendSentryRequest } = require('./sentry_service');\ndesktop/src/integrations/telemetry.js:18:        return require('@sentry/electron/main');\ndesktop/src/integrations/telemetry.js:93:    const sentryDsn = environment.MD2_SENTRY_DSN;\ndesktop/src/integrations/telemetry.test.mjs:23:    environment = { MD2_APTABASE_APP_KEY: 'aptabase-key', MD2_SENTRY_DSN: 'sentry-dsn' },\ndesktop/src/shell/ipc_channels.js:20:const SENTRY_REQUEST_CHANNEL = 'md2-sentry:request';\r\ndesktop/src/shell/ipc_channels.js:47:    SENTRY_REQUEST_CHANNEL,\r\ndesktop/src/shell/preload.js:21:const SENTRY_REQUEST_CHANNEL = 'md2-sentry:request';\ndesktop/src/shell/preload.js:311:        request: (request) => ipcRenderer.invoke(SENTRY_REQUEST_CHANNEL, request),\n",
+          "durationMs": 61,
+          "exitCode": 0,
+          "id": "agent-turn-21149a13-34ad-4a51-974b-f8bb8bc87437-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"git grep -nEi 'sourcemap|sentry_|@sentry/' -- .github scripts app/vite* desktop/src app/src/main* package.json desktop/package.json\"",
+          "providerItemId": "exec-13acf7b9-3604-4d89-8293-38736708e14e",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:21:48.527Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-daa9592a-0af2-4037-82d3-2f34721d3e1a",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bcd0-1cc2-7272-8bed-43241e59c86e",
+          "createdAt": "2026-12-28T13:21:26.257Z",
+          "lastUsedAt": "2026-12-28T13:21:26.257Z",
+          "synchronizedThroughMessageId": "submission-a35f75c6-5c25-4a8d-b90d-d7a64e21d7fc"
+        }
+      ],
+      "startedAt": "2026-12-28T13:21:24.956Z",
+      "status": "cancelled",
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 0,
+          "toolMs": 2790
+        },
+        "elapsedMs": 27345,
+        "runningStartedAt": null
+      },
+      "title": "+",
+      "usageSchemaVersion": 1,
+      "viewed": true
     }
   ],
   "origin": {
@@ -3297,6 +3413,32 @@
       "startedAt": "2026-12-28T11:00:45.205Z",
       "status": "completed",
       "rootConversationId": "agent-bc63fa95-4d52-4d66-95d6-cb3affaf2212"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T13:21:52.514Z",
+      "conversationIds": [
+        "agent-daa9592a-0af2-4037-82d3-2f34721d3e1a"
+      ],
+      "details": {
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default",
+        "type": "agent"
+      },
+      "runId": "action-72a230d9-4251-4da4-980d-4260e21a0071",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "md2.custom-prompt",
+      "rootActionLabel": "+",
+      "rootConversationId": "agent-daa9592a-0af2-4037-82d3-2f34721d3e1a",
+      "startedAt": "2026-12-28T13:21:24.955Z",
+      "status": "cancelled"
     }
   ],
   "version": 5
