@@ -3,7 +3,7 @@ author:
 id: B_440
 internalId: 777398d3-77d2-4f22-bc22-a533f8708a53
 title: antigravity conversation failed action
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -12,6 +12,12 @@ policy:
 after: 4971d84a-a76b-4dd7-83c3-5fba921e1f3a
 branch: b_440_antigravity_conversation_failed_action
 worktree: 2
+changedFiles:
+  - desktop/src/actions/action/action_run.test.mjs
+  - desktop/src/actions/agent/agent_antigravity_streaming_adapter.js
+  - desktop/src/actions/agent/antigravity.test.mjs
+  - desktop/src/actions/agent/antigravity_events.js
+  - desktop/src/actions/agent/providers/antigravity_batch_decoder.js
 ---
 See the activity logs for [B_439_about_and_diagram_order.md](design/feature_descriptions/B_439_about_and_diagram_order.md). we got an error at the end of the conversation:
 
