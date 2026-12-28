@@ -2712,7 +2712,7 @@
       "actionId": "6e05571a-e93b-4e56-be1a-520efa28fd3f",
       "cardInternalId": null,
       "cardPath": null,
-      "completedAt": null,
+      "completedAt": "2026-12-28T11:06:34.220Z",
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 28104
@@ -3053,7 +3053,7 @@
           "providerTurnId": "01a2bc4f-5651-7b02-8c9a-d754aa256115",
           "role": "assistant",
           "sequence": 24,
-          "timestamp": "2026-12-28T11:01:38.578Z"
+          "timestamp": "2026-12-28T11:06:34.220Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -3064,12 +3064,12 @@
           "agent": "codex",
           "conversationId": "01a2bc4f-55c4-7af1-8d32-88bd3d74afb0",
           "createdAt": "2026-12-28T11:00:46.054Z",
-          "lastUsedAt": "2026-12-28T11:01:38.578Z",
+          "lastUsedAt": "2026-12-28T11:06:34.220Z",
           "synchronizedThroughMessageId": "agent-turn-13bb350d-2687-4a65-a368-87e435cc90d4-turn-1-assistant-3"
         }
       ],
       "startedAt": "2026-12-28T11:00:45.415Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "taskList": {
         "tasks": [
           {
@@ -3271,6 +3271,32 @@
       "startedAt": "2026-12-28T09:28:32.016Z",
       "status": "completed",
       "rootConversationId": "agent-0d5a4ae1-aae3-4706-8c61-728f16c7791d"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T11:06:34.236Z",
+      "conversationIds": [
+        "agent-bc63fa95-4d52-4d66-95d6-cb3affaf2212"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "codex-initial",
+        "agent": "codex",
+        "model": "gpt-6.3-astra",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium",
+        "acknowledgedModel": "gpt-6.3-astra",
+        "acknowledgedServiceTier": "default"
+      },
+      "runId": "action-0465ee54-ab88-49a8-b4a2-f58a6d9f543e",
+      "origin": {
+        "kind": "project"
+      },
+      "rootActionId": "6e05571a-e93b-4e56-be1a-520efa28fd3f",
+      "rootActionLabel": "merge",
+      "startedAt": "2026-12-28T11:00:45.205Z",
+      "status": "completed",
+      "rootConversationId": "agent-bc63fa95-4d52-4d66-95d6-cb3affaf2212"
     }
   ],
   "version": 5
