@@ -9,4 +9,8 @@ affects:
 agents:
 policy:
 ---
+I changed the token for the sentry configuration. Saved the changes, then clicked on the 'import sentry issues' button on the 'run' tab of the app-menu-bar. This just made the button disapear.
 
+Several things went wrong here:
+
+* after saving the new config, it seems the app closes the connection and the user needs to create the connection again from the config menu. this makes 0 sense. user should not have to&#x20;
