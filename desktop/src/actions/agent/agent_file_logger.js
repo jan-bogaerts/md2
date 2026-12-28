@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const util = require('node:util');
 
-const AGENT_LOGGING_ENABLED = true;
+const AGENT_LOGGING_ENABLED = false;
 
 const AGENT_LOG_PATH = path.join(process.cwd(), 'md2-agent-debug.log');
 
