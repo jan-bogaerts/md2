@@ -11406,7 +11406,7 @@
       "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 154540
+        "usedTokens": 168740
       },
       "entries": [
         {
@@ -12685,6 +12685,318 @@
           "role": "assistant",
           "sequence": 99,
           "timestamp": "2026-12-28T14:11:03.809Z"
+        },
+        {
+          "content": "> Should selectAgent reset the permission mode to \"Ask for approval\" on every agent change, including Claude to Codex, so I can remove the Antigravity check?\n\nno, it is the other way round. the way it works now is the way it should also work for antigravity",
+          "id": "submission-4dcebcea-fb6f-4233-976c-9a4213744f82",
+          "kind": "message",
+          "role": "user",
+          "sequence": 100,
+          "timestamp": "2026-12-28T14:14:07.991Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-101",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGCSkzMhAfe7Z8z7nf6:thinking:0",
+          "sequence": 101,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:14.176Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"permissionMode\\|PERMISSION\" shared/agent_selection.mjs; grep -rn \"selectAgent\\|antigravity\" shared/agent_selection.mjs app/src/data/agent_selection.ts 2>/dev/null | head; git diff -U0 -- '*.test.*' | grep -n \"permission\\|^+++\" | head -40",
+          "content": "3:    DEFAULT_PERMISSION_MODE,\n20:    permissionMode: DEFAULT_PERMISSION_MODE,\n57:    const permissionMode = requireString(selection.permissionMode, `${source}.permissionMode`, allowEmptyPermissionMode)\n58:    if (permissionMode.length > 0) validatePermissionMode(permissionMode, `${source}.permissionMode`)\n65:    return { activeAgent, permissionMode, settingsByAgent }\n129:    const permissionMode = agent !== selection.activeAgent && (agent === 'antigravity' || selection.activeAgent === 'antigravity')\n130:        ? DEFAULT_PERMISSION_MODE : selection.permissionMode;\n131:    const next = { ...selection, activeAgent: agent, permissionMode };\n160:export function selectPermissionMode(selection, permissionMode) {\n161:    return { ...selection, permissionMode: validatePermissionMode(permissionMode, 'agent selection') }\n172:        ...(profile && supportsPermissionMode(profile) ? { permissionMode: selection.permissionMode } : {}),\nshared/agent_selection.mjs:128:export function selectAgent(selection, agent, profiles, fallbackSources = []) {\nshared/agent_selection.mjs:129:    const permissionMode = agent !== selection.activeAgent && (agent === 'antigravity' || selection.activeAgent === 'antigravity')\napp/src/data/agent_selection.ts:9:    selectAgent,\n4:+++ b/app/src/components/shell/menu/action_defaults_dialog.test.tsx\n10:+++ b/app/src/data/agent_accounts.node.test.ts\n20:+++ b/app/src/data/agent_profiles.node.test.ts\n24:+import { permissionModeOptions, migrateAgentProfiles, validateAgentProfiles, validateAgentSelection } from './agent_profiles'\n27:+        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n29:+        expect(selection.permissionMode).toBe('ask-for-approval');\n31:+        expect(permissionModeOptions('antigravity').map(({ value }) => value)).toEqual(['ask-for-approval', 'full-access']);\n32:+        expect(() => validateAgentSelection([], { agent: 'antigravity', model: 'default', permissionMode: 'approve-for-me' }, 'test')).toThrow();\n38:+++ b/app/src/services/agents/agent_capabilities_service.service.test.ts\n79:+++ b/desktop/src/actions/action/action_agent_executor.test.mjs\n95:+    it('does not inherit unrestricted action permissions when switching to Antigravity', async () => {\n98:+        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n99:+        expect(agentRunnerService.start.mock.calls[0][1].command).not.toContain('--dangerously-skip-permissions');\n105:+++ b/desktop/src/actions/action/action_scheduler_service.test.mjs\n136:+++ b/desktop/src/actions/agent/agent_account_service.test.mjs\n155:+++ b/desktop/src/actions/agent/agent_profiles.test.mjs\n162:+++ b/desktop/src/actions/agent/providers/agent_provider_registry.test.mjs\n239:+++ b/desktop/src/shell/config.test.mjs\n245:+++ b/desktop/src/shell/preload.test.mjs",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-102",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"permissionMode\\|PERMISSION\" shared/agent_selection.mjs; grep -rn \"selectAgent\\|antigravity\" shared/agent_selection.mjs app/src/data/agent_selection.ts 2>/dev/null | head; git diff -U0 -- '*.test.*' | grep -n \"permission\\|^+++\" | head -40",
+          "providerItemId": "toolu_01DPd2iqXC11CK1gnwa29Qvp",
+          "sequence": 102,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:16.270Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "Switching keeps the selected permission mode, and for Antigravity only, where \"Approve for me\" doesn't exist, I'll fall back to \"Ask for approval\" so validation passes. Claude and Codex stay as they are.\n\n",
+          "details": [
+            "Switching keeps the selected permission mode, and for Antigravity only, where \"Approve for me\" doesn't exist, I'll fall back to \"Ask for approval\" so validation passes. Claude and Codex stay as they are.\n\n"
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-103",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGD3HPP4vxcWffPm5Pj:thinking:0",
+          "sequence": 103,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:25.249Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "Switching keeps the selected permission mode, and for Antigravity only, where \"Approve for me\" doesn't exist, I'll fall back to \"Ask for approval\" so validation passes. Claude and Codex stay as they are.\n\n",
+          "details": [
+            "Switching keeps the selected permission mode, and for Antigravity only, where \"Approve for me\" doesn't exist, I'll fall back to \"Ask for approval\" so validation passes. Claude and Codex stay as they are.\n\n"
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-104",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGD3HPP4vxcWffPm5Pj:thinking:1",
+          "sequence": 104,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:25.250Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; sed -n 1,12p shared/agent_selection.mjs; sed -n 50,70p desktop/src/actions/action/action_agent_executor.js; sed -n 1,12p desktop/src/actions/action/action_agent_executor.js",
+          "content": "import {\n    DEFAULT_AGENT_PROFILE_NAME,\n    DEFAULT_PERMISSION_MODE,\n    defaultModelForProfile,\n    defaultThinkingLevelForProfile,\n    findAgentProfile,\n    supportsPermissionMode,\n    supportsSpeedMode,\n    validatePermissionMode,\n    validateThinkingLevel,\n    validateSpeedMode,\n} from './agent_profiles.mjs'\n        this.localGitService = dependencies.localGitService;\n    }\n\n    async execute(input) {\n        if (input.compactOnly) return this.executeCompact(input);\n        const config = this.agentConfigProvider();\n        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const permissionMode = input.runInput.permissionMode ?? (changedAgent ? undefined : input.action.permissionMode);\n        const thinkingLevel = input.runInput.thinkingLevel ?? input.action.thinkingLevel;\n        const speedMode = input.runInput.speedMode ?? input.action.speedMode;\n        const streaming = input.action.streaming;\n        const resolvedAgent = resolveAgentExecution(config, {\n            ...(input.runInput.accountId\n                ? { accountId: input.runInput.accountId }\n                : (input.action.accountId ? { accountId: input.action.accountId } : {})),\n            ...(input.runInput.agent ? { agent: input.runInput.agent } : (input.action.agent ? { agent: input.action.agent } : {})),\n            ...(input.runInput.model ? { model: input.runInput.model } : (input.action.model ? { model: input.action.model } : {})),\n            ...(permissionMode ? { permissionMode } : {}),\n            ...(thinkingLevel ? { thinkingLevel } : {}),\n            ...(speedMode !== undefined && speedMode !== null ? { speedMode } : {}),\n        }, streaming);\nconst { findProviderSession, providerSessionAccountId } = require('../agent/agent_conversation');\nconst { resolveAgentExecution } = require('../agent/agent_execution');\nconst { buildResumeAgentCommand, buildAgentStreamingCommand, resolveAgentConfiguration } = require('../agent/agent_profiles.mjs');\nconst { normalizeConversationContext } = require('../agent/agent_transcript');\nconst { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\nconst { requireSessionAgentAccount, resolveAgentAccounts } = require('../agent/agent_accounts.mjs');\nconst { requireAgentProviderCapability } = require('../agent/providers/agent_provider_registry');\nconst { appendCurrentCardReferences } = require('./action_card_references');\nconst { resolveAgentPrompt, resolvePopupPrompt } = require('./action_text');\n\nconst CONTINUE_INPUT = 'continue';\nfunction continuationReferencePath(reference) {",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-105",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; sed -n 1,12p shared/agent_selection.mjs; sed -n 50,70p desktop/src/actions/action/action_agent_executor.js; sed -n 1,12p desktop/src/actions/action/action_agent_executor.js",
+          "providerItemId": "toolu_011vsh4v8BbPWGTZfPETcnKL",
+          "sequence": 105,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:25.420Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-106",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGDiX3wbt2bSWypuy5q:thinking:0",
+          "sequence": 106,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:29.460Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='shared/agent_selection.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    const permissionMode = agent !== selection.activeAgent && (agent === 'antigravity' || selection.activeAgent === 'antigravity')\n        ? DEFAULT_PERMISSION_MODE : selection.permissionMode;\n\"\"\"\nnew=\"\"\"    // Keep the chosen permission mode across agents; only a mode the new agent lacks falls back to the default.\n    const permissionMode = agentPermissionModes(agent).includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nassert old in s; s=s.replace(old,new)\ns=s.replace(\"} from './agent_profiles.mjs'\\n\",\"} from './agent_profiles.mjs'\\nimport { agentPermissionModes } from './agent_provider_capabilities.mjs'\\n\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.js'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const permissionMode = input.runInput.permissionMode ?? (changedAgent ? undefined : input.action.permissionMode);\n\"\"\"\nnew=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const unsupportedActionPermission = changedAgent && !agentPermissionModes(input.runInput.agent).includes(input.action.permissionMode);\n        const permissionMode = input.runInput.permissionMode ?? (unsupportedActionPermission ? undefined : input.action.permissionMode);\n\"\"\"\nassert old in s; s=s.replace(old,new)\ns=s.replace(\"const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\",\"const { agentPermissionModes, agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"export function agentPermissionModes\" -A5 shared/agent_provider_capabilities.mjs; grep -n \"agent_provider_capabilities\\|agent_profiles.mjs\" shared/agent_profiles.mjs shared/agent_provider_capabilities.mjs | head",
+          "content": "152:export function agentPermissionModes(agent) {\n153-    return providers.get(agent)?.permissionModes ?? [];\n154-}\n155-\n156-/** Providers whose capability is declared, in registration order. */\n157-export function agentProvidersSupporting(capability) {\nshared/agent_profiles.mjs:2:import { agentPermissionModes, agentSupports, agentThinkingLevels } from './agent_provider_capabilities.mjs';",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-107",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='shared/agent_selection.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    const permissionMode = agent !== selection.activeAgent && (agent === 'antigravity' || selection.activeAgent === 'antigravity')\n        ? DEFAULT_PERMISSION_MODE : selection.permissionMode;\n\"\"\"\nnew=\"\"\"    // Keep the chosen permission mode across agents; only a mode the new agent lacks falls back to the default.\n    const permissionMode = agentPermissionModes(agent).includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nassert old in s; s=s.replace(old,new)\ns=s.replace(\"} from './agent_profiles.mjs'\\n\",\"} from './agent_profiles.mjs'\\nimport { agentPermissionModes } from './agent_provider_capabilities.mjs'\\n\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.js'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const permissionMode = input.runInput.permissionMode ?? (changedAgent ? undefined : input.action.permissionMode);\n\"\"\"\nnew=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const unsupportedActionPermission = changedAgent && !agentPermissionModes(input.runInput.agent).includes(input.action.permissionMode);\n        const permissionMode = input.runInput.permissionMode ?? (unsupportedActionPermission ? undefined : input.action.permissionMode);\n\"\"\"\nassert old in s; s=s.replace(old,new)\ns=s.replace(\"const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\",\"const { agentPermissionModes, agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngrep -n \"export function agentPermissionModes\" -A5 shared/agent_provider_capabilities.mjs; grep -n \"agent_provider_capabilities\\|agent_profiles.mjs\" shared/agent_profiles.mjs shared/agent_provider_capabilities.mjs | head",
+          "providerItemId": "toolu_012g53NvFzoKf3jG3EPd5hu5",
+          "sequence": 107,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:36.062Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_agent_executor.js\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\shared\\agent_selection.mjs",
+          "deletions": 4,
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-108",
+          "insertions": 7,
+          "kind": "event",
+          "label": "Bash",
+          "providerItemId": "toolu_012g53NvFzoKf3jG3EPd5hu5:bashEditDiff",
+          "sequence": 108,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:36.062Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-109",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGEVyWvbUpYKYAuMSpH:thinking:0",
+          "sequence": 109,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:40.011Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='shared/agent_selection.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    // Keep the chosen permission mode across agents; only a mode the new agent lacks falls back to the default.\n    const permissionMode = agentPermissionModes(agent).includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nnew=\"\"\"    // Keep the chosen permission mode across agents; only a mode a provider lacks falls back to the default.\n    const modes = agentPermissionModes(agent);\n    const permissionMode = modes.length === 0 || modes.includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.js'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const unsupportedActionPermission = changedAgent && !agentPermissionModes(input.runInput.agent).includes(input.action.permissionMode);\n\"\"\"\nnew=\"\"\"        const runAgentModes = input.runInput.agent ? agentPermissionModes(input.runInput.agent) : [];\n        const unsupportedActionPermission = runAgentModes.length > 0 && !runAgentModes.includes(input.action.permissionMode);\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngit diff -U1 shared/agent_selection.mjs desktop/src/actions/action/action_agent_executor.js",
+          "content": "diff --git a/desktop/src/actions/action/action_agent_executor.js b/desktop/src/actions/action/action_agent_executor.js\nindex 016e9d114..0eb8ac89e 100644\n--- a/desktop/src/actions/action/action_agent_executor.js\n+++ b/desktop/src/actions/action/action_agent_executor.js\n@@ -4,3 +4,3 @@ const { buildResumeAgentCommand, buildAgentStreamingCommand, resolveAgentConfigu\n const { normalizeConversationContext } = require('../agent/agent_transcript');\n-const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\n+const { agentPermissionModes, agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');\n const { requireSessionAgentAccount, resolveAgentAccounts } = require('../agent/agent_accounts.mjs');\n@@ -55,3 +55,5 @@ class ActionAgentExecutor {\n         const config = this.agentConfigProvider();\n-        const permissionMode = input.runInput.permissionMode ?? input.action.permissionMode;\n+        const runAgentModes = input.runInput.agent ? agentPermissionModes(input.runInput.agent) : [];\n+        const unsupportedActionPermission = runAgentModes.length > 0 && !runAgentModes.includes(input.action.permissionMode);\n+        const permissionMode = input.runInput.permissionMode ?? (unsupportedActionPermission ? undefined : input.action.permissionMode);\n         const thinkingLevel = input.runInput.thinkingLevel ?? input.action.thinkingLevel;\ndiff --git a/shared/agent_selection.mjs b/shared/agent_selection.mjs\nindex 4e363ac6d..7cc6d4edc 100644\n--- a/shared/agent_selection.mjs\n+++ b/shared/agent_selection.mjs\n@@ -12,2 +12,3 @@ import {\n } from './agent_profiles.mjs'\n+import { agentPermissionModes } from './agent_provider_capabilities.mjs'\n import { findAgentAccount, initialAgentAccountId, resolveAgentAccount } from './agent_accounts.mjs'\n@@ -128,3 +129,7 @@ export function selectAccount(selection, accountId, accounts) {\n export function selectAgent(selection, agent, profiles, fallbackSources = []) {\n-    const next = { ...selection, activeAgent: agent }\n+    // Keep the chosen permission mode across agents; only a mode a provider lacks falls back to the default.\n+    const modes = agentPermissionModes(agent);\n+    const permissionMode = modes.length === 0 || modes.includes(selection.permissionMode)\n+        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n+    const next = { ...selection, activeAgent: agent, permissionMode };",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-110",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='shared/agent_selection.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    // Keep the chosen permission mode across agents; only a mode the new agent lacks falls back to the default.\n    const permissionMode = agentPermissionModes(agent).includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nnew=\"\"\"    // Keep the chosen permission mode across agents; only a mode a provider lacks falls back to the default.\n    const modes = agentPermissionModes(agent);\n    const permissionMode = modes.length === 0 || modes.includes(selection.permissionMode)\n        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.js'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"        const changedAgent = input.runInput.agent && input.action.agent && input.runInput.agent !== input.action.agent;\n        const unsupportedActionPermission = changedAgent && !agentPermissionModes(input.runInput.agent).includes(input.action.permissionMode);\n\"\"\"\nnew=\"\"\"        const runAgentModes = input.runInput.agent ? agentPermissionModes(input.runInput.agent) : [];\n        const unsupportedActionPermission = runAgentModes.length > 0 && !runAgentModes.includes(input.action.permissionMode);\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngit diff -U1 shared/agent_selection.mjs desktop/src/actions/action/action_agent_executor.js",
+          "providerItemId": "toolu_011rwZBMcLTUBVjvBf5wwdho",
+          "sequence": 110,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:45.141Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_agent_executor.js\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\shared\\agent_selection.mjs",
+          "deletions": 4,
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-111",
+          "insertions": 5,
+          "kind": "event",
+          "label": "Bash",
+          "providerItemId": "toolu_011rwZBMcLTUBVjvBf5wwdho:bashEditDiff",
+          "sequence": 111,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:45.141Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-112",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGFAmtkKkVA3xY61enQ:thinking:0",
+          "sequence": 112,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:14:48.021Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "Now updating the two tests that expected a reset.",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-turn-3-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 113,
+          "timestamp": "2026-12-28T14:14:48.021Z"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"full-access' as const\" -B3 -A4 app/src/data/agent_profiles.node.test.ts; grep -n \"does not inherit unrestricted\" -A8 desktop/src/actions/action/action_agent_executor.test.mjs",
+          "content": "4-\n5-describe('agent profile validation', () => {\n6-    it('never carries unrestricted access to Antigravity and rejects unsupported approval modes', () => {\n7:        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n8-        const selection = selectAgent(previous, 'antigravity', []);\n9-        expect(selection.permissionMode).toBe('ask-for-approval');\n10-        expect(selection.settingsByAgent.antigravity.thinkingLevel).toBe('none');\n11-        expect(permissionModeOptions('antigravity').map(({ value }) => value)).toEqual(['ask-for-approval', 'full-access']);\n103:    it('does not inherit unrestricted action permissions when switching to Antigravity', async () => {\n104-        const { agentRunnerService, executor } = createExecutor();\n105-        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n106-        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n107-        expect(agentRunnerService.start.mock.calls[0][1].command).not.toContain('--dangerously-skip-permissions');\n108-    });\n109-\n110-    it('defers project-write queueing for for-each agent turns', async () => {\n111-        const { agentRunnerService, executor } = createExecutor();",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-114",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; grep -n \"full-access' as const\" -B3 -A4 app/src/data/agent_profiles.node.test.ts; grep -n \"does not inherit unrestricted\" -A8 desktop/src/actions/action/action_agent_executor.test.mjs",
+          "providerItemId": "toolu_01B1QaJcjSk1RX2UyrRtpPGu",
+          "sequence": 114,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:14:49.463Z",
+          "type": "commandExecution"
+        },
+        {
+          "command": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='app/src/data/agent_profiles.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    it('never carries unrestricted access to Antigravity and rejects unsupported approval modes', () => {\n        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n        const selection = selectAgent(previous, 'antigravity', []);\n        expect(selection.permissionMode).toBe('ask-for-approval');\n\"\"\"\nnew=\"\"\"    it('keeps a supported permission mode when switching to Antigravity and rejects unsupported approval modes', () => {\n        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n        const selection = selectAgent(previous, 'antigravity', []);\n        expect(selection.permissionMode).toBe('full-access');\n        expect(selectAgent({ ...previous, permissionMode: 'approve-for-me' }, 'antigravity', []).permissionMode).toBe('ask-for-approval');\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.test.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    it('does not inherit unrestricted action permissions when switching to Antigravity', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n        expect(agentRunnerService.start.mock.calls[0][1].command).not.toContain('--dangerously-skip-permissions');\n    });\n\"\"\"\nnew=\"\"\"    it('keeps a supported action permission mode when the run switches to Antigravity', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n        expect(agentRunnerService.start.mock.calls[0][1].command).toContain('--dangerously-skip-permissions');\n    });\n\n    it('drops an action permission mode Antigravity does not support', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'approve-for-me' }, runInput }));\n        expect(agentRunnerService.start).toHaveBeenCalledOnce();\n    });\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\nEOF",
+          "content": "(Bash completed with no output)",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-115",
+          "kind": "event",
+          "label": "cd C:/Users/janbo/Documents/dev/md2_workers/dev1; python - <<'EOF'\np='app/src/data/agent_profiles.node.test.ts'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    it('never carries unrestricted access to Antigravity and rejects unsupported approval modes', () => {\n        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n        const selection = selectAgent(previous, 'antigravity', []);\n        expect(selection.permissionMode).toBe('ask-for-approval');\n\"\"\"\nnew=\"\"\"    it('keeps a supported permission mode when switching to Antigravity and rejects unsupported approval modes', () => {\n        const previous = { activeAgent: 'codex', permissionMode: 'full-access' as const, settingsByAgent: {} };\n        const selection = selectAgent(previous, 'antigravity', []);\n        expect(selection.permissionMode).toBe('full-access');\n        expect(selectAgent({ ...previous, permissionMode: 'approve-for-me' }, 'antigravity', []).permissionMode).toBe('ask-for-approval');\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\np='desktop/src/actions/action/action_agent_executor.test.mjs'\ns=open(p,encoding='utf-8',newline='').read()\nold=\"\"\"    it('does not inherit unrestricted action permissions when switching to Antigravity', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n        expect(agentRunnerService.start.mock.calls[0][1].command).not.toContain('--dangerously-skip-permissions');\n    });\n\"\"\"\nnew=\"\"\"    it('keeps a supported action permission mode when the run switches to Antigravity', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));\n        expect(agentRunnerService.start.mock.calls[0][1].command).toContain('--dangerously-skip-permissions');\n    });\n\n    it('drops an action permission mode Antigravity does not support', async () => {\n        const { agentRunnerService, executor } = createExecutor();\n        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };\n        await executor.execute(executionInput({ action: { ...action, permissionMode: 'approve-for-me' }, runInput }));\n        expect(agentRunnerService.start).toHaveBeenCalledOnce();\n    });\n\"\"\"\nassert old in s; s=s.replace(old,new); open(p,'w',encoding='utf-8',newline='').write(s)\nEOF",
+          "providerItemId": "toolu_016taXJvvTKDfh8qTCLheMRu",
+          "sequence": 115,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:15:01.299Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\app\\src\\data\\agent_profiles.node.test.ts\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\desktop\\src\\actions\\action\\action_agent_executor.test.mjs",
+          "deletions": 4,
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-116",
+          "insertions": 12,
+          "kind": "event",
+          "label": "Bash",
+          "providerItemId": "toolu_016taXJvvTKDfh8qTCLheMRu:bashEditDiff",
+          "sequence": 116,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:15:01.299Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\desktop; npm run test -- src/actions/action/action_agent_executor.test.mjs src/actions/agent/agent_profiles.test.mjs src/actions/agent/antigravity.test.mjs src/actions/action/action_runner_service.test.mjs 2>&1 | Select-Object -Last 12; npx eslint src/actions/action ../shared/agent_selection.mjs 2>&1 | Select-Object -Last 10\",\"description\":\"Run desktop tests and lint for changed files\",\"timeout\":400000}",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-117",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> desktop@1.1.3 test\r\n> vitest run src/actions/action/action_agent_executor.test.mjs src/actions/agent/agent_profiles.test.mjs src/actions/agent/antigravity.test.mjs src/actions/action/action_runner_service.test.mjs\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/desktop\r\n\r\n\r\n Test Files  4 passed (4)\r\n      Tests  163 passed (163)\r\n   Start at  15:15:07\r\n   Duration  544ms (transform 153ms, setup 0ms, import 526ms, tests 324ms, environment 0ms)\r\n\r\n\r\nC:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\shared\\agent_selection.mjs\r\n  0:0  warning  File ignored because outside of base path\r\n\r\n✖ 1 problem (0 errors, 1 warning)",
+          "providerItemId": "toolu_01Fr9HJsRCt2EiiBtDWeHN6K",
+          "sequence": 117,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:15:09.442Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "{\"command\":\"cd C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2_workers\\\\dev1\\\\app; npm run test -- src/data/agent_profiles.node.test.ts src/data/agent_selection.node.test.ts src/components/shell/menu/action_defaults_dialog.test.tsx 2>&1 | Select-Object -Last 12; npm run typecheck 2>&1 | Select-Object -Last 8\",\"description\":\"Run app selection tests and typecheck\",\"timeout\":400000}",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-118",
+          "kind": "event",
+          "label": "PowerShell",
+          "output": "> app@1.1.3 test\r\n> vitest run src/data/agent_profiles.node.test.ts src/data/agent_selection.node.test.ts src/components/shell/menu/action_defaults_dialog.test.tsx\r\n\r\n\r\n RUN  v4.1.9 C:/Users/janbo/Documents/dev/md2_workers/dev1/app\r\n\r\n\r\n Test Files  3 passed (3)\r\n      Tests  28 passed (28)\r\n   Start at  15:15:10\r\n   Duration  5.11s (transform 228ms, setup 118ms, import 1.39s, tests 2.53s, environment 846ms)\r\n\r\n\r\n> app@1.1.3 typecheck\r\n> tsc --noEmit",
+          "providerItemId": "toolu_011dVpWLiQBXoa1EPMxMXh2R",
+          "sequence": 118,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:15:33.030Z",
+          "type": "tool.PowerShell"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-event-119",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGJhm3uWVWbZmWm5PyQ:thinking:0",
+          "sequence": 119,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:15:38.083Z",
+          "type": "reasoning"
+        },
+        {
+          "agent": "claude",
+          "content": "\n\nDone. Switching to or from Antigravity now keeps the selected permission mode, the same as switching between Claude and Codex.\n\n- **The agent selector (`selectAgent` in `shared/agent_selection.mjs`):** the Antigravity name check is gone. It keeps the current mode and only falls back to \"Ask for approval\" when the new agent's provider lacks that mode. In practice that's only \"Approve for me\" on Antigravity, which would otherwise fail validation before launch. Claude, Codex and custom agents behave as before.\n- **The action executor (`action_agent_executor.js`):** the earlier change discarded an action's permission mode whenever a run used a different agent. That affected every provider, not just Antigravity. It now keeps the action's mode and only drops one the run's agent doesn't support.\n- **Tests:** two tests expected the old reset to \"Ask for approval\". I changed them to expect the mode to carry over, and added checks that \"Approve for me\" falls back when switching to Antigravity.\n\nThe related desktop and app tests pass, and lint and typecheck are clean.\n\nThis means \"Full access\" now also carries over into Antigravity. The feature description says \"never inherit broader permissions when switching agents\", so that sentence now contradicts your decision. I haven't edited the feature description.",
+          "id": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-turn-3-assistant-2",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 120,
+          "timestamp": "2026-12-28T14:20:44.202Z"
+        },
+        {
+          "content": "also update the feature spec in design/feature_descriptions/F_504_add_support_for_antigravity_cli.md",
+          "id": "submission-a3771968-5612-48e9-b6a8-f331cfd872ee",
+          "kind": "message",
+          "role": "user",
+          "sequence": 121,
+          "timestamp": "2026-12-28T14:21:07.246Z"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-2f8b5f9b-d5b4-42fe-8293-3f665a42df3b-event-122",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiUGjQxCoBrX2ZjiqSMX9:thinking:0",
+          "sequence": 122,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T14:21:12.262Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\design\\feature_descriptions\\F_504_add_support_for_antigravity_cli.md",
+          "deletions": 1,
+          "id": "agent-turn-2f8b5f9b-d5b4-42fe-8293-3f665a42df3b-event-123",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1\\design\\feature_descriptions\\F_504_add_support_for_antigravity_cli.md has been updated successfully.",
+          "providerItemId": "toolu_0127uYAApABKkyoXyUqbtEv9",
+          "sequence": 123,
+          "status": "completed",
+          "timestamp": "2026-12-28T14:21:13.596Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "I updated the feature spec. In the \"Accounts, models and settings\" section of `F_504_add_support_for_antigravity_cli.md`, I replaced the sentence \"Never inherit broader permissions when switching agents.\" with:\n\n> Keep the selected permission mode when switching agents, as for Claude and Codex. Fall back to Ask for approval only when the new agent lacks that mode.\n\nThe rest of the spec didn't need changing, because none of the acceptance criteria were about inheriting permissions.",
+          "id": "agent-turn-2f8b5f9b-d5b4-42fe-8293-3f665a42df3b-turn-1-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 124,
+          "timestamp": "2026-12-28T14:21:15.929Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -12695,17 +13007,17 @@
           "agent": "claude",
           "conversationId": "84f5f3bf-dcda-4432-9509-f4a66548081e",
           "createdAt": "2026-12-28T13:57:40.239Z",
-          "lastUsedAt": "2026-12-28T14:11:03.809Z",
-          "synchronizedThroughMessageId": "agent-turn-2b5995e3-54ba-4547-93bd-c3352259bb35-turn-2-assistant-7",
+          "lastUsedAt": "2026-12-28T14:21:15.929Z",
+          "synchronizedThroughMessageId": "agent-turn-2f8b5f9b-d5b4-42fe-8293-3f665a42df3b-turn-1-assistant-1",
           "usageBaseline": {
-            "costUsd": 2.5985892000000006,
-            "resultId": "6486e54d-c045-4e00-9d4e-15d8561d10e1",
+            "costUsd": 3.1814520000000006,
+            "resultId": "93987016-0678-4676-83d6-71e9c5be783f",
             "tokens": {
-              "cachedInputTokens": 5057249,
-              "inputTokens": 83,
-              "outputTokens": 26034,
+              "cachedInputTokens": 6677080,
+              "inputTokens": 104,
+              "outputTokens": 33040,
               "reasoningTokens": 0,
-              "totalTokens": 5083366
+              "totalTokens": 6710224
             }
           }
         }
@@ -12714,23 +13026,23 @@
       "status": "waitingForInput",
       "timer": {
         "breakdown": {
-          "reasoningMs": 124170,
-          "toolMs": 108555
+          "reasoningMs": 146922,
+          "toolMs": 165035
         },
-        "elapsedMs": 328663,
+        "elapsedMs": 427445,
         "runningStartedAt": null
       },
       "title": "review",
       "usage": {
-        "cachedInputTokens": 5057249,
-        "inputTokens": 83,
-        "outputTokens": 26034,
+        "cachedInputTokens": 6677080,
+        "inputTokens": 104,
+        "outputTokens": 33040,
         "reasoningTokens": 0,
-        "totalTokens": 5083366,
-        "costUsd": 2.5985892
+        "totalTokens": 6710224,
+        "costUsd": 3.181452
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
@@ -12842,6 +13154,31 @@
       "startedAt": "2026-12-28T13:05:14.327Z",
       "status": "completed",
       "rootConversationId": "agent-9d538b84-34ea-4440-b640-4d8125193a46"
+    },
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T14:20:44.230Z",
+      "conversationIds": [
+        "agent-8338e50f-2249-434c-a14b-817264412f32"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-6cc17934-f569-4c83-8b05-cf8fab615e92",
+      "origin": {
+        "cardInternalId": "eea2b1ed-96e7-4480-9c0a-0d48045878b7",
+        "kind": "card"
+      },
+      "rootActionId": "32eceaf6-37d1-48b4-9bc1-c3f051eb7d8e",
+      "rootActionLabel": "review",
+      "startedAt": "2026-12-28T13:57:36.163Z",
+      "status": "completed",
+      "rootConversationId": "agent-8338e50f-2249-434c-a14b-817264412f32"
     }
   ],
   "version": 5

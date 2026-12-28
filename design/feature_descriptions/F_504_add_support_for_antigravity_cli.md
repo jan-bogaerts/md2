@@ -12,6 +12,19 @@ policy:
 after: 4a21c801-2683-4752-967a-d71ff6999153
 branch: f_504_add_support_for_antigravity_cli
 worktree: 1
+changedFiles:
+  - app/src/data/agent_profiles.node.test.ts
+  - app/src/services/agents/agent_capabilities_service.ts
+  - desktop/src/actions/action/action_agent_executor.js
+  - desktop/src/actions/action/action_agent_executor.test.mjs
+  - desktop/src/actions/agent/agent_antigravity_streaming_adapter.js
+  - desktop/src/actions/agent/agent_execution.js
+  - desktop/src/actions/agent/antigravity.test.mjs
+  - desktop/src/actions/agent/antigravity_runtime_service.js
+  - desktop/src/actions/agent/antigravity_usage_poller.js
+  - desktop/src/actions/agent/providers/antigravity_account_usage.js
+  - desktop/src/actions/agent/providers/antigravity_agent_provider.js
+  - shared/agent_selection.mjs
 ---
 Lets add support for google's antigravity cli like we have codex and claude.
 
