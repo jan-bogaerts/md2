@@ -3,7 +3,7 @@ author:
 id: F_504
 internalId: eea2b1ed-96e7-4480-9c0a-0d48045878b7
 title: add support for antigravity cli
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
