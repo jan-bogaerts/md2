@@ -15,6 +15,6 @@ We need to fix the styling and layout of the antigravity's popup for showing the
 
 look at how the one for claude is styled:&#x20;
 
-![pasted image](pasted-image-9174c014-623e-42e5-a572-be96794799c3.png)
+![pasted image](pasted-image-ff2dfd8c-79ea-4458-8cec-2b7191be6c56.png)
 
 much better. apply similar styling. note: we use orange and red when thresholds have been crossed.
