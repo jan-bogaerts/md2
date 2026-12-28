@@ -20,10 +20,10 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "990f26d1-4d35-4b1d-bd74-5f9f353c6197",
       "cardPath": "design/feature_descriptions/B_438_claude_account_usage_is_broken_again.md",
-      "completedAt": null,
+      "completedAt": "2026-12-28T10:32:23.188Z",
       "contextWindowUsage": {
         "capacityTokens": 400000,
-        "usedTokens": 58951
+        "usedTokens": 68523
       },
       "entries": [
         {
@@ -246,6 +246,117 @@
           "role": "assistant",
           "sequence": 18,
           "timestamp": "2026-12-28T10:30:33.681Z"
+        },
+        {
+          "content": "I added an extra line to the file: we need to know when parses fail. sentry issue needs to be made 1 time\n\nAdd `Current state`, `implementation details`, `acceptance criteria` for `design/feature_descriptions/B_438_claude_account_usage_is_broken_again.md`.\nupdate the field `status` in the markdown feature description file to `ready for implementation`.",
+          "id": "submission-8e16700a-4e51-4c39-86f8-b03e42633fe6",
+          "kind": "message",
+          "role": "user",
+          "sequence": 19,
+          "timestamp": "2026-12-28T10:31:44.578Z"
+        },
+        {
+          "content": "{\"file_path\":\"C:\\\\Users\\\\janbo\\\\Documents\\\\dev\\\\md2\\\\design\\\\feature_descriptions\\\\B_438_claude_account_usage_is_broken_again.md\"}",
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-20",
+          "kind": "event",
+          "label": "Read",
+          "output": "1\t---\n2\tauthor: \n3\tid: B_438\n4\tinternalId: 990f26d1-4d35-4b1d-bd74-5f9f353c6197\n5\ttitle: claude account usage is broken again\n6\tstatus: design\n7\towner: \n8\taffects:\n9\tagents:\n10\t  - design/activity/card__990f26d1-4d35-4b1d-bd74-5f9f353c6197.json\n11\tpolicy:\n12\t---\n13\tThis issue keeps recurring. Clearly our parser for this feature is far to restrict. Why is this again broken?\n14\t\n15\tWe need a better solution for this. I think we are currently doing a parse where we want an exact match and everything else fails. We should be more flexible in our parsing.\n16\t\n17\tAlso, we need to be informed through sentry when parses fail (1 time, not every parse)",
+          "providerItemId": "toolu_01EMTJFVfA7ukkPpvxSTDdEg",
+          "sequence": 20,
+          "status": "completed",
+          "timestamp": "2026-12-28T10:31:47.003Z",
+          "type": "tool.Read"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_diagnostics.js; grep -n \"reportParseFailure\\|isComplete\\|parseClaude\" claude_usage_poller.js claude_usage_terminal*.js",
+          "content": "const { captureError } = require('../../integrations/telemetry');\n\nconst CLAUDE_USAGE_EXCERPT_MAX_CHARS = 600;\nconst CLAUDE_USAGE_EXCERPT_MAX_LINES = 12;\n// The parse-failure report is sent once per run, so it carries the whole screen; this cap only guards\n// against a runaway stdout. A terminal screen fits well within it.\nconst CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS = 8_000;\nconst CLAUDE_USAGE_LOG_TAG = '[claude:usage-poll]';\n\n/**\n * Why a `/usage` poll produced no report. Each value names one failure path, so a console record\n * identifies which of them ran without needing the surrounding code.\n */\nconst CLAUDE_USAGE_POLL_REASONS = Object.freeze({\n    hostDeadline: 'pty-host-deadline',\n    ptyExitedWithoutReport: 'pty-exited-without-report',\n    ptyFailed: 'pty-claude-failed',\n    ptyLoginRequired: 'pty-login-required',\n    ptyNoReadyMarker: 'pty-no-ready-marker',\n    ptyOnboardingRequired: 'pty-onboarding-required',\n    ptyReportTimeout: 'pty-report-timeout',\n    ptyTrustScreenUnanswered: 'pty-trust-screen-unanswered',\n    pollAborted: 'poll-aborted',\n    runtimeListenerFailed: 'runtime-listener-failed',\n    stdoutSpawnFailed: 'stdout-spawn-failed',\n    stdoutUnparsed: 'stdout-unparsed',\n    workerExitedWithoutReply: 'pty-worker-exited-without-reply',\n    workerForkFailed: 'pty-worker-fork-failed',\n});\n\n// A failed poll repeats on an interval, so these reasons say \"this run is broken\" rather than \"this\n// attempt found nothing\", and are the only ones worth an error-level record.\nconst CLAUDE_USAGE_ERROR_REASONS = new Set([\n    CLAUDE_USAGE_POLL_REASONS.ptyFailed,\n    CLAUDE_USAGE_POLL_REASONS.ptyLoginRequired,\n    CLAUDE_USAGE_POLL_REASONS.ptyOnboardingRequired,\n    CLAUDE_USAGE_POLL_REASONS.stdoutSpawnFailed,\n    CLAUDE_USAGE_POLL_REASONS.runtimeListenerFailed,\n    CLAUDE_USAGE_POLL_REASONS.workerForkFailed,\n]);\n\n/**\n * Keeps the tail of what Claude last showed, which is the part that says why a screen went\n * unrecognised. Bounded in both lines and characters: this runs on a repeating interval, and a full\n * screen dump per poll would bury the console.\n */\nfunction usageScreenExcerpt(text) {\n    if (typeof text !== 'string' || text.length === 0) return '';\n    const lines = text.split('\\n').filter((line) => line.trim().length > 0);\n    const tail = lines.slice(-CLAUDE_USAGE_EXCERPT_MAX_LINES).join('\\n');\n    if (tail.length <= CLAUDE_USAGE_EXCERPT_MAX_CHARS) return tail;\n\n    return `…${tail.slice(-CLAUDE_USAGE_EXCERPT_MAX_CHARS)}`;\n}\n\n/**\n * Keeps the whole report without blank lines, so the lines the parser rejected are always present.\n * Bounded from the start, because the usage windows come before the sections Claude appends.\n */\nfunction usageReportScreen(text) {\n    const screen = text.split('\\n').filter((line) => line.trim().length > 0).join('\\n');\n    if (screen.length <= CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS) return screen;\n\n    return `${screen.slice(0, CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS)}…`;\n}\n\nfunction createCompleteUsageParseFailureReporter(reportError = captureError) {\n    let reported = false;\n\n    return ({ attempt, reportScreen }) => {\n        if (reported) return;\n        reported = true;\n        const error = new Error('Claude returned a complete usage report that could not be parsed');\n        const context = { extra: { attempt, reportScreen: usageReportScreen(reportScreen) } };\n        try {\n            reportError(error, context);\n        } catch {\n            // Telemetry must not affect usage polling.\n        }\n    };\n}\n\nconst reportCompleteUsageParseFailure = createCompleteUsageParseFailureReporter();\n\n/**\n * Traces the stages of a pty poll from inside the worker, where a failure that never reports back\n * leaves the parent with nothing but a deadline. A stage that logs without its follow-up names the\n * step the worker hung in. Failure paths only, so a healthy poll stays silent.\n */\nfunction logUsagePollStage(stage, detail = {}) {\n    console.warn(CLAUDE_USAGE_LOG_TAG, { stage, timestamp: new Date().toISOString(), ...detail });\n}\n\n/** Writes exactly one console record per failed attempt; callers log at most one per attempt. */\nfunction logUsagePollFailure({ attempt, cwd, elapsedMs, error, executable, reason, screenExcerpt }) {\n    const record = {\n        attempt,\n        cwd,\n        elapsedMs,\n        executable,\n        reason,\n        timestamp: new Date().toISOString(),\n    };\n    if (error) record.error = error instanceof Error ? error.message : String(error);\n    if (screenExcerpt) record.screenExcerpt = screenExcerpt;\n    if (CLAUDE_USAGE_ERROR_REASONS.has(reason)) console.error(CLAUDE_USAGE_LOG_TAG, record);\n    else console.warn(CLAUDE_USAGE_LOG_TAG, record);\n}\n\nmodule.exports = {\n    CLAUDE_USAGE_EXCERPT_MAX_CHARS,\n    CLAUDE_USAGE_LOG_TAG,\n    CLAUDE_USAGE_POLL_REASONS,\n    CLAUDE_USAGE_REPORT_SCREEN_MAX_CHARS,\n    createCompleteUsageParseFailureReporter,\n    logUsagePollFailure,\n    logUsagePollStage,\n    reportCompleteUsageParseFailure,\n    usageScreenExcerpt,\n};\nclaude_usage_poller.js:8:const { isCompleteClaudeUsageReport, parseClaudeUsageOutput } = require('./claude_usage_parsing');\nclaude_usage_poller.js:82:        this.reportParseFailure = dependencies.reportParseFailure ?? reportCompleteUsageParseFailure;\nclaude_usage_poller.js:177:            if (fallback.reportScreen) this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen });\nclaude_usage_poller.js:209:            const payload = parseClaudeUsageOutput(stdout, observedAt);\nclaude_usage_poller.js:212:            if (isCompleteClaudeUsageReport(stdout)) {\nclaude_usage_poller.js:213:                this.reportParseFailure({ attempt: 'stdout', reportScreen: stdout });\nclaude_usage_terminal.js:4:const { isCompleteClaudeUsageReport, parseClaudeUsageOutput } = require('./claude_usage_parsing');\nclaude_usage_terminal.js:128:                reportScreen: isCompleteClaudeUsageReport(screenText) ? screenText : '',\nclaude_usage_terminal.js:138:                const payload = parseClaudeUsageOutput(screen, observedAt);\nclaude_usage_terminal.js:180:            const payload = parseClaudeUsageOutput(output, observedAt);\nclaude_usage_terminal.js:194:            const payload = parseClaudeUsageOutput(screen, observedAt);\nclaude_usage_terminal.js:198:                error.reportScreen = isCompleteClaudeUsageReport(screen) ? screen : '';",
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-21",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; cat claude_usage_diagnostics.js; grep -n \"reportParseFailure\\|isComplete\\|parseClaude\" claude_usage_poller.js claude_usage_terminal*.js",
+          "providerItemId": "toolu_01R4SuKuMTySy1BLgUzan4HL",
+          "sequence": 21,
+          "status": "completed",
+          "timestamp": "2026-12-28T10:31:48.568Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-22",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiTyF5Y93o9vUWK1B1NMw:thinking:0",
+          "sequence": 22,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T10:31:57.247Z",
+          "type": "reasoning"
+        },
+        {
+          "command": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; sed -n 120,205p claude_usage_terminal.js; sed -n 165,230p claude_usage_poller.js",
+          "content": "            if (error) reject(error);\n            else resolve(result);\n        };\n        const finishWithoutUsage = (reason, screen) => {\n            const screenText = screen ?? '';\n            finish({\n                payload: null,\n                reason,\n                reportScreen: isCompleteClaudeUsageReport(screenText) ? screenText : '',\n                screenExcerpt: usageScreenExcerpt(screenText),\n            });\n        };\n        // The two waits have different expected durations, so each gets its own deadline; a single\n        // one would leave the record unable to say which of them expired.\n        const startReportDeadline = () => {\n            clearPollTimeout(timeout);\n            timeout = setPollTimeout(() => {\n                const screen = terminalScreenText(terminal);\n                const payload = parseClaudeUsageOutput(screen, observedAt);\n                // The parent only ever sees a deadline of its own when this reply never arrives, so the\n                // screen and the teardown are traced here, where they still exist.\n                logUsagePollStage('report-deadline', { hasPayload: Boolean(payload), screenExcerpt: usageScreenExcerpt(screen) });\n                killProcess();\n                logUsagePollStage('report-deadline-killed');\n                if (payload) finish({ payload, reason: null, screenExcerpt: '' });\n                else finishWithoutUsage(CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout, screen);\n            }, reportTimeoutMs);\n        };\n        const inspectScreen = () => {\n            if (settled || exited) return;\n            const output = terminalScreenText(terminal);\n            if (!commandSent) {\n                const blockedReason = blockedScreenReason(output);\n                if (blockedReason) {\n                    killProcess();\n                    finishWithoutUsage(blockedReason, output);\n                    return;\n                }\n                // Trust is asked once per folder and blocks every keystroke until answered. The poller\n                // writes nothing here, and agents are about to run in this same folder anyway.\n                if (!trustAnswered && showsTrustScreen(output)) {\n                    trustAnswered = true;\n                    if (!withLiveProcess(() => processHandle.write(CLAUDE_USAGE_TRUST_ANSWER))) {\n                        finishWithoutUsage(CLAUDE_USAGE_POLL_REASONS.ptyNoReadyMarker, output);\n                    }\n                    return;\n                }\n            }\n            if (!commandSent && terminalReady(terminal, output)) {\n                commandSent = true;\n                if (!withLiveProcess(() => processHandle.write('/usage\\r'))) {\n                    finishWithoutUsage(CLAUDE_USAGE_POLL_REASONS.ptyReportTimeout, output);\n\n                    return;\n                }\n                startReportDeadline();\n\n                return;\n            }\n            if (!commandSent) return;\n            const payload = parseClaudeUsageOutput(output, observedAt);\n            if (!payload) return;\n            killProcess();\n            finish({ payload, reason: null, screenExcerpt: '' });\n        };\n        // The exit can arrive while xterm still has queued chunks, so the screen is only judged once they land.\n        const settleExit = (exitCode) => {\n            if (settled) return;\n            if (pendingWrites > 0) {\n                pendingExitCode = exitCode;\n                return;\n            }\n            const screen = terminalScreenText(terminal);\n            // A failed exit still counts when the screen holds a complete report; only a screen without one is a failure.\n            const payload = parseClaudeUsageOutput(screen, observedAt);\n            if (!payload && exitCode !== 0) {\n                const error = new Error('Claude usage terminal failed');\n                error.reason = CLAUDE_USAGE_POLL_REASONS.ptyFailed;\n                error.reportScreen = isCompleteClaudeUsageReport(screen) ? screen : '';\n                error.screenExcerpt = usageScreenExcerpt(screen);\n                finish(null, error);\n                return;\n            }\n            if (payload) {\n                finish({ payload, reason: null, screenExcerpt: '' });\n                return;\n        const attempt = await this.pollProcess(request, startedAt);\n        if (this.stopped) return;\n        if (attempt.payload) {\n            await onRuntimeEvent({ kind: 'snapshot', observedAt, payload: attempt.payload });\n            return;\n        }\n        if (attempt.unavailable) {\n            await onRuntimeEvent({ kind: 'unavailable', observedAt });\n            return;\n        }\n        const fallback = await this.pollTerminal(request, observedAt);\n        if (!fallback.payload) {\n            if (fallback.reportScreen) this.reportParseFailure({ attempt: 'pty', reportScreen: fallback.reportScreen });\n            this.reportFailure(request, startedAt, {\n                attempt: 'pty',\n                error: fallback.error,\n                // Shutdown cut this poll short, whatever the worker managed to report before it went.\n                reason: this.stopped\n                    ? CLAUDE_USAGE_POLL_REASONS.pollAborted\n                    : (fallback.reason ?? CLAUDE_USAGE_POLL_REASONS.ptyNoReadyMarker),\n                screenExcerpt: fallback.screenExcerpt,\n            });\n        }\n        if (this.stopped) return;\n        if (fallback.unavailable) {\n            await onRuntimeEvent({ kind: 'unavailable', observedAt });\n            return;\n        }\n        // An inconclusive terminal fallback says nothing about Claude, so it reports neither usage nor unavailability.\n        if (!fallback.payload) return;\n        await onRuntimeEvent({ kind: 'snapshot', observedAt, payload: fallback.payload });\n    }\n\n    /** The plain-stdout attempt: cheap, usually fruitless, and until now completely undocumented when it failed. */\n    async pollProcess(request, startedAt) {\n        const { cwd, env, executable, observedAt } = request;\n        try {\n            const child = this.spawn(executable, [], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });\n            const { stdout } = await collectProcessOutput(child, {\n                clearTimeout: this.clearTimeout,\n                setTimeout: this.setTimeout,\n                timeoutMs: this.processTimeoutMs,\n            });\n            // A usage report that arrived is worth keeping even when the exit itself failed or timed out.\n            const payload = parseClaudeUsageOutput(stdout, observedAt);\n            if (payload || this.stopped) return { payload, unavailable: false };\n            const screenExcerpt = usageScreenExcerpt(stdout);\n            if (isCompleteClaudeUsageReport(stdout)) {\n                this.reportParseFailure({ attempt: 'stdout', reportScreen: stdout });\n            }\n            this.reportFailure(request, startedAt, {\n                attempt: 'stdout',\n                reason: CLAUDE_USAGE_POLL_REASONS.stdoutUnparsed,\n                screenExcerpt,\n            });\n\n            return { payload: null, unavailable: false };\n        } catch (error) {\n            this.reportFailure(request, startedAt, {\n                attempt: 'stdout',\n                error,\n                reason: CLAUDE_USAGE_POLL_REASONS.stdoutSpawnFailed,\n            });\n\n            return { payload: null, unavailable: true };\n        }",
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-23",
+          "kind": "event",
+          "label": "cd /c/Users/janbo/Documents/dev/md2/desktop/src/actions/agent; sed -n 120,205p claude_usage_terminal.js; sed -n 165,230p claude_usage_poller.js",
+          "providerItemId": "toolu_013UiZZfSam6iRu4fdLdcgSt",
+          "sequence": 23,
+          "status": "completed",
+          "timestamp": "2026-12-28T10:31:58.296Z",
+          "type": "commandExecution"
+        },
+        {
+          "content": "",
+          "details": [
+            ""
+          ],
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-24",
+          "kind": "event",
+          "label": "Thinking",
+          "providerItemId": "msg_011CiTyFohAzB9ca77bPLi7y:thinking:0",
+          "sequence": 24,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T10:32:02.308Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_438_claude_account_usage_is_broken_again.md",
+          "deletions": 1,
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-25",
+          "insertions": 1,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_438_claude_account_usage_is_broken_again.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_01N7N1MVZdhKTi9k7koMJM4Q",
+          "sequence": 25,
+          "status": "completed",
+          "timestamp": "2026-12-28T10:32:17.802Z",
+          "type": "fileChange"
+        },
+        {
+          "content": "C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_438_claude_account_usage_is_broken_again.md",
+          "deletions": 1,
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-event-26",
+          "insertions": 40,
+          "kind": "event",
+          "label": "Edit",
+          "output": "The file C:\\Users\\janbo\\Documents\\dev\\md2\\design\\feature_descriptions\\B_438_claude_account_usage_is_broken_again.md has been updated successfully. (file state is current in your context — no need to Read it back)",
+          "providerItemId": "toolu_016mTvkHLpTbWqP1DXBL3mcf",
+          "sequence": 26,
+          "status": "completed",
+          "timestamp": "2026-12-28T10:32:17.802Z",
+          "type": "fileChange"
+        },
+        {
+          "agent": "claude",
+          "content": "I added the three sections to the B_438 card and changed its status to `ready for implementation`.\n\nHere are the choices in the card:\n\n- **Your new line about Sentry:** All parse failures share one reporter, so each run of the app sends exactly one Sentry event. That covers both a report that cannot be read at all and a reset time that cannot be read. The event says which of the two happened. It also includes the full report text and the reset text that failed, so we can turn it into a test.\n- **More flexible parsing:** Each window is found by its heading, and the parser takes the first percentage and the first reset text under it. Any other text around them is ignored. The reset date may now include a year.\n- **A bad reset time no longer drops the report:** That window is still shown with its percentage, just without a reset time, and the failure goes to Sentry.\n\nOne thing to check: this changes what `parseClaudeUsageOutput` returns. It now returns the usage data together with a list of reset texts it could not read. Its five callers in the poller and terminal files need updating, but the usage data sent to the app does not change.",
+          "id": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-turn-2-assistant-1",
+          "kind": "message",
+          "role": "assistant",
+          "sequence": 27,
+          "timestamp": "2026-12-28T10:32:23.188Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -256,48 +367,74 @@
           "agent": "claude",
           "conversationId": "883874f8-0b48-48fe-ab15-4133f1cae038",
           "createdAt": "2026-12-28T10:29:51.237Z",
-          "lastUsedAt": "2026-12-28T10:30:33.681Z",
-          "synchronizedThroughMessageId": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-turn-1-assistant-2",
+          "lastUsedAt": "2026-12-28T10:32:23.188Z",
+          "synchronizedThroughMessageId": "agent-turn-78daec7d-0466-4134-b74e-6cabf289cea8-turn-2-assistant-1",
           "usageBaseline": {
-            "costUsd": 0.4446084,
-            "resultId": "52d6b243-efaf-426e-ab8b-78ada955d11c",
+            "costUsd": 0.6517428000000001,
+            "resultId": "15970281-d47e-4e0d-b8d0-10312f5dd486",
             "tokens": {
-              "cachedInputTokens": 408601,
-              "inputTokens": 15,
-              "outputTokens": 2885,
+              "cachedInputTokens": 664988,
+              "inputTokens": 25,
+              "outputTokens": 6575,
               "reasoningTokens": 0,
-              "totalTokens": 411501
+              "totalTokens": 671588
             }
           }
         }
       ],
       "startedAt": "2026-12-28T10:29:47.541Z",
-      "status": "waitingForInput",
+      "status": "completed",
       "timer": {
         "breakdown": {
-          "reasoningMs": 9001,
-          "toolMs": 16490
+          "reasoningMs": 17982,
+          "toolMs": 35213
         },
-        "elapsedMs": 46140,
+        "elapsedMs": 84750,
         "runningStartedAt": null
       },
       "title": "investigate",
       "usage": {
-        "cachedInputTokens": 408601,
-        "inputTokens": 15,
-        "outputTokens": 2885,
+        "cachedInputTokens": 664988,
+        "inputTokens": 25,
+        "outputTokens": 6575,
         "reasoningTokens": 0,
-        "totalTokens": 411501,
-        "costUsd": 0.4446084
+        "totalTokens": 671588,
+        "costUsd": 0.6517428000000001
       },
       "usageSchemaVersion": 1,
-      "viewed": true
+      "viewed": false
     }
   ],
   "origin": {
     "cardInternalId": "990f26d1-4d35-4b1d-bd74-5f9f353c6197",
     "kind": "card"
   },
-  "records": [],
+  "records": [
+    {
+      "commits": [],
+      "completedAt": "2026-12-28T10:32:23.195Z",
+      "conversationIds": [
+        "agent-066239fb-138b-42db-94c6-c630f42a824e"
+      ],
+      "details": {
+        "type": "agent",
+        "accountId": "claude-initial",
+        "agent": "claude",
+        "model": "opus",
+        "permissionMode": "approve-for-me",
+        "thinkingLevel": "medium"
+      },
+      "runId": "action-a7af31a7-15e2-473f-ac87-70efdc89ad3b",
+      "origin": {
+        "cardInternalId": "990f26d1-4d35-4b1d-bd74-5f9f353c6197",
+        "kind": "card"
+      },
+      "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
+      "rootActionLabel": "investigate",
+      "startedAt": "2026-12-28T10:29:47.540Z",
+      "status": "completed",
+      "rootConversationId": "agent-066239fb-138b-42db-94c6-c630f42a824e"
+    }
+  ],
   "version": 5
 }
