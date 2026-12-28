@@ -1499,6 +1499,29 @@
       "startedAt": "2026-12-28T13:26:40.513Z",
       "status": "completed",
       "rootConversationId": "agent-37d5637c-e504-4d6f-bed7-e87d91b071f8"
+    },
+    {
+      "commits": [
+        {
+          "commit": "0c25d211ba7d60a42ebb91975c5bb2238bf8ab11",
+          "committedAt": "2026-12-28T15:09:16+01:00",
+          "deletions": 27,
+          "filePaths": [
+            "app/src/services/project/project_loading.test.ts",
+            "app/src/services/project/project_loading.ts"
+          ],
+          "filesChanged": 2,
+          "insertions": 157,
+          "branch": "dev_main"
+        }
+      ],
+      "completedAt": "2026-12-28T15:09:16+01:00",
+      "label": "Integrate into project",
+      "origin": {
+        "cardInternalId": "938fea82-324f-4757-b297-0f13d8a851ba",
+        "kind": "card"
+      },
+      "type": "system"
     }
   ],
   "version": 5
