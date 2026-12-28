@@ -9,6 +9,9 @@ affects:
 agents:
   - design/activity/card__990f26d1-4d35-4b1d-bd74-5f9f353c6197.json
 policy:
+after: 002704d6-9b22-4162-9902-374ad58de247
+branch: b_438_claude_account_usage_is_broken_again
+worktree: 1
 ---
 This issue keeps recurring. Clearly our parser for this feature is far to restrict. Why is this again broken?
 

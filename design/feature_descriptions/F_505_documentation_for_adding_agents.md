@@ -3,7 +3,7 @@ author:
 id: F_505
 internalId: a3f669b4-956f-415d-b6c7-2021bf3b7060
 title: documentation for adding agents
-status: design
+status: ready for implementation
 owner: 
 affects:
 agents:
@@ -11,7 +11,7 @@ agents:
 policy:
 changedFiles:
   - design/feature_descriptions/F_506_define_provider_interfaces_for_agent_clis.md
-after: eea2b1ed-96e7-4480-9c0a-0d48045878b7
+after: 990f26d1-4d35-4b1d-bd74-5f9f353c6197
 ---
 we need a clear document that explains in detail what is needed to add support for new agents like we currently have claude and codex.
 
