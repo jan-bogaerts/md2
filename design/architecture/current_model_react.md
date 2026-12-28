@@ -1,7 +1,6 @@
 ---
 internalId: e77a03fc-ca83-4d16-8405-5028648ad2f6
 ---
-
 ## React application data model
 
 The React app owns the parsed domain model and runtime UI state. Its central aggregate is `DataServiceState`:
@@ -60,8 +59,8 @@ These interfaces are defined in [data_types.ts](C:/Users/janbo/Documents/dev/md2
 
 The active/background distinction is derived from file location:
 
-- `activeCards` are directly inside the configured working folder.
-- `backgroundCards` are other loaded Markdown files, including nested/history files.
+* `activeCards` are directly inside the configured working folder.
+* `backgroundCards` are other loaded Markdown files, including nested/history files.
 
 ### File-to-card transformation
 
@@ -96,11 +95,11 @@ ProjectState
 
 The model contains three candidate identifiers:
 
-| Field | Meaning | Mutability |
-|---|---|---|
-| `header.internalId` | Internal card identity; also used by card ordering | Intended to be stable |
-| `header.id` | User-facing card ID such as `F-012` | Domain-visible and potentially editable/imported |
-| `path` | Current repository-relative file location | Changes when the file is renamed, moved, or archived |
+| Field               | Meaning                                            | Mutability                                           |
+| ------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| `header.internalId` | Internal card identity; also used by card ordering | Intended to be stable                                |
+| `header.id`         | User-facing card ID such as `F-012`                | Domain-visible and potentially editable/imported     |
+| `path`              | Current repository-relative file location          | Changes when the file is renamed, moved, or archived |
 
 Card ordering already uses `internalId`: the `after` field points to another card’s `internalId`, not its path. See [card_ordering.ts](C:/Users/janbo/Documents/dev/md2/app/src/data/card_ordering.ts:30).
 
