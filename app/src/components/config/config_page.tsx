@@ -40,6 +40,7 @@ import {
     projectFolderGitInclusionService,
 } from '../../services/project/project_folder_git_inclusion_service'
 import { SentryConfigSection } from './sentry_config_section'
+import { sentryConnectionService } from '../../services/sentry/sentry_connection_service'
 
 const CONFIG_PAGE_PADDING = 3
 const CONFIG_FORM_MAX_WIDTH = 720
@@ -47,6 +48,7 @@ const CONFIG_SIDEBAR_WIDTH = 220
 const DRAFT_DISCARD_DELAY_MS = 0
 const MARKDOWN_CONFIG_SECTION = { id: 'markdown', label: 'Markdown' }
 const SENTRY_CONFIG_SECTION = { id: 'sentry', label: 'Sentry' }
+const SENTRY_SAVE_ERROR_TITLE = 'Sentry settings not saved'
 let configPageMountGeneration = 0
 
 interface MarkdownStyleDraft {
@@ -158,6 +160,7 @@ export function ConfigPage(props: ConfigPageProps) {
                 if (configPageMountGeneration !== mountGeneration) return
                 configService.discardDraft()
                 worktreeService.discardDraft()
+                sentryConnectionService.discardDraft()
                 draftDiscardTimeoutRef.current = null
             }, DRAFT_DISCARD_DELAY_MS)
         }
@@ -202,6 +205,15 @@ export function ConfigPage(props: ConfigPageProps) {
 
     const handleSaveClick = async () => {
         setIsSaving(true)
+        if (sentryConnectionService.hasDraftChanges()) {
+            try {
+                await sentryConnectionService.saveDraft()
+            } catch (error) {
+                dialogService.displayError(error instanceof Error ? error.message : 'Sentry settings are invalid', { title: SENTRY_SAVE_ERROR_TITLE })
+                setIsSaving(false)
+                return
+            }
+        }
         let applyingWorktrees = !!worktreeDraft
             && (worktreeDraft.additions.length > 0 || worktreeDraft.removals.length > 0)
         try {
@@ -260,6 +272,7 @@ export function ConfigPage(props: ConfigPageProps) {
     const handleCancelClick = () => {
         configService.discardDraft()
         worktreeService.discardDraft()
+        sentryConnectionService.discardDraft()
         navigateTo('/')
     }
 

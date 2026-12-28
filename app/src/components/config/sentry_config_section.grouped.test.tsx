@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { configService } from '../../services/config/config_service'
 import { dataService } from '../../services/data/data_service'
@@ -11,6 +11,13 @@ import { SentryConfigSection } from './sentry_config_section'
 import { actionService } from '../../services/actions/action_service'
 import { openFilesService } from '../../services/open_files_service'
 import { projectPersistenceService } from '../../services/project/project_persistence_service'
+
+const COMPLETE_SETTINGS = { apiToken: 'token', cardState: 'to fix', cardType: 'bug' as const, organization: 'acme', projects: ['frontend'] };
+
+async function saveCompleteSettings() {
+    sentryConnectionService.updateDraft(COMPLETE_SETTINGS);
+    await sentryConnectionService.saveDraft();
+}
 
 describe('SentryConfigSection', () => {
     const validateProject = vi.fn(async () => undefined)
@@ -47,7 +54,7 @@ describe('SentryConfigSection', () => {
         expect(within(screen.getByRole('region', { name: 'Import' })).getByRole('switch', { name: 'Enable automatic import' })).toBeInTheDocument()
     })
 
-    it('validates a masked project-specific connection with configured type and state', async () => {
+    it('edits a masked project-specific draft without connection buttons', () => {
         render(<SentryConfigSection />)
 
         expect(screen.getByLabelText('Sentry API token')).toHaveAttribute('type', 'password')
@@ -59,7 +66,7 @@ describe('SentryConfigSection', () => {
         expect(screen.getByText(/Do not use a DSN, client key, or client secret/u)).toBeInTheDocument()
         expect(screen.getByText('Imported Sentry issues become cards of this type.')).toBeInTheDocument()
         expect(screen.getByText('New cards start in this project state.')).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Connect' })).toBeDisabled()
+        expect(screen.queryByRole('button', { name: /connect/iu })).not.toBeInTheDocument()
 
         fireEvent.change(screen.getByLabelText('Organization slug'), { target: { value: 'acme' } })
         fireEvent.change(screen.getByLabelText('Project slug'), { target: { value: 'frontend' } })
@@ -68,29 +75,18 @@ describe('SentryConfigSection', () => {
         fireEvent.click(screen.getByRole('option', { name: 'Bug' }))
         fireEvent.mouseDown(screen.getByLabelText('Target card state'))
         fireEvent.click(screen.getByRole('option', { name: 'to fix' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
 
-        await waitFor(() => expect(validateProject).toHaveBeenCalledWith(expect.objectContaining({
-            apiToken: 'token',
-            cardState: 'to fix',
-            cardType: 'bug',
-            organization: 'acme',
-            projects: ['frontend'],
-        })))
-        expect(await screen.findByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+        expect(sentryConnectionService.getDraft()).toMatchObject(COMPLETE_SETTINGS)
+        expect(sentryConnectionService.hasDraftChanges()).toBe(true)
+        expect(validateProject).not.toHaveBeenCalled()
     })
 
-    it('adds and removes projects, blocks invalid entries and reopens the saved selection', async () => {
+    it('adds and removes projects and shows invalid entries', async () => {
         const user = userEvent.setup();
-        await sentryConnectionService.connect({
-            ...sentryConnectionService.getSnapshot().settings,
-            apiToken: 'token', cardState: 'to fix', cardType: 'bug', organization: 'acme', projects: ['frontend'],
-        });
-        const view = render(<SentryConfigSection />);
-        const reconnect = screen.getByRole('button', { name: 'Reconnect' });
+        await saveCompleteSettings();
+        render(<SentryConfigSection />);
         await user.click(screen.getByRole('button', { name: 'Remove project 1' }));
         expect(screen.getByText('Add at least one Sentry project.')).toBeInTheDocument();
-        expect(reconnect).toBeDisabled();
         const add = screen.getByRole('button', { name: 'Add project' });
         await user.click(add);
         await user.type(screen.getByLabelText('Project slug'), 'frontend');
@@ -99,53 +95,31 @@ describe('SentryConfigSection', () => {
         const second = screen.getByLabelText('Project slug 2');
         await user.type(second, ' frontend ');
         expect(screen.getByText('Project slugs must be unique.')).toBeInTheDocument();
-        expect(reconnect).toBeDisabled();
         await user.clear(second);
         await user.type(second, ' desktop ');
-        await user.click(reconnect);
-        await waitFor(() => expect(validateProject).toHaveBeenLastCalledWith(expect.objectContaining({ projects: ['desktop'] })));
-        view.unmount();
-        sentryConnectionService.setProject(null);
-        sentryConnectionService.setProject({ branch: 'main', id: 'project-1' });
-        render(<SentryConfigSection />);
-        expect(screen.getByLabelText('Project slug')).toHaveValue('frontend');
-        expect(screen.getByLabelText('Project slug 2')).toHaveValue('desktop');
+        expect(sentryConnectionService.getDraft().projects).toEqual(['frontend', ' desktop ']);
     });
 
-    it('restores attempted settings when failed validation remounts config', async () => {
+    it('keeps the draft across remounts and shows the failed save error', async () => {
         validateProject.mockRejectedValueOnce(new Error('Invalid Sentry request'))
         const view = render(<SentryConfigSection />)
-
-        fireEvent.change(screen.getByLabelText('Organization slug'), { target: { value: 'acme' } })
-        fireEvent.change(screen.getByLabelText('Project slug'), { target: { value: 'frontend' } })
-        fireEvent.change(screen.getByLabelText('Sentry API token'), { target: { value: 'token' } })
-        fireEvent.mouseDown(screen.getByLabelText('Target card type'))
-        fireEvent.click(screen.getByRole('option', { name: 'Bug' }))
-        fireEvent.mouseDown(screen.getByLabelText('Target card state'))
-        fireEvent.click(screen.getByRole('option', { name: 'to fix' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
-        await screen.findByText('Project "frontend": Invalid Sentry request')
+        act(() => sentryConnectionService.updateDraft(COMPLETE_SETTINGS))
+        await act(async () => {
+            await expect(sentryConnectionService.saveDraft()).rejects.toThrow('Invalid Sentry request')
+        })
+        expect(screen.getByText('Project "frontend": Invalid Sentry request')).toBeInTheDocument()
 
         view.unmount()
         render(<SentryConfigSection />)
 
         expect(screen.getByLabelText('Organization slug')).toHaveValue('acme')
-        expect(screen.getByLabelText('Project slug')).toHaveValue('frontend')
         expect(screen.getByLabelText('Sentry API token')).toHaveValue('token')
         expect(screen.getByLabelText('Target card type')).toHaveTextContent('Bug')
-        expect(screen.getByLabelText('Target card state')).toHaveTextContent('to fix')
-        expect(screen.getByRole('button', { name: 'Connect' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Import now' })).toBeDisabled()
     })
 
-    it('enables automatic and manual imports only for a complete connected project', async () => {
-        await sentryConnectionService.connect({
-            ...sentryConnectionService.getSnapshot().settings,
-            apiToken: 'token',
-            cardState: 'to fix',
-            cardType: 'bug',
-            organization: 'acme',
-            projects: ['frontend'],
-        })
+    it('enables automatic and manual imports after valid settings are saved', async () => {
+        await saveCompleteSettings()
         const importNow = vi.spyOn(sentryImportService, 'importNow').mockResolvedValue(0)
         render(<SentryConfigSection />)
 
@@ -156,21 +130,20 @@ describe('SentryConfigSection', () => {
         expect(importNow).toHaveBeenCalledOnce()
     })
 
-    it('disables connection and import controls for a read-only project', async () => {
-        await sentryConnectionService.connect({
-            ...sentryConnectionService.getSnapshot().settings,
-            apiToken: 'token',
-            cardState: 'to fix',
-            cardType: 'bug',
-            organization: 'acme',
-            projects: ['frontend'],
-        })
+    it('disables import controls while Sentry settings are not saved', () => {
+        render(<SentryConfigSection />)
+
+        expect(screen.getByRole('button', { name: 'Import now' })).toBeDisabled()
+        expect(screen.getByRole('switch', { name: 'Enable automatic import' })).toBeDisabled()
+    })
+
+    it('disables editing and import controls for a read-only project', async () => {
+        await saveCompleteSettings()
         projectAccessService.setReadOnly(true)
 
         render(<SentryConfigSection />)
 
-        expect(screen.getByRole('button', { name: 'Reconnect' })).toBeDisabled()
-        expect(screen.getByRole('button', { name: 'Disconnect' })).toBeDisabled()
+        expect(screen.getByLabelText('Sentry API token')).toBeDisabled()
         expect(screen.getByRole('button', { name: 'Import now' })).toBeDisabled()
         expect(screen.getByRole('switch', { name: 'Enable automatic import' })).toBeDisabled()
     })

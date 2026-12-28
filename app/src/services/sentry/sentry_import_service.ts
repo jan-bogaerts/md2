@@ -10,7 +10,6 @@ import { sentryApiClient } from './sentry_api_client'
 import type { SentryConnectionService } from './sentry_connection_service'
 import { sentryConnectionService } from './sentry_connection_service'
 import {
-    isSentryConfigurationComplete,
     sentryIdentityKey,
     sentryProjectsKey,
     type SentryIssueSummary,
@@ -179,8 +178,7 @@ export class SentryImportService extends EventTarget {
             && !!snapshot
             && dataService.isFullProjectLoaded()
             && !projectAccessService.getSnapshot()
-            && connection.isAuthenticated
-            && isSentryConfigurationComplete(connection.settings)
+            && connection.importAvailable
         if (!canPoll || !project) {
             this.clearSchedule()
             return
@@ -234,8 +232,7 @@ export class SentryImportService extends EventTarget {
             && !!snapshot
             && dataService.isFullProjectLoaded()
             && !projectAccessService.getSnapshot()
-            && connection.isAuthenticated
-            && isSentryConfigurationComplete(settings)
+            && connection.importAvailable
             && (manual || settings.automaticImport)
         if (!canPoll || !project || !snapshot) return 0
 
@@ -298,7 +295,7 @@ export class SentryImportService extends EventTarget {
         const connection = this.dependencies.connectionService.getSnapshot()
 
         return project?.id === projectId
-            && connection.isAuthenticated
+            && connection.importAvailable
             && connection.projectId === projectId
             && scheduleKey(project, connection.settings) === startingKey
             && !this.dependencies.projectAccessService.getSnapshot()

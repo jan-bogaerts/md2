@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ProjectReference } from '../../data/data_types'
+import { dialogService } from '../dialog_service'
 import { SentryApiError } from './sentry_api_client'
 import {
     SENTRY_CONNECTION_STORAGE_KEY,
@@ -47,14 +48,24 @@ function createService(overrides: Partial<SentryConnectionServiceDependencies> =
     return { dependencies, service }
 }
 
+async function saveConfigured(service: SentryConnectionService, overrides: Partial<SentryProjectSettings> = {}) {
+    service.updateDraft(configuredSettings(overrides));
+    await service.saveDraft();
+}
+
 describe('SentryConnectionService', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('migrates saved slugs without changing credentials or confirmation', () => {
         const { dependencies, service } = createService();
-        const legacy = { project: 'frontend', apiToken: 'secret', firstImportConfirmed: true, automaticImport: true };
+        const legacyOverrides = { project: 'frontend', projects: undefined, apiToken: 'secret', firstImportConfirmed: true, automaticImport: true };
+        const legacy = { ...configuredSettings(), ...legacyOverrides };
         dependencies.storage.setItem(SENTRY_CONNECTION_STORAGE_KEY, JSON.stringify({ first: legacy, second: legacy }));
         service.setProject(project('first'));
         expect(service.getSnapshot()).toMatchObject({
-            isAuthenticated: true,
+            importAvailable: true,
             settings: { projects: ['frontend'], apiToken: 'secret', firstImportConfirmed: true, automaticImport: true },
         });
         const saved = JSON.parse(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY) as string);
@@ -63,11 +74,11 @@ describe('SentryConnectionService', () => {
         expect(dependencies.apiClient.validateProject).not.toHaveBeenCalled();
     });
 
-    it('validates, normalizes, and persists project-scoped settings', async () => {
+    it('validates, normalizes, and persists project-scoped draft settings', async () => {
         const { dependencies, service } = createService()
         service.setProject(project('project-1'))
 
-        await service.connect(configuredSettings())
+        await saveConfigured(service)
 
         expect(dependencies.apiClient.validateProject).toHaveBeenCalledWith(expect.objectContaining({
             apiBaseUrl: 'https://sentry.example.com',
@@ -76,151 +87,176 @@ describe('SentryConnectionService', () => {
             organization: 'acme',
             projects: ['frontend'],
         }))
-        expect(service.getSnapshot()).toMatchObject({ errorMessage: null, isAuthenticated: true })
+        expect(service.getSnapshot()).toMatchObject({ draftError: null, importAvailable: true })
+        expect(service.hasDraftChanges()).toBe(false)
         expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toContain('secret')
     })
 
+    it('validates and saves a token-only replacement so imports use it without reconnecting', async () => {
+        const { dependencies, service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service);
+
+        service.updateDraft({ apiToken: 'replacement' });
+        expect(service.hasDraftChanges()).toBe(true);
+        await service.saveDraft();
+
+        expect(dependencies.apiClient.validateProject).toHaveBeenLastCalledWith(expect.objectContaining({ apiToken: 'replacement' }));
+        expect(service.getSnapshot()).toMatchObject({ importAvailable: true, settings: { apiToken: 'replacement' } });
+        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toContain('replacement');
+    });
+
     it.each([
-        { projects: [], message: 'at least one' },
-        { projects: ['app', ' '], message: 'blank' },
-        { projects: ['app', ' app '], message: 'unique' },
-    ])('prevents connection before validation for $projects', async ({ projects, message }) => {
+        { overrides: { projects: [] }, message: 'at least one' },
+        { overrides: { projects: ['app', ' '] }, message: 'blank' },
+        { overrides: { projects: ['app', ' app '] }, message: 'unique' },
+        { overrides: { apiToken: ' ' }, message: 'API token is required' },
+        { overrides: { cardType: '' as const }, message: 'card type is required' },
+    ])('rejects incomplete settings before calling Sentry ($message)', async ({ overrides, message }) => {
         const { dependencies, service } = createService();
         service.setProject(project('first'));
-        await service.connect(configuredSettings({ projects }));
-        expect(service.getSnapshot().errorMessage).toContain(message);
+        service.updateDraft(configuredSettings(overrides));
+
+        await expect(service.saveDraft()).rejects.toThrow(message);
+
+        expect(service.getSnapshot()).toMatchObject({ importAvailable: false, isValidating: false });
+        expect(service.getSnapshot().draftError).toContain(message);
         expect(dependencies.apiClient.validateProject).not.toHaveBeenCalled();
         expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toBeNull();
     });
 
-    it('keeps saved projects when a later validation fails and identifies the failing slug', async () => {
+    it('keeps saved settings, blocks imports and names the failing slug when validation fails', async () => {
         const { dependencies, service } = createService();
         service.setProject(project('first'));
-        await service.connect(configuredSettings());
+        await saveConfigured(service);
         const saved = dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY);
         const validate = vi.mocked(dependencies.apiClient.validateProject);
         validate.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new SentryApiError('Forbidden', 403));
-        await service.connect(configuredSettings({ projects: ['app', 'desktop'] }));
+        service.updateDraft({ projects: ['app', 'desktop'] });
+
+        await expect(service.saveDraft()).rejects.toThrow('Project "desktop": Sentry denied access');
+
         expect(validate).toHaveBeenNthCalledWith(2, expect.objectContaining({ projects: ['app'], apiToken: 'secret' }));
         expect(validate).toHaveBeenNthCalledWith(3, expect.objectContaining({ projects: ['desktop'], apiToken: 'secret' }));
-        expect(service.getSnapshot().errorMessage).toContain('desktop');
+        expect(service.getSnapshot()).toMatchObject({ importAvailable: false, settings: { projects: ['frontend'] } });
+        expect(service.getDraft().projects).toEqual(['app', 'desktop']);
         expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toBe(saved);
     });
 
-    it('keeps confirmation across reordering and resets it on connect or save with changed projects', async () => {
+    it('rejects an invalid replacement token without clearing the saved token', async () => {
+        const { dependencies, service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service);
+        vi.mocked(dependencies.apiClient.validateProject).mockRejectedValue(new SentryApiError('Unauthorized', 401));
+        service.updateDraft({ apiToken: 'replacement' });
+
+        await expect(service.saveDraft()).rejects.toThrow('Project "frontend": Sentry rejected the API token');
+
+        expect(service.getSnapshot()).toMatchObject({ importAvailable: false, settings: { apiToken: 'secret' } });
+        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toContain('secret');
+        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).not.toContain('replacement');
+    });
+
+    it('discards a failed draft and restores the previous import state', async () => {
+        const { dependencies, service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service);
+        vi.mocked(dependencies.apiClient.validateProject).mockRejectedValue(new Error('Project not found'));
+        service.updateDraft({ apiToken: 'replacement' });
+        await expect(service.saveDraft()).rejects.toThrow('Project not found');
+
+        service.discardDraft();
+
+        expect(service.getDraft().apiToken).toBe('secret');
+        expect(service.hasDraftChanges()).toBe(false);
+        expect(service.getSnapshot()).toMatchObject({ draftError: null, importAvailable: true });
+    });
+
+    it('keeps confirmation across reordering and resets it when projects change', async () => {
         const { service } = createService();
         service.setProject(project('first'));
-        await service.connect(configuredSettings({ projects: ['app', 'desktop'] }));
+        await saveConfigured(service, { projects: ['app', 'desktop'] });
         service.saveSettings({ ...service.getSnapshot().settings, firstImportConfirmed: true });
-        await service.connect(configuredSettings({ projects: ['desktop', 'app'] }));
+        service.updateDraft({ projects: ['desktop', 'app'] });
+        await service.saveDraft();
         expect(service.getSnapshot().settings.firstImportConfirmed).toBe(true);
-        await service.saveSettings({ ...service.getSnapshot().settings, projects: ['app'] });
+        service.updateDraft({ projects: ['desktop'] });
+        await service.saveDraft();
         expect(service.getSnapshot().settings.firstImportConfirmed).toBe(false);
-        service.saveSettings({ ...service.getSnapshot().settings, firstImportConfirmed: true });
-        await service.connect(configuredSettings({ projects: ['desktop'], firstImportConfirmed: true }));
-        expect(service.getSnapshot().settings.firstImportConfirmed).toBe(false);
+    });
+
+    it('keeps the saved automatic import choice when saving a draft', async () => {
+        const { service } = createService();
+        service.setProject(project('first'));
+        await saveConfigured(service);
+        service.saveSettings({ ...service.getSnapshot().settings, automaticImport: true });
+
+        service.updateDraft({ apiToken: 'replacement' });
+        await service.saveDraft();
+
+        expect(service.getSnapshot().settings.automaticImport).toBe(true);
     });
 
     it('restores each project settings record independently', async () => {
         const { service } = createService()
         service.setProject(project('project-1'))
-        await service.connect(configuredSettings({ organization: 'first' }))
+        await saveConfigured(service, { organization: 'first' })
         service.setProject(project('project-2'))
 
         expect(service.getSnapshot().settings.organization).toBe('')
+        expect(service.getDraft().organization).toBe('')
 
-        await service.connect(configuredSettings({ organization: 'second' }))
+        await saveConfigured(service, { organization: 'second' })
         service.setProject(project('project-1'))
 
         expect(service.getSnapshot().settings.organization).toBe('first')
-        expect(service.getSnapshot().isAuthenticated).toBe(true)
+        expect(service.getSnapshot().importAvailable).toBe(true)
     })
 
-    it('does not persist settings when validation fails', async () => {
-        const apiClient = { validateProject: vi.fn(async () => { throw new Error('Project not found') }) }
-        const { dependencies, service } = createService({ apiClient })
-        service.setProject(project('project-1'))
+    it.each([
+        { status: 401, message: 'Sentry rejected the API token. Update the token in Config > Sentry and save.' },
+        { status: 403, message: 'Sentry denied access. Confirm token has event:read access to configured organization and project.' },
+    ])('reports access error $status, blocks imports and keeps the token', async ({ status, message }) => {
+        const displayError = vi.spyOn(dialogService, 'displayError').mockReturnValue(undefined as never);
+        const { dependencies, service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service, { automaticImport: true });
 
-        await service.connect(configuredSettings())
-
-        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toBeNull()
-        expect(service.getSnapshot()).toMatchObject({
-            errorMessage: 'Project "frontend": Project not found',
-            isAuthenticated: false,
-            settings: { apiToken: 'secret', organization: 'acme', projects: ['frontend'] },
-        })
-    })
-
-    it('disconnects and removes token without writing project files', async () => {
-        const { dependencies, service } = createService()
-        service.setProject(project('project-1'))
-        await service.connect(configuredSettings({ automaticImport: true }))
-
-        service.disconnect()
-
-        const stored = dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY) ?? ''
-        expect(stored).not.toContain('secret')
-        expect(service.getSnapshot()).toMatchObject({ isAuthenticated: false })
-        expect(service.getSnapshot().settings.automaticImport).toBe(false)
-    })
-
-    it('disconnects and retains a clear error after unauthorized API response', async () => {
-        const { service } = createService()
-        service.setProject(project('project-1'))
-        await service.connect(configuredSettings())
-
-        service.handleApiError(new SentryApiError('Unauthorized', 401))
+        service.handleApiError(new SentryApiError('Denied', status));
 
         expect(service.getSnapshot()).toMatchObject({
-            errorMessage: 'Sentry authorization expired. Connect again.',
-            isAuthenticated: false,
-        })
-        expect(service.getSnapshot().settings.apiToken).toBe('')
-    })
+            accessError: message,
+            importAvailable: false,
+            settings: { apiToken: 'secret' },
+        });
+        expect(displayError).toHaveBeenCalledWith(message, expect.objectContaining({ title: 'Sentry import unavailable' }));
+        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toContain('secret');
+    });
 
-    it('clears an existing persisted token when reconnect validation is unauthorized', async () => {
-        const { dependencies, service } = createService()
-        service.setProject(project('project-1'))
-        await service.connect(configuredSettings())
-        vi.mocked(dependencies.apiClient.validateProject).mockRejectedValue(new SentryApiError('Unauthorized', 401))
+    it('keeps imports blocked after discarding and re-enables them after a successful save', async () => {
+        vi.spyOn(dialogService, 'displayError').mockReturnValue(undefined as never);
+        const { service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service);
+        service.handleApiError(new SentryApiError('Unauthorized', 401));
 
-        await service.connect(configuredSettings({ apiToken: 'replacement' }))
+        service.discardDraft();
+        expect(service.getSnapshot().importAvailable).toBe(false);
 
-        expect(service.getSnapshot()).toMatchObject({
-            errorMessage: 'Project "frontend": Sentry authorization expired. Connect again.',
-            isAuthenticated: false,
-        })
-        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).not.toContain('secret')
-        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).not.toContain('replacement')
-    })
+        service.updateDraft({ apiToken: 'replacement' });
+        await service.saveDraft();
+        expect(service.getSnapshot()).toMatchObject({ accessError: null, importAvailable: true });
+    });
 
-    it('retains attempted settings when connection validation is forbidden', async () => {
-        const apiClient = { validateProject: vi.fn(async () => { throw new SentryApiError('Forbidden', 403) }) }
-        const { dependencies, service } = createService({ apiClient })
-        service.setProject(project('project-1'))
+    it('ignores non-access API errors', async () => {
+        const displayError = vi.spyOn(dialogService, 'displayError');
+        const { service } = createService();
+        service.setProject(project('project-1'));
+        await saveConfigured(service);
 
-        await service.connect(configuredSettings())
+        service.handleApiError(new SentryApiError('Server error', 500));
 
-        expect(service.getSnapshot()).toMatchObject({
-            errorMessage: 'Project "frontend": Sentry denied access. Confirm token has event:read access to configured organization and project.',
-            isAuthenticated: false,
-            settings: { apiToken: 'secret', organization: 'acme', projects: ['frontend'] },
-        })
-        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toBeNull()
-    })
-
-    it('keeps token but disables automatic import after forbidden API response', async () => {
-        const { dependencies, service } = createService()
-        service.setProject(project('project-1'))
-        await service.connect(configuredSettings({ automaticImport: true }))
-
-        service.handleApiError(new SentryApiError('Forbidden', 403))
-
-        expect(service.getSnapshot()).toMatchObject({
-            errorMessage: 'Sentry denied access. Confirm token has event:read access to configured organization and project.',
-            isAuthenticated: false,
-            settings: { apiToken: 'secret', automaticImport: false },
-        })
-        expect(dependencies.storage.getItem(SENTRY_CONNECTION_STORAGE_KEY)).toContain('secret')
-    })
+        expect(service.getSnapshot().importAvailable).toBe(true);
+        expect(displayError).not.toHaveBeenCalled();
+    });
 })

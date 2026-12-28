@@ -13,68 +13,57 @@ import {
     Typography,
     type SelectChangeEvent,
 } from '@mui/material'
-import { useState, type ChangeEvent } from 'react'
+import type { ChangeEvent } from 'react'
 import { useProjectConfig } from '../hooks/use_project_config'
 import { useProjectReadOnly } from '../hooks/use_project_read_only'
 import { useProjectReference } from '../hooks/use_project_reference'
 import { useSentryConnection } from '../hooks/use_sentry_connection'
+import { useSentryDraft } from '../hooks/use_sentry_draft'
 import { useSentryImport } from '../hooks/use_sentry_import'
-import { sentryConnectionService, type SentryConnectionSnapshot } from '../../services/sentry/sentry_connection_service'
+import { sentryConnectionService } from '../../services/sentry/sentry_connection_service'
 import { sentryImportService } from '../../services/sentry/sentry_import_service'
-import { isSentryConfigurationComplete, sentryProjectsError, type SentryProjectSettings } from '../../services/sentry/sentry_types'
+import { sentryProjectsError, type SentryProjectSettings } from '../../services/sentry/sentry_types'
 import { ConfigSubsection } from './config_subsection'
 
 const SENTRY_CONFIG_SECTION_ID = 'sentry'
 const SENTRY_SOURCE_DESCRIPTION = 'Which Sentry issues MD² reads: unresolved issues from selected projects in one environment.'
 const SENTRY_AUTHENTICATION_DESCRIPTION = 'Token MD² uses to read issues. It is stored only in this browser for this MD² project, never in project files.'
-const SENTRY_CARD_TARGET_DESCRIPTION = 'What each new Sentry issue becomes on the board. Changes apply when you press Connect or Reconnect.'
-const SENTRY_IMPORT_DESCRIPTION = 'Available after connecting. Automatic import checks Sentry every 15 minutes while this project is open and editable. The first import that finds new issues asks for confirmation before creating cards.'
+const SENTRY_CARD_TARGET_DESCRIPTION = 'What each new Sentry issue becomes on the board. Changes are checked with Sentry and applied when you save the config.'
+const SENTRY_IMPORT_DESCRIPTION = 'Available after valid Sentry settings are saved. Automatic import checks Sentry every 15 minutes while this project is open and editable. The first import that finds new issues asks for confirmation before creating cards.'
 
-interface SentryConfigFormProps {
-    connection: SentryConnectionSnapshot
-}
-
-function SentryConfigForm({ connection }: SentryConfigFormProps) {
+export function SentryConfigSection() {
+    const connection = useSentryConnection()
+    const draft = useSentryDraft()
     const importState = useSentryImport()
     const project = useProjectReference()
     const projectConfig = useProjectConfig()
     const readOnly = useProjectReadOnly()
-    const [draft, setDraft] = useState(connection.settings)
-    const controlsDisabled = !project || readOnly || connection.isConnecting
+    const controlsDisabled = !project || readOnly || connection.isValidating
     const projectsError = sentryProjectsError(draft.projects);
+    const errorMessage = connection.draftError ?? connection.accessError;
     const handleAddProject = () => {
-        setDraft({ ...draft, projects: [...draft.projects, ''] });
+        sentryConnectionService.updateDraft({ projects: [...draft.projects, ''] });
     };
     const handleRemoveProject = (index: number) => () => {
-        setDraft({ ...draft, projects: draft.projects.filter((_, position) => position !== index) });
+        sentryConnectionService.updateDraft({ projects: draft.projects.filter((_, position) => position !== index) });
     };
     const handleProjectChange = (index: number) => (event: ChangeEvent<HTMLInputElement>) => {
         const projects = [...draft.projects];
         projects[index] = event.target.value;
-        setDraft({ ...draft, projects });
+        sentryConnectionService.updateDraft({ projects });
     };
-    const canConnect = !controlsDisabled && isSentryConfigurationComplete(draft)
     const canImport = !controlsDisabled
-        && connection.isAuthenticated
-        && isSentryConfigurationComplete(connection.settings)
+        && connection.importAvailable
         && !importState.isPolling
 
     const updateTextField = (field: keyof SentryProjectSettings) => (event: ChangeEvent<HTMLInputElement>) => {
-        setDraft((current) => ({ ...current, [field]: event.target.value }))
+        sentryConnectionService.updateDraft({ [field]: event.target.value })
     }
     const handleCardTypeChange = (event: SelectChangeEvent) => {
-        setDraft((current) => ({ ...current, cardType: event.target.value }))
+        sentryConnectionService.updateDraft({ cardType: event.target.value })
     }
     const handleCardStateChange = (event: SelectChangeEvent) => {
-        setDraft((current) => ({ ...current, cardState: event.target.value }))
-    }
-    const handleConnect = () => {
-        const settings = { ...draft, automaticImport: connection.settings.automaticImport };
-        void sentryConnectionService.connect(settings);
-    }
-    const handleDisconnect = () => {
-        sentryConnectionService.disconnect()
-        setDraft({ ...connection.settings, apiToken: '', automaticImport: false })
+        sentryConnectionService.updateDraft({ cardState: event.target.value })
     }
     const handleAutomaticImportChange = (event: ChangeEvent<HTMLInputElement>) => {
         sentryConnectionService.saveSettings({ ...connection.settings, automaticImport: event.target.checked })
@@ -88,7 +77,7 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
             <Stack spacing={4}>
                 <Typography component="h3" id="sentry-config-heading" variant="h6">Sentry</Typography>
                 <Typography color="text.secondary" variant="body2">
-                    Connect this MD² project to one or more Sentry projects.
+                    Import issues from one or more Sentry projects into this MD² project.
                 </Typography>
                 {!project ? <Alert severity="info">Open a project to configure Sentry imports.</Alert> : null}
                 <ConfigSubsection description={SENTRY_SOURCE_DESCRIPTION} id="sentry-source" label="Sentry project">
@@ -210,13 +199,8 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
                         </FormControl>
                     </Stack>
                 </ConfigSubsection>
-                {connection.errorMessage ? <Alert severity="error">{connection.errorMessage}</Alert> : null}
-                <Stack direction="row" spacing={1}>
-                    <Button disabled={!canConnect} onClick={handleConnect} variant="contained">
-                        {connection.isConnecting ? 'Connecting...' : connection.isAuthenticated ? 'Reconnect' : 'Connect'}
-                    </Button>
-                    <Button disabled={controlsDisabled || !connection.isAuthenticated} onClick={handleDisconnect} variant="outlined">Disconnect</Button>
-                </Stack>
+                {connection.isValidating ? <Typography color="text.secondary" variant="body2">Checking Sentry settings...</Typography> : null}
+                {errorMessage ? <Alert severity="error">{errorMessage}</Alert> : null}
                 <ConfigSubsection description={SENTRY_IMPORT_DESCRIPTION} id="sentry-import" label="Import">
                     <FormControlLabel
                         control={(
@@ -243,10 +227,4 @@ function SentryConfigForm({ connection }: SentryConfigFormProps) {
             </Stack>
         </Box>
     )
-}
-
-export function SentryConfigSection() {
-    const connection = useSentryConnection()
-
-    return <SentryConfigForm connection={connection} key={connection.projectId ?? 'no-project'} />
 }
