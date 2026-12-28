@@ -108,6 +108,7 @@ changedFiles:
   - shared/agent_provider_capabilities.d.mts
   - shared/agent_provider_capabilities.mjs
   - shared/agent_selection.mjs
+after: d82dafb6-97be-4e8a-a982-4fb7ad46e2cf
 ---
 
 ## Goal

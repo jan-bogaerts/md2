@@ -9,6 +9,7 @@ affects:
 agents:
   - design/activity/card__7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17.json
 policy:
+after: f69d16ae-41fe-4ca1-8d3f-8d83d14bd298
 ---
 Move manual file editing to **Properties > Affects**. Remove the card footer button and separate dialog. Keep **Changed files** automatic and read-only.
 

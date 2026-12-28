@@ -23,6 +23,7 @@ changedFiles:
   - app/src/services/sentry/sentry_connection_service.ts
   - app/src/services/sentry/sentry_import_service.node.test.ts
   - app/src/services/sentry/sentry_import_service.ts
+after: 7c7eafbd-ac7c-4ad3-8236-a5e2ba4f1f17
 ---
 I changed the token for the sentry configuration. Saved the changes, then clicked on the 'import sentry issues' button on the 'run' tab of the app-menu-bar. This just made the button disapear.
 

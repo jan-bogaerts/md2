@@ -16,6 +16,7 @@ changedFiles:
   - app/src/components/shell/menu/app_menu.tsx
   - desktop/packaging/builder_config.js
   - desktop/packaging/builder_config.test.mjs
+after: 4b1d86dd-ca60-4118-8f30-5c70ae902f0c
 ---
 
 on the app bar we currently have 2 tabs: home & run. we need to add a 3th: about with 2 buttons:

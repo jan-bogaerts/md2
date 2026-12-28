@@ -13,6 +13,7 @@ changedFiles:
   - app/src/theme/app_theme.ts
   - app/src/theme/theme_provider.test.tsx
   - app/src/theme/theme_provider.tsx
+after: 598217eb-a3cb-4a1f-8ac6-c991a69bb308
 ---
 
 When we switch to dark theme (even after restarting, so dark is loaded from the start), some elements still remain in the light theme. What i can find already:

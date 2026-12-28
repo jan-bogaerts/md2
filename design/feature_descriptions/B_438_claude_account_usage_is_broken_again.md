@@ -3,15 +3,24 @@ author:
 id: B_438
 internalId: 990f26d1-4d35-4b1d-bd74-5f9f353c6197
 title: claude account usage is broken again
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
   - design/activity/card__990f26d1-4d35-4b1d-bd74-5f9f353c6197.json
 policy:
-after: 002704d6-9b22-4162-9902-374ad58de247
 branch: b_438_claude_account_usage_is_broken_again
 worktree: 1
+changedFiles:
+  - desktop/src/actions/agent/claude_usage_diagnostics.js
+  - desktop/src/actions/agent/claude_usage_diagnostics.test.mjs
+  - desktop/src/actions/agent/claude_usage_parsing.js
+  - desktop/src/actions/agent/claude_usage_parsing.test.mjs
+  - desktop/src/actions/agent/claude_usage_poller.js
+  - desktop/src/actions/agent/claude_usage_poller.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal.js
+  - desktop/src/actions/agent/claude_usage_terminal.test.mjs
+  - desktop/src/actions/agent/claude_usage_terminal_worker.js
 ---
 This issue keeps recurring. Clearly our parser for this feature is far to restrict. Why is this again broken?
 

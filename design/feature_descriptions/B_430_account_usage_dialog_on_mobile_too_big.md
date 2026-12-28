@@ -14,6 +14,7 @@ changedFiles:
   - app/b430_check.html
   - app/b430_check.jsx
   - app/src/components/shell/status_details_surface.tsx
+after: aaff7faf-2431-480c-8024-dabf532e08dd
 ---
 
 On mobile, when opening an account usage dialog, the content of the dialog is just a little too big causing the dialog to show a hor scrollbox. This needs fixing.
