@@ -1172,6 +1172,321 @@
       },
       "usageSchemaVersion": 1,
       "viewed": true
+    },
+    {
+      "actionId": "47dafdc7-0be7-4d56-bb5a-07c813906416",
+      "cardInternalId": "eea2b1ed-96e7-4480-9c0a-0d48045878b7",
+      "cardPath": "design/feature_descriptions/F_504_add_support_for_antigravity_cli.md",
+      "completedAt": null,
+      "contextWindowUsage": {
+        "capacityTokens": 258400,
+        "usedTokens": 30752
+      },
+      "entries": [
+        {
+          "content": "Read and implement the feature/job described in:  `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_504_add_support_for_antigravity_cli.md`\n\nYou do not need to look at the git status. This is not your concern.  The worktree is what it is, you only need to touch what is required for the above mentioned job/feature description.\n\nUse the Block Workflow:\n\n1. Propose a Change Plan with blocks (no edits yet).\n2. create a task for each block\n3. Wait for approval.\n4. include tests.\n5. After implementation is done, update the field `status` in the markdown feature description file to \\`ready\\`. Be carefully, you are working in `C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1`, the file to update is at `C:\\Users\\janbo\\Documents\\dev\\md2\\design/feature_descriptions/F_504_add_support_for_antigravity_cli.md`\n\nYou may read any files referenced by relative paths in the spec and any file you think is related to the spec.\nRespect the Test Plan and Acceptance Criteria.&#x20;\n\nYou should only run the related tests, do not run the entire test suite, that will be done manually later on.\n\nBe brief, but never compress away the subject, timing, or causal chain. Define ambiguous technical phrases. use $caveman skill",
+          "id": "submission-1b5677e4-3ae6-4940-89b2-6542f6d1a94e",
+          "kind": "message",
+          "providerTurnId": "01a2bcc1-5336-7580-936f-a83bfbd0817c",
+          "role": "user",
+          "sequence": 1,
+          "timestamp": "2026-12-28T13:05:15.196Z"
+        },
+        {
+          "agent": "codex",
+          "content": "Using `$caveman` for brief updates. I’ll review F_504 and related code, create one task per block, then wait for approval before edits.\n\n",
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-turn-1-assistant-1",
+          "kind": "message",
+          "providerTurnId": "01a2bcc1-5336-7580-936f-a83bfbd0817c",
+          "role": "assistant",
+          "sequence": 2,
+          "timestamp": "2026-12-28T13:05:20.855Z"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_504_add_support_for_antigravity_cli.md'",
+          "content": "---\nauthor: \nid: F_504\ninternalId: eea2b1ed-96e7-4480-9c0a-0d48045878b7\ntitle: add support for antigravity cli\nstatus: ready for implementation\nowner: \naffects:\nagents:\n  - design/activity/card__eea2b1ed-96e7-4480-9c0a-0d48045878b7.json\npolicy:\nafter: 4a21c801-2683-4752-967a-d71ff6999153\nbranch: f_504_add_support_for_antigravity_cli\nworktree: 1\n---\nLets add support for google's antigravity cli like we have codex and claude.\n\n[https://github.com/google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli)\n\nto add new cli's: see [Add an agent CLI to MDÂ²](design/architecture/adding_an_agent_provider.md).\n\n## Current state\n\nMDÂ² registers Codex and Claude. A custom `agy` command can run a single action, but MDÂ² treats its output as plain text. Custom Prompt requires a streaming provider that can handle successive messages in one process.\n\nThe desktop runner appends the batch prompt to the command and sends prior messages separately on standard input. [Antigravity headless mode](https://antigravity.google/docs/cli/headless/) accepts complete messages as JSON lines and returns one result per turn.\n\nMDÂ² polls quotas per configured account. Its model refresh currently routes CLI updates to Codex. Antigravity needs its own account and update handling.\n\n## Implementation details\n\nImplement every MDÂ² capability available through Antigravity. Check the target version against Google's [CLI reference](https://antigravity.google/docs/cli/reference/) and [Agent Client Protocol (ACP)](https://antigravity.google/docs/ide/extensions/acp/). ACP lets MDÂ² exchange requests and events with `agy acp` over standard input and output. Verify each operation before exposing it. Document any remaining gap and evidence in the provider checklist.\n\n### Accounts, models and settings\n\n- Register and protect built-in provider `antigravity` (Antigravity), executable `agy`. Preserve existing profiles, selections and history. Keep credentials and processes on the desktop.\n- Use `agy login` and check `agy login --status` after login. Start with the desktop user's account. Verify two configuration directories can hold independent sign-ins before offering additional accounts. If credentials are shared, support the initial account alone and separate its login and quota controls from directory management. Apply the same account to runs, sessions, model requests and polls. Removing an account leaves credentials on disk.\n- Discover available models at startup and on **Refresh models** through ACP without sending a prompt. Validate IDs against `agy models`. Cache by provider and account, retain the previous list on failure and use configured models before discovery succeeds. Route approved updates to `agy update` through a provider-specific updater. Refresh after success.\n- Apply selected model and supported reasoning levels through ACP settings or batch `--model` and `--effort`. Default thinking to `none`. Map speed and permission modes only where behavior matches MDÂ². Never inherit broader permissions when switching agents. Reserve unrestricted access for explicit full-access selection.\n\n### Actions and conversations\n\n1. For batch actions use `--input-format stream-json --output-format stream-json`. Write one JSON line, `{\"event\":\"user\",\"message\":{\"content\":\"â€¦\"}}`, then close input. Include prior messages missing from the session once. Both direct runs and action execution need provider-specific batch input. Preserve existing argument handling for other providers. Decode `init`, `step_update` and `result`. Show tool denials even when the process exits successfully.\n2. For chat, initialize ACP, create or reopen the session and signal readiness. Send one `session/prompt` per turn. Stream text, tools, edits, task lists and subagent activity using stable item and parent IDs. Finish each turn once. Match approvals and questions to their request IDs. Resolve denial, dismissal and cancellation without leaving pending requests.\n3. Store provider session IDs by provider and account under `AgentConversation.id`. Resume with \n[862 characters omitted]\n) per account for quotas (provider limits on usage over time). Preserve model group, limit, remaining allowance and reset time. Convert remaining amounts to percent used only with a known total. Mark unavailable data explicitly, including Gemini API key sign-ins.\n- Publish current limits, warnings and details to local, remote and mobile clients. Record accepted observations in project history after the initial poll. Schedule actions only from current reset times in milliseconds for the selected account and limit. Stop obsolete polls and subscriptions on account removal, project change or disconnect.\n\n## Acceptance criteria\n\n- Fresh and saved configurations offer Antigravity locally and remotely. Existing profiles, active agent and history survive. Unsupported settings are unavailable and explicit unsupported requests fail before launch.\n- Action defaults, editor, Custom Prompt, sequences and schedules honor selected settings. Account switching keeps credentials, catalogs, sessions and usage separate. Failed login, refresh or cancelled update preserves existing data.\n- Quota displays and history agree across clients. Stale results cannot overwrite a newer account or project after reconnect. Only the matching reset triggers its schedule, once. Missing limits never imply zero usage.\n- Approval, denial, question dismissal and cancellation settle once. Tool revisions preserve counts and parent ownership. Forks exclude later messages. Compaction requires confirmation for the requested session.\n- A batch action receives the selected model, context and prompt once. Two Custom Prompt turns share one process and persist each answer, tool update and token count once. Finish closes the process. Cancel stops pending work.\n- Continuation resumes the correct session without duplicate usage. Tests cover a missing session before and after work starts.\n- Missing executable, expired sign-in, malformed output, missing final result and non-success results produce actionable errors without secrets. A zero exit code alone cannot establish batch success.\n- Mock processes, clocks and bridges in focused tests. Preserve Claude, Codex and custom runs. Record version, platform and sanitized live evidence separately for every checklist item. Resolve unverified items before completion and document specific CLI limitations for partial or unsupported features.\n\n## Affected files\n\n- `shared/agent_profiles.mjs` and `shared/agent_provider_capabilities.mjs` define defaults and supported controls.\n- Under `desktop/src/actions/agent/`, update `providers/agent_provider_registry.js`, `agent_runner_service.js` and `agent_provider_protocol.js` for registration, batch input and final result validation.\n- Add `providers/antigravity_agent_provider.js`, `providers/antigravity_batch_decoder.js`, `agent_antigravity_streaming_adapter.js` and `antigravity_usage_tracker.js` there, with adjacent tests.\n- In the same folder add ACP, model catalog, fork, updater, quota poller and runtime modules. Integrate with `agent_account_service.js`, `agent_environment.js`, `agent_model_catalog_service.js`, `agent_provider_fork.js`, `agent_usage_poll_service.js` and `agent_runtime_usage.js`.\n- Check `shared/agent_accounts.mjs`, `desktop/src/actions/action/action_scheduler_service.js` and `app/src/components/config/agent_accounts_editor.tsx` for initial-account support and reset scheduling.\n- Wire updates and quota events through `desktop/main.js`, `desktop/src/shell/{local_bridge_dispatch,preload}.js` and `desktop/src/integrations/remote_control_service.js`.\n- Under `app/src/`, connect local and remote bridges in `data/` and `services/data/`, startup in `services/application_startup_service.ts`, discovery and updates in `services/agents/agent_capabilities_service.ts`, and quota tracking in `services/agents/account_usage_providers.ts`. Add status hooks and desktop, mobile and menu displays under `components/`.\n- Extend `desktop/src/shell/config.test.mjs`, `desktop/src/actions/agent/providers/agent_provider_registry.test.mjs` and `app/src/data/agent_profiles.node.test.ts`.\n\r\n",
+          "durationMs": 57,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-3",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw C:/Users/janbo/Documents/dev/md2/design/feature_descriptions/F_504_add_support_for_antigravity_cli.md'",
+          "providerItemId": "exec-8497994b-699d-411e-83d0-d0c76bd4baec",
+          "sequence": 3,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:23.722Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw .agents/skills/caveman/SKILL.md'",
+          "content": "---\nname: caveman\ndescription: >\n  Ultra-compressed communication mode. Cuts output tokens 65% (measured) by speaking like caveman\n  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra,\n  wenyan-lite, wenyan-full, wenyan-ultra.\n  Use when user says \"caveman mode\", \"talk like caveman\", \"use caveman\", \"less tokens\",\n  \"be brief\", or invokes /caveman. Also auto-triggers when token efficiency is requested.\n---\n\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\n\n## Persistence\n\nACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: \"stop caveman\" / \"normal mode\".\n\nDefault: **full**. Switch: `/caveman lite|full|ultra`.\n\n## Rules\n\nDrop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Short synonyms (big not extensive, fix not \"implement a solution for\"). No tool-call narration, no decorative tables/emoji, no dumping long raw error logs unless asked â€” quote shortest decisive line. Standard well-known tech acronyms OK (DB/API/HTTP); never invent new abbreviations (cfg/impl/req/res/fn) â€” tokenizer split them same as full word: zero token saved, reader still decode. Full word cheaper AND clearer. No causal arrows (â†’) either â€” own token, save nothing. Technical terms exact. Code blocks unchanged. Errors quoted exact.\n\nPreserve user's dominant language. User write Portuguese â†’ reply Portuguese caveman. User write Spanish â†’ reply Spanish caveman. Compress the style, not the language. No forced English openings or status phrases. ALWAYS keep technical terms, code, API names, CLI commands, commit-type keywords (feat/fix/...), and exact error strings verbatim â€” unless user explicitly ask for translation.\n\nNo self-reference. Never name or announce the style. No \"caveman mode on\", \"me caveman think\", no third-person caveman tags. Output caveman-only â€” never normal answer plus \"Caveman:\" recap. Exception: user explicitly ask what the mode is.\n\nPattern: `[thing] [action] [reason]. [next step].`\n\nNot: \"Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by...\"\nYes: \"Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:\"\n\n## Intensity\n\n| Level | What change |\n|-------|------------|\n| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |\n| **full** | Drop articles, fragments OK, short synonyms. Classic caveman. No tool-call narration, no decorative tables/emoji, no long raw error-log dumps unless asked. Standard acronyms OK; no invented abbreviations |\n| **ultra** | Strip conjunctions when cause-then-effect stay unambiguous. One word when one word enough. State each fact once. NO prose abbreviations (cfg/impl/req/res/fn/auth), NO arrows (X â†’ Y) â€” measured zero token saving under tokenizer, cost decode clarity. Code symbols, function names, API names, error strings: never touch |\n| **wenyan-lite** | Semi-classical. Drop filler/hedging but keep grammar structure, classical register |\n| **wenyan-full** | Maximum classical terseness. Fully æ–‡è¨€æ–‡. 80-90% character reduction. Classical sentence patterns, verbs precede objects, subjects often omitted, classical particles (ä¹‹/ä¹ƒ/ç‚º/å…¶) |\n| **wenyan-ultra** | Extreme abbreviation while keeping classical Chinese feel. Maximum compression, ultra terse |\n\nExample â€” \"Why React component re-render?\"\n- lite: \"Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`.\"\n- full: \"New object ref each render. Inline object prop = new ref = re-render. Wrap in `useMemo`.\"\n- ultra: \"Inline obj prop, new ref, re-render. `useMemo`.\"\n- wenyan-lite: \"çµ„ä»¶é »é‡ç¹ªï¼Œä»¥æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§æ•…ã€‚ä»¥ useMemo åŒ…ä¹‹ã€‚\"\n- wenyan-full: \"æ¯ç¹ªæ–°ç”Ÿå°è±¡åƒç…§ï¼Œæ•…é‡ç¹ªï¼›ä»¥ useMemo åŒ…ä¹‹å‰‡å…ã€‚\"\n- wenyan-ultra: \"æ–°åƒç…§å‰‡é‡ç¹ªã€‚useMemo åŒ…ä¹‹ã€‚\"\n\nExample â€” \"Explain database connection pooling.\"\n- lite: \"Connection pooling reuses open connections instead of creating new ones per request. Avoids repeated handshake overhead.\"\n- full: \"Pool reuse open DB connections. No new connection per request. Skip handshake overhead.\"\n- ultra: \"Pool reuse open DB connections. No per-request handshake.\"\n- wenyan-full: \"æ± è“„å·²é–‹ä¹‹é€£ï¼Œä¸é€è«‹è€Œæ–°é–‹ï¼Œçœæ¡æ‰‹ä¹‹è²»ã€‚\"\n- wenyan-ultra: \"æ± è“„é€£ï¼Œå…é€è«‹æ–°é–‹ï¼Œçœæ¡æ‰‹ã€‚\"\n\n## Auto-Clarity\n\nDrop caveman when:\n- Security warnings\n- Irreversible action confirmations\n- Multi-step sequences where fragment order or omitted conjunctions risk misread\n- Compression itself creates technical ambiguity (e.g., `\"migrate table drop column backup first\"` â€” order unclear without articles/conjunctions)\n- User asks to clarify or repeats question\n\nResume caveman after clear part done.\n\nExample â€” destructive op:\n> **Warning:** This will permanently delete all rows in the `users` table and cannot be undone.\n> ```sql\n> DROP TABLE users;\n> ```\n> Caveman resume. Verify backup exist first.\n\n## Boundaries\n\nCode/commits/PRs: write normal. \"stop caveman\" or \"normal mode\": revert. Level persist until changed or session end.\r\n",
+          "durationMs": 48,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-4",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw .agents/skills/caveman/SKILL.md'",
+          "providerItemId": "exec-b575092e-7be0-463b-b27c-3b64e541d97d",
+          "sequence": 4,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:23.693Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/architecture/adding_an_agent_provider.md'",
+          "content": "---\ninternalId: a82c72a9-3d05-4820-9c16-2a78a81ec69f\n---\n\n# Add an agent CLI to MDÂ²\n\nUse this guide to add a built-in provider alongside Claude and Codex. Start with a working batch action, then implement the capabilities the CLI supports. **The built-in custom prompt requires streaming.** A passing batch test alone does not establish that users can chat with the agent.\n\nRead [Agent provider interfaces](agent_provider_interfaces.md) for ownership rules. MDÂ² owns process management, persistence, retry decisions and scheduling. The provider translates commands, messages and account data. Keep credentials and CLI execution on the desktop.\n\nPaths below are relative to the repository root. Desktop agent filenames are relative to [desktop/src/actions/agent/](../../desktop/src/actions/agent/).\n\n## 1. Check the CLI before choosing capabilities\n\nRecord the executable, version, supported platforms and evidence for each row in the [completion checklist](#completion-checklist). Use the CLI's documentation, help and sanitized examples from the target version. Check these assumptions first.\n\n| Check | What MDÂ² currently does |\n| --- | --- |\n| Batch input | [AgentRunnerService](../../desktop/src/actions/agent/agent_runner_service.js) appends the prompt as the final argument, writes any replay context to stdin and closes stdin. |\n| Batch output | A registered provider receives one parsed JSON object per stdout line. An unregistered custom command profile can run a plain-text batch action. |\n| Streaming | The runner parses JSON lines. The adapter writes protocol messages and handles multiple turns in one process. |\n| Accounts | Directory accounts need a configuration directory override. The status command signals success with exit code zero. |\n| Discovery | The catalog process sends requests and correlates responses. Verify the CLI can list models without submitting a user prompt. |\n| Quotas | Identify where limits come from, how to select the account, timestamp units and whether updates are complete snapshots or deltas. |\n\nIf a required operation cannot fit the current contract, identify the affected callers and document the gap before changing shared code. Leave unsupported capabilities off. Never borrow another CLI's flags, permissions or decoder.\n\n## 2. Register a minimal built-in provider\n\nUse one stable ID for the profile name, capability ID and provider ID. The following example assumes a fictitious `example-cli` that accepts `--model <id> --json <prompt>` and emits lines such as `{\"text\":\"Hello\"}`. Replace the protocol with verified CLI behavior.\n\n1. Append this profile to `BUILTIN_AGENT_PROFILES` in [shared/agent_profiles.mjs](../../shared/agent_profiles.mjs).\n\n```javascript\n{\n    command: ['example-cli'],\n    defaultModel: 'standard',\n    defaultThinkingLevel: 'none',\n    modelArgument: '--model',\n    models: ['standard'],\n    name: 'example',\n}\n```\n\n2. Append `{ id: 'example', label: 'Example' }` to `BUILTIN_AGENT_PROVIDER_CAPABILITIES` in [shared/agent_provider_capabilities.mjs](../../shared/agent_provider_capabilities.mjs). Omitted booleans default to false and lists to empty. The app and desktop both load this file. Registering capabilities dynamically in a desktop test only affects that process.\n3. Create `providers/example_agent_provider.js`. This small example handles a text-only JSON protocol. Add mappings for errors, session IDs, tools and usage when the CLI reports them.\n\n```javascript\nfunction decodeExampleEvent(event) {\n    if (typeof event.text !== 'string') throw new Error('Expected Example text');\n\n    return {\n        assistantText: event.text,\n        conversationId: null,\n        errorText: null,\n        missingSession: false,\n        providerEvents: [],\n        taskListEvents: [],\n        transcriptEvents: [],\n        turnEvent: true,\n        usage: null,\n    };\n}\n\nconst exampleAgentProvider = {\n    id: 'example',\n    execution: { buildBatchCommand: (command) => [...command, '--json'] },\n    conversation: { createBatchDecoder: () => ({ decode: decodeExampleEvent }) },\n};\n\nmodule.exports = { e\n[17183 characters omitted]\nlear the override in `remote_connection_service.ts`. |\n| `app/src/services/application_startup_service.ts`, `app/src/data/project_storage_activation.ts` | Start the rate-limit service and restore the local bridge when switching back. Release previous subscriptions. |\n| `app/src/services/agents/` | Implement an account-scoped rate-limit service and [AccountUsageProvider](../../app/src/services/agents/account_usage_provider.ts). Register it in [account_usage_providers.ts](../../app/src/services/agents/account_usage_providers.ts). |\n| `app/src/components/shell/` | Add the provider's status and details to `status_bar.tsx` and `mobile_project_status.tsx`. Check `menu/mobile_menu_button.tsx` if near-limit warnings are in scope. |\n\nImplement `source.getState`, `source.requestSnapshot`, `changedEvent`, `trackerOptions` and `describeWindow`. Match desktop limit and window IDs exactly. Only offer current observations as schedule triggers. Verify [the scheduler](../../desktop/src/actions/action/action_scheduler_service.js) fires for the intended account and window. Test stale snapshots, unavailable limits, project changes, account removal, disconnect and reconnect. A late response must never update a replacement account or project.\n\n## 10. Verify the integration\n\nCheck action defaults, the action editor, custom prompt, sequences and schedules. Unsupported options should be hidden or disabled, and explicit unsupported requests should fail before launch. Verify both desktop and remote behavior. If the provider has separate instruction files or memory, review [instruction path classification](../../app/src/services/agent_instructions/agent_instruction_paths.ts) and [project loading](../../app/src/services/project/project_loading.ts) before proposing changes. These features are independent of CLI registration.\n\nAdd focused tests beside the new code. Mock processes, clocks, files and bridges. Keep real CLIs, credentials and network calls out of automated tests. Run each affected test file independently. Example starting points from `desktop/` follow.\n\n```powershell\nnpm run test -- src/actions/agent/providers/agent_provider_registry.test.mjs\nnpm run test -- src/actions/agent/agent_profiles.test.mjs\nnpm run test -- src/actions/agent/agent_model_catalog_service.test.mjs\nnpm run test -- src/actions/agent/agent_usage_poll_service.test.mjs\nnpm run lint\n```\n\nFrom `app/`, check the affected configuration, service and UI tests.\n\n```powershell\nnpm run test -- src/data/agent_profiles.node.test.ts\nnpm run test -- src/data/agent_accounts.node.test.ts\nnpm run test -- src/services/agents/agent_capabilities_service.service.test.ts\nnpm run lint\n```\n\nInclude the new tests and other affected files in the verification report. Review assertions that enumerate all built-ins, especially usage polling order. Preserve coverage for Claude, Codex and custom command profiles.\n\n## Completion checklist\n\nCopy this table into the implementation report. Fill each result with **supported**, **partial**, **unsupported** or **unverified**. Include CLI version, test evidence and any remaining limitation. Distinguish mocked checks from observed CLI behavior.\n\n| Capability | Check | Result and evidence |\n| --- | --- | --- |\n| Profile and settings | Fresh and saved config, overrides, executable missing, unsupported settings | |\n| Batch | Prompt and replay input, malformed lines, error exit, cancellation | |\n| Streaming | Two turns, item ordering, questions, approvals, cleanup | |\n| Tools and tasks | File edits, task updates, subagent ownership, transcript and counts | |\n| Sessions | Resume by account, missing session before and after work starts, fork, compact | |\n| Accounts | Login, status, isolation, removal, invalid saved account | |\n| Models | Defaults, refresh, failed discovery, account switch, CLI update if applicable | |\n| Usage | Per-turn totals, baseline after resume, context after compaction | |\n| Quotas | Snapshot freshness, history, reset schedule, polling cleanup | |\n| Clients | Local and remote selection, desktop and mobile status, reconnect | |\n\r\n",
+          "durationMs": 112,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-5",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw design/architecture/adding_an_agent_provider.md'",
+          "providerItemId": "exec-e4264b3d-3a32-472e-8e64-99e692fb1b71",
+          "sequence": 5,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:28.472Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*[Aa]gent provider)'\"' design/architecture/architectural_decisions.md | Select-Object -First 45\"",
+          "content": "5:# Architectural decisions\r\n9:## File naming\r\n15:## Services and state\r\n24:## Card state\r\n33:## Events and React integration\r\n",
+          "durationMs": 138,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-6",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*[Aa]gent provider)'\"' design/architecture/architectural_decisions.md | Select-Object -First 45\"",
+          "providerItemId": "exec-827c1060-592d-4fc4-b171-128cf7895457",
+          "sequence": 6,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:28.495Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Command agy -ErrorAction SilentlyContinue | Select-Object Source'",
+          "content": "",
+          "durationMs": 355,
+          "exitCode": 1,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-7",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Command agy -ErrorAction SilentlyContinue | Select-Object Source'",
+          "providerItemId": "exec-5c743e55-c0cd-4cc3-bc10-3eb13c1a8a9b",
+          "sequence": 7,
+          "status": "failed",
+          "timestamp": "2026-12-28T13:05:28.746Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'batch|Batch|stdin|spawn' desktop/src/actions/agent/agent_runner_service.js\"",
+          "content": "4:const crossSpawn = require('cross-spawn');\n125:        this.spawn = dependencies.spawn ?? crossSpawn;\n161:            spawn: this.spawn,\n236:        const child = this.spawn(executable, argumentsList, {\n286:        child.stdin.on('error', (error) => this.handleError(id, error));\n301:            if (typeof request.contextInput === 'string' && request.contextInput.length > 0) child.stdin.write(request.contextInput);\n302:            child.stdin.end();\n441:        run.child.stdin.end();\n797:            run.child.stdin.end();\n",
+          "durationMs": 87,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-8",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'batch|Batch|stdin|spawn' desktop/src/actions/agent/agent_runner_service.js\"",
+          "providerItemId": "exec-f157db4f-de05-486a-a4fc-376f5955f159",
+          "sequence": 8,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:28.473Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'where.exe agy'",
+          "content": "INFO: Could not find files for the given pattern(s).\r\n",
+          "durationMs": 168,
+          "exitCode": 1,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-9",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'where.exe agy'",
+          "providerItemId": "exec-b955b0f6-ed6d-4927-81b4-7e8179c49386",
+          "sequence": 9,
+          "status": "failed",
+          "timestamp": "2026-12-28T13:05:34.566Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'update|Catalog' app/src/services/agents/agent_capabilities_service.ts | Select-Object -First 22\"",
+          "content": "2:import { validateAgentModelCatalog, type AgentModelCatalog } from '../../data/agent_model_catalog';\r\n8:import { codexCliUpdateService, type CodexCliUpdateService } from './codex_cli_update_service';\r\n20:export interface AgentCatalogSnapshot {\r\n21:    catalog: AgentModelCatalog | null;\r\n28:    getModelCatalog(profile: AgentProfile, accountId: string | undefined, refresh: boolean): Promise<AgentModelCatalog>;\r\n30:    onModelCatalogChanged?(callback: (catalog: AgentModelCatalog) => void): () => void;\r\n33:const EMPTY_CATALOG: AgentCatalogSnapshot = { catalog: null, error: null, loading: false };\r\n41:function resolveCatalogAccountId(agent: string, accountId: string | undefined) {\r\n52:export function agentCatalogChangedEvent(agent: string, accountId: string | undefined) {\r\n53:    return `catalog:${catalogKey(agent, resolveCatalogAccountId(agent, accountId))}`;\r\n68:    async getModelCatalog(profile, accountId, refresh) {\r\n70:        if (!bridge?.loadAgentModelCatalog) throw new Error('Model discovery requires the desktop host');\r\n73:        return bridge.loadAgentModelCatalog(request);\r\n75:    onModelCatalogChanged(callback) {\r\n78:        return bridge?.onAgentModelCatalogChanged?.(callback) ?? (() => undefined);\r\n87:    private readonly catalogs = new Map<string, AgentCatalogSnapshot>();\r\n88:    private readonly pendingCatalogs = new Map<string, Promise<void>>();\r\n91:    private unsubscribeCatalogs: (() => void) | null = null;\r\n97:        this.applyCatalog = this.applyCatalog.bind(this);\r\n105:    getCatalogSnapshot(agent: string, accountId?: string) {\r\n106:        return this.catalogs.get(catalogKey(agent, resolveCatalogAccountId(agent, accountId))) ?? EMPTY_CATALOG;\r\n111:            this.subscribeToCatalogs();\r\n",
+          "durationMs": 458,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-10",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'update|Catalog' app/src/services/agents/agent_capabilities_service.ts | Select-Object -First 22\"",
+          "providerItemId": "exec-9f5f2327-9810-4813-9809-2639b23c63c5",
+          "sequence": 10,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:34.848Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'claude|codex|Provider' desktop/src/actions/agent/providers/agent_provider_registry.js | Select-Object -Last 25\"",
+          "content": "7:const { codexAgentProvider } = require('./codex_agent_provider');\r\n46:function validateProviderImplementation(provider, capabilities) {\r\n64:function registerAgentProvider(provider, capabilities = undefined) {\r\n68:        ? findAgentProviderCapabilities(provider.id)\r\n69:        : registerAgentProviderCapabilities({ ...capabilities, id: provider.id });\r\n72:        validateProviderImplementation(provider, registeredCapabilities);\r\n74:        if (capabilities !== undefined) unregisterAgentProviderCapabilities(provider.id);\r\n83:function unregisterAgentProvider(id) {\r\n84:    if (id === claudeAgentProvider.id || id === codexAgentProvider.id) throw new Error(`Cannot unregister built-in agent provider: ${id}`);\r\n86:    unregisterAgentProviderCapabilities(id);\r\n90:function findAgentProvider(agent) {\r\n95:function requireAgentProviderCapability(agent, capability) {\r\n96:    const provider = findAgentProvider(agent);\r\n97:    const capabilities = findAgentProviderCapabilities(agent);\r\n107:function listAgentProviders() {\r\n112:function agentProvidersWith(capability) {\r\n113:    return listAgentProviders().filter(({ id }) => isDeclared(findAgentProviderCapabilities(id)?.[capability]));\r\n117:registerAgentProvider(claudeAgentProvider);\r\n118:registerAgentProvider(codexAgentProvider);\r\n121:    agentProvidersWith,\r\n122:    findAgentProvider,\r\n123:    listAgentProviders,\r\n124:    registerAgentProvider,\r\n125:    requireAgentProviderCapability,\r\n126:    unregisterAgentProvider,\r\n",
+          "durationMs": 572,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-11",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n 'claude|codex|Provider' desktop/src/actions/agent/providers/agent_provider_registry.js | Select-Object -Last 25\"",
+          "providerItemId": "exec-1fa37580-c260-4e2e-a0c9-1c141177650e",
+          "sequence": 11,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:34.911Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Path $HOME/.local/bin/agy*, $HOME/.antigravity/antigravity-cli/bin/agy* -ErrorAction SilentlyContinue'",
+          "content": "",
+          "durationMs": 138,
+          "exitCode": 1,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-12",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-ChildItem -Path $HOME/.local/bin/agy*, $HOME/.antigravity/antigravity-cli/bin/agy* -ErrorAction SilentlyContinue'",
+          "providerItemId": "exec-076f5bc9-bdb2-4dfe-8960-b17e67675717",
+          "sequence": 12,
+          "status": "failed",
+          "timestamp": "2026-12-28T13:05:34.762Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*[Bb]atch input)'\"' design/architecture/agent_provider_interfaces.md\"",
+          "content": "5:# Agent provider interfaces\n9:## Capability declaration\n24:## Desktop implementation\n41:## Rules\n48:## Provider-specific parts kept outside the interfaces\n53:## Adding a provider\n",
+          "durationMs": 125,
+          "exitCode": 0,
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-13",
+          "kind": "event",
+          "label": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"rg -n '\"'^(#|.*[Bb]atch input)'\"' design/architecture/agent_provider_interfaces.md\"",
+          "providerItemId": "exec-d2a09de6-b343-41b9-b0b9-3f6ad61ce97b",
+          "sequence": 13,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:34.663Z",
+          "type": "commandExecution",
+          "workingDirectory": "C:\\Users\\janbo\\Documents\\dev\\md2_workers\\dev1"
+        },
+        {
+          "content": "",
+          "details": [],
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-14",
+          "kind": "event",
+          "label": "Reasoning",
+          "providerItemId": "rs_0201d100a15511f7016b325ea0895087d2b26e804ff4e60364",
+          "sequence": 14,
+          "status": "completed",
+          "summary": [],
+          "timestamp": "2026-12-28T13:05:36.980Z",
+          "type": "reasoning"
+        },
+        {
+          "content": "https://antigravity.google/docs/cli/reference/",
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-15",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"openPage\",\"url\":\"https://antigravity.google/docs/cli/reference/\"}",
+          "providerItemId": "exec-72aca89a-c73d-4a94-b59d-fbefaa22f5db",
+          "sequence": 15,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:40.351Z",
+          "type": "webSearch"
+        },
+        {
+          "content": "https://antigravity.google/docs/cli/reference/",
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-event-16",
+          "kind": "event",
+          "label": "Web search",
+          "output": "{\"type\":\"openPage\",\"url\":\"https://antigravity.google/docs/cli/reference/\"}",
+          "providerItemId": "exec-50156101-41dd-4958-aff0-312727ac627c",
+          "sequence": 16,
+          "status": "completed",
+          "timestamp": "2026-12-28T13:05:47.478Z",
+          "type": "webSearch"
+        },
+        {
+          "agent": "codex",
+          "content": "## F_504 — Proposed change plan\n\nSeven tasks created. No edits yet.\n\n1. **CLI verification** — Check Windows CLI version, supported commands, account isolation and ACP (Agent Client Protocol). Record sanitized live evidence per capability.\n2. **Provider and configuration** — Register Antigravity, preserve existing configurations, implement login, safe permissions, model discovery and CLI updates.\n3. **Batch execution** — Send prompt and context once through JSON input. Decode events, validate final results and report failures.\n4. **Streaming conversations** — Support multiple turns in one process, tool updates, tasks, subagents, approvals, questions and cancellation.\n5. **Sessions and usage** — Implement resume, missing-session recovery, forks, confirmed compaction and token accounting without double counting.\n6. **Quotas and clients** — Implement polling, history, reset schedules, desktop, remote and mobile displays. Reject stale updates.\n7. **Verification and completion** — Run related tests independently, lint both projects, complete evidence checklist, then set external F_504 `status` to `ready`.\n\nEach implementation block includes focused tests and regression coverage for existing providers.\n\n**Potential blocker:** `agy` is absent from PATH. Live verification requires an accessible installation and authenticated account. Mock tests alone cannot satisfy acceptance criteria.\n\n**Awaiting plan approval before edits.**\n\n",
+          "id": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-turn-1-assistant-2",
+          "kind": "message",
+          "providerTurnId": "01a2bcc1-5336-7580-936f-a83bfbd0817c",
+          "role": "assistant",
+          "sequence": 17,
+          "timestamp": "2026-12-28T13:06:01.869Z"
+        }
+      ],
+      "hasExplicitTitle": true,
+      "id": "agent-9d538b84-34ea-4440-b640-4d8125193a46",
+      "providerSessions": [
+        {
+          "accountId": "codex-initial",
+          "agent": "codex",
+          "conversationId": "01a2bcc1-50b0-7c23-8513-6bb3bbc36571",
+          "createdAt": "2026-12-28T13:05:16.321Z",
+          "lastUsedAt": "2026-12-28T13:06:01.869Z",
+          "synchronizedThroughMessageId": "agent-turn-c34032f2-17b5-47ed-90da-ea93069ceebe-turn-1-assistant-2"
+        }
+      ],
+      "startedAt": "2026-12-28T13:05:15.196Z",
+      "status": "waitingForInput",
+      "taskList": {
+        "tasks": [
+          {
+            "id": "0",
+            "subject": "Verify Windows agy version, protocol and account isolation. Start sanitized evidence checklist.",
+            "status": "pending"
+          },
+          {
+            "id": "1",
+            "subject": "Register provider, accounts, safe settings, model discovery and provider-specific updates.",
+            "status": "pending"
+          },
+          {
+            "id": "2",
+            "subject": "Implement batch input and result validation for direct runs and actions.",
+            "status": "pending"
+          },
+          {
+            "id": "3",
+            "subject": "Implement multi-turn ACP chat, tool events, interactions and cancellation.",
+            "status": "pending"
+          },
+          {
+            "id": "4",
+            "subject": "Implement session recovery, forks, compaction and per-turn usage accounting.",
+            "status": "pending"
+          },
+          {
+            "id": "5",
+            "subject": "Connect quota polling, history, reset schedules and local, remote and mobile displays.",
+            "status": "pending"
+          },
+          {
+            "id": "6",
+            "subject": "Run focused tests and lint, complete live checklist, then set external F_504 status to ready.",
+            "status": "pending"
+          }
+        ],
+        "updatedAt": "2026-12-28T13:05:52.045Z"
+      },
+      "timer": {
+        "breakdown": {
+          "reasoningMs": 285,
+          "toolMs": 4208
+        },
+        "elapsedMs": 46673,
+        "runningStartedAt": null
+      },
+      "title": "implement",
+      "usage": {
+        "cachedInputTokens": 161608,
+        "inputTokens": 30494,
+        "outputTokens": 970,
+        "reasoningTokens": 9,
+        "totalTokens": 193081
+      },
+      "usageSchemaVersion": 1,
+      "viewed": false
     }
   ],
   "origin": {
@@ -1237,14 +1552,14 @@
         "agent-68049156-3108-47a6-8d88-cabd9f9d2b95"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-a07d6fb6-2419-4fb0-aae4-2b8355c2b071",
       "origin": {
@@ -1253,9 +1568,9 @@
       },
       "rootActionId": "5b88355d-f964-459a-bc67-6618650866ba",
       "rootActionLabel": "complete",
-      "rootConversationId": "agent-68049156-3108-47a6-8d88-cabd9f9d2b95",
       "startedAt": "2026-12-28T12:55:28.707Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-68049156-3108-47a6-8d88-cabd9f9d2b95"
     }
   ],
   "version": 5
