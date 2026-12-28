@@ -132,6 +132,7 @@ function createLocalBridgeDispatch(dependencies) {
         agentRunnerService,
         agentUsagePollService,
         claudeRuntimeService,
+        antigravityRuntimeService,
         codexRuntimeService,
         desktopConfigStore,
         diffService,
@@ -147,6 +148,7 @@ function createLocalBridgeDispatch(dependencies) {
         saveDesktopConfig,
         showItemInFolder,
         uncommittedProjectWrites,
+        updateAntigravityCli,
         updateCodexCli,
         usageMetricsService,
         worktreeService,
@@ -929,6 +931,15 @@ function createLocalBridgeDispatch(dependencies) {
             return claudeRuntimeService.subscribe(callback);
         },
     };
+    const antigravityRuntimeBridge = {
+        updateAntigravityCli: async () => { await updateAntigravityCli(); },
+        getAntigravityRateLimits: (accountId) => antigravityRuntimeService?.getSnapshot(accountId) ?? null,
+        onAntigravityRateLimits: (callback) => {
+            if (!antigravityRuntimeService) throw new Error('Antigravity runtime service is not available');
+
+            return antigravityRuntimeService.subscribe(callback);
+        },
+    };
 
     const agentAccountBridge = {
         addAgentAccount: (agent) => changeAgentAccounts(dependencies, (service) => service.addAccount(agent)),
@@ -942,7 +953,7 @@ function createLocalBridgeDispatch(dependencies) {
         ),
     };
 
-    const methods = { ...dataBridge, ...actionBridge, ...claudeRuntimeBridge, ...codexRuntimeBridge };
+    const methods = { ...dataBridge, ...actionBridge, ...claudeRuntimeBridge, ...antigravityRuntimeBridge, ...codexRuntimeBridge };
     // Account operations open desktop dialogs and login windows, so only the local renderer may call them.
     const localMethods = { ...methods, ...agentAccountBridge };
 
@@ -950,6 +961,7 @@ function createLocalBridgeDispatch(dependencies) {
         actionBridge,
         agentAccountBridge,
         claudeRuntimeBridge,
+        antigravityRuntimeBridge,
         codexRuntimeBridge,
         dataBridge,
         invoke: (method, params = []) => invokeMethod(methods, method, params),

@@ -1,6 +1,6 @@
 import { MenuItem, Select, Stack, Typography } from '@mui/material';
 import type { AgentProfile, PermissionMode, SpeedMode, ThinkingLevel } from '../../../../data/agent_profiles';
-import { PERMISSION_MODE_OPTIONS, SPEED_MODE_OPTIONS, THINKING_LEVELS, supportsPermissionMode, supportsSpeedMode, supportsThinkingLevel } from '../../../../data/agent_profiles';
+import { permissionModeOptions, SPEED_MODE_OPTIONS, THINKING_LEVELS, supportsPermissionMode, supportsSpeedMode, supportsThinkingLevel } from '../../../../data/agent_profiles';
 import { projectAgentSelection, type AgentSelectionState } from '../../../../data/agent_selection';
 import type { AgentModelOption } from '../../../../data/agent_model_options';
 import type { AgentAccount } from '../../../../data/agent_accounts';
@@ -74,7 +74,9 @@ export function CardSequenceAgentSelection(
         {profile && supportsPermissionMode(profile) ? <>
             <Typography color="text.secondary" variant="caption">Permission mode</Typography>
             <Select inputProps={{ 'aria-label': 'Execution permission mode' }} onChange={handlePermissionChange} size="small" value={chosen.permissionMode ?? ''}>
-                {PERMISSION_MODE_OPTIONS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                {permissionModeOptions(profile.name).map(({ label, value }) => (
+                    <MenuItem key={value} value={value}>{label}</MenuItem>
+                ))}
             </Select>
         </> : null}
         {supportsSpeedMode({ name: chosen.agent }) ? <>

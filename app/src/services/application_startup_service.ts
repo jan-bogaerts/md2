@@ -12,6 +12,7 @@ import { mergeAgentProfiles } from '../data/agent_profiles'
 import { codexCliUpdateService } from './agents/codex_cli_update_service'
 import { codexRateLimitService } from './agents/codex_rate_limit_service'
 import { claudeRateLimitService } from './agents/claude_rate_limit_service'
+import { antigravityRateLimitService } from './agents/antigravity_rate_limit_service'
 import { dataService } from './data/data_service'
 import { githubAuthService, initDefaultGithubAuthService } from './github/github_auth_service'
 import { openFilesService } from './open_files_service'
@@ -74,6 +75,7 @@ function initializeServices() {
     activeScheduleService.start()
     codexCliUpdateService.start()
     claudeRateLimitService.start()
+    antigravityRateLimitService.start()
     codexRateLimitService.start()
     sentryImportService.start()
     keyboardShortcutService.start()

@@ -21,7 +21,7 @@ function resolveAgentExecution(config, selection, streaming) {
         );
     const reasoningEffort = provider?.execution.providerThinkingLevel?.(resolved.thinkingLevel) ?? resolved.thinkingLevel;
     const executionSettings = {
-        model: resolved.model,
+        model: provider?.execution.providerModel?.(resolved.model, resolved.thinkingLevel) ?? resolved.model,
         ...(resolved.thinkingLevel !== 'none' ? { effort: reasoningEffort } : {}),
         ...(serviceTier !== undefined ? { serviceTier } : {}),
     };

@@ -69,7 +69,7 @@ function buildAgentExecutionCommand(
     const command = buildProviderOptionCommand(
         profile, provider, model, thinkingLevel, permissionMode, speedSettings, agentTaskTrackingEnabled,
     );
-    const outputOptions = { searchEnabled };
+    const outputOptions = { model, searchEnabled, thinkingLevel };
 
     return provider ? provider.execution.buildBatchCommand(command, outputOptions) : command;
 }

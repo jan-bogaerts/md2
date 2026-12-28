@@ -2,7 +2,7 @@ const { findProviderSession, providerSessionAccountId } = require('../agent/agen
 const { resolveAgentExecution } = require('../agent/agent_execution');
 const { buildResumeAgentCommand, buildAgentStreamingCommand, resolveAgentConfiguration } = require('../agent/agent_profiles.mjs');
 const { normalizeConversationContext } = require('../agent/agent_transcript');
-const { agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
+const { agentPermissionModes, agentSupports } = require('../../../../shared/agent_provider_capabilities.mjs');
 const { requireSessionAgentAccount, resolveAgentAccounts } = require('../agent/agent_accounts.mjs');
 const { requireAgentProviderCapability } = require('../agent/providers/agent_provider_registry');
 const { appendCurrentCardReferences } = require('./action_card_references');
@@ -53,7 +53,9 @@ class ActionAgentExecutor {
     async execute(input) {
         if (input.compactOnly) return this.executeCompact(input);
         const config = this.agentConfigProvider();
-        const permissionMode = input.runInput.permissionMode ?? input.action.permissionMode;
+        const runAgentModes = input.runInput.agent ? agentPermissionModes(input.runInput.agent) : [];
+        const unsupportedActionPermission = runAgentModes.length > 0 && !runAgentModes.includes(input.action.permissionMode);
+        const permissionMode = input.runInput.permissionMode ?? (unsupportedActionPermission ? undefined : input.action.permissionMode);
         const thinkingLevel = input.runInput.thinkingLevel ?? input.action.thinkingLevel;
         const speedMode = input.runInput.speedMode ?? input.action.speedMode;
         const streaming = input.action.streaming;

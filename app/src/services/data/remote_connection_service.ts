@@ -2,10 +2,12 @@ import type { RemoteControlConnectionSettings } from '../../data/remote_control_
 import { configureRemoteControlConnection, readRemoteControlConnection } from '../../data/remote_control_connection'
 import { setActionBridgeOverride } from '../../data/electron_action_bridge'
 import { setClaudeRuntimeBridgeOverride } from '../../data/electron_claude_runtime_bridge'
+import { setAntigravityRuntimeBridgeOverride } from '../../data/electron_antigravity_runtime_bridge'
 import { setCodexRuntimeBridgeOverride } from '../../data/electron_codex_runtime_bridge'
 import { agentCapabilitiesService } from '../agents/agent_capabilities_service'
 import { actionRunRegistry } from '../actions/action_run_registry'
 import { claudeRateLimitService } from '../agents/claude_rate_limit_service'
+import { antigravityRateLimitService } from '../agents/antigravity_rate_limit_service'
 import { codexRateLimitService } from '../agents/codex_rate_limit_service'
 import { readDesktopConfigFromBridge } from '../config/config_persistence'
 import { configService } from '../config/config_service'
@@ -38,9 +40,11 @@ async function activateRemoteStorage(storage: RemoteControlStorageService, recon
         configService.replaceDesktopConfig(desktopConfig)
         setActionBridgeOverride(storage.actionBridge)
         setClaudeRuntimeBridgeOverride(storage.claudeRuntimeBridge)
+        setAntigravityRuntimeBridgeOverride(storage.antigravityRuntimeBridge)
         setCodexRuntimeBridgeOverride(storage.codexRuntimeBridge)
         setDesktopConfigTransportOverride(storage.desktopConfigTransport)
         claudeRateLimitService.start()
+        antigravityRateLimitService.start()
         codexRateLimitService.start()
         actionRunRegistry.start()
         if (reconnecting) await actionRunRegistry.recoverConnection()
@@ -55,6 +59,8 @@ async function activateRemoteStorage(storage: RemoteControlStorageService, recon
 function clearRemoteActivation() {
     setActionBridgeOverride(null)
     setClaudeRuntimeBridgeOverride(null)
+    antigravityRateLimitService.stop()
+    setAntigravityRuntimeBridgeOverride(null)
     setCodexRuntimeBridgeOverride(null)
     setDesktopConfigTransportOverride(null)
     if (!configService.isInitialized()) return

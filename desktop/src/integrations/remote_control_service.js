@@ -279,6 +279,7 @@ class RemoteControlService {
         if (method === 'onActionConversationViewed') return this.onActionConversationViewed(client, id);
         if (method === 'onActionRun') return this.onActionRun(client, id);
         if (method === 'onClaudeRateLimits') return this.onClaudeRateLimits(client, id);
+        if (method === 'onAntigravityRateLimits') return this.onAntigravityRateLimits(client, id);
         if (method === 'onCodexRateLimits') return this.onCodexRateLimits(client, id);
         if (method === 'onMergeConflictSessionChanged') return this.onMergeConflictSessionChanged(client, id);
         if (method === 'onWorktreesChanged') return this.onWorktreesChanged(client, id);
@@ -378,6 +379,20 @@ class RemoteControlService {
         const cleanup = this.dispatcher.invoke('onClaudeRateLimits', [
             (snapshot) => sendJson(client, {
                 event: 'claudeRateLimits',
+                payload: { requestId: id, snapshot, subscriptionId },
+            }),
+        ]);
+        this.addSubscription(client, subscriptionId, cleanup);
+
+        return { subscriptionId };
+    }
+    onAntigravityRateLimits(client, id) {
+        if (!this.dispatcher) throw new Error('Remote-control dispatch is not configured');
+
+        const subscriptionId = crypto.randomUUID();
+        const cleanup = this.dispatcher.invoke('onAntigravityRateLimits', [
+            (snapshot) => sendJson(client, {
+                event: 'antigravityRateLimits',
                 payload: { requestId: id, snapshot, subscriptionId },
             }),
         ]);

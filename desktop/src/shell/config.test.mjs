@@ -217,6 +217,7 @@ describe('readDesktopConfig', () => {
             agentProfiles: [
                 expect.objectContaining({ command: ['codex'], name: 'codex' }),
                 expect.objectContaining({ command: ['claude'], name: 'claude' }),
+                expect.objectContaining({ command: ['agy'], name: 'antigravity' }),
             ],
         });
     });

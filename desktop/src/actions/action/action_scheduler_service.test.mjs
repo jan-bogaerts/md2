@@ -842,6 +842,32 @@ describe('ActionSchedulerService', () => {
         expect(actionRunnerService.start).toHaveBeenCalledOnce();
     });
 
+    it('fires an Antigravity reset once for the matching account, model group and window', async () => {
+        let currentTime = now;
+        const resetsAt = now + 5000;
+        const trigger = {
+            agent: 'antigravity', expectedResetAt: new Date(resetsAt).toISOString(),
+            limitId: 'gemini-5h', type: 'account-reset', windowId: '5h',
+        };
+        const localGitService = createLocalGitService([createSchedule('schedule-1', 'implement', trigger)]);
+        const actionRunnerService = {
+            subscribe: vi.fn(), cancel: vi.fn(), start: vi.fn(async () => 'action-1'), startProject: vi.fn(),
+            wait: vi.fn(async () => ({ failure: null, runId: 'action-1', status: 'completed' })),
+        };
+        const scheduler = createScheduler(localGitService, { actionRunnerService, now: () => currentTime });
+        await startProject(scheduler, localGitService);
+        const windows = [{ limitId: 'gemini-5h', id: '5h', resetsAt }];
+        const snapshot = { accountId: 'antigravity-initial', available: true, observedAt: now, windows };
+        await scheduler.handleAccountUsageChange('antigravity', snapshot);
+        currentTime = resetsAt;
+        await scheduler.handleAccountUsageChange('antigravity', { ...snapshot, accountId: 'other' });
+        await scheduler.handleAccountUsageChange('antigravity', { ...snapshot, windows: [{ ...windows[0], limitId: 'other' }] });
+        expect(actionRunnerService.start).not.toHaveBeenCalled();
+        await scheduler.handleAccountUsageChange('antigravity', snapshot);
+        await scheduler.handleAccountUsageChange('antigravity', snapshot);
+        expect(actionRunnerService.start).toHaveBeenCalledOnce();
+    });
+
     it('fires a due account reset only for the selected agent, limit, and window', async () => {
         let currentTime = now;
         const expectedResetAt = now + 5000;

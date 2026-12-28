@@ -111,6 +111,7 @@ class AgentAccountService {
     /** Lets the user pick one folder, creates it when needed, and stores a new directory account for it. */
     async addAccount(agent) {
         if (!supportsAgentAccounts(agent)) throw new Error(`Agent does not support accounts: ${String(agent)}`);
+        if (!accountProvider({ agent }).directoryVariable) throw new Error(`Agent does not support account directories: ${agent}`);
         const directory = await this.selectAccountDirectory(null);
         if (!directory) return null;
         const config = this.loadConfig();

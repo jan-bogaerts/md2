@@ -25,11 +25,13 @@ const { AgentModelCatalogService } = require('./src/actions/agent/agent_model_ca
 const { AgentAccountService } = require('./src/actions/agent/agent_account_service');
 const { CodexRuntimeService } = require('./src/actions/agent/codex_runtime_service');
 const { ClaudeRuntimeService } = require('./src/actions/agent/claude_runtime_service');
+const { AntigravityRuntimeService } = require('./src/actions/agent/antigravity_runtime_service');
 const { AgentUsagePollService } = require('./src/actions/agent/agent_usage_poll_service');
 const { selectedAgentAccountId } = require('./src/actions/agent/agent_selection.mjs');
 const { UsageMetricsService } = require('./src/actions/agent/usage_metrics_service');
 const { projectOperationCoordinator } = require('./src/project/project_operation_coordinator');
 const { uncommittedProjectWrites } = require('./src/project/uncommitted_project_writes');
+const { updateAntigravityCli } = require('./src/actions/agent/antigravity_cli_update');
 const { updateCodexCli } = require('./src/actions/agent/codex_cli_update');
 const { AgentExecutableResolver, loadAgentExecutableAvailability } = require('./src/actions/agent/agent_executable_availability');
 const { ActionSchedulerService } = require('./src/actions/action/action_scheduler_service');
@@ -86,6 +88,7 @@ const SUBSCRIPTION_METHODS = new Set([
     'onActionConversationViewed',
     'onActionRun',
     'onClaudeRateLimits',
+    'onAntigravityRateLimits',
     'onCodexRateLimits',
     'onCodexUpdateRequired',
     'onMergeConflictSessionChanged',
@@ -107,10 +110,12 @@ const agentAccountService = new AgentAccountService({
     selectFolder: () => openAgentAccountFolder(BrowserWindow.getFocusedWindow()),
 });
 const claudeRuntimeService = new ClaudeRuntimeService();
+const antigravityRuntimeService = new AntigravityRuntimeService();
 const codexRuntimeService = new CodexRuntimeService();
 const usageMetricsService = new UsageMetricsService({ errorReporter: captureError, projectOperationCoordinator });
 const agentUsagePollService = new AgentUsagePollService({
     claudeRuntimeService,
+    antigravityRuntimeService,
     codexRuntimeService,
     executableResolver: agentExecutableResolver,
     usageMetricsService,
@@ -118,6 +123,7 @@ const agentUsagePollService = new AgentUsagePollService({
 const agentRunnerService = new AgentRunnerService({
     agentAccountService,
     claudeRuntimeService,
+    antigravityRuntimeService,
     codexRuntimeService,
     executableResolver: agentExecutableResolver,
     usageMetricsService,
@@ -173,6 +179,7 @@ const actionSchedulerService = new ActionSchedulerService({
     actionRunnerService,
     agentAccountsProvider: () => readDesktopConfig(store).agentAccounts,
     claudeRuntimeService,
+    antigravityRuntimeService,
     codexRuntimeService,
     confirmCardStateScheduleContinuation,
     errorReporter: captureError,
@@ -190,6 +197,7 @@ const localBridgeDispatch = createLocalBridgeDispatch({
     agentRunnerService,
     agentUsagePollService,
     claudeRuntimeService,
+    antigravityRuntimeService,
     codexRuntimeService,
     desktopConfigStore: store,
     diffService,
@@ -205,6 +213,7 @@ const localBridgeDispatch = createLocalBridgeDispatch({
     saveDesktopConfig,
     showItemInFolder: (fullPath) => shell.showItemInFolder(fullPath),
     uncommittedProjectWrites,
+    updateAntigravityCli,
     updateCodexCli,
     usageMetricsService,
     worktreeService,

@@ -30,6 +30,7 @@ class AgentUsagePollService {
     constructor(dependencies = {}) {
         this.runtimeServices = {
             claudeRuntimeService: dependencies.claudeRuntimeService ?? null,
+            antigravityRuntimeService: dependencies.antigravityRuntimeService ?? null,
             codexRuntimeService: dependencies.codexRuntimeService ?? null,
             usageMetricsService: dependencies.usageMetricsService ?? null,
         };

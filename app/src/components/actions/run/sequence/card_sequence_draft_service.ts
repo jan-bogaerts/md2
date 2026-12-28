@@ -179,7 +179,7 @@ function initialExecutionSelection(action: ActionDefinition, sources: CardSequen
     const settings = resolveAgentSettings(agent, profiles, [desktopSelection]);
     const definitionSelection: AgentSelectionState = {
         activeAgent: agent,
-        permissionMode: action.permissionMode ?? desktopSelection.permissionMode,
+        permissionMode: action.permissionMode ?? selectAgent(desktopSelection, agent, profiles).permissionMode,
         settingsByAgent: {
             ...desktopSelection.settingsByAgent,
             [agent]: {

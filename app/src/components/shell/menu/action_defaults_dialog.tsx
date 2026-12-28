@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import {
     findAgentProfile,
     mergeAgentProfiles,
-    PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     supportsPermissionMode,
     supportsThinkingLevel,
     THINKING_LEVELS,
@@ -215,7 +215,9 @@ export function ActionDefaultsDialog({ onClose }: { onClose: () => void }) {
                             onChange={handlePermissionModeChange}
                             value={selectedPermissionMode}
                         >
-                            {PERMISSION_MODE_OPTIONS.map(({ label, value }) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                            {permissionModeOptions(selectedProfile.name).map(({ label, value }) => (
+                                <MenuItem key={value} value={value}>{label}</MenuItem>
+                            ))}
                         </ActionDefaultSelect>
                     ) : <TextField disabled size="small" value="Permissions unsupported" />}
                 </Stack>

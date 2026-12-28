@@ -42,6 +42,13 @@ export const BUILTIN_AGENT_PROFILES = [
         models: ['default', 'sonnet', 'fable', 'opus', 'haiku'],
         name: 'claude',
     },
+    {
+        command: ['agy'],
+        defaultModel: 'default',
+        defaultThinkingLevel: 'none',
+        models: ['default'],
+        name: 'antigravity',
+    },
 ]
 
 function requireString(value, fieldName) {
@@ -175,7 +182,7 @@ export function validateAgentSelection(profiles, selection, source) {
     }
     if (selection.permissionMode !== undefined) {
         validatePermissionMode(selection.permissionMode, source)
-        if (!supportsPermissionMode(profile)) {
+        if (!agentPermissionModes(profile.name).includes(selection.permissionMode)) {
             const error = new Error(`Agent profile does not support permission modes: ${profile.name}`)
             error.code = 'unsupported-permission-mode'
             throw error

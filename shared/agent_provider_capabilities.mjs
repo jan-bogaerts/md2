@@ -42,6 +42,21 @@ export const BUILTIN_AGENT_PROVIDER_CAPABILITIES = [
         taskTracking: true,
         thinkingLevels: ALL_THINKING_LEVELS,
     },
+    {
+        id: 'antigravity',
+        label: 'Antigravity',
+        accounts: true,
+        initialAccountOnly: true,
+        accountUsage: true,
+        cliUpdateBeforeCatalogRefresh: true,
+        modelDiscovery: true,
+        permissionModes: ['ask-for-approval', 'full-access'],
+        resume: true,
+        streaming: true,
+        fork: true,
+        taskTracking: true,
+        thinkingLevels: ['low', 'medium', 'high'],
+    },
 ];
 
 const BOOLEAN_CAPABILITIES = [
@@ -50,6 +65,7 @@ const BOOLEAN_CAPABILITIES = [
     'cliUpdateBeforeCatalogRefresh',
     'compaction',
     'fork',
+    'initialAccountOnly',
     'modelDiscovery',
     'resume',
     'speedModes',

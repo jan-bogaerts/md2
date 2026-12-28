@@ -6,6 +6,7 @@ export type AgentProviderBooleanCapability =
     | 'cliUpdateBeforeCatalogRefresh'
     | 'compaction'
     | 'fork'
+    | 'initialAccountOnly'
     | 'modelDiscovery'
     | 'resume'
     | 'speedModes'
@@ -20,6 +21,7 @@ export interface AgentProviderCapabilities {
     readonly cliUpdateBeforeCatalogRefresh: boolean;
     readonly compaction: boolean;
     readonly fork: boolean;
+    readonly initialAccountOnly: boolean;
     readonly modelDiscovery: boolean;
     readonly permissionModes: readonly PermissionMode[];
     readonly resume: boolean;

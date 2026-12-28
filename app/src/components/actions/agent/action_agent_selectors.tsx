@@ -14,6 +14,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type { ActionDefinition } from '../../../data/action_types'
 import {
     PERMISSION_MODE_OPTIONS,
+    permissionModeOptions,
     THINKING_LEVELS,
     SPEED_MODE_OPTIONS,
     validateSpeedMode,
@@ -413,7 +414,7 @@ export function ActionAgentSelectors(props: ActionAgentSelectorsProps) {
                 open={!!securityMenuAnchor}
                 slotProps={{ list: { 'aria-label': 'Security settings' } }}
             >
-                {PERMISSION_MODE_OPTIONS.map(({ description, label, value }) => (
+                {permissionModeOptions(settings.agent).map(({ description, label, value }) => (
                     <MenuItem
                         data-permission-mode={value}
                         key={value}

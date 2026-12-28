@@ -46,6 +46,7 @@ import {
     type RemoteControlSubscriptionPayload,
 } from './remote_control_callback_subscription';
 import { RemoteControlClaudeRuntimeBridge } from './remote_control_claude_runtime_bridge';
+import { RemoteControlAntigravityRuntimeBridge } from './remote_control_antigravity_runtime_bridge';
 import { RemoteControlClient } from './remote_control_client';
 import { RemoteControlCodexRuntimeBridge } from './remote_control_codex_runtime_bridge';
 import { RemoteControlDesktopConfigTransport } from './remote_control_desktop_config_transport';
@@ -76,6 +77,7 @@ export class RemoteControlStorageService implements StorageService {
     readonly client = new RemoteControlClient();
     readonly actionBridge = new RemoteControlActionBridge(this.client);
     readonly claudeRuntimeBridge = new RemoteControlClaudeRuntimeBridge(this.client);
+    readonly antigravityRuntimeBridge = new RemoteControlAntigravityRuntimeBridge(this.client);
     readonly codexRuntimeBridge = new RemoteControlCodexRuntimeBridge(this.client);
     readonly desktopConfigTransport = new RemoteControlDesktopConfigTransport(this.client);
     private readonly pendingPushBranches = new Set<string>();

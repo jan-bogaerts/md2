@@ -62,7 +62,7 @@ class AgentModelCatalogService extends EventTarget {
         this.activeProbes.add(probe);
         try {
             probe.start(executable, [...command.slice(1), ...models.catalogArguments], { cwd, env: environment });
-            const result = await models.readCatalog(probe);
+            const result = await models.readCatalog(probe, cwd);
             const discoveredCatalog = { agent: profile.name, accountId: account?.id ?? null, models: result.models };
 
             return this.publish(discoveredCatalog);

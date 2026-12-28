@@ -3,6 +3,7 @@ const {
     registerAgentProviderCapabilities,
     unregisterAgentProviderCapabilities,
 } = require('../../../../../shared/agent_provider_capabilities.mjs');
+const { antigravityAgentProvider } = require('./antigravity_agent_provider');
 const { claudeAgentProvider } = require('./claude_agent_provider');
 const { codexAgentProvider } = require('./codex_agent_provider');
 
@@ -81,7 +82,7 @@ function registerAgentProvider(provider, capabilities = undefined) {
 
 /** Removes a provider registered after startup together with its shared capabilities. */
 function unregisterAgentProvider(id) {
-    if (id === claudeAgentProvider.id || id === codexAgentProvider.id) throw new Error(`Cannot unregister built-in agent provider: ${id}`);
+    if (id === claudeAgentProvider.id || id === codexAgentProvider.id || id === antigravityAgentProvider.id) throw new Error(`Cannot unregister built-in agent provider: ${id}`);
     providers.delete(id);
     unregisterAgentProviderCapabilities(id);
 }
@@ -116,6 +117,7 @@ function agentProvidersWith(capability) {
 // Registration order is the order account usage is polled and subscribed in.
 registerAgentProvider(claudeAgentProvider);
 registerAgentProvider(codexAgentProvider);
+registerAgentProvider(antigravityAgentProvider);
 
 module.exports = {
     agentProvidersWith,

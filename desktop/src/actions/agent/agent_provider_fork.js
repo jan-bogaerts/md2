@@ -113,7 +113,7 @@ class AgentProviderForkProcess {
         const id = this.requestSequence;
         const completion = Promise.withResolvers();
         this.pendingRequests.set(id, completion);
-        this.write({ id, method, params });
+        this.write(this.protocol.formatRequest?.(id, method, params) ?? { id, method, params });
 
         return completion.promise;
     }

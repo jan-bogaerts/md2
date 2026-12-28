@@ -76,6 +76,75 @@ function runnerService(spawn, overrides = {}) {
     });
 }
 
+describe('Antigravity process execution', () => {
+    it('persists two ACP turns in one process and closes stdin on Finish', async () => {
+        const child = fakeChild(824);
+        const spawn = vi.fn(() => child);
+        const recordTokenUsage = vi.fn();
+        const service = runnerService(spawn, { usageMetricsService: { recordTokenUsage } });
+        const completed = vi.fn();
+        const request = {
+            agent: 'antigravity', command: ['agy', 'acp'], projectFolder: 'design', prompt: 'First', streaming: true,
+            account: { agent: 'antigravity', id: 'antigravity-initial', kind: 'initial' },
+        };
+        const { runId } = await service.start(PROJECT, request, vi.fn(), completed, vi.fn());
+        const sessionId = 'acp-session';
+        const mode = { id: 'mode', options: [{ name: 'Default', value: 'default' }], currentValue: 'default' };
+        const result = { sessionId, configOptions: [mode] };
+        child.stdout.write('{"id":1,"result":{}}\n');
+        child.stdout.write(`${JSON.stringify({ id: 2, result })}\n`);
+        for (const id of [3, 4]) {
+            if (id === 4) await service.sendMessage(runId, 'Second');
+            const update = { sessionUpdate: 'agent_message_chunk', messageId: `step-${id}`, content: { type: 'text', text: `Answer ${id}` } };
+            const message = { method: 'session/update', params: { sessionId, update } };
+            const usage = { inputTokens: 10, outputTokens: 1, totalTokens: 11 };
+            const response = { id, result: { stopReason: 'end_turn', usage } };
+            child.stdout.write(`${JSON.stringify(message)}\n${JSON.stringify(response)}\n${JSON.stringify(response)}\n`);
+            await vi.waitFor(() => expect(service.isWaitingForInput(runId)).toBe(true));
+        }
+        expect(spawn).toHaveBeenCalledOnce();
+        expect(recordTokenUsage).toHaveBeenCalledTimes(2);
+        service.finish(runId);
+        expect(child.stdin.writableEnded).toBe(true);
+        child.emit('close', 0);
+        await vi.waitFor(() => expect(completed).toHaveBeenCalledOnce());
+        const [exitCode, run] = completed.mock.calls[0];
+        expect(exitCode).toBe(0);
+        expect(run.conversation.usage.totalTokens).toBe(22);
+        expect(run.conversation.entries.at(-1).providerTurnId).toBe('step-4');
+        expect(run.conversation.providerSessions[0].usageBaseline.tokens.totalTokens).toBe(22);
+        expect(run.conversation.providerSessions).toMatchObject([{ conversationId: sessionId }]);
+        expect(run.conversation.entries.filter(({ kind }) => kind === 'message').map(({ content }) => content))
+            .toEqual(['First', 'Answer 3', 'Second', 'Answer 4']);
+    });
+
+    it.each(['SUCCESS', 'FAILED', 'missing', 'malformed'])('requires one final result for %s', async (status) => {
+        const child = fakeChild(824);
+        const spawn = vi.fn(() => child);
+        const service = runnerService(spawn);
+        const command = ['agy', '--input-format', 'stream-json', '--output-format', 'stream-json'];
+        const request = { agent: 'antigravity', command, contextInput: 'Earlier', projectFolder: 'design', prompt: 'Next' };
+        const completed = vi.fn();
+        const started = await service.start(PROJECT, request, vi.fn(), completed, vi.fn());
+        expect(spawn.mock.calls[0][1]).toEqual(command.slice(1));
+        const input = child.stdin.read().toString();
+        expect(input.split('\n')).toHaveLength(2);
+        expect(JSON.parse(input)).toEqual({ event: 'user', message: { content: 'Earlier\n\n[User]\n\nNext' } });
+        if (status === 'malformed') child.stdout.write('secret malformed output\n');
+        if (status !== 'missing') {
+            const result = { status: status === 'malformed' ? 'SUCCESS' : status, conversation_id: 'session', response: 'Answer' };
+            child.stdout.write(`${JSON.stringify({ event: 'result', result })}\n`);
+        }
+        child.emit('close', 0);
+        await vi.waitFor(() => expect(completed).toHaveBeenCalledOnce());
+        const [exitCode, run] = completed.mock.calls[0];
+        expect(run.id).toBe(started.runId);
+        expect(exitCode).toBe(status === 'SUCCESS' ? 0 : 1);
+        expect(run.stderr).not.toContain('secret');
+        expect(JSON.stringify(run.conversation)).not.toContain('secret');
+    });
+});
+
 describe('agent provider registry with a limited test provider', () => {
     beforeEach(() => {
         registerAgentProvider(testProvider, TEST_CAPABILITIES);
@@ -91,7 +160,7 @@ describe('agent provider registry with a limited test provider', () => {
     });
 
     it('keeps the test provider out of account usage polling', () => {
-        expect(agentProvidersWith('accountUsage').map(({ id }) => id)).toEqual(['claude', 'codex']);
+        expect(agentProvidersWith('accountUsage').map(({ id }) => id)).toEqual(['claude', 'codex', 'antigravity']);
     });
 
     it('builds a batch command without inheriting another provider\'s arguments', () => {

@@ -110,6 +110,7 @@ function recordTaskList(run, taskList) {
 class AgentRunnerService {
     constructor(dependencies = {}) {
         this.claudeRuntimeService = dependencies.claudeRuntimeService ?? null;
+        this.antigravityRuntimeService = dependencies.antigravityRuntimeService ?? null;
         this.codexRuntimeService = dependencies.codexRuntimeService ?? null;
         this.agentAccountService = dependencies.agentAccountService ?? null;
         this.usageMetricsService = dependencies.usageMetricsService ?? null;
@@ -155,7 +156,7 @@ class AgentRunnerService {
         const executable = await this.executableResolver.find(command[0], { cwd: rootPath, env: environment });
         if (!executable) throw new Error(`Executable not found for ${agent}: ${command[0]}`);
         const sourceConversationId = requireString(request.sourceConversationId, 'source provider session id');
-        const forkRequest = { ...request, nativeFork: request.nativeFork === true, sourceConversationId };
+        const forkRequest = { ...request, rootPath, nativeFork: request.nativeFork === true, sourceConversationId };
         const processCommand = provider.sessions.buildForkCommand(command, forkRequest);
         const forkProcess = new AgentProviderForkProcess(agent, provider.sessions.forkProtocol, {
             spawn: this.spawn,
@@ -231,7 +232,9 @@ class AgentRunnerService {
         const environment = createAgentEnvironment(this.environment, agent, request.agentTaskTrackingEnabled === true, account);
         const executable = await this.executableResolver.find(configuredExecutable, { cwd: rootPath, env: environment });
         if (!executable) throw new Error(`Executable not found for ${agent}: ${configuredExecutable}`);
-        const argumentsList = streaming ? configuredArguments : [...configuredArguments, prompt];
+        const initialPrompt = request.contextInput ? `${request.contextInput}\n\n[User]\n\n${prompt}` : prompt;
+        const batchInput = streaming ? undefined : findAgentProvider(agent)?.execution.batchInput?.(initialPrompt);
+        const argumentsList = streaming || batchInput !== undefined ? configuredArguments : [...configuredArguments, prompt];
         this.requestUsagePoll({ accountId: account?.id ?? null, agent, environment, executable, rootPath });
         const child = this.spawn(executable, argumentsList, {
             cwd: rootPath,
@@ -288,9 +291,6 @@ class AgentRunnerService {
             void this.handleClose(id, exitCode ?? 1).finally(run.resolveClosed);
         });
         if (streaming) {
-            const initialPrompt = typeof request.contextInput === 'string' && request.contextInput.length > 0
-                ? `${request.contextInput}\n\n[User]\n\n${prompt}`
-                : prompt;
             try {
                 if (compactOnly) await run.streamingAdapter.startSession();
                 else await run.streamingAdapter.start(initialPrompt);
@@ -298,7 +298,8 @@ class AgentRunnerService {
                 console.error('[agent:start-session]', run.id, redactSecrets(String(error), run.secretValues));
             }
         } else {
-            if (typeof request.contextInput === 'string' && request.contextInput.length > 0) child.stdin.write(request.contextInput);
+            const input = batchInput ?? request.contextInput;
+            if (typeof input === 'string' && input.length > 0) child.stdin.write(input);
             child.stdin.end();
         }
         const userMessage = lastMessageEntry(conversation);
@@ -478,6 +479,13 @@ class AgentRunnerService {
     }
 
     ensureTermination(run) {
+        if (!run.termination && run.cancelled && run.streamingAdapter?.cancel) {
+            void run.streamingAdapter.cancel();
+            run.pendingApprovals.clear();
+            run.pendingQuestionRequestId = null;
+            run.pendingQuestions = [];
+            run.waitingForQuestion = false;
+        }
         run.termination ??= this.terminateProcessTree(run.child);
 
         return run.termination;
@@ -487,6 +495,7 @@ class AgentRunnerService {
     runtimeServices() {
         return {
             claudeRuntimeService: this.claudeRuntimeService,
+            antigravityRuntimeService: this.antigravityRuntimeService,
             codexRuntimeService: this.codexRuntimeService,
             usageMetricsService: this.usageMetricsService,
         };
@@ -576,6 +585,10 @@ class AgentRunnerService {
         try {
             message = JSON.parse(line);
         } catch {
+            if (run.streamingAdapter.malformedMessage) {
+                this.failStreamingRun(run, new Error(run.streamingAdapter.malformedMessage));
+                return;
+            }
             this.handleMalformedOutput(runId, line);
             return;
         }
@@ -809,7 +822,8 @@ class AgentRunnerService {
 
         try {
             if (run.termination) await run.termination;
-            run.parser?.finish();
+            const batchFailure = run.parser?.finish();
+            if (batchFailure && !run.cancelled) this.recordOutput(runId, 'stderr', batchFailure);
             run.protocolLines?.finish();
             await run.protocolHandling;
             if (run.streaming) {
@@ -829,6 +843,7 @@ class AgentRunnerService {
             }
             this.settleCompact(run, run.streamingFailure?.message ?? 'Compaction cancelled before provider confirmation');
             const succeeded = (exitCode === 0 || (run.finishing && run.finishForced))
+                && !batchFailure
                 && !run.missingSession
                 && !run.cancelled
                 && !run.streamingFailure

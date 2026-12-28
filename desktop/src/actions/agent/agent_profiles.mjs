@@ -2,6 +2,7 @@ import * as agentProfiles from '../../../../shared/agent_profiles.mjs';
 import agentCommands from './agent_commands.js';
 import {
     resolveAgentSelectionState,
+    selectAgent,
     resolveAgentSettings,
 } from '../../../../shared/agent_selection.mjs';
 import { resolveAgentAccount, resolveAgentAccounts } from '../../../../shared/agent_accounts.mjs';
@@ -52,7 +53,7 @@ export function resolveAgentConfiguration(config, selection = {}) {
     const permissionMode = selection.permissionMode !== undefined
         ? selection.permissionMode
         : supportsPermissionMode(profile)
-            ? configuredSelection.permissionMode
+            ? selectAgent(configuredSelection, agent, profiles).permissionMode
             : undefined;
     validateAgentSelection(profiles, {
         agent,

@@ -86,6 +86,34 @@ function executionInput(overrides = {}) {
 }
 
 describe('ActionAgentExecutor', () => {
+    it.each([true, false])('resumes Antigravity across modes without duplicate context (streaming %s)', async (streaming) => {
+        const { agentRunnerService, executor, localGitService } = createExecutor();
+        const providerSession = {agent: 'antigravity', accountId: 'antigravity-initial', conversationId: 'session', synchronizedThroughMessageId: 'm1'};
+        localGitService.loadAgentConversation.mockResolvedValue(conversation({ providerSessions: [providerSession] }));
+        const runInput = { continueFrom: 'run.json', extraPrompt: 'Next' };
+        const selection = { ...action, agent: 'antigravity', model: 'gemini-helium-low', streaming };
+        await executor.execute(executionInput({ action: selection, runInput }));
+        const request = agentRunnerService.start.mock.calls[0][1];
+        expect(request.providerConversationId).toBe('session');
+        expect(request.contextInput).toBeUndefined();
+        if (streaming) expect(request.command).toEqual(['agy', 'acp']);
+        else expect(request.command.slice(-2)).toEqual(['--conversation', 'session']);
+    });
+
+    it('keeps a supported action permission mode when the run switches to Antigravity', async () => {
+        const { agentRunnerService, executor } = createExecutor();
+        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };
+        await executor.execute(executionInput({ action: { ...action, permissionMode: 'full-access' }, runInput }));
+        expect(agentRunnerService.start.mock.calls[0][1].command).toContain('--dangerously-skip-permissions');
+    });
+
+    it('drops an action permission mode Antigravity does not support', async () => {
+        const { agentRunnerService, executor } = createExecutor();
+        const runInput = { agent: 'antigravity', model: 'gemini-helium-low', extraPrompt: '' };
+        await executor.execute(executionInput({ action: { ...action, permissionMode: 'approve-for-me' }, runInput }));
+        expect(agentRunnerService.start).toHaveBeenCalledOnce();
+    });
+
     it('defers project-write queueing for for-each agent turns', async () => {
         const { agentRunnerService, executor } = createExecutor();
         const forEach = { failurePolicy: 'logAndContinue', fileName: 'records.json', mode: 'addPrompt', value: [{ id: 1 }] };

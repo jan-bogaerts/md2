@@ -20,6 +20,13 @@ class AgentProviderProtocolParser {
 
     finish() {
         this.lines.finish();
+
+        return this.decoder.finish?.();
+    }
+
+    malformed(line) {
+        if (this.decoder.malformed) this.decoder.malformed();
+        else this.onMalformed(line);
     }
 
     parseLine(line) {
@@ -27,11 +34,11 @@ class AgentProviderProtocolParser {
         try {
             event = JSON.parse(line);
         } catch {
-            this.onMalformed(line);
+            this.malformed(line);
             return;
         }
         if (!event || typeof event !== 'object' || Array.isArray(event)) {
-            this.onMalformed(line);
+            this.malformed(line);
             return;
         }
         let decoded;
@@ -40,7 +47,7 @@ class AgentProviderProtocolParser {
         } catch (error) {
             // A well-formed JSON line with an unexpected payload shape is reported like malformed output.
             console.error('[agent:event-decode-failed]', error);
-            this.onMalformed(line);
+            this.malformed(line);
             return;
         }
         if (!decoded) return;

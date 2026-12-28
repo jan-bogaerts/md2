@@ -10,6 +10,7 @@ import {
     validateThinkingLevel,
     validateSpeedMode,
 } from './agent_profiles.mjs'
+import { agentPermissionModes } from './agent_provider_capabilities.mjs'
 import { findAgentAccount, initialAgentAccountId, resolveAgentAccount } from './agent_accounts.mjs'
 
 const defaultProfile = findAgentProfile([], DEFAULT_AGENT_PROFILE_NAME)
@@ -126,7 +127,11 @@ export function selectAccount(selection, accountId, accounts) {
 }
 
 export function selectAgent(selection, agent, profiles, fallbackSources = []) {
-    const next = { ...selection, activeAgent: agent }
+    // Keep the chosen permission mode across agents; only a mode a provider lacks falls back to the default.
+    const modes = agentPermissionModes(agent);
+    const permissionMode = modes.length === 0 || modes.includes(selection.permissionMode)
+        ? selection.permissionMode : DEFAULT_PERMISSION_MODE;
+    const next = { ...selection, activeAgent: agent, permissionMode };
 
     return resolveAgentSelectionState(next, profiles, fallbackSources)
 }

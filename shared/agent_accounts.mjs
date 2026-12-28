@@ -78,6 +78,7 @@ function validateAgentAccount(value, source) {
 
         return { id, agent, kind: INITIAL_ACCOUNT_KIND, name };
     }
+    if (agentSupports(agent, 'initialAccountOnly')) throw new Error(`Agent does not support account directories: ${agent}`);
     if (value.kind !== DIRECTORY_ACCOUNT_KIND) throw new Error(`Invalid agent account kind in ${source}: ${String(value.kind)}`);
     if (!UUID_PATTERN.test(id)) throw new Error(`Agent account ID must be a UUID in ${source}: ${id}`);
     const configDirectory = normalizeConfigDirectory(value.configDirectory, `${source}.configDirectory`);

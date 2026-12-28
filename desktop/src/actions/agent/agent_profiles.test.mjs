@@ -228,7 +228,7 @@ describe('agent profile resolution', () => {
         const profiles = normalizeAgentProfiles([savedClaude]);
         const codex = BUILTIN_AGENT_PROFILES.find(({ name }) => name === 'codex');
 
-        expect(profiles).toEqual([savedClaude, codex]);
+        expect(profiles).toEqual([savedClaude, codex, expect.objectContaining({ name: 'antigravity' })]);
     });
 
     it('normalizes to fresh built-in profiles when nothing valid remains', () => {

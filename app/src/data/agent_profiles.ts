@@ -1,3 +1,13 @@
+import { PERMISSION_MODE_OPTIONS } from '../../../shared/agent_profiles.mjs';
+import { agentPermissionModes } from './agent_provider_capabilities';
+
+export function permissionModeOptions(agent?: string) {
+    if (!agent) return PERMISSION_MODE_OPTIONS;
+    const modes = agentPermissionModes(agent);
+
+    return PERMISSION_MODE_OPTIONS.filter(({ value }) => modes.includes(value));
+}
+
 export {
     BUILTIN_AGENT_PROFILES,
     DEFAULT_PERMISSION_MODE,

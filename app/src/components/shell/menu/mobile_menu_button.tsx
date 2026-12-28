@@ -1,6 +1,8 @@
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined'
 import { Badge, IconButton, Tooltip } from '@mui/material'
 import Menu from 'mdi-material-ui/Menu'
+import { useAntigravityRateLimits } from '../../hooks/use_antigravity_rate_limits'
+import { antigravityRateLimitPresentation } from '../antigravity_rate_limit_status_data'
 import { useCodexRateLimits } from '../../hooks/use_codex_rate_limits'
 import { useProjectPersistence } from '../../hooks/use_project_persistence'
 import { useProjectSession } from '../../hooks/use_project_session'
@@ -17,12 +19,15 @@ interface MobileMenuButtonProps {
 export function MobileMenuButton({ onOpenMenu }: MobileMenuButtonProps) {
     const { hasPendingPush, hasPendingSave, localSaveState } = useProjectPersistence()
     const { isPushing } = useProjectSession()
+    const antigravity = antigravityRateLimitPresentation(useAntigravityRateLimits(useSelectedAgentAccountId('antigravity')))
     const codexPresentation = codexRateLimitPresentation(useCodexRateLimits(useSelectedAgentAccountId('codex')))
     const { status: remoteControlStatus } = useRemoteControlStatus()
     const needsAttention = hasPendingSave
         || localSaveState !== 'saved'
         || hasPendingPush
         || isPushing
+        || !!antigravity?.nearLimit
+        || !!antigravity?.reached
         || !!codexPresentation?.nearLimit
         || !!codexPresentation?.reached
         || remoteControlStatus.active

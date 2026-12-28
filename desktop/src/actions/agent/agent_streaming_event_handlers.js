@@ -98,7 +98,7 @@ async function handleContextUsage(service, run, event) {
 }
 
 function handleAssistantStarted(service, run, event, timestamp) {
-    const item = startAssistantItem(run, requireString(event.itemId, 'assistant item id'), timestamp);
+    const item = startAssistantItem(run, requireString(event.itemId, 'assistant item id'), timestamp, event.providerTurnId ?? run.providerTurnId);
     emitRunEvent(run, {content: '', entryIndex: item.entryIndex, messageId: item.messageId, sequence: item.sequence, type: 'output'});
 }
 

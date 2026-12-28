@@ -3,7 +3,8 @@ import type { AgentModelCatalog } from '../../data/agent_model_catalog';
 import { mergeAgentProfiles } from '../../data/agent_profiles';
 import { setActionBridgeOverride, type ElectronActionBridge } from '../../data/electron_action_bridge';
 import type { ElectronCodexRuntimeBridge } from '../../data/electron_codex_runtime_bridge';
-import { DialogService } from '../dialog_service';
+import { setAntigravityRuntimeBridgeOverride } from '../../data/electron_antigravity_runtime_bridge';
+import { dialogService, DialogService } from '../dialog_service';
 import { agentCatalogFixture } from '../../test/agent_catalog_fixture';
 import { AgentCapabilitiesService, agentCatalogChangedEvent, type AgentCapabilitiesProvider } from './agent_capabilities_service';
 import { CodexCliUpdateService } from './codex_cli_update_service';
@@ -54,6 +55,38 @@ function confirmUpdate(warning: MockInstance<DialogService['warning']>) {
 
     return action.callback();
 }
+
+describe('Antigravity model refresh', () => {
+    afterEach(() => {
+        setAntigravityRuntimeBridgeOverride(null);
+        vi.restoreAllMocks();
+    });
+
+    it('updates only after approval and preserves the prior catalog on failure', async () => {
+        const { service, capabilities, updateCodexCli } = refreshFixture();
+        const profile = profiles.find(({ name }) => name === 'antigravity')!;
+        const updateAntigravityCli = vi.fn(async () => undefined);
+        setAntigravityRuntimeBridgeOverride({getAntigravityRateLimits: vi.fn(), onAntigravityRateLimits: vi.fn(), updateAntigravityCli});
+        const warning = vi.spyOn(dialogService, 'warning');
+        const error = vi.spyOn(dialogService, 'error');
+        await service.refreshCatalog(profile);
+        expect(updateAntigravityCli).not.toHaveBeenCalled();
+        expect(capabilities.getModelCatalog).not.toHaveBeenCalled();
+        await confirmUpdate(warning);
+        expect(updateCodexCli).not.toHaveBeenCalled();
+        expect(updateAntigravityCli).toHaveBeenCalledOnce();
+        expect(capabilities.getModelCatalog).toHaveBeenCalledOnce();
+        const previous = service.getCatalogSnapshot(profile.name).catalog;
+        expect(previous?.agent).toBe('antigravity');
+        updateAntigravityCli.mockRejectedValueOnce(new Error('Update failed'));
+        warning.mockClear();
+        await service.refreshCatalog(profile);
+        await confirmUpdate(warning);
+        expect(error).toHaveBeenCalledOnce();
+        expect(capabilities.getModelCatalog).toHaveBeenCalledOnce();
+        expect(service.getCatalogSnapshot(profile.name).catalog).toBe(previous);
+    });
+});
 
 describe('AgentCapabilitiesService refreshCatalog', () => {
     it('asks to update Codex first and changes nothing until the update is confirmed', async () => {

@@ -5,6 +5,7 @@ import { agentSupports } from '../../data/agent_provider_capabilities';
 import { getElectronDataBridge, type AgentAvailability } from '../../data/electron_data_bridge';
 import { getElectronActionBridge } from '../../data/electron_action_bridge';
 import { register } from '../service_injector';
+import { requestAntigravityUpdate } from './antigravity_cli_update';
 import { codexCliUpdateService, type CodexCliUpdateService } from './codex_cli_update_service';
 
 export interface CapabilityState<T> {
@@ -79,11 +80,13 @@ const hostProvider: AgentCapabilitiesProvider = {
     },
 };
 
+type CliUpdateRequest = (refresh: () => Promise<void>) => void;
+
 /** Displays the host's global model lists per agent account; no project, connection or freshness cache. */
 export class AgentCapabilitiesService extends EventTarget {
     private availabilityPromise: Promise<void> | null = null;
     private availabilityRequest: object | null = null;
-    private readonly codexUpdater: CodexCliUpdateService;
+    private readonly cliUpdaters: Record<string, CliUpdateRequest>;
     private readonly catalogs = new Map<string, AgentCatalogSnapshot>();
     private readonly pendingCatalogs = new Map<string, Promise<void>>();
     private readonly provider: AgentCapabilitiesProvider;
@@ -93,7 +96,10 @@ export class AgentCapabilitiesService extends EventTarget {
     constructor(provider: AgentCapabilitiesProvider = hostProvider, codexUpdater: CodexCliUpdateService = codexCliUpdateService) {
         super();
         this.provider = provider;
-        this.codexUpdater = codexUpdater;
+        this.cliUpdaters = {
+            antigravity: requestAntigravityUpdate,
+            codex: (refresh) => codexUpdater.requestUpdateBeforeRefresh(refresh),
+        };
         this.applyCatalog = this.applyCatalog.bind(this);
         register('agentCapabilitiesService', this);
     }
@@ -150,7 +156,9 @@ export class AgentCapabilitiesService extends EventTarget {
     refreshCatalog(profile: AgentProfile, accountId?: string) {
         if (!agentSupports(profile.name, 'cliUpdateBeforeCatalogRefresh')) return this.loadCatalog(profile, accountId, true);
 
-        this.codexUpdater.requestUpdateBeforeRefresh(() => this.loadCatalog(profile, accountId, true));
+        const requestUpdate = this.cliUpdaters[profile.name];
+        if (!requestUpdate) throw new Error(`Missing CLI updater for ${profile.name}`);
+        requestUpdate(() => this.loadCatalog(profile, accountId, true));
 
         return Promise.resolve();
     }

@@ -81,10 +81,11 @@ describe('preload desktop agent bridge', () => {
     it('exposes only the named desktop bridges through contextBridge', () => {
         const { electron, exposed, window } = createPreloadHarness();
 
-        expect(electron.contextBridge.exposeInMainWorld).toHaveBeenCalledTimes(15);
+        expect(electron.contextBridge.exposeInMainWorld).toHaveBeenCalledTimes(16);
         expect(Object.keys(exposed).sort()).toEqual([
             'md2Actions',
             'md2AgentAccounts',
+            'md2AntigravityRuntime',
             'md2ApplicationState',
             'md2ClaudeRuntime',
             'md2Clipboard',
