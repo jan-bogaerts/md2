@@ -3,7 +3,7 @@ author:
 id: B_432
 internalId: 002704d6-9b22-4162-9902-374ad58de247
 title: sentry button disapeared after clicking
-status: ready for implementation
+status: ready
 owner: 
 affects:
 agents:
@@ -11,6 +11,18 @@ agents:
 policy:
 branch: b_432_sentry_button_disapeared_after_clicking
 worktree: 3
+changedFiles:
+  - app/src/components/config/config_page.test.tsx
+  - app/src/components/config/config_page.tsx
+  - app/src/components/config/sentry_config_section.grouped.test.tsx
+  - app/src/components/config/sentry_config_section.tsx
+  - app/src/components/hooks/use_sentry_draft.ts
+  - app/src/components/shell/menu/app_menu.test.tsx
+  - app/src/components/shell/menu/app_menu.tsx
+  - app/src/services/sentry/sentry_connection_service.node.test.ts
+  - app/src/services/sentry/sentry_connection_service.ts
+  - app/src/services/sentry/sentry_import_service.node.test.ts
+  - app/src/services/sentry/sentry_import_service.ts
 ---
 I changed the token for the sentry configuration. Saved the changes, then clicked on the 'import sentry issues' button on the 'run' tab of the app-menu-bar. This just made the button disapear.
 

@@ -3045,6 +3045,15 @@
           "role": "assistant",
           "sequence": 97,
           "timestamp": "2026-12-28T12:43:10.155Z"
+        },
+        {
+          "content": "can we put a link to this file also somewhere in the docs, so users can find info about it ?",
+          "id": "submission-856031d0-7a6d-4fb4-9631-563ea17a9b01",
+          "kind": "message",
+          "providerTurnId": "01a2bcb2-efb7-7e13-a27a-c71b386ecb4d",
+          "role": "user",
+          "sequence": 98,
+          "timestamp": "2026-12-28T12:49:33.109Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -3055,12 +3064,12 @@
           "agent": "codex",
           "conversationId": "01a2bc55-9a27-78d0-90e5-886b1db39081",
           "createdAt": "2026-12-28T11:07:37.202Z",
-          "lastUsedAt": "2026-12-28T12:43:10.155Z",
-          "synchronizedThroughMessageId": "agent-turn-62beae7f-605e-47bc-86f3-6923f9b3d783-turn-2-assistant-4"
+          "lastUsedAt": "2026-12-28T12:49:33.165Z",
+          "synchronizedThroughMessageId": "submission-856031d0-7a6d-4fb4-9631-563ea17a9b01"
         }
       ],
       "startedAt": "2026-12-28T11:07:36.101Z",
-      "status": "waitingForInput",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -3087,7 +3096,7 @@
           "toolMs": 6313
         },
         "elapsedMs": 355777,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-28T12:49:33.109Z"
       },
       "title": "+",
       "usage": {
