@@ -5,7 +5,7 @@
       "actionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "cardInternalId": "a57db5c9-117c-43e3-bedb-99332685883f",
       "cardPath": "design/feature_descriptions/J_85_multi_account_usage_antigravity.md",
-      "completedAt": "2026-12-28T15:11:30.944Z",
+      "completedAt": null,
       "contextWindowUsage": {
         "capacityTokens": 258400,
         "usedTokens": 25435
@@ -309,6 +309,15 @@
           "role": "assistant",
           "sequence": 22,
           "timestamp": "2026-12-28T15:11:30.944Z"
+        },
+        {
+          "content": "no, we should better add a short text in stead of the button that says something like 'cli does not support multi account  usage' (improve as needed, keep it as short as possible), show as a disabled label",
+          "id": "submission-647cd779-4b14-4663-aef0-e1151e0125f5",
+          "kind": "message",
+          "providerTurnId": "01a2bd35-fcfd-7113-b4ea-3fa17e59e619",
+          "role": "user",
+          "sequence": 23,
+          "timestamp": "2026-12-28T15:12:41.286Z"
         }
       ],
       "hasExplicitTitle": true,
@@ -319,12 +328,12 @@
           "agent": "codex",
           "conversationId": "01a2bd33-514c-7392-9d19-2a44db806c1a",
           "createdAt": "2026-12-28T15:09:47.557Z",
-          "lastUsedAt": "2026-12-28T15:11:30.944Z",
-          "synchronizedThroughMessageId": "agent-turn-052e49a7-2aed-4cba-a3f6-19561d601bfb-turn-1-assistant-2"
+          "lastUsedAt": "2026-12-28T15:12:41.758Z",
+          "synchronizedThroughMessageId": "submission-647cd779-4b14-4663-aef0-e1151e0125f5"
         }
       ],
       "startedAt": "2026-12-28T15:09:46.453Z",
-      "status": "completed",
+      "status": "running",
       "taskList": {
         "tasks": [
           {
@@ -346,7 +355,7 @@
           "toolMs": 9746
         },
         "elapsedMs": 63385,
-        "runningStartedAt": null
+        "runningStartedAt": "2026-12-28T15:12:41.286Z"
       },
       "title": "investigate",
       "usage": {
@@ -372,14 +381,14 @@
         "agent-276dc169-a02a-4af6-bd4b-e88162e14319"
       ],
       "details": {
+        "type": "agent",
         "accountId": "codex-initial",
         "agent": "codex",
         "model": "gpt-6.3-astra",
         "permissionMode": "approve-for-me",
         "thinkingLevel": "medium",
         "acknowledgedModel": "gpt-6.3-astra",
-        "acknowledgedServiceTier": "default",
-        "type": "agent"
+        "acknowledgedServiceTier": "default"
       },
       "runId": "action-2ee06d32-8f25-4e39-a40f-1c38e540c2d5",
       "origin": {
@@ -388,9 +397,9 @@
       },
       "rootActionId": "a82ceffa-4aa0-4d06-b6db-ac3edb008575",
       "rootActionLabel": "investigate",
-      "rootConversationId": "agent-276dc169-a02a-4af6-bd4b-e88162e14319",
       "startedAt": "2026-12-28T15:09:46.452Z",
-      "status": "completed"
+      "status": "completed",
+      "rootConversationId": "agent-276dc169-a02a-4af6-bd4b-e88162e14319"
     }
   ],
   "version": 5
